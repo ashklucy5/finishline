@@ -1,0 +1,44 @@
+
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "go build -o ./tmp/finishline.exe ./cmd/finishline-cli"
+entrypoint = ["./tmp/finishline.exe", "run"]
+
+delay = 750
+stop_on_error = true
+send_interrupt = false
+kill_delay = "1s"
+
+include_dir = [
+    "cmd",
+    "internal",
+    "migrations"
+]
+
+include_ext = [
+    "go",
+    "sql"
+]
+
+exclude_dir = [
+    "tmp",
+    "tests",
+    "schema",
+    "vendor"
+]
+
+exclude_regex = [
+    "_test.go"
+]
+
+[log]
+time = true
+
+[screen]
+clear_on_rebuild = false
+keep_scroll = true
+
+[misc]
+clean_on_exit = true

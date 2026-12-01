@@ -1,0 +1,50 @@
+
+# Go
+**/bin/
+**/dist/
+**/build/
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.o
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Secrets
+.env
+.env.*
+!.env.example
+.keys
+
+# Flutter
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Android and Gradle generated files
+**/.gradle/
+**/build-output/
+**/.cxx/
+**/local.properties
+.vscode/settings.json
+.vscode/c_cpp_properties.json
