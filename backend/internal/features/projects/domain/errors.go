@@ -42,4 +42,12 @@ var (
 	ErrProjectNotArchived = errors.New(
 		"project is not archived",
 	)
+
+	ErrInvalidGoalProjectGoalID = errors.New(
+		"invalid goal identifier for project association",
+	)
+
+	ErrInvalidGoalProjectWeight = errors.New(
+		"contribution weight must be a finite non-negative number",
+	)
 )

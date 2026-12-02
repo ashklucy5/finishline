@@ -1,275 +1,774 @@
+# FINISHLINE
+## Adaptive Execution & Decision Model
+### Formal Product, Architecture & Engineering Specification
 
-# FINISHLINE Architecture Decision Register
+**Document version:** 1.0
+**Status:** Finalized product specification
+**Project:** FINISHLINE
+**Backend:** Go
+**Architecture:** Local-first modular monolith
+**Intelligence:** Deterministic, explainable and adaptive
+**AI dependency:** None for core functionality
 
-Version: 1.1
-Last updated: 2 December 2026
+---
 
-This document records approved architecture decisions and
-their implementation status.
+# 1. Executive Summary
 
-An adopted decision does not mean its implementation is complete.
+FINISHLINE is an intelligent personal execution-management system designed to help users accomplish objectives through structured work, intelligent planning, decision analysis and adaptive execution.
 
-## Baseline architectural decisions
+Unlike conventional task managers, FINISHLINE must understand that users do not always follow their original plans.
 
-### Go modular monolith
+Tasks can be postponed, skipped, replaced or completed differently. Deadlines can change. Available time can decrease. New responsibilities can appear.
 
-Status: Adopted.
+The system must respond intelligently to these changes rather than treating deviations as failures.
 
-Go is the single owner of business logic, domain rules,
-application services and deterministic intelligence.
+The Adaptive Execution & Decision Model introduces a unified framework for:
 
-Distributed infrastructure is deferred until justified
-by measurable requirements.
+- Understanding user objectives.
+- Structuring objectives into executable work.
+- Identifying requirements and alternative execution paths.
+- Estimating effort and uncertainty.
+- Calculating deadlines and available capacity.
+- Simulating alternative decisions.
+- Evaluating consequences and trade-offs.
+- Recommending ranked execution strategies.
+- Adapting plans after user approval.
+- Learning from actual execution history.
 
-### Local-first architecture
+**Central principle: There is more than one way to reach an objective.**
 
-Status: Adopted.
+FINISHLINE should continuously help users discover practical ways forward while remaining honest about requirements, risks and consequences.
 
-The local database is the source of truth.
+# 2. Fundamental Product Principles
 
-Core functionality must not require:
-- Internet connectivity.
-- A cloud account.
-- An LLM provider.
-- A remote database.
+The following principles are mandatory across all future intelligence and planning modules.
 
-### Feature-first architecture
+## 2.1 Adaptive rather than rigid
 
-Status: Adopted.
+The original plan is a starting point, not an unchangeable instruction.
 
-Each feature owns its domain rules, application services,
-repository contracts and authoritative database writes.
+When circumstances change, FINISHLINE should reconsider the execution strategy.
 
-### Hexagonal architecture
+## 2.2 Recommended tasks are not mandatory requirements
 
-Status: Adopted.
+Skipping a recommended activity must not automatically invalidate the objective.
 
-Domain and application logic depend on abstractions.
-Infrastructure implements outbound ports.
+For example, skipping customized CV preparation does not automatically prevent a job application.
 
-### SQLCipher and Atlas
+The system should examine whether an existing CV, a shorter preparation route or another acceptable approach is available.
 
-Status: Adopted; Phase 2 validation formally accepted on 2 December 2026.
+## 2.3 Multiple execution paths
 
-SQLCipher provides encrypted local SQLite storage. Atlas manages schema migrations. Windows and Android storage/security acceptance evidence is recorded in DEVELOPMENT_PROGRESS.md.
+Where possible, the system should identify alternative ways to satisfy the same requirement or achieve the same objective.
 
-### Deterministic intelligence
+## 2.4 Explainable intelligence
 
-Status: Adopted.
+Every recommendation should explain:
 
-Core recommendations and scheduling decisions must work
-without requiring generative AI.
+- What is being recommended.
+- Why it is recommended.
+- Which information supports the recommendation.
+- What advantages it offers.
+- What disadvantages it introduces.
+- What happens if the user chooses another route.
 
-AI-generated changes remain proposals requiring
-Go validation and appropriate user approval.
+## 2.5 User-controlled execution
 
-## ADR-011: Unified Flutter frontend
+FINISHLINE may calculate, recommend and prepare changes.
 
-Status: Adopted.
+It must not silently make material changes to the user's canonical plan.
 
-Decision:
+Explicit approval is required before committing scenario-generated plan modifications.
 
-Use one Flutter codebase for:
-- Windows.
-- Android.
-- Web.
+## 2.6 Supportive realism
 
-Do not maintain a separate React or Next.js frontend.
+FINISHLINE must communicate constructively without hiding genuine constraints.
 
-The same Flutter widgets, feature modules, navigation,
-design system and state-management approach are shared.
+It must not automatically label objectives as failed, impossible or blocked merely because a task was skipped.
 
-Platform-specific communication is isolated behind
-transport adapters.
+When a route is unavailable under confirmed conditions, the system should explain the specific requirement and investigate alternatives.
 
-## ADR-012: Multi-transport Go backend
+# 3. Canonical Work Model
 
-Status: Adopted.
+FINISHLINE must maintain distinct concepts.
 
-Decision:
+| Entity | Responsibility |
+|---|---|
+| Goal | Represents a desired outcome. |
+| Project | Organizes coordinated work toward an outcome. |
+| Milestone | Represents a meaningful checkpoint. |
+| Task | Represents executable work. |
+| Subtask | Represents a smaller unit of work. |
+| Metric | Represents an optional measurable indicator. |
+| Dependency | Represents a genuine prerequisite relationship. |
+| Requirement | Represents a condition that must be satisfied. |
+| Alternative route | Represents another way to accomplish an objective. |
 
-Support multiple interfaces to the same Go application core.
+Ordinary daily tasks must be supported without requiring users to create goals or metrics.
 
-Native transport:
-- Versioned C ABI.
-- Dart FFI.
-- Windows DLL.
-- Android shared library.
+A user should be able to capture:
 
-Browser transport:
-- Versioned REST API.
-- JSON request and response contracts.
-- OpenAPI documentation.
+"I need to finish my homework before Friday."
 
-Development interface:
-- Direct Go CLI application-service calls.
+FINISHLINE should be capable of organizing and scheduling that work independently.
 
-All transports invoke the same Go application services.
-No transport may duplicate domain business rules.
+# 4. Work Relationship and Requirement Model
 
-## ADR-013: Local browser and future SaaS deployment
+A conventional dependency graph is insufficient for adaptive execution.
 
-Status: Adopted direction; implementation deferred.
+FINISHLINE must distinguish four relationship types.
 
-Local browser mode:
-- Flutter Web.
-- Local Go HTTP server.
-- Loopback-only binding.
-- SQLCipher local database.
-- Authenticated local session.
-- Strict browser-origin validation.
+## 4.1 Required prerequisite
 
-Future hosted SaaS:
-- Flutter Web.
-- Hosted Go HTTP API.
-- PostgreSQL storage adapter.
-- Authentication and authorization.
-- Tenant isolation.
-- Operational security and monitoring.
+A confirmed condition that must be satisfied for a particular action.
 
-PostgreSQL is a future adapter, not a replacement
-for local SQLCipher storage.
+Example: An application portal requires an acceptable CV attachment.
 
-## Additional engineering decisions
+## 4.2 Recommended support
 
-### CLI as the development harness
+An activity that improves preparation or outcome quality but is not necessarily required.
 
-Status: Implemented.
+Example: Researching a company before applying.
 
-The CLI invokes public application services.
-It must not contain feature-specific SQL queries.
+Skipping it should trigger consequence analysis, not automatic rejection of the objective.
 
-### Optimistic concurrency
+## 4.3 Alternative route
 
-Status: Implemented for Projects.
+Another acceptable way of satisfying a requirement.
 
-Project updates require the expected revision.
-Stale writes are rejected instead of silently overwriting newer data.
+Example:
 
-### Soft deletion
+- Reuse an existing CV.
+- Prepare a new CV.
+- Use another document format if the employer accepts it.
 
-Status: Implemented for Projects.
+## 4.4 Optional activity
 
-Archiving preserves the project record.
-Restoration is an explicit operation.
+An additional activity that provides value without being necessary for the primary objective.
 
-### UUIDv7 identifiers
+Example: Completing an additional interview practice session.
 
-Status: Implemented.
+## 4.5 AND/OR requirement logic
 
-UUIDv7 is used for time-ordered 128-bit identifiers.
-Local benchmark evidence is maintained in DEVELOPMENT_PROGRESS.md.
+The intelligence engine must support:
 
-### Transactional domain events
+**AND:** All specified requirements must be satisfied.
 
-Status: Required architectural direction; implementation pending.
+**OR:** At least one acceptable alternative must be satisfied.
 
-Important domain events must be persisted in the same
-transaction as their corresponding state changes.
+Example:
 
-Full event sourcing is not adopted.
+To submit an application:
 
-## Decision change process
+- Application form must be completed.
+- Required contact information must be provided.
+- An acceptable CV must be supplied if the employer requires one.
 
-Any architectural change must include:
+The acceptable CV may come from either an existing document or a newly prepared document.
 
-1. Decision identifier.
-2. Problem statement.
-3. Considered alternatives.
-4. Selected decision.
-5. Consequences and trade-offs.
-6. Implementation status.
-7. Required tests and migration impact.
+All applicable AND conditions must be satisfied, while one valid member of an OR group is sufficient.
 
-Previous decisions must not be silently overwritten.
-Superseded decisions remain part of the engineering history.
+Nested AND/OR expressions may be introduced where real use cases justify them.
 
-## Phase 2 Acceptance Decision
+The engine must validate graph cycles and avoid treating optional or recommended relationships as hard prerequisites.
 
-Date: 2 December 2026
+# 5. Task Estimation Model
 
-Decision: Phase 2 — Storage and Security is formally complete and accepted.
+Every estimated task should support three duration values.
 
-Evidence includes:
-- SQLCipher correct-key reopen, wrong-key rejection and integrity verification.
-- Reader/writer configuration validation.
-- Windows DPAPI persistence for database and vault master keys.
-- Android Keystore-backed key installation and persistence.
-- Attachment encryption tests for round-trip, tampering, wrong-key and no-overwrite behavior.
-- FLBKUP01 and FLBKUP02 backup/restore test suites.
-- Portable archive password and recovery-key recovery, wrong-credential rejection, KDF validation and independent key wrapping.
-- Windows portable archive creation/restoration and recovered-key reopening.
-- Android Go shared-library loading, five native exports, JNI restore boundary, SQLCipher reopening and persistent active-profile restoration.
-- Real Windows-generated FLBKUP02 archive transferred to Android and restored; the restored profile survived force-stop and restart.
+- Minimum duration.
+- Expected duration.
+- Maximum duration.
 
-The tested cross-device source archive had no attachment payloads because the source Windows profile had no attachment directory. Separate Go tests cover attachment payload restoration. A cross-device archive containing real attachment payloads remains an explicit untested scenario.
+Represented as:
 
-The detailed acceptance evidence, including the restored Android profile identifier and database size, is recorded in DEVELOPMENT_PROGRESS.md.
+D = [Dmin, Dexpected, Dmax]
 
-Decision consequence: Phase 2 is closed. Do not repeat its infrastructure work without a demonstrated regression or defect.
+Validation:
 
-## Phase 3 Resumption Decision
+0 ≤ Dmin ≤ Dexpected ≤ Dmax
 
-Date: 2 December 2026
+The expected value represents the most likely planning estimate, not a guaranteed completion time.
 
-Decision: Resume Phase 3 — Core Domains. Phase 1 and Phase 2 exit gates have passed. This decision supersedes the 30 November 2026 progress snapshot in Master Plan v1.1 that paused Phase 3 pending Phase 1 and Phase 2 completion; the architecture and product scope in Master Plan v1.1 remain authoritative.
+Example:
 
-Implementation order follows the Phase 3 checklist. Capture inbox and source tracking is the first new vertical slice. Existing Projects implementation is preserved. No Flutter work, AI dependency, distributed infrastructure or Phase 4–6 planning engine is introduced in this phase.
+| Activity | Minimum | Expected | Maximum |
+|---|---:|---:|---:|
+| Research company | 1h | 2h | 3h |
+| Prepare CV | 1h | 3h | 5h |
+| Write cover letter | 30m | 1h | 2h |
 
-The remaining Phase 0 Flutter Dart FFI checks remain deferred to Phase 11 and are not waived by the Android Go/JNI restore tests.
+## 5.1 Estimation sources
 
-## ADR-014: Pin and vendor the compatible SQLCipher Go driver
+Estimates may originate from:
 
-Date: 2 December 2026
+1. User input.
+2. Project templates.
+3. Historical task completion data.
+4. Category-level statistics.
+5. Approved estimation rules.
 
-Status: Adopted.
+The system must retain the source of an estimate.
 
-Decision:
-- Retain `github.com/0xCarbon/go-sqlite3` v1.15.1.
-- Do not upgrade to the latest driver release; the user has confirmed that the latest release is not compatible with the project's Go 1.26.10 environment.
-- Preserve a narrowly scoped Windows/GCC 16.2 workaround in the vendored `sqlite3-binding.c` source.
-- Build and test with Go vendor mode (`-mod=vendor`) so the fix is reproducible and does not depend on a manually modified Go module cache.
+When sufficient execution history exists, estimates may be improved using category medians, percentiles and exponentially weighted updates.
 
-Reason:
-GCC 16.2 on Windows x86-64 generated invalid SECREL32 relocation addends for the TLS-address expression used to seed SQLCipher's non-cryptographic xoshiro/splitmix test/debug random generator. The four 64-bit SplitMix constants were valid; the failure was the compiler folding the TLS address and 64-bit addition into an invalid section-relative address expression.
+## 5.2 Missing estimates
 
-The workaround keeps the thread-local address in a separate volatile `uintptr_t` before converting it to `uint64_t`:
+If duration is unknown, FINISHLINE must not silently invent a precise value.
 
-    volatile uintptr_t a_addr = (uintptr_t) &xoshiro_s;
-    uint64_t a = (uint64_t) a_addr;
+It should ask the user, use an applicable historical estimate with an appropriate qualification, or mark the duration as unknown.
 
-The SplitMix64 algorithm, constants, SQLCipher cryptographic operations and encryption settings are unchanged.
+## 5.3 Schedule sensitivity
 
-Implementation:
-- Applied the narrow source adjustment to the v1.15.1 module-cache copy.
-- Regenerated the repository `vendor/` directory with `go mod vendor`.
-- Verified that `vendor/github.com/0xCarbon/go-sqlite3/sqlite3-binding.c` contains the adjustment.
-- Keep the `vendor/` directory under version control. Do not rely on a local module-cache edit as the permanent fix.
+The planner should calculate optimistic, expected and pessimistic schedules using the three duration values.
 
-Verification evidence:
-- Fresh SQLite package build and tests passed with the patched source.
-- `go test -mod=vendor ./... -count=1` passed.
-- `go vet -mod=vendor ./...` passed.
-- SQLCipher/SQLite package tests passed.
+These represent planning scenarios, not statistically established probabilities.
 
-Consequences:
-- The compatible v1.15.1 driver remains pinned.
-- Dependency updates require an explicit compatibility review and reapplication/revalidation of the patch if the upstream source changes.
-- CI and clean development builds must use vendor mode until this decision is superseded.
+# 6. Deadline Classification
 
-## Phase 3 Batch 3.1 Acceptance Decision
+FINISHLINE must support two deadline classes.
 
-Date: 2 December 2026
+## 6.1 Hard deadline
 
-Decision: Accept Phase 3 Batch 3.1 — Capture Inbox.
+A fixed external cutoff or explicitly non-negotiable commitment.
 
-Evidence:
-- Capture domain and application tests passed.
-- Capture SQLite integration tests passed.
-- Full backend test suite passed with vendored dependencies and `-count=1`.
-- Full backend `go vet` passed.
-- Recovery-key checksum regression test passed 100 consecutive runs after correcting the test to modify a meaningful Base32 payload character rather than unused padding bits.
-- End-to-end CLI smoke test passed for create, list, process, archive and listing archived items across separate application processes.
+Examples:
 
-Scope consequence:
-Capture is accepted as the first Phase 3 vertical slice. Phase 3 remains in progress. Next implementation batch is Life Areas, Goals and Goal Metrics, reusing the existing initial Atlas schema.
+- University submission deadline.
+- Job application closing time.
+- Examination start time.
+
+The automatic planner must not move a hard deadline.
+
+If the deadline becomes infeasible under current conditions, the system should explore alternatives such as:
+
+- Reducing preparation scope.
+- Using existing materials.
+- Increasing available work capacity if the user agrees.
+- Finding another acceptable submission route.
+- Requesting an extension where appropriate.
+- Identifying another opportunity.
+
+An expired deadline does not automatically mean the broader objective is over.
+
+## 6.2 Flexible deadline
+
+A target date that can be reconsidered.
+
+Examples:
+
+- Finish a personal project this month.
+- Complete a course before the end of the semester.
+- Finish a personal learning plan.
+
+The system may propose a new date, explain the consequences and request approval.
+
+## 6.3 Classification rules
+
+Deadline classification must come from explicit user input or reliable contextual evidence.
+
+If the classification is unknown and materially affects planning, FINISHLINE should ask.
+
+The system must not silently convert flexible targets into hard deadlines or hard deadlines into flexible ones.
+
+# 7. Mathematical and Reasoning Engines
+
+The Adaptive Execution Model consists of cooperating engines.
+
+## 7.1 Dependency and Graph Engine
+
+Responsibilities:
+
+- Dependency validation.
+- AND/OR requirement evaluation.
+- Cycle detection.
+- Topological ordering.
+- Parallel-task identification.
+- Critical-path calculation.
+- Downstream impact analysis.
+- Alternative-route discovery.
+
+Initial algorithms:
+
+- DFS for cycle detection.
+- Kahn's algorithm for topological ordering.
+- DAG dynamic programming for critical-path calculations.
+
+Expected graph complexity for these basic algorithms: O(V + E).
+
+## 7.2 Time and Effort Estimation Engine
+
+Responsibilities:
+
+- Duration ranges.
+- Historical estimate adaptation.
+- Estimate provenance.
+- Uncertainty handling.
+- Planned versus actual effort comparison.
+
+## 7.3 Constraint and Scheduling Engine
+
+Responsibilities:
+
+- Available capacity.
+- Working hours.
+- External commitments.
+- Task dependencies.
+- Deadline constraints.
+- Schedule conflicts.
+- Workload distribution.
+- Feasibility evaluation.
+
+Daily capacity:
+
+AvailableCapacity = WorkingTime - Commitments - Breaks
+
+Daily overload:
+
+Overload = max(0, Workload - AvailableCapacity)
+
+## 7.4 Scenario Simulation Engine
+
+Responsibilities:
+
+- Create an immutable planning snapshot.
+- Apply hypothetical decisions to a temporary scenario.
+- Recalculate affected tasks.
+- Discover alternative execution paths.
+- Recalculate deadlines and capacity.
+- Compare outcomes.
+- Produce an explanation of consequences.
+
+The simulator must never mutate canonical task records during simulation.
+
+## 7.5 Decision and Recommendation Engine
+
+Responsibilities:
+
+- Compare alternative routes.
+- Rank candidate strategies.
+- Evaluate trade-offs.
+- Consider user preferences.
+- Identify risks.
+- Produce actionable recommendations.
+
+## 7.6 Explainability and Learning Engine
+
+Responsibilities:
+
+- Store reason codes.
+- Preserve evidence provenance.
+- Identify assumptions.
+- Record recommendation outcomes.
+- Compare estimates against actual results.
+- Improve future planning.
+
+# 8. Scenario Simulation Specification
+
+The What-If Scenario Engine is a first-class architectural capability.
+
+## 8.1 Supported hypothetical decisions
+
+The initial scenario model must support:
+
+- Complete a task.
+- Postpone a task.
+- Skip a task.
+- Replace a task with an alternative.
+- Reduce task scope.
+- Split a task.
+- Change a flexible deadline.
+- Reallocate available time.
+- Select another execution route.
+
+These operations modify only the temporary scenario.
+
+## 8.2 Simulation workflow
+
+1. Retrieve the current canonical planning state.
+2. Create an immutable snapshot.
+3. Record relevant entity revisions.
+4. Accept the user's hypothetical decision.
+5. Generate candidate alternative routes.
+6. Validate requirements and dependencies.
+7. Calculate time and capacity.
+8. Evaluate deadline implications.
+9. Calculate downstream consequences.
+10. Compare alternatives.
+11. Rank recommendations.
+12. Present the results for user review.
+
+## 8.3 Scenario consequences
+
+Every scenario should evaluate:
+
+- Time saved.
+- Additional time required.
+- Expected completion date.
+- Deadline slack.
+- Workload changes.
+- Affected tasks.
+- Requirement satisfaction.
+- Alternative routes.
+- Potential quality changes.
+- Risks and uncertainty.
+- New opportunities.
+
+Consequences must be classified as:
+
+**Confirmed:** Supported by known facts or deterministic rules.
+
+**Estimated:** Calculated from estimates or historical observations.
+
+**Unknown:** Cannot be reliably established from available information.
+
+FINISHLINE must never invent success probabilities or unsupported numerical predictions.
+
+# 9. Alternative Ranking Model
+
+FINISHLINE must present ranked alternatives.
+
+Ranking should use two stages.
+
+## Stage 1: Feasibility and requirement evaluation
+
+Evaluate whether each alternative:
+
+- Satisfies confirmed requirements.
+- Respects applicable hard deadlines.
+- Satisfies necessary dependencies.
+- Uses available or explicitly proposed capacity.
+- Depends on unverified assumptions.
+
+Routes that require additional conditions must remain visible with those conditions clearly explained.
+
+A route that is not currently feasible must not automatically eliminate the broader objective.
+
+## Stage 2: Alternative comparison
+
+Use multi-objective comparison across:
+
+1. Alignment with the user's objective.
+2. Hard-deadline feasibility.
+3. Expected outcome quality.
+4. Time and effort.
+5. Risk and uncertainty.
+6. Schedule disruption.
+7. User preferences.
+
+Use Pareto comparison to identify trade-offs, followed by transparent preference-based ranking.
+
+If the user has not configured preferences, use a documented default ranking policy.
+
+Every ranked alternative must include its ranking rationale.
+
+The system must not pretend that one alternative is universally best when meaningful trade-offs exist.
+
+# 10. Adaptive Plan Approval
+
+The system may recommend changes but must preserve user control.
+
+## 10.1 Approval workflow
+
+1. Calculate a proposed revised plan.
+2. Compare it with the existing plan.
+3. Show changed tasks and dates.
+4. Explain advantages and disadvantages.
+5. Identify affected commitments.
+6. Request approval.
+7. Revalidate source revisions.
+8. Commit approved changes transactionally.
+9. Record the decision and relevant domain event.
+
+## 10.2 Stale scenario protection
+
+If the underlying plan changes after scenario generation, FINISHLINE must detect the revision mismatch.
+
+The scenario must be revalidated before approval is committed.
+
+It must never overwrite newer user decisions.
+
+## 10.3 Original-plan preservation
+
+Rejected scenarios must leave the canonical plan unchanged.
+
+Approved changes must preserve appropriate history.
+
+# 11. User Experience Requirements
+
+Scenario results should consistently present:
+
+1. Selected decision.
+2. Original plan.
+3. Ranked alternatives.
+4. Advantages.
+5. Disadvantages.
+6. Time and workload implications.
+7. Deadline implications.
+8. Potential risks.
+9. Recommended next action.
+10. Approval controls.
+
+Communication must remain supportive and realistic.
+
+Preferred language:
+
+- "Here is another way to approach this."
+- "This option saves approximately two hours."
+- "The trade-off is less preparation time."
+- "Your deadline remains achievable under these assumptions."
+- "This route requires confirmation from the employer."
+- "Here are three alternatives to consider."
+
+Avoid automatic failure declarations, unsupported impossibility claims and judgmental language.
+
+# 12. Go Architecture and Package Responsibilities
+
+The implementation must follow the existing FINISHLINE modular-monolith architecture.
+
+Proposed future intelligence structure:
+
+backend/internal/intelligence/
+
+- graph/
+- estimation/
+- rules/
+- templates/
+- decomposition/
+- planning/
+- scheduling/
+- scenarios/
+- recommendations/
+- explainability/
+
+The scenario package may contain:
+
+- snapshot/
+- decisions/
+- simulation/
+- comparison/
+
+These are proposed implementation boundaries. Packages should be created only when their development phase begins.
+
+## Architectural boundaries
+
+**Domain and feature modules**
+
+Own canonical entities, validation and business rules.
+
+**Intelligence engines**
+
+Read canonical information through approved application contracts and calculate derived results.
+
+**Scenario engine**
+
+Operates on immutable planning snapshots and produces alternative proposals.
+
+**Application layer**
+
+Coordinates use cases and approval workflows.
+
+**SQLite adapters**
+
+Persist approved canonical changes and required history.
+
+**Flutter**
+
+Eventually presents scenarios and collects user decisions. It must not duplicate Go business rules.
+
+# 13. Proposed Scenario Contracts
+
+The following are conceptual contracts for later implementation. They are not yet finalized database schemas.
+
+## PlanningSnapshot
+
+Must contain:
+
+- Snapshot identifier.
+- Capture timestamp.
+- Relevant entity identifiers.
+- Entity revisions.
+- Task relationships.
+- Deadline information.
+- Duration estimates.
+- Capacity information.
+- User planning preferences.
+- Applicable rules and their versions.
+
+## ScenarioRequest
+
+Must contain:
+
+- Base snapshot identifier.
+- Hypothetical decisions.
+- Affected entity identifiers.
+- Scenario configuration.
+- Requested comparison mode.
+
+## ScenarioResult
+
+Must contain:
+
+- Scenario identifier.
+- Baseline reference.
+- Candidate alternatives.
+- Requirement evaluation.
+- Expected completion ranges.
+- Deadline implications.
+- Workload implications.
+- Consequence analysis.
+- Evidence.
+- Assumptions.
+- Recommendation ranking.
+
+## AlternativePlan
+
+Must contain:
+
+- Alternative identifier.
+- Ranking position.
+- Proposed changes.
+- Expected outcome.
+- Time implications.
+- Advantages.
+- Disadvantages.
+- Risks.
+- Unresolved conditions.
+- Explanation.
+
+# 14. Persistence and Data Integrity
+
+The initial scenario simulator should use temporary, immutable in-memory snapshots.
+
+It should not create permanent database copies for every hypothetical decision.
+
+Approved changes should be committed through existing application and repository boundaries.
+
+Important changes should generate appropriate transactional history events.
+
+Scenario simulation must remain possible offline.
+
+No cloud database, external AI provider or distributed infrastructure is required.
+
+The final database representation of alternative requirement groups and approved scenario history must be designed after inspecting the actual feature schemas and ownership boundaries.
+
+# 15. Testing and Acceptance Requirements
+
+The following test categories are mandatory.
+
+## Domain tests
+
+- AND requirement evaluation.
+- OR requirement evaluation.
+- Recommended task skipping.
+- Optional task skipping.
+- Alternative-route selection.
+- Dependency cycle detection.
+- Invalid requirement configurations.
+- Duration range validation.
+- Hard and flexible deadline behavior.
+
+## Scenario tests
+
+- Complete a task hypothetically.
+- Postpone a task.
+- Skip a recommended task.
+- Skip a required task with an available alternative.
+- Evaluate a route requiring external confirmation.
+- Compare multiple candidate routes.
+- Detect affected downstream work.
+- Verify that hypothetical operations do not modify canonical data.
+
+## Scheduling tests
+
+- Parallel activities.
+- Deadline slack.
+- Capacity overload.
+- Minimum, expected and maximum durations.
+- Flexible deadline adjustment.
+- Hard deadline preservation.
+- Schedule redistribution.
+
+## Integration tests
+
+- Snapshot creation.
+- Source revision validation.
+- Stale scenario rejection.
+- Approved-plan commit.
+- Transaction rollback.
+- History-event consistency.
+
+## Important invariants
+
+1. Identical snapshot, engine version and scenario request must produce deterministic results.
+2. Scenario simulation must never mutate canonical data.
+3. Skipping recommended work must not automatically invalidate an objective.
+4. Hard requirements must not be silently ignored.
+5. Alternative routes must be evaluated independently.
+6. Material plan changes require approval.
+7. Stale scenarios must not overwrite newer revisions.
+8. Unsupported predictions must not be presented as facts.
+
+# 16. Implementation Roadmap
+
+The Adaptive Execution Model will be implemented progressively.
+
+| Stage | Implementation |
+|---|---|
+| Phase 3 | Goals, projects, tasks, subtasks and core relationships |
+| Phase 4 | Deterministic rules, playbooks and decomposition |
+| Phase 5 | Graph reasoning, AND/OR requirements and alternative routes |
+| Phase 6 | Estimation, scheduling, capacity and deadline analysis |
+| Phase 6 extension | What-If simulation and alternative comparison |
+| Phase 7–8 | Execution feedback, learning and adaptive recommendations |
+| Phase 9 | Optional LLM-assisted interpretation and proposal generation |
+| Phase 10 | Integration, security, performance and backend API hardening |
+| Phase 11 | Flutter presentation and interaction |
+| Phase 12 | Optional ML and encrypted synchronization |
+
+No future stage should be implemented prematurely.
+
+# 17. Relationship with Existing FINISHLINE Architecture
+
+This specification extends the approved Architecture & Engineering Master Plan v1.1.
+
+It does not replace or invalidate:
+
+- Go modular monolith.
+- Feature-first architecture.
+- SQLite and SQLCipher.
+- Atlas migrations.
+- Local-first operation.
+- Deterministic intelligence.
+- Versioned FFI and HTTP transport direction.
+- User approval for material proposals.
+- Existing dependency and module ownership rules.
+
+The existing development sequence remains authoritative.
+
+The current implementation priority remains Phase 3, Batch 3.2C — Goal Metrics.
+
+This document does not authorize changing existing working code or introducing premature infrastructure.
+
+# 18. Final Product Definition
+
+FINISHLINE should be able to answer six fundamental questions:
+
+1. What should I accomplish?
+2. What work is necessary to accomplish it?
+3. What should I prioritize right now?
+4. What happens if I change my plan?
+5. What other ways can I reach the same objective?
+6. How can I adapt and continue making progress?
+
+The system must be mathematically grounded, deterministic where facts permit, honest about uncertainty, adaptive to changing circumstances and respectful of user control.
+
+**FINISHLINE is not designed to enforce a perfect schedule. It is designed to help users make progress despite imperfect schedules, unexpected changes and competing responsibilities.**
+
+---
+
+**END OF SPECIFICATION**
+
+Document: FINISHLINE Adaptive Execution & Decision Model
+Version: 1.0
+Status: Finalized

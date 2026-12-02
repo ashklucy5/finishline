@@ -23,22 +23,13 @@ type cliOptions struct {
 
 func main() {
 	if err := execute(os.Args[1:]); err != nil {
-		fmt.Fprintln(
-			os.Stderr,
-			"FINISHLINE:",
-			err,
-		)
-
+		fmt.Fprintln(os.Stderr, "FINISHLINE:", err)
 		os.Exit(1)
 	}
 }
 
 func execute(args []string) error {
-	return executeWithIO(
-		args,
-		os.Stdout,
-		os.Stderr,
-	)
+	return executeWithIO(args, os.Stdout, os.Stderr)
 }
 
 func executeWithIO(
@@ -49,33 +40,17 @@ func executeWithIO(
 	if stdout == nil {
 		stdout = io.Discard
 	}
-
 	if stderr == nil {
 		stderr = io.Discard
 	}
 
 	var options cliOptions
 
-	root := flag.NewFlagSet(
-		"finishline",
-		flag.ContinueOnError,
-	)
-
+	root := flag.NewFlagSet("finishline", flag.ContinueOnError)
 	root.SetOutput(stderr)
 
-	root.StringVar(
-		&options.dataDir,
-		"data-dir",
-		"",
-		"FINISHLINE data directory",
-	)
-
-	root.StringVar(
-		&options.logLevel,
-		"log-level",
-		"",
-		"Logging level: debug, info, warn or error",
-	)
+	root.StringVar(&options.dataDir, "data-dir", "", "FINISHLINE data directory")
+	root.StringVar(&options.logLevel, "log-level", "", "Logging level: debug, info, warn or error")
 
 	root.Usage = func() {
 		printHelp(stdout)
@@ -85,7 +60,6 @@ func executeWithIO(
 		if errors.Is(err, flag.ErrHelp) {
 			return nil
 		}
-
 		return err
 	}
 
@@ -101,70 +75,41 @@ func executeWithIO(
 	switch command {
 	case "run":
 		if len(commandArgs) != 0 {
-			return errors.New(
-				"run does not accept additional arguments",
-			)
+			return errors.New("run does not accept additional arguments")
 		}
-
 		return runApplication(options)
 
 	case "version", "--version":
 		if len(commandArgs) != 0 {
-			return errors.New(
-				"version does not accept additional arguments",
-			)
+			return errors.New("version does not accept additional arguments")
 		}
-
-		_, err := fmt.Fprintf(
-			stdout,
-			"%s %s\n",
-			buildinfo.Name,
-			buildinfo.Version,
-		)
-
+		_, err := fmt.Fprintf(stdout, "%s %s\n", buildinfo.Name, buildinfo.Version)
 		return err
 
 	case "capture":
-		return executeCapture(
-			commandArgs,
-			options,
-			stdout,
-			stderr,
-		)
+		return executeCapture(commandArgs, options, stdout, stderr)
 
 	case "project":
-		return executeProject(
-			commandArgs,
-			options,
-			stdout,
-			stderr,
-		)
+		return executeProject(commandArgs, options, stdout, stderr)
 
 	case "life-area":
-		return executeLifeArea(
-			commandArgs,
-			options,
-			stdout,
-			stderr,
-		)
+		return executeLifeArea(commandArgs, options, stdout, stderr)
 
 	case "goal":
-		return executeGoal(
-			commandArgs,
-			options,
-			stdout,
-			stderr,
-		)
+		return executeGoal(commandArgs, options, stdout, stderr)
+
+	case "goal-metric":
+		return executeGoalMetric(commandArgs, options, stdout, stderr)
+
+	case "goal-project":
+		return executeGoalProject(commandArgs, options, stdout, stderr)
 
 	case "help", "--help", "-h":
 		printHelp(stdout)
 		return nil
 
 	default:
-		return fmt.Errorf(
-			"unknown command %q; use help",
-			command,
-		)
+		return fmt.Errorf("unknown command %q; use help", command)
 	}
 }
 
@@ -183,23 +128,15 @@ func runApplication(options cliOptions) error {
 		},
 	)
 	if err != nil {
-		return fmt.Errorf(
-			"bootstrap application: %w",
-			err,
-		)
+		return fmt.Errorf("bootstrap application: %w", err)
 	}
 
 	return application.Run(ctx)
 }
 
-// withApplication creates a short-lived application instance
-// for CLI commands and always releases its resources.
 func withApplication(
 	options cliOptions,
-	action func(
-		context.Context,
-		*app.Application,
-	) error,
+	action func(context.Context, *app.Application) error,
 ) (runErr error) {
 	ctx, cancel := context.WithTimeout(
 		context.Background(),
@@ -215,20 +152,14 @@ func withApplication(
 		},
 	)
 	if err != nil {
-		return fmt.Errorf(
-			"bootstrap application: %w",
-			err,
-		)
+		return fmt.Errorf("bootstrap application: %w", err)
 	}
 
 	defer func() {
 		if err := application.Close(); err != nil {
 			runErr = errors.Join(
 				runErr,
-				fmt.Errorf(
-					"close application: %w",
-					err,
-				),
+				fmt.Errorf("close application: %w", err),
 			)
 		}
 	}()
@@ -237,11 +168,7 @@ func withApplication(
 }
 
 func printHelp(output io.Writer) {
-	fmt.Fprintln(
-		output,
-		"FINISHLINE - Personal Execution Intelligence System",
-	)
-
+	fmt.Fprintln(output, "FINISHLINE - Personal Execution Intelligence System")
 	fmt.Fprintln(output)
 	fmt.Fprintln(output, "Usage:")
 	fmt.Fprintln(output, "  finishline [global options] run")
@@ -250,6 +177,8 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  finishline [global options] project <command>")
 	fmt.Fprintln(output, "  finishline [global options] life-area <command>")
 	fmt.Fprintln(output, "  finishline [global options] goal <command>")
+	fmt.Fprintln(output, "  finishline [global options] goal-metric <command>")
+	fmt.Fprintln(output, "  finishline [global options] goal-project <command>")
 	fmt.Fprintln(output, "  finishline help")
 
 	fmt.Fprintln(output)
@@ -293,4 +222,20 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  goal status ID")
 	fmt.Fprintln(output, "  goal archive ID")
 	fmt.Fprintln(output, "  goal restore ID")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Goal Metric commands:")
+	fmt.Fprintln(output, "  goal-metric create")
+	fmt.Fprintln(output, "  goal-metric list")
+	fmt.Fprintln(output, "  goal-metric show ID")
+	fmt.Fprintln(output, "  goal-metric update ID")
+	fmt.Fprintln(output, "  goal-metric measure ID")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Goal-Project association commands:")
+	fmt.Fprintln(output, "  goal-project link")
+	fmt.Fprintln(output, "  goal-project unlink")
+	fmt.Fprintln(output, "  goal-project set-weight")
+	fmt.Fprintln(output, "  goal-project list-by-goal")
+	fmt.Fprintln(output, "  goal-project list-by-project")
 }

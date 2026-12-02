@@ -238,6 +238,27 @@ table "goal_metrics" {
     null = false
   }
 
+  column "baseline_value" {
+    type = real
+    null = true
+  }
+
+  column "maintain_min_value" {
+    type = real
+    null = true
+  }
+
+  column "maintain_max_value" {
+    type = real
+    null = true
+  }
+
+  column "revision" {
+    type = integer
+    null = false
+    default = 1
+  }
+
   primary_key {
     columns = [column.id]
   }

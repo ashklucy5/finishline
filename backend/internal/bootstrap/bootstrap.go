@@ -11,6 +11,8 @@ import (
 	"github.com/ashklucy5/finishline/backend/internal/config"
 	capturemodule "github.com/ashklucy5/finishline/backend/internal/features/capture"
 	capturesqlite "github.com/ashklucy5/finishline/backend/internal/features/capture/infrastructure/sqlite"
+	goalmetricsmodule "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics"
+	goalmetricssqlite "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics/infrastructure/sqlite"
 	goalsmodule "github.com/ashklucy5/finishline/backend/internal/features/goals"
 	goalssqlite "github.com/ashklucy5/finishline/backend/internal/features/goals/infrastructure/sqlite"
 	lifeareasmodule "github.com/ashklucy5/finishline/backend/internal/features/lifeareas"
@@ -162,19 +164,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 8. Construct the Projects module.
-	projectModule, err := projectmodule.NewModule(
-		projectRepository,
-		sharedclock.SystemClock{},
-	)
-	if err != nil {
-		return nil, fmt.Errorf(
-			"initialize project module: %w",
-			err,
-		)
-	}
-
-	// 9. Initialize the Capture SQLite repository.
+	// 8. Initialize the Capture SQLite repository.
 	captureRepository, err := capturesqlite.NewRepository(
 		database.Writer(),
 		database.Reader(),
@@ -186,7 +176,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 10. Construct the Capture module.
+	// 9. Construct the Capture module.
 	captureModule, err := capturemodule.NewModule(
 		captureRepository,
 		sharedclock.SystemClock{},
@@ -198,7 +188,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 11. Initialize the Life Areas SQLite repository.
+	// 10. Initialize the Life Areas SQLite repository.
 	lifeAreasRepository, err := lifeareassqlite.NewRepository(
 		database.Writer(),
 	)
@@ -209,7 +199,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 12. Construct the Life Areas module.
+	// 11. Construct the Life Areas module.
 	lifeAreasModule, err := lifeareasmodule.NewModule(
 		lifeAreasRepository,
 		sharedclock.SystemClock{},
@@ -221,7 +211,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 13. Initialize the Goals SQLite repository.
+	// 12. Initialize the Goals SQLite repository.
 	goalsRepository, err := goalssqlite.NewRepository(
 		database.Writer(),
 	)
@@ -232,7 +222,7 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 14. Construct Goals using the public Life Areas contract.
+	// 13. Construct Goals using the public Life Areas contract.
 	goalsModule, err := goalsmodule.NewModule(
 		goalsRepository,
 		lifeAreaReaderAdapter{
@@ -247,8 +237,61 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 15. Construct the application using public module contracts.
-	application, err := app.New(
+	// 14. Initialize the Goal-Project association repository.
+	goalProjectRepository, err := projectsqlite.NewGoalProjectLinkRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize goal-project association repository: %w",
+			err,
+		)
+	}
+
+	// 15. Construct Projects with its Goal-Project association service.
+	projectModule, err := projectmodule.NewModuleWithGoalProjects(
+		projectRepository,
+		goalProjectRepository,
+		projectGoalReaderAdapter{
+			service: goalsModule.Service(),
+		},
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize projects module: %w",
+			err,
+		)
+	}
+
+	// 16. Initialize the Goal Metrics SQLite repository.
+	goalMetricsRepository, err := goalmetricssqlite.NewRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize goal metrics repository: %w",
+			err,
+		)
+	}
+
+	// 17. Construct Goal Metrics using the public Goals contract.
+	goalMetricsModule, err := goalmetricsmodule.NewModule(
+		goalMetricsRepository,
+		goalReaderAdapter{
+			service: goalsModule.Service(),
+		},
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize goal metrics module: %w",
+			err,
+		)
+	}
+
+	// 18. Construct the application using public module contracts.
+	application, err := app.NewWithGoalProjects(
 		cfg,
 		logger,
 		database,
@@ -256,6 +299,8 @@ func NewWithOptionsAndKeyProvider(
 		captureModule.Service(),
 		lifeAreasModule.Service(),
 		goalsModule.Service(),
+		goalMetricsModule.Service(),
+		projectModule.GoalProjects(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
@@ -267,7 +312,7 @@ func NewWithOptionsAndKeyProvider(
 	// Ownership of the database is now transferred to Application.
 	closeDatabaseOnError = false
 
-	// 16. Record successful initialization.
+	// 19. Record successful initialization.
 	logger.Info(
 		"FINISHLINE database ready",
 		"cipher_version", database.CipherVersion(),
@@ -279,6 +324,8 @@ func NewWithOptionsAndKeyProvider(
 		"capture_engine", "initialized",
 		"life_areas_engine", "initialized",
 		"goals_engine", "initialized",
+		"goal_metrics_engine", "initialized",
+		"goal_project_associations", "initialized",
 	)
 
 	return application, nil

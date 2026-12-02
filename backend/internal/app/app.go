@@ -13,6 +13,7 @@ import (
 	"github.com/ashklucy5/finishline/backend/internal/buildinfo"
 	"github.com/ashklucy5/finishline/backend/internal/config"
 	capturemodule "github.com/ashklucy5/finishline/backend/internal/features/capture"
+	goalmetricsmodule "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics"
 	goalsmodule "github.com/ashklucy5/finishline/backend/internal/features/goals"
 	lifeareasmodule "github.com/ashklucy5/finishline/backend/internal/features/lifeareas"
 	projectmodule "github.com/ashklucy5/finishline/backend/internal/features/projects"
@@ -22,17 +23,19 @@ type Application struct {
 	config config.Config
 	logger *slog.Logger
 
-	database         io.Closer
-	projectService   projectmodule.Service
-	captureService   capturemodule.Service
-	lifeAreasService lifeareasmodule.Service
-	goalsService     goalsmodule.Service
+	database           io.Closer
+	projectService     projectmodule.Service
+	goalProjectService projectmodule.GoalProjectService
+	captureService     capturemodule.Service
+	lifeAreasService   lifeareasmodule.Service
+	goalsService       goalsmodule.Service
+	goalMetricsService goalmetricsmodule.Service
 
 	closeOnce sync.Once
 	closeErr  error
 }
 
-// New constructs the application using injected dependencies.
+// New constructs the application using its existing core dependencies.
 func New(
 	cfg config.Config,
 	logger *slog.Logger,
@@ -100,6 +103,11 @@ func (a *Application) Projects() projectmodule.Service {
 	return a.projectService
 }
 
+// GoalProjects exposes the Goal-Project association application contract.
+func (a *Application) GoalProjects() projectmodule.GoalProjectService {
+	return a.goalProjectService
+}
+
 // Capture exposes the public Capture application contract.
 func (a *Application) Capture() capturemodule.Service {
 	return a.captureService
@@ -113,6 +121,11 @@ func (a *Application) LifeAreas() lifeareasmodule.Service {
 // Goals exposes the public Goals application contract.
 func (a *Application) Goals() goalsmodule.Service {
 	return a.goalsService
+}
+
+// GoalMetrics exposes the public Goal Metrics application contract.
+func (a *Application) GoalMetrics() goalmetricsmodule.Service {
+	return a.goalMetricsService
 }
 
 // Close releases application-owned resources.
@@ -164,6 +177,21 @@ func (a *Application) Run(
 		)
 	}
 
+	features := []string{
+		"capture",
+		"projects",
+		"life_areas",
+		"goals",
+	}
+
+	if a.goalMetricsService != nil {
+		features = append(features, "goal_metrics")
+	}
+
+	if a.goalProjectService != nil {
+		features = append(features, "goal_project_associations")
+	}
+
 	a.logger.InfoContext(
 		ctx,
 		"FINISHLINE application started",
@@ -171,12 +199,7 @@ func (a *Application) Run(
 		"version", buildinfo.Version,
 		"mode", "local-first",
 		"storage", "encrypted-sqlite",
-		"features", []string{
-			"capture",
-			"projects",
-			"life_areas",
-			"goals",
-		},
+		"features", features,
 	)
 
 	<-ctx.Done()
