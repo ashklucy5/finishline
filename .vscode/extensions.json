@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "golang.go",
+    "ms-vscode.cpptools",
+    "editorconfig.editorconfig",
+    "yzhang.markdown-all-in-one",
+    "usernamehw.errorlens"
+  ]
+}
