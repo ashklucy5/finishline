@@ -1,3 +1,7 @@
-h1:NYED4BqzIa9VSMm5kZnFChk2guqdy32O+Yy50GopgyA=
+h1:AHcnnyke2E5tCH4nWvsYlmeC/65NXP2BgZaJsFVziNc=
 20261129202020_initial_core.sql h1:I6QqlGctWVFUiRohP+wPI6SmEphbseVadVTsj4nJ+F0=
 20261202125055_goal_metrics_progress.sql h1:a8dtgeTbMPWzHWhBCkpbvL8QOiy/kX+ZYF7liM2oKkQ=
+20261203143843_task_execution.sql h1:9bicsVbxG8SfPj6eRVkkKfvaR+tm9VuE/+fVEuIXsAY=
+20261204090706_recurrence_series.sql h1:Gehs5cV4aV58id5sdIb0JUuYb4dgeSBBxS97+ZaFUL0=
+20261206162641_knowledge_management.sql h1:UgCBJkDqglMSz6tV5NbX3ngkBWyHlFr34YkgPhOTEY8=
+20261207215517_graph_read_model.sql h1:Drn6qFvLpzPkZ3F50sp/EepYuDRLS/0bB98u7PTvzRE=

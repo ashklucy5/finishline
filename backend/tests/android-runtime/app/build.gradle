@@ -32,6 +32,7 @@ android {
         }
     }
 }
+
 // FINISHLINE: Use a separate APK filename for verified builds.
 android.applicationVariants.all { variant ->
     variant.outputs.all {
@@ -40,3 +41,8 @@ android.applicationVariants.all { variant ->
 }
 
 layout.buildDirectory.set(file("${rootProject.projectDir}/build-output/app"))
+
+dependencies {
+    // Preserves the existing minSdk 21 requirement.
+    implementation 'androidx.work:work-runtime:2.10.5'
+}

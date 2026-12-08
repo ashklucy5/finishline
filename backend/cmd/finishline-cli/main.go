@@ -104,6 +104,33 @@ func executeWithIO(
 	case "goal-project":
 		return executeGoalProject(commandArgs, options, stdout, stderr)
 
+	case "milestone":
+		return executeMilestone(commandArgs, options, stdout, stderr)
+
+	case "deliverable":
+		return executeDeliverable(commandArgs, options, stdout, stderr)
+
+	case "task":
+		return executeTask(commandArgs, options, stdout, stderr)
+
+	case "tag":
+		return executeTag(commandArgs, options, stdout, stderr)
+
+	case "recurrence":
+		return executeRecurrence(commandArgs, options, stdout, stderr)
+
+	case "knowledge":
+		return executeKnowledge(commandArgs, options, stdout, stderr)
+
+	case "history":
+		return executeHistory(commandArgs, options, stdout, stderr)
+
+	case "search":
+		return executeSearch(commandArgs, options, stdout, stderr)
+
+	case "proposal":
+		return executeProposal(commandArgs, options, stdout, stderr)
+
 	case "help", "--help", "-h":
 		printHelp(stdout)
 		return nil
@@ -179,6 +206,15 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  finishline [global options] goal <command>")
 	fmt.Fprintln(output, "  finishline [global options] goal-metric <command>")
 	fmt.Fprintln(output, "  finishline [global options] goal-project <command>")
+	fmt.Fprintln(output, "  finishline [global options] milestone <command>")
+	fmt.Fprintln(output, "  finishline [global options] deliverable <command>")
+	fmt.Fprintln(output, "  finishline [global options] task <command>")
+	fmt.Fprintln(output, "  finishline [global options] tag <command>")
+	fmt.Fprintln(output, "  finishline [global options] recurrence <command>")
+	fmt.Fprintln(output, "  finishline [global options] knowledge <command>")
+	fmt.Fprintln(output, "  finishline [global options] history <command>")
+	fmt.Fprintln(output, "  finishline [global options] search <command>")
+	fmt.Fprintln(output, "  finishline [global options] proposal <command>")
 	fmt.Fprintln(output, "  finishline help")
 
 	fmt.Fprintln(output)
@@ -238,4 +274,73 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  goal-project set-weight")
 	fmt.Fprintln(output, "  goal-project list-by-goal")
 	fmt.Fprintln(output, "  goal-project list-by-project")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Milestone commands:")
+	fmt.Fprintln(output, "  milestone create")
+	fmt.Fprintln(output, "  milestone list")
+	fmt.Fprintln(output, "  milestone show ID")
+	fmt.Fprintln(output, "  milestone update ID")
+	fmt.Fprintln(output, "  milestone status ID")
+	fmt.Fprintln(output, "  milestone archive ID")
+	fmt.Fprintln(output, "  milestone restore ID")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Deliverable commands:")
+	fmt.Fprintln(output, "  deliverable create")
+	fmt.Fprintln(output, "  deliverable list")
+	fmt.Fprintln(output, "  deliverable show ID")
+	fmt.Fprintln(output, "  deliverable update ID")
+	fmt.Fprintln(output, "  deliverable status ID")
+	fmt.Fprintln(output, "  deliverable archive ID")
+	fmt.Fprintln(output, "  deliverable restore ID")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Task commands:")
+	fmt.Fprintln(output, "  task create")
+	fmt.Fprintln(output, "  task list")
+	fmt.Fprintln(output, "  task show ID")
+	fmt.Fprintln(output, "  task update ID")
+	fmt.Fprintln(output, "  task status ID")
+	fmt.Fprintln(output, "  task archive ID")
+	fmt.Fprintln(output, "  task restore ID")
+	fmt.Fprintln(output, "  task relationships ID")
+	fmt.Fprintln(output, "  task goal <command>")
+	fmt.Fprintln(output, "  task deliverable <command>")
+	fmt.Fprintln(output, "  task dependency <command>")
+	fmt.Fprintln(output, "  task definition <command>")
+	fmt.Fprintln(output, "  task completion <command>")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Tag commands:")
+	fmt.Fprintln(output, "  tag create")
+	fmt.Fprintln(output, "  tag list")
+	fmt.Fprintln(output, "  tag show ID")
+	fmt.Fprintln(output, "  tag link")
+	fmt.Fprintln(output, "  tag unlink")
+	fmt.Fprintln(output, "  tag list-by-task")
+	fmt.Fprintln(output, "  tag list-by-tag")
+
+	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Recurrence commands:")
+	fmt.Fprintln(output, "  recurrence create")
+	fmt.Fprintln(output, "  recurrence list")
+	fmt.Fprintln(output, "  recurrence show SERIES_ID")
+	fmt.Fprintln(output, "  recurrence pause SERIES_ID --revision N")
+	fmt.Fprintln(output, "  recurrence resume SERIES_ID --revision N")
+	fmt.Fprintln(output, "  recurrence stop SERIES_ID --revision N")
+	fmt.Fprintln(output, "  recurrence generate --series-id ID --revision N")
+	fmt.Fprintln(output, "  recurrence occurrences SERIES_ID")
+
+	fmt.Fprintln(output)
+	printKnowledgeHelp(output)
+
+	fmt.Fprintln(output)
+	printHistoryHelp(output)
+
+	fmt.Fprintln(output)
+	printSearchHelp(output)
+
+	fmt.Fprintln(output)
+	printProposalHelp(output)
 }

@@ -358,4 +358,51 @@ Next: Batch 3.2 — Life Areas, Goals and Goal Metrics.
 
 The initial Atlas schema already contains `life_areas`, `goals` and `goal_metrics`. Reuse those tables and their existing constraints/indexes. Do not rewrite the initial migration. Inspect current source and schema before adding migrations; add a new migration only if a demonstrated requirement is missing.
 
-Phase 3 remains IN PROGRESS until all Phase 3 checklist items and offline workflow acceptance gates in Master Plan v1.1 are complete.
+
+## Phase 3 — Batch 3.2D: Goal-Project Associations
+
+Status: ACCEPTED
+Acceptance date: 3 December 2026
+
+Implemented:
+- Many-to-many Goal-Project association.
+- GoalReader cross-module boundary.
+- Association application service.
+- SQLite association repository.
+- Contribution-weight management.
+- Compare-and-set concurrency protection.
+- Duplicate association protection.
+- Bidirectional association queries.
+- Pagination and deterministic ordering.
+- Projects module integration.
+- Application and bootstrap integration.
+- Five Goal-Project CLI commands.
+
+Database:
+- Reused existing goal_projects table.
+- No new migration required.
+- Existing composite primary key and foreign keys preserved.
+
+Automated verification:
+- go fmt ./... passed.
+- go test -mod=vendor ./... -count=1 passed.
+- go vet -mod=vendor ./... passed.
+- Architecture tests passed.
+- CLI build passed.
+
+Real encrypted SQLite acceptance:
+- Association creation and retrieval passed.
+- Duplicate association rejected.
+- Contribution weight 1.0 -> 2.5 passed.
+- Stale weight update rejected.
+- Zero contribution weight accepted.
+- Listing by Goal and Project passed.
+- Unlinking passed.
+- Both listing directions confirmed association removal.
+
+A PowerShell assertion initially used an incorrect expected success-message substring. The actual CLI operation succeeded and both subsequent database queries confirmed deletion. No production defect was found.
+
+Decision:
+Batch 3.2D is formally accepted.
+Phase 3 remains IN PROGRESS.
+

@@ -3,7 +3,6 @@ package logging
 import (
 	"io"
 	"log/slog"
-	"os"
 	"strings"
 )
 
@@ -59,11 +58,10 @@ var sensitiveNames = map[string]struct{}{
 
 // New creates the production JSON logger.
 //
-// Existing application code can continue using:
-//
-//	logger := logging.New(cfg.LogLevel)
+// Windows and other platforms use their default output writer.
+// Android sends structured logs directly to Android Logcat.
 func New(level slog.Level) *slog.Logger {
-	return NewWithWriter(os.Stdout, level)
+	return NewWithWriter(defaultWriter(), level)
 }
 
 // NewWithWriter creates a logger using the supplied output writer.
@@ -98,18 +96,12 @@ func redactAttribute(
 	attribute slog.Attr,
 ) slog.Attr {
 	if isSensitiveName(attribute.Key) {
-		return slog.String(
-			attribute.Key,
-			redactedValue,
-		)
+		return slog.String(attribute.Key, redactedValue)
 	}
 
 	for _, group := range groups {
 		if isSensitiveName(group) {
-			return slog.String(
-				attribute.Key,
-				redactedValue,
-			)
+			return slog.String(attribute.Key, redactedValue)
 		}
 	}
 
@@ -118,19 +110,15 @@ func redactAttribute(
 
 // isSensitiveName recognizes sensitive attribute and group names.
 // Matching is case-insensitive and supports common separators.
-
 func isSensitiveName(name string) bool {
 	normalized := strings.ToLower(
 		strings.TrimSpace(name),
 	)
 
 	normalized = strings.NewReplacer(
-		"-",
-		"_",
-		".",
-		"_",
-		" ",
-		"_",
+		"-", "_",
+		".", "_",
+		" ", "_",
 	).Replace(normalized)
 
 	if _, exists := sensitiveNames[normalized]; exists {

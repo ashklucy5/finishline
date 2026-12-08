@@ -1,0 +1,41 @@
+{
+  "fact_requirements": [
+    {
+      "key": "event.target_date",
+      "value_type": "date",
+      "required_for_instantiation": true,
+      "prompt": "When should the community event take place?",
+      "description": "A target date is needed to prepare this event plan."
+    }
+  ],
+  "work_items": [
+    {
+      "id": "planning",
+      "kind": "milestone",
+      "title": "Event planning",
+      "position": 0
+    },
+    {
+      "id": "choose-venue",
+      "kind": "task",
+      "title": "Choose a venue",
+      "parent_id": "planning",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "delivery",
+      "kind": "milestone",
+      "title": "Event delivery",
+      "position": 1
+    },
+    {
+      "id": "prepare-invitations",
+      "kind": "task",
+      "title": "Prepare invitations",
+      "parent_id": "delivery",
+      "position": 0,
+      "activity_level": "optional_activity"
+    }
+  ]
+}

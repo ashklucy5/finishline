@@ -4,34 +4,61 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"time"
 
 	"github.com/ashklucy5/finishline/backend/internal/app"
 	"github.com/ashklucy5/finishline/backend/internal/config"
+	proposalapproval "github.com/ashklucy5/finishline/backend/internal/intelligence/proposals/approval"
+	proposalapprovalsqlite "github.com/ashklucy5/finishline/backend/internal/intelligence/proposals/approval/sqlite"
+
 	capturemodule "github.com/ashklucy5/finishline/backend/internal/features/capture"
 	capturesqlite "github.com/ashklucy5/finishline/backend/internal/features/capture/infrastructure/sqlite"
-	goalmetricsmodule "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics"
-	goalmetricssqlite "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics/infrastructure/sqlite"
+
 	goalsmodule "github.com/ashklucy5/finishline/backend/internal/features/goals"
 	goalssqlite "github.com/ashklucy5/finishline/backend/internal/features/goals/infrastructure/sqlite"
+
+	goalmetricsmodule "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics"
+	goalmetricssqlite "github.com/ashklucy5/finishline/backend/internal/features/goalmetrics/infrastructure/sqlite"
+
 	lifeareasmodule "github.com/ashklucy5/finishline/backend/internal/features/lifeareas"
 	lifeareassqlite "github.com/ashklucy5/finishline/backend/internal/features/lifeareas/infrastructure/sqlite"
+
 	projectmodule "github.com/ashklucy5/finishline/backend/internal/features/projects"
 	projectsqlite "github.com/ashklucy5/finishline/backend/internal/features/projects/infrastructure/sqlite"
+
+	recurrencefeature "github.com/ashklucy5/finishline/backend/internal/features/recurrence"
+	recurrencesqlite "github.com/ashklucy5/finishline/backend/internal/features/recurrence/infrastructure/sqlite"
+
+	taskmodule "github.com/ashklucy5/finishline/backend/internal/features/tasks"
+	tasksqlite "github.com/ashklucy5/finishline/backend/internal/features/tasks/infrastructure/sqlite"
+
+	tagsmodule "github.com/ashklucy5/finishline/backend/internal/features/tags"
+
+	historymodule "github.com/ashklucy5/finishline/backend/internal/features/history"
+	historysqlite "github.com/ashklucy5/finishline/backend/internal/features/history/infrastructure/sqlite"
+
+	knowledgemodule "github.com/ashklucy5/finishline/backend/internal/features/knowledge"
+	knowledgesqlite "github.com/ashklucy5/finishline/backend/internal/features/knowledge/infrastructure/sqlite"
+
+	searchmodule "github.com/ashklucy5/finishline/backend/internal/features/search"
+	searchsqlite "github.com/ashklucy5/finishline/backend/internal/features/search/infrastructure/sqlite"
+
+	tagssqlite "github.com/ashklucy5/finishline/backend/internal/features/tags/infrastructure/sqlite"
+
 	"github.com/ashklucy5/finishline/backend/internal/platform/database/migrator"
 	"github.com/ashklucy5/finishline/backend/internal/platform/database/sqlite"
 	"github.com/ashklucy5/finishline/backend/internal/platform/logging"
 	"github.com/ashklucy5/finishline/backend/internal/platform/security"
+
 	sharedclock "github.com/ashklucy5/finishline/backend/internal/shared/clock"
 )
 
-// New constructs the application using default configuration.
 func New() (*app.Application, error) {
 	return NewWithContext(context.Background())
 }
 
-// NewWithContext constructs the application using the supplied context.
 func NewWithContext(
 	ctx context.Context,
 ) (*app.Application, error) {
@@ -41,8 +68,6 @@ func NewWithContext(
 	)
 }
 
-// NewWithOptions initializes all application dependencies
-// and constructs the FINISHLINE application.
 func NewWithOptions(
 	ctx context.Context,
 	options config.Options,
@@ -59,22 +84,33 @@ func NewWithOptionsAndKeyProvider(
 	options config.Options,
 	keyProvider security.KeyProvider,
 ) (*app.Application, error) {
+	return NewWithOptionsAndKeyProviderAndVaultSession(
+		ctx,
+		options,
+		keyProvider,
+		nil,
+	)
+}
+
+// NewWithOptionsAndKeyProviderAndVaultSession allows a platform host such as
+// Android to supply its already-unlocked vault session. The session remains
+// owned by the caller; bootstrap derives the attachment-purpose key and the
+// AttachmentStore keeps its own protected in-memory copy.
+func NewWithOptionsAndKeyProviderAndVaultSession(
+	ctx context.Context,
+	options config.Options,
+	keyProvider security.KeyProvider,
+	providedVaultSession *security.VaultSession,
+) (*app.Application, error) {
 	if ctx == nil {
-		return nil, errors.New(
-			"bootstrap context cannot be nil",
-		)
+		return nil, errors.New("bootstrap context cannot be nil")
 	}
 
-	// 1. Load application configuration.
 	cfg, err := config.Load(options)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"load application configuration: %w",
-			err,
-		)
+		return nil, fmt.Errorf("load application configuration: %w", err)
 	}
 
-	// 2. Initialize structured logging.
 	logger := logging.New(cfg.LogLevel)
 
 	startupCtx, cancel := context.WithTimeout(
@@ -83,39 +119,34 @@ func NewWithOptionsAndKeyProvider(
 	)
 	defer cancel()
 
-	// 3. Initialize secure key management.
 	if keyProvider == nil {
-		keyProvider, err = security.NewKeyProvider(
-			cfg.DataDir,
-		)
+		keyProvider, err = security.NewKeyProvider(cfg.DataDir)
 		if err != nil {
-			return nil, fmt.Errorf(
-				"initialize secure key provider: %w",
-				err,
-			)
+			return nil, fmt.Errorf("initialize secure key provider: %w", err)
 		}
 	}
 
-	databasePath := filepath.Join(
-		cfg.DataDir,
-		"finishline.db",
-	)
+	databasePath := filepath.Join(cfg.DataDir, "finishline.db")
+	databaseExisted := false
 
-	// 4. Load or create the protected database key.
+	if info, statErr := os.Stat(databasePath); statErr == nil {
+		databaseExisted = info.Mode().IsRegular()
+	} else if !errors.Is(statErr, os.ErrNotExist) {
+		return nil, fmt.Errorf(
+			"inspect existing database before vault initialization: %w",
+			statErr,
+		)
+	}
+
 	databaseKey, err := keyProvider.LoadOrCreate(
 		startupCtx,
 		databasePath,
 	)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"load database encryption key: %w",
-			err,
-		)
+		return nil, fmt.Errorf("load database encryption key: %w", err)
 	}
-
 	defer clear(databaseKey)
 
-	// 5. Open the encrypted SQLCipher database.
 	database, err := sqlite.Open(
 		startupCtx,
 		sqlite.Config{
@@ -126,10 +157,7 @@ func NewWithOptionsAndKeyProvider(
 		},
 	)
 	if err != nil {
-		return nil, fmt.Errorf(
-			"initialize encrypted database: %w",
-			err,
-		)
+		return nil, fmt.Errorf("initialize encrypted database: %w", err)
 	}
 
 	closeDatabaseOnError := true
@@ -140,20 +168,111 @@ func NewWithOptionsAndKeyProvider(
 		}
 	}()
 
-	// 6. Apply pending Atlas migrations.
 	migrationResult, err := migrator.Apply(
 		startupCtx,
 		database.Writer(),
 		logger,
 	)
 	if err != nil {
+		return nil, fmt.Errorf("synchronize database schema: %w", err)
+	}
+
+	// Install History triggers only after Atlas has created the canonical
+	// Project, Task and domain_events tables.
+	if err := historysqlite.EnsureTriggers(
+		startupCtx,
+		database.Writer(),
+	); err != nil {
 		return nil, fmt.Errorf(
-			"synchronize database schema: %w",
+			"initialize Task and Project history triggers: %w",
 			err,
 		)
 	}
 
-	// 7. Initialize the Projects SQLite repository.
+	if err := projectsqlite.EnsureGraphRevisionTriggers(
+		startupCtx,
+		database.Writer(),
+	); err != nil {
+		return nil, fmt.Errorf(
+			"initialize Project graph revision triggers: %w",
+			err,
+		)
+	}
+
+	// Install the rebuildable FTS5 projection after Atlas has created
+	// Projects, Tasks, Notes and Project Decisions.
+	if err := searchsqlite.EnsureSchema(
+		startupCtx,
+		database.Writer(),
+	); err != nil {
+		return nil, fmt.Errorf(
+			"initialize FTS5 Search projection: %w",
+			err,
+		)
+	}
+
+	vaultSession := providedVaultSession
+	ownedVaultSession := false
+
+	if vaultSession == nil {
+		vaultSession, err = openPlatformVaultSession(
+			startupCtx,
+			cfg.DataDir,
+			databasePath,
+			databaseExisted,
+		)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"open encrypted attachment vault: %w",
+				err,
+			)
+		}
+		ownedVaultSession = vaultSession != nil
+	}
+
+	if ownedVaultSession {
+		defer vaultSession.Close()
+	}
+
+	var attachmentStore *security.AttachmentStore
+
+	if vaultSession != nil {
+		attachmentKey, keyErr := vaultSession.DeriveKey(
+			security.KeyPurposeAttachment,
+		)
+		if keyErr != nil {
+			return nil, fmt.Errorf(
+				"derive encrypted attachment key: %w",
+				keyErr,
+			)
+		}
+
+		attachmentStore, err = security.NewAttachmentStore(
+			filepath.Join(cfg.DataDir, "attachments"),
+			attachmentKey,
+		)
+		clear(attachmentKey)
+
+		if err != nil {
+			return nil, fmt.Errorf(
+				"initialize encrypted attachment store: %w",
+				err,
+			)
+		}
+	}
+
+	closeAttachmentStoreOnError := true
+
+	defer func() {
+		if closeAttachmentStoreOnError && attachmentStore != nil {
+			_ = attachmentStore.Close()
+		}
+	}()
+
+	// --------------------------------------------------------
+	// Existing feature repositories and modules
+	// --------------------------------------------------------
+
 	projectRepository, err := projectsqlite.NewRepository(
 		database.Writer(),
 	)
@@ -164,7 +283,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 8. Initialize the Capture SQLite repository.
 	captureRepository, err := capturesqlite.NewRepository(
 		database.Writer(),
 		database.Reader(),
@@ -176,7 +294,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 9. Construct the Capture module.
 	captureModule, err := capturemodule.NewModule(
 		captureRepository,
 		sharedclock.SystemClock{},
@@ -188,7 +305,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 10. Initialize the Life Areas SQLite repository.
 	lifeAreasRepository, err := lifeareassqlite.NewRepository(
 		database.Writer(),
 	)
@@ -199,7 +315,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 11. Construct the Life Areas module.
 	lifeAreasModule, err := lifeareasmodule.NewModule(
 		lifeAreasRepository,
 		sharedclock.SystemClock{},
@@ -211,7 +326,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 12. Initialize the Goals SQLite repository.
 	goalsRepository, err := goalssqlite.NewRepository(
 		database.Writer(),
 	)
@@ -222,7 +336,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 13. Construct Goals using the public Life Areas contract.
 	goalsModule, err := goalsmodule.NewModule(
 		goalsRepository,
 		lifeAreaReaderAdapter{
@@ -237,7 +350,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 14. Initialize the Goal-Project association repository.
 	goalProjectRepository, err := projectsqlite.NewGoalProjectLinkRepository(
 		database.Writer(),
 	)
@@ -248,23 +360,43 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 15. Construct Projects with its Goal-Project association service.
-	projectModule, err := projectmodule.NewModuleWithGoalProjects(
+	milestoneRepository, err := projectsqlite.NewMilestoneRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize milestone repository: %w",
+			err,
+		)
+	}
+
+	deliverableRepository, err := projectsqlite.NewDeliverableRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize deliverable repository: %w",
+			err,
+		)
+	}
+
+	projectModule, err := projectmodule.NewModuleWithPlanningAndGoalProjects(
 		projectRepository,
 		goalProjectRepository,
 		projectGoalReaderAdapter{
 			service: goalsModule.Service(),
 		},
+		milestoneRepository,
+		deliverableRepository,
 		sharedclock.SystemClock{},
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
-			"initialize projects module: %w",
+			"initialize projects planning module: %w",
 			err,
 		)
 	}
 
-	// 16. Initialize the Goal Metrics SQLite repository.
 	goalMetricsRepository, err := goalmetricssqlite.NewRepository(
 		database.Writer(),
 	)
@@ -275,7 +407,6 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 17. Construct Goal Metrics using the public Goals contract.
 	goalMetricsModule, err := goalmetricsmodule.NewModule(
 		goalMetricsRepository,
 		goalReaderAdapter{
@@ -290,8 +421,311 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// 18. Construct the application using public module contracts.
-	application, err := app.NewWithGoalProjects(
+	// --------------------------------------------------------
+	// Task Engine repositories and module
+	// --------------------------------------------------------
+
+	taskRepository, err := tasksqlite.NewRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task repository: %w",
+			err,
+		)
+	}
+
+	taskGoalLinks, err := tasksqlite.NewTaskGoalLinkRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task-Goal repository: %w",
+			err,
+		)
+	}
+
+	taskDeliverableLinks, err := tasksqlite.NewTaskDeliverableLinkRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task-Deliverable repository: %w",
+			err,
+		)
+	}
+
+	taskDependencies, err := tasksqlite.NewTaskDependencyRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task dependency repository: %w",
+			err,
+		)
+	}
+
+	taskDefinitionRepository, err := tasksqlite.NewDefinitionOfDoneRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Definition of Done repository: %w",
+			err,
+		)
+	}
+
+	taskCompletionRepository, err := tasksqlite.NewTaskCompletionRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task completion repository: %w",
+			err,
+		)
+	}
+
+	taskModule, err := taskmodule.NewModule(
+		taskRepository,
+		taskProjectReaderAdapter{
+			service: projectModule.Service(),
+		},
+		taskLifeAreaReaderAdapter{
+			service: lifeAreasModule.Service(),
+		},
+		taskMilestoneReaderAdapter{
+			service: projectModule.Planning(),
+		},
+		taskGoalReaderAdapter{
+			service: goalsModule.Service(),
+		},
+		taskDeliverableReaderAdapter{
+			service: projectModule.Planning(),
+		},
+		taskGoalLinks,
+		taskDeliverableLinks,
+		taskDependencies,
+		taskDefinitionRepository,
+		taskCompletionRepository,
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task Engine: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Classification repositories and module
+	// --------------------------------------------------------
+
+	tagRepository, err := tagssqlite.NewTagRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Tag repository: %w",
+			err,
+		)
+	}
+
+	taskTagRepository, err := tagssqlite.NewTaskTagRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task-Tag repository: %w",
+			err,
+		)
+	}
+
+	tagsModule, err := tagsmodule.NewModule(
+		tagRepository,
+		taskTagRepository,
+		taskTagReaderAdapter{
+			service: taskModule.Service(),
+		},
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Classification module: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Recurrence repository and module
+	// --------------------------------------------------------
+
+	recurrenceRepository, err := recurrencesqlite.NewRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize recurrence repository: %w",
+			err,
+		)
+	}
+
+	recurrenceModule, err := recurrencefeature.NewModule(
+		recurrenceRepository,
+		recurrenceTaskReaderAdapter{
+			service: taskModule.Service(),
+		},
+		recurrenceTaskTransactionalWriterAdapter{},
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize recurrence module: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Knowledge repositories and module
+	// --------------------------------------------------------
+
+	knowledgeRepository, err := knowledgesqlite.NewRepository(
+		database.Writer(),
+		database.Reader(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Knowledge repository: %w",
+			err,
+		)
+	}
+
+	knowledgeModule, err := knowledgemodule.NewModule(
+		knowledgeRepository,
+		knowledgeProjectReaderAdapter{
+			service: projectModule.Service(),
+		},
+		knowledgeTaskReaderAdapter{
+			service: taskModule.Service(),
+		},
+		attachmentStore,
+		sharedclock.SystemClock{},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Knowledge Management: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Encrypted attachment recovery
+	// --------------------------------------------------------
+
+	if attachmentStore != nil {
+		recovery, err := knowledgeModule.Service().RecoverAttachments(
+			startupCtx,
+		)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"recover encrypted Knowledge attachments: %w",
+				err,
+			)
+		}
+
+		logger.Info(
+			"Knowledge attachment recovery completed",
+			"completed_deletes", recovery.CompletedDeletes,
+			"removed_orphan_files", recovery.RemovedOrphanFiles,
+			"removed_staged_files", recovery.RemovedStagedFiles,
+			"marked_missing", recovery.MarkedMissing,
+			"restored_missing", recovery.RestoredMissing,
+			"integrity_failures", recovery.IntegrityFailures,
+		)
+	}
+
+	// --------------------------------------------------------
+	// History repository and module
+	// --------------------------------------------------------
+
+	historyRepository, err := historysqlite.NewRepository(
+		database.Reader(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize History repository: %w",
+			err,
+		)
+	}
+
+	historyModule, err := historymodule.NewModule(
+		historyRepository,
+		historyProjectReaderAdapter{
+			service: projectModule.Service(),
+		},
+		historyTaskReaderAdapter{
+			service: taskModule.Service(),
+		},
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Task and Project History: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Search repository and module
+	// --------------------------------------------------------
+
+	searchRepository, err := searchsqlite.NewRepository(
+		database.Reader(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize Search repository: %w",
+			err,
+		)
+	}
+
+	searchModule, err := searchmodule.NewModule(
+		searchRepository,
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize FTS5 Search: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Deterministic proposal approval service
+	// --------------------------------------------------------
+
+	proposalApprovalRepository, err := proposalapprovalsqlite.NewRepository(
+		database.Writer(),
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize proposal approval repository: %w",
+			err,
+		)
+	}
+
+	proposalApprovalService, err := proposalapproval.NewService(
+		proposalApprovalRepository,
+	)
+	if err != nil {
+		return nil, fmt.Errorf(
+			"initialize proposal approval service: %w",
+			err,
+		)
+	}
+
+	// --------------------------------------------------------
+	// Complete application construction
+	// --------------------------------------------------------
+
+	application, err := app.NewWithTaskEngineAndTagsAndRecurrence(
 		cfg,
 		logger,
 		database,
@@ -301,6 +735,13 @@ func NewWithOptionsAndKeyProvider(
 		goalsModule.Service(),
 		goalMetricsModule.Service(),
 		projectModule.GoalProjects(),
+		projectModule.Planning(),
+		taskModule.Service(),
+		taskModule.Relationships(),
+		taskModule.DefinitionOfDone(),
+		taskModule.Completion(),
+		tagsModule.Service(),
+		recurrenceModule.Service(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
@@ -309,10 +750,64 @@ func NewWithOptionsAndKeyProvider(
 		)
 	}
 
-	// Ownership of the database is now transferred to Application.
+	if err := installGraphReadModel(database, application); err != nil {
+		_ = application.Close()
+		closeDatabaseOnError = false
+
+		return nil, fmt.Errorf(
+			"install Project graph read model: %w",
+			err,
+		)
+	}
+
+	if err := application.SetProposalApproval(proposalApprovalService); err != nil {
+		_ = application.Close()
+		closeDatabaseOnError = false
+		return nil, fmt.Errorf(
+			"install deterministic proposal approval: %w",
+			err,
+		)
+	}
+
+	if err := application.SetKnowledge(
+		knowledgeModule.Service(),
+		attachmentStore,
+	); err != nil {
+		_ = application.Close()
+		closeDatabaseOnError = false
+
+		return nil, fmt.Errorf(
+			"install Knowledge Management: %w",
+			err,
+		)
+	}
+
+	// Application now owns the database and attachment store.
+	closeAttachmentStoreOnError = false
 	closeDatabaseOnError = false
 
-	// 19. Record successful initialization.
+	if err := application.SetHistory(
+		historyModule.Service(),
+	); err != nil {
+		_ = application.Close()
+
+		return nil, fmt.Errorf(
+			"install Task and Project History: %w",
+			err,
+		)
+	}
+
+	if err := application.SetSearch(
+		searchModule.Service(),
+	); err != nil {
+		_ = application.Close()
+
+		return nil, fmt.Errorf(
+			"install FTS5 Search: %w",
+			err,
+		)
+	}
+
 	logger.Info(
 		"FINISHLINE database ready",
 		"cipher_version", database.CipherVersion(),
@@ -326,6 +821,22 @@ func NewWithOptionsAndKeyProvider(
 		"goals_engine", "initialized",
 		"goal_metrics_engine", "initialized",
 		"goal_project_associations", "initialized",
+		"planning_engine", "initialized",
+		"task_engine", "initialized",
+		"task_relationships", "initialized",
+		"definition_of_done", "initialized",
+		"task_completion_history", "initialized",
+		"classification", "initialized",
+		"tags", "initialized",
+		"task_tag_relationships", "initialized",
+		"recurrence_engine", "initialized",
+		"knowledge_management", "initialized",
+		"task_project_history", "initialized",
+		"fts5_search", "initialized",
+		"duplicate_suggestions", "initialized",
+		"project_graph_read_model", "initialized",
+		"graph_layouts", "initialized",
+		"encrypted_attachment_store", attachmentStoreStatus(attachmentStore),
 	)
 
 	return application, nil

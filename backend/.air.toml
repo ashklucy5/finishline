@@ -3,7 +3,7 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-cmd = "go build -o ./tmp/finishline.exe ./cmd/finishline-cli"
+cmd = "go build -tags sqlite_fts5 -mod=vendor -o ./tmp/finishline.exe ./cmd/finishline-cli"
 entrypoint = ["./tmp/finishline.exe", "run"]
 
 delay = 750

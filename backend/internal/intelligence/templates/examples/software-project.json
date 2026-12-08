@@ -1,0 +1,155 @@
+
+{
+  "schema_version": 1,
+  "id": "software-project",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "domain": "software_development",
+  "name": "Software Development Project",
+  "description": "An optional starting structure for planning and delivering software products.",
+  "fact_requirements": [
+    {
+      "key": "software.objective",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The problem or objective the software should address."
+    },
+    {
+      "key": "software.target_users",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The intended users."
+    },
+    {
+      "key": "software.platforms",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The intended platforms and deployment targets."
+    },
+    {
+      "key": "software.constraints",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Known technical, financial or operational constraints."
+    },
+    {
+      "key": "software.target_date",
+      "value_type": "date",
+      "required_for_instantiation": false,
+      "description": "The intended release date, if known."
+    }
+  ],
+  "work_items": [
+    {
+      "id": "discovery-and-scope",
+      "kind": "milestone",
+      "title": "Discovery and scope",
+      "position": 0
+    },
+    {
+      "id": "define-product-objective",
+      "kind": "task",
+      "title": "Define product objective",
+      "parent_id": "discovery-and-scope",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["software.objective"]
+    },
+    {
+      "id": "identify-target-users",
+      "kind": "task",
+      "title": "Identify target users and use cases",
+      "parent_id": "discovery-and-scope",
+      "position": 1,
+      "activity_level": "recommended_support",
+      "fact_keys": ["software.target_users"]
+    },
+    {
+      "id": "define-project-scope",
+      "kind": "task",
+      "title": "Define initial project scope",
+      "parent_id": "discovery-and-scope",
+      "position": 2,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "architecture-and-design",
+      "kind": "milestone",
+      "title": "Architecture and design",
+      "position": 1
+    },
+    {
+      "id": "select-technical-approach",
+      "kind": "task",
+      "title": "Select technical approach",
+      "parent_id": "architecture-and-design",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["software.platforms", "software.constraints"]
+    },
+    {
+      "id": "design-system-structure",
+      "kind": "task",
+      "title": "Design system structure",
+      "parent_id": "architecture-and-design",
+      "position": 1,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "implementation",
+      "kind": "milestone",
+      "title": "Implementation",
+      "position": 2
+    },
+    {
+      "id": "implement-core-functionality",
+      "kind": "task",
+      "title": "Implement core functionality",
+      "parent_id": "implementation",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "integrate-components",
+      "kind": "task",
+      "title": "Integrate application components",
+      "parent_id": "implementation",
+      "position": 1,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "testing-and-release",
+      "kind": "milestone",
+      "title": "Testing and release",
+      "position": 3
+    },
+    {
+      "id": "validate-functionality",
+      "kind": "task",
+      "title": "Validate application functionality",
+      "parent_id": "testing-and-release",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "prepare-documentation",
+      "kind": "task",
+      "title": "Prepare technical documentation",
+      "parent_id": "testing-and-release",
+      "position": 1,
+      "activity_level": "optional_activity"
+    },
+    {
+      "id": "prepare-release",
+      "kind": "task",
+      "title": "Prepare release",
+      "parent_id": "testing-and-release",
+      "position": 2,
+      "activity_level": "recommended_support",
+      "fact_keys": ["software.target_date"]
+    }
+  ]
+}

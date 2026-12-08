@@ -1,0 +1,141 @@
+
+{
+  "schema_version": 1,
+  "id": "thesis-project",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "domain": "academic_research",
+  "name": "Thesis and Research Project",
+  "description": "An optional starting structure for academic research, thesis planning and dissertation work.",
+  "fact_requirements": [
+    {
+      "key": "thesis.topic",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The research topic or general area."
+    },
+    {
+      "key": "thesis.degree_level",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The academic level of the research."
+    },
+    {
+      "key": "thesis.guidelines",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Known university or department requirements."
+    },
+    {
+      "key": "thesis.target_date",
+      "value_type": "date",
+      "required_for_instantiation": false,
+      "description": "The intended submission date, if known."
+    }
+  ],
+  "work_items": [
+    {
+      "id": "research-direction",
+      "kind": "milestone",
+      "title": "Research direction and scope",
+      "position": 0
+    },
+    {
+      "id": "clarify-research-topic",
+      "kind": "task",
+      "title": "Clarify the research topic",
+      "parent_id": "research-direction",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["thesis.topic"]
+    },
+    {
+      "id": "define-research-objectives",
+      "kind": "task",
+      "title": "Define research objectives",
+      "parent_id": "research-direction",
+      "position": 1,
+      "activity_level": "recommended_support",
+      "fact_keys": ["thesis.topic"]
+    },
+    {
+      "id": "literature-and-methodology",
+      "kind": "milestone",
+      "title": "Literature and methodology",
+      "position": 1
+    },
+    {
+      "id": "review-relevant-literature",
+      "kind": "task",
+      "title": "Review relevant literature",
+      "parent_id": "literature-and-methodology",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["thesis.topic"]
+    },
+    {
+      "id": "develop-methodology",
+      "kind": "task",
+      "title": "Develop research methodology",
+      "parent_id": "literature-and-methodology",
+      "position": 1,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "research-and-analysis",
+      "kind": "milestone",
+      "title": "Research and analysis",
+      "position": 2
+    },
+    {
+      "id": "collect-research-material",
+      "kind": "task",
+      "title": "Collect research material or data",
+      "parent_id": "research-and-analysis",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "analyze-research-results",
+      "kind": "task",
+      "title": "Analyze research results",
+      "parent_id": "research-and-analysis",
+      "position": 1,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "writing-and-submission",
+      "kind": "milestone",
+      "title": "Writing and submission",
+      "position": 3
+    },
+    {
+      "id": "prepare-thesis-draft",
+      "kind": "task",
+      "title": "Prepare thesis draft",
+      "parent_id": "writing-and-submission",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "review-supervisor-feedback",
+      "kind": "task",
+      "title": "Review supervisor feedback",
+      "parent_id": "writing-and-submission",
+      "position": 1,
+      "activity_level": "optional_activity"
+    },
+    {
+      "id": "prepare-submission",
+      "kind": "task",
+      "title": "Prepare final submission",
+      "parent_id": "writing-and-submission",
+      "position": 2,
+      "activity_level": "recommended_support",
+      "fact_keys": ["thesis.guidelines", "thesis.target_date"]
+    }
+  ]
+}

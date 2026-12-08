@@ -1,0 +1,155 @@
+
+{
+  "schema_version": 1,
+  "id": "job-search",
+  "version": {
+    "major": 1,
+    "minor": 0,
+    "patch": 0
+  },
+  "domain": "career_development",
+  "name": "Job Search Project",
+  "description": "An optional starting structure for organizing a job search across different industries, locations and employment types.",
+  "fact_requirements": [
+    {
+      "key": "job_search.target_roles",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "The roles or professional positions being considered."
+    },
+    {
+      "key": "job_search.locations",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Preferred employment locations."
+    },
+    {
+      "key": "job_search.work_mode",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Remote, hybrid, onsite or other preferred arrangements."
+    },
+    {
+      "key": "job_search.experience",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Relevant professional experience."
+    },
+    {
+      "key": "job_search.resume_status",
+      "value_type": "string",
+      "required_for_instantiation": false,
+      "description": "Current CV or resume readiness."
+    },
+    {
+      "key": "job_search.target_date",
+      "value_type": "date",
+      "required_for_instantiation": false,
+      "description": "The user's intended job-search target date, if known."
+    }
+  ],
+  "work_items": [
+    {
+      "id": "search-direction",
+      "kind": "milestone",
+      "title": "Search direction",
+      "position": 0
+    },
+    {
+      "id": "clarify-target-roles",
+      "kind": "task",
+      "title": "Clarify target roles",
+      "parent_id": "search-direction",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["job_search.target_roles"]
+    },
+    {
+      "id": "identify-location-preferences",
+      "kind": "task",
+      "title": "Identify location and work-mode preferences",
+      "parent_id": "search-direction",
+      "position": 1,
+      "activity_level": "recommended_support",
+      "fact_keys": [
+        "job_search.locations",
+        "job_search.work_mode"
+      ]
+    },
+    {
+      "id": "application-materials",
+      "kind": "milestone",
+      "title": "Application materials",
+      "position": 1
+    },
+    {
+      "id": "review-existing-resume",
+      "kind": "task",
+      "title": "Review existing resume or CV",
+      "parent_id": "application-materials",
+      "position": 0,
+      "activity_level": "recommended_support",
+      "fact_keys": ["job_search.resume_status"]
+    },
+    {
+      "id": "prepare-portfolio",
+      "kind": "task",
+      "title": "Review or prepare portfolio",
+      "parent_id": "application-materials",
+      "position": 1,
+      "activity_level": "optional_activity"
+    },
+    {
+      "id": "opportunity-discovery",
+      "kind": "milestone",
+      "title": "Opportunity discovery and applications",
+      "position": 2
+    },
+    {
+      "id": "identify-opportunities",
+      "kind": "task",
+      "title": "Identify relevant opportunities",
+      "parent_id": "opportunity-discovery",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "review-role-requirements",
+      "kind": "task",
+      "title": "Review individual role requirements",
+      "parent_id": "opportunity-discovery",
+      "position": 1,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "submit-applications",
+      "kind": "task",
+      "title": "Prepare and submit selected applications",
+      "parent_id": "opportunity-discovery",
+      "position": 2,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "interviews-and-follow-up",
+      "kind": "milestone",
+      "title": "Interviews and follow-up",
+      "position": 3
+    },
+    {
+      "id": "prepare-interviews",
+      "kind": "task",
+      "title": "Prepare for relevant interviews",
+      "parent_id": "interviews-and-follow-up",
+      "position": 0,
+      "activity_level": "recommended_support"
+    },
+    {
+      "id": "record-follow-up",
+      "kind": "task",
+      "title": "Record application outcomes and follow-up actions",
+      "parent_id": "interviews-and-follow-up",
+      "position": 1,
+      "activity_level": "recommended_support"
+    }
+  ]
+}

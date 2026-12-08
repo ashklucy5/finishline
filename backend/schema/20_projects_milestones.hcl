@@ -66,6 +66,12 @@ table "projects" {
     default = 1
   }
 
+  column "graph_revision" {
+    type = integer
+    null = false
+    default = 1
+  }
+
   column "deleted_at_ms" {
     type = integer
     null = true
@@ -97,6 +103,10 @@ table "projects" {
 
   check "ck_projects_revision" {
     expr = "revision > 0"
+  }
+
+  check "ck_projects_graph_revision" {
+    expr = "graph_revision > 0"
   }
 }
 
