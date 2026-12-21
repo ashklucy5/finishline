@@ -1,3 +1,21 @@
+# December 21, 2026 — authoritative checkpoint update
+
+Commit `c1ec1fa` on `main`, synchronized with `origin/main`; user supplied clean `git status --short`, empty staged diff and successful fetch/push. Latest full regression and vet are user-reported green. This update supersedes older current-status statements, not historical evidence. Sections 9–11 of the native intelligence work are accepted; original roadmap phases 10 (hardening) and 11 (Flutter) are not complete. No fresh checkout of that commit was inspected; the available backend archive contains only 17 migrations and predates the latest work. Verify source before replacing files.
+
+## Binding decisions added after December 18
+
+- Offline Windows and Android only. No Web, HTTP server, SaaS, synchronization, Kafka, Kubernetes or Redis. External AI APIs are optional outbound integrations, not a hosted FINISHLINE backend. No Ollama or local LLM.
+- Atlas HCL is the sole schema authority. Generate SQL using Atlas, inspect actual SQL and checksum, rehearse against an encrypted clone, obtain explicit approval and apply only via normal bootstrap. Never hand-edit SQL or atlas.sum. Preserve recovery markers and snapshots on failure; reject a second recovery point.
+- Native review must preserve source capture, typed answers, scope, completion criteria, explicit dependencies and confirmed estimate ranges. Unknown values remain unknown. Suggestions and template priors are not confirmed estimates. Digest binds reviewed content, not an authentication signature. Approval must revalidate revisions, be atomic and idempotent, preserve history and not create calendar commitments implicitly.
+- Adaptive effort uses comparable completed work with confirmed session reviews; explicit estimates win. Minimum three comparable observations; chronological EWMA smoothing 0.25, median and P75, missing timestamps fall back to median. Never rewrite user estimates or claim statistical probabilities from three scenarios.
+- Calendar forecasts distinguish continuous critical path from available calendar time. Respect protected commitments, focus limits and buffers. Thirty-day preview horizon is bounded; incomplete placement is not proof of impossibility. No automatic scope reduction or deadline movement.
+- Document extraction remains local, bounded and limited to supported text and DOCX; no PDF/OCR promise. Encrypted attachments remain canonical; extracted text is derived and lifecycle-linked.
+- Provider keys remain encrypted; no keys in arguments/logs. Groq first for creation, at most one safe fallback; daily non-Groq only, durable request accounting and no retries on ambiguous dispatch. Provider free eligibility must be checked. Fixture success is not live provider certification.
+- Mandatory reminders are local: ten minutes before a main-task deadline and next day if incomplete; completion cancels pending reminders. Subtask reminders optional. OS delivery remains a separate platform gate.
+- Deliver complete pasteable source, exact Windows paths, functionality-based identifiers, consolidated batches. Continue automatically after all green except migration approval. Graphify is assistant-side only.
+
+## Prior approved specification (preserved in full)
+
 FINISHLINE
 Adaptive Execution & Decision Model
 Formal Product, Architecture & Engineering Specification
