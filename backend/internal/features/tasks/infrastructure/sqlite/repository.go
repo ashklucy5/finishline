@@ -142,11 +142,16 @@ func (r *Repository) FindByID(
 }
 
 // Save performs an optimistic update.
-func (r *Repository) Save(
-	ctx context.Context,
-	task *domain.Task,
-	expectedRevision int64,
-) error {
+func (r *Repository) Save(ctx context.Context, task *domain.Task, expectedRevision int64) error {
+	return saveTask(ctx, r.db, task, expectedRevision)
+}
+
+type taskWriteExecutor interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func saveTask(ctx context.Context, executor taskWriteExecutor, task *domain.Task, expectedRevision int64) error {
 	if ctx == nil {
 		return errors.New("task context cannot be nil")
 	}
@@ -199,7 +204,7 @@ func (r *Repository) Save(
         deleted_at_ms = ?
     WHERE id = ? AND revision = ?;`
 
-	result, err := r.db.ExecContext(
+	result, err := executor.ExecContext(
 		ctx,
 		query,
 		uuidBytes(s.ProjectID),
@@ -244,7 +249,7 @@ func (r *Repository) Save(
 	if affected == 0 {
 		var exists int
 
-		lookupErr := r.db.QueryRowContext(
+		lookupErr := executor.QueryRowContext(
 			ctx,
 			`SELECT 1 FROM tasks WHERE id = ?;`,
 			s.ID.Bytes(),

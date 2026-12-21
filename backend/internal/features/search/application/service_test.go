@@ -503,3 +503,148 @@ func TestSearchServicesRespectCancelledContext(t *testing.T) {
 		t.Fatal("repository should not be called with cancelled context")
 	}
 }
+func TestSuggestDuplicatesIncludesProjectsWhenRequested(t *testing.T) {
+	service, repository := newSearchServiceForTest(t)
+
+	task := newSearchTestResult(
+		t,
+		"Research Paper Outline",
+		"",
+		-2.0,
+	)
+
+	project := newSearchTestResult(
+		t,
+		"Research Paper",
+		"",
+		-1.0,
+	)
+	project.EntityType = domain.EntityProject
+
+	repository.candidates = []domain.SearchResult{
+		task,
+	}
+
+	repository.searchResults = []domain.SearchResult{
+		project,
+	}
+
+	ctx := context.Background()
+
+	defaultResults, err := service.SuggestDuplicates(
+		ctx,
+		DuplicateQuery{
+			Text:  "Research Paper",
+			Limit: 5,
+		},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(defaultResults) != 1 {
+		t.Fatalf(
+			"default duplicate count = %d, want 1",
+			len(defaultResults),
+		)
+	}
+
+	if defaultResults[0].Result.EntityID != task.EntityID {
+		t.Fatal("default duplicate search returned the wrong entity")
+	}
+
+	if repository.searchLimit != 0 {
+		t.Fatal("default duplicate search unexpectedly searched projects")
+	}
+
+	results, err := service.SuggestDuplicates(
+		ctx,
+		DuplicateQuery{
+			Text:            "Research Paper",
+			Limit:           5,
+			IncludeProjects: true,
+		},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(results) != 2 {
+		t.Fatalf(
+			"expanded duplicate count = %d, want 2",
+			len(results),
+		)
+	}
+
+	if results[0].Result.EntityID != project.EntityID {
+		t.Fatal("exact project match should rank first")
+	}
+
+	if results[0].Similarity != 1 {
+		t.Fatalf(
+			"exact project similarity = %f, want 1",
+			results[0].Similarity,
+		)
+	}
+
+	if repository.searchEntityType != domain.EntityProject {
+		t.Fatal("project lookup used an incorrect entity filter")
+	}
+
+	if repository.searchMatch != `"research"* OR "paper"*` {
+		t.Fatalf(
+			"project match expression = %q",
+			repository.searchMatch,
+		)
+	}
+
+	if repository.searchLimit != duplicateCandidateLimit {
+		t.Fatalf(
+			"project candidate limit = %d, want %d",
+			repository.searchLimit,
+			duplicateCandidateLimit,
+		)
+	}
+
+	if repository.searchOffset != 0 {
+		t.Fatal("project candidate lookup used an unexpected offset")
+	}
+}
+
+func TestSuggestDuplicatesPropagatesProjectSearchError(t *testing.T) {
+	service, repository := newSearchServiceForTest(t)
+
+	expectedErr := errors.New("project candidate lookup failed")
+	repository.searchErr = expectedErr
+
+	ctx := context.Background()
+
+	_, err := service.SuggestDuplicates(
+		ctx,
+		DuplicateQuery{
+			Text:  "Research Paper",
+			Limit: 5,
+		},
+	)
+	if err != nil {
+		t.Fatalf(
+			"default duplicate search should remain available: %v",
+			err,
+		)
+	}
+
+	_, err = service.SuggestDuplicates(
+		ctx,
+		DuplicateQuery{
+			Text:            "Research Paper",
+			Limit:           5,
+			IncludeProjects: true,
+		},
+	)
+	if !errors.Is(err, expectedErr) {
+		t.Fatalf(
+			"expected project lookup error, got %v",
+			err,
+		)
+	}
+}

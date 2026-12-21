@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"encoding/json"
+	"reflect"
 	"sort"
 	"time"
 
@@ -14,17 +15,18 @@ import (
 )
 
 type approvalEventPayload struct {
-	SchemaVersion    int                        `json:"schema_version"`
-	IdempotencyKey   string                     `json:"idempotency_key"`
-	ProposalID       string                     `json:"proposal_id"`
-	ProposalRevision int64                      `json:"proposal_revision"`
-	Actor            string                     `json:"actor"`
-	CommittedAt      string                     `json:"committed_at"`
-	ProjectID        string                     `json:"project_id"`
-	Proposal         proposals.ProposalDocument `json:"proposal"`
-	ReviewEvents     []proposals.ReviewEvent    `json:"review_events"`
-	Milestones       []milestoneMapping         `json:"milestones"`
-	Tasks            []taskMapping              `json:"tasks"`
+	SchemaVersion    int                               `json:"schema_version"`
+	IdempotencyKey   string                            `json:"idempotency_key"`
+	ProposalID       string                            `json:"proposal_id"`
+	ProposalRevision int64                             `json:"proposal_revision"`
+	Actor            string                            `json:"actor"`
+	CommittedAt      string                            `json:"committed_at"`
+	ProjectID        string                            `json:"project_id"`
+	Proposal         proposals.ProposalDocument        `json:"proposal"`
+	ReviewEvents     []proposals.ReviewEvent           `json:"review_events"`
+	Milestones       []milestoneMapping                `json:"milestones"`
+	Tasks            []taskMapping                     `json:"tasks"`
+	CaptureReview    *approval.CaptureApprovalEvidence `json:"capture_review,omitempty"`
 }
 
 type milestoneMapping struct {
@@ -57,6 +59,7 @@ func makeApprovalEventPayload(
 		ReviewEvents:     cloneReviewEvents(request.ReviewEvents),
 		Milestones:       make([]milestoneMapping, 0, len(request.Milestones)),
 		Tasks:            make([]taskMapping, 0, len(request.Tasks)),
+		CaptureReview:    request.CaptureReview,
 	}
 
 	for _, item := range request.Milestones {
@@ -117,6 +120,7 @@ func decodeApprovalEvent(
 	event *historydomain.Event,
 	expectedProposalID id.UUID,
 	expectedRevision int64,
+	expectedCapture *approval.CaptureApprovalCommand,
 ) (approval.CommitResult, error) {
 	if event == nil {
 		return approval.CommitResult{}, approval.ErrApprovalEventCorrupt
@@ -143,6 +147,24 @@ func decodeApprovalEvent(
 
 	if payload.ProposalRevision != expectedRevision {
 		return approval.CommitResult{}, approval.ErrProposalAlreadyApproved
+	}
+
+	if expectedCapture == nil {
+		if payload.CaptureReview != nil {
+			return approval.CommitResult{},
+				approval.ErrProposalAlreadyApproved
+		}
+	} else {
+		review := payload.CaptureReview
+
+		if review == nil ||
+			review.CaptureID != expectedCapture.CaptureID.String() ||
+			review.Digest != expectedCapture.ReviewDigest ||
+			review.TimeZone != expectedCapture.TimeZone ||
+			!reflect.DeepEqual(review.Input, expectedCapture.Input) {
+			return approval.CommitResult{},
+				approval.ErrReviewDigestConflict
+		}
 	}
 
 	if payload.Proposal.ID != payload.ProposalID ||

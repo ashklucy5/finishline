@@ -81,7 +81,13 @@ func (s *TaskService) CreateTask(
 		return nil, err
 	}
 
-	if err := s.repository.Create(ctx, task); err != nil {
+	create := s.repository.Create
+	if manual, ok := s.repository.(interface {
+		CreateManual(context.Context, *domain.Task) error
+	}); ok {
+		create = manual.CreateManual
+	}
+	if err := create(ctx, task); err != nil {
 		return nil, fmt.Errorf("create task: %w", err)
 	}
 
@@ -175,11 +181,13 @@ func (s *TaskService) UpdateTask(
 		return current, nil
 	}
 
-	if err := s.repository.Save(
-		ctx,
-		candidate,
-		command.ExpectedRevision,
-	); err != nil {
+	save := s.repository.Save
+	if manual, ok := s.repository.(interface {
+		SaveManual(context.Context, *domain.Task, int64) error
+	}); ok {
+		save = manual.SaveManual
+	}
+	if err := save(ctx, candidate, command.ExpectedRevision); err != nil {
 		return nil, fmt.Errorf("save task update: %w", err)
 	}
 
@@ -362,11 +370,13 @@ func (s *TaskService) mutateTask(
 		return task, nil
 	}
 
-	if err := s.repository.Save(
-		ctx,
-		task,
-		expectedRevision,
-	); err != nil {
+	save := s.repository.Save
+	if manual, ok := s.repository.(interface {
+		SaveManual(context.Context, *domain.Task, int64) error
+	}); ok {
+		save = manual.SaveManual
+	}
+	if err := save(ctx, task, expectedRevision); err != nil {
 		return nil, fmt.Errorf("save task: %w", err)
 	}
 

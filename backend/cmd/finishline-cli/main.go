@@ -49,8 +49,18 @@ func executeWithIO(
 	root := flag.NewFlagSet("finishline", flag.ContinueOnError)
 	root.SetOutput(stderr)
 
-	root.StringVar(&options.dataDir, "data-dir", "", "FINISHLINE data directory")
-	root.StringVar(&options.logLevel, "log-level", "", "Logging level: debug, info, warn or error")
+	root.StringVar(
+		&options.dataDir,
+		"data-dir",
+		"",
+		"FINISHLINE data directory",
+	)
+	root.StringVar(
+		&options.logLevel,
+		"log-level",
+		"",
+		"Logging level: debug, info, warn or error",
+	)
 
 	root.Usage = func() {
 		printHelp(stdout)
@@ -83,11 +93,25 @@ func executeWithIO(
 		if len(commandArgs) != 0 {
 			return errors.New("version does not accept additional arguments")
 		}
-		_, err := fmt.Fprintf(stdout, "%s %s\n", buildinfo.Name, buildinfo.Version)
+		_, err := fmt.Fprintf(
+			stdout,
+			"%s %s\n",
+			buildinfo.Name,
+			buildinfo.Version,
+		)
 		return err
 
 	case "capture":
 		return executeCapture(commandArgs, options, stdout, stderr)
+
+	case "next-action":
+		return executeNextAction(commandArgs, options, stdout)
+
+	case "schedule-version":
+		return executeScheduleVersion(commandArgs, options, stdout, stderr)
+
+	case "reschedule":
+		return executeReschedule(commandArgs, options, stdout, stderr)
 
 	case "project":
 		return executeProject(commandArgs, options, stdout, stderr)
@@ -110,11 +134,23 @@ func executeWithIO(
 	case "deliverable":
 		return executeDeliverable(commandArgs, options, stdout, stderr)
 
+	case "objective-draft":
+		return executeObjectiveDraft(commandArgs, options, stdout, stderr)
+
+	case "execution":
+		return executeExecution(commandArgs, options, stdout, stderr)
+
 	case "task":
 		return executeTask(commandArgs, options, stdout, stderr)
 
 	case "tag":
 		return executeTag(commandArgs, options, stdout, stderr)
+
+	case "availability":
+		return executeAvailability(commandArgs, options, stdout, stderr)
+
+	case "calendar":
+		return executeCalendar(commandArgs, options, stdout, stderr)
 
 	case "recurrence":
 		return executeRecurrence(commandArgs, options, stdout, stderr)
@@ -131,12 +167,21 @@ func executeWithIO(
 	case "proposal":
 		return executeProposal(commandArgs, options, stdout, stderr)
 
+	case "ai-preview":
+		return executeAIPreview(commandArgs, stdout, stderr)
+
+	case "ai-provider":
+		return executeAIProvider(commandArgs, options, stdout, stderr)
+
 	case "help", "--help", "-h":
 		printHelp(stdout)
 		return nil
 
 	default:
-		return fmt.Errorf("unknown command %q; use help", command)
+		return fmt.Errorf(
+			"unknown command %q; use help",
+			command,
+		)
 	}
 }
 
@@ -155,7 +200,10 @@ func runApplication(options cliOptions) error {
 		},
 	)
 	if err != nil {
-		return fmt.Errorf("bootstrap application: %w", err)
+		return fmt.Errorf(
+			"bootstrap application: %w",
+			err,
+		)
 	}
 
 	return application.Run(ctx)
@@ -179,14 +227,20 @@ func withApplication(
 		},
 	)
 	if err != nil {
-		return fmt.Errorf("bootstrap application: %w", err)
+		return fmt.Errorf(
+			"bootstrap application: %w",
+			err,
+		)
 	}
 
 	defer func() {
 		if err := application.Close(); err != nil {
 			runErr = errors.Join(
 				runErr,
-				fmt.Errorf("close application: %w", err),
+				fmt.Errorf(
+					"close application: %w",
+					err,
+				),
 			)
 		}
 	}()
@@ -195,13 +249,19 @@ func withApplication(
 }
 
 func printHelp(output io.Writer) {
-	fmt.Fprintln(output, "FINISHLINE - Personal Execution Intelligence System")
+	fmt.Fprintln(
+		output,
+		"FINISHLINE - Personal Execution Intelligence System",
+	)
 	fmt.Fprintln(output)
 	fmt.Fprintln(output, "Usage:")
 	fmt.Fprintln(output, "  finishline [global options] run")
 	fmt.Fprintln(output, "  finishline [global options] version")
 	fmt.Fprintln(output, "  finishline [global options] capture <command>")
 	fmt.Fprintln(output, "  finishline [global options] project <command>")
+	fmt.Fprintln(output, "  finishline [global options] next-action PROJECT_ID")
+	fmt.Fprintln(output, "  finishline [global options] schedule-version <command>")
+	fmt.Fprintln(output, "  finishline [global options] reschedule <command>")
 	fmt.Fprintln(output, "  finishline [global options] life-area <command>")
 	fmt.Fprintln(output, "  finishline [global options] goal <command>")
 	fmt.Fprintln(output, "  finishline [global options] goal-metric <command>")
@@ -209,12 +269,18 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  finishline [global options] milestone <command>")
 	fmt.Fprintln(output, "  finishline [global options] deliverable <command>")
 	fmt.Fprintln(output, "  finishline [global options] task <command>")
+	fmt.Fprintln(output, "  finishline [global options] objective-draft <command>")
+	fmt.Fprintln(output, "  finishline [global options] execution <command>")
 	fmt.Fprintln(output, "  finishline [global options] tag <command>")
+	fmt.Fprintln(output, "  finishline [global options] availability <command>")
+	fmt.Fprintln(output, "  finishline [global options] calendar <command>")
 	fmt.Fprintln(output, "  finishline [global options] recurrence <command>")
 	fmt.Fprintln(output, "  finishline [global options] knowledge <command>")
 	fmt.Fprintln(output, "  finishline [global options] history <command>")
 	fmt.Fprintln(output, "  finishline [global options] search <command>")
 	fmt.Fprintln(output, "  finishline [global options] proposal <command>")
+	fmt.Fprintln(output, "  finishline ai-preview fixture --provider fixture --action preview|decline|cancel")
+	fmt.Fprintln(output, "  finishline [global options] ai-provider <command>")
 	fmt.Fprintln(output, "  finishline help")
 
 	fmt.Fprintln(output)
@@ -312,6 +378,18 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  task completion <command>")
 
 	fmt.Fprintln(output)
+	fmt.Fprintln(output, "Availability commands:")
+	fmt.Fprintln(output, "  availability create")
+	fmt.Fprintln(output, "  availability list")
+	fmt.Fprintln(output, "  availability show RULE_ID")
+	fmt.Fprintln(output, "  availability update RULE_ID")
+	fmt.Fprintln(output, "  availability archive RULE_ID --revision N")
+	fmt.Fprintln(output, "  availability restore RULE_ID --revision N")
+
+	fmt.Fprintln(output)
+	printCalendarHelp(output)
+
+	fmt.Fprintln(output)
 	fmt.Fprintln(output, "Tag commands:")
 	fmt.Fprintln(output, "  tag create")
 	fmt.Fprintln(output, "  tag list")
@@ -343,4 +421,13 @@ func printHelp(output io.Writer) {
 
 	fmt.Fprintln(output)
 	printProposalHelp(output)
+
+	fmt.Fprintln(output)
+	printScheduleVersionHelp(output)
+
+	fmt.Fprintln(output)
+	printRescheduleHelp(output)
+
+	fmt.Fprintln(output)
+	printAIProviderHelp(output)
 }

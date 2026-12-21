@@ -1,6 +1,7 @@
 package graph
 
 import (
+	"bytes"
 	"fmt"
 	"sort"
 	"strings"
@@ -97,7 +98,10 @@ func NewGraph(
 	}
 
 	sort.Slice(result.nodeIDs, func(i, j int) bool {
-		return result.nodeIDs[i].String() < result.nodeIDs[j].String()
+		return bytes.Compare(
+			result.nodeIDs[i][:],
+			result.nodeIDs[j][:],
+		) < 0
 	})
 
 	seen := make(map[[2]id.UUID]struct{}, len(dependencies))
@@ -193,16 +197,25 @@ func sortDependencies(values []domain.TaskDependency) {
 		left := values[i]
 		right := values[j]
 
-		if left.PredecessorTaskID() != right.PredecessorTaskID() {
-			return left.PredecessorTaskID().String() <
-				right.PredecessorTaskID().String()
+		leftPredecessor := left.PredecessorTaskID()
+		rightPredecessor := right.PredecessorTaskID()
+
+		if leftPredecessor != rightPredecessor {
+			return bytes.Compare(
+				leftPredecessor[:],
+				rightPredecessor[:],
+			) < 0
 		}
 
-		return left.SuccessorTaskID().String() <
-			right.SuccessorTaskID().String()
+		leftSuccessor := left.SuccessorTaskID()
+		rightSuccessor := right.SuccessorTaskID()
+
+		return bytes.Compare(
+			leftSuccessor[:],
+			rightSuccessor[:],
+		) < 0
 	})
 }
-
 func (g *Graph) findCycle() []id.UUID {
 	if g == nil {
 		return nil

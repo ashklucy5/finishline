@@ -20,10 +20,11 @@ const (
 type KeyPurpose string
 
 const (
-	KeyPurposeDatabase   KeyPurpose = "database"
-	KeyPurposeAttachment KeyPurpose = "attachment"
-	KeyPurposeBackup     KeyPurpose = "backup"
-	KeyPurposeMetadata   KeyPurpose = "metadata"
+	KeyPurposeDatabase           KeyPurpose = "database"
+	KeyPurposeAttachment         KeyPurpose = "attachment"
+	KeyPurposeBackup             KeyPurpose = "backup"
+	KeyPurposeMetadata           KeyPurpose = "metadata"
+	KeyPurposeProviderCredential KeyPurpose = "provider_credential"
 )
 
 var (
@@ -65,7 +66,8 @@ func DerivePurposeKey(
 	case KeyPurposeDatabase,
 		KeyPurposeAttachment,
 		KeyPurposeBackup,
-		KeyPurposeMetadata:
+		KeyPurposeMetadata,
+		KeyPurposeProviderCredential:
 	default:
 		return nil, fmt.Errorf(
 			"%w: %q",

@@ -105,7 +105,20 @@ func (a *Application) StartBackgroundServices(
 	a.backgroundStarted = true
 
 	go func() {
+		aiDone := make(chan struct{})
+		go func() {
+			defer close(aiDone)
+			a.runDurableObjectiveDaily(serviceCtx)
+		}()
+		executionDone := make(chan struct{})
+		go func() {
+			defer close(executionDone)
+			a.runExecution(serviceCtx)
+		}()
 		err := a.recurrenceScheduler.Run(serviceCtx)
+		cancel()
+		<-aiDone
+		<-executionDone
 		done <- err
 		close(done)
 	}()

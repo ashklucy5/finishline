@@ -9,6 +9,7 @@ import (
 
 	projectdomain "github.com/ashklucy5/finishline/backend/internal/features/projects/domain"
 	taskdomain "github.com/ashklucy5/finishline/backend/internal/features/tasks/domain"
+	"github.com/ashklucy5/finishline/backend/internal/intelligence/intake"
 	"github.com/ashklucy5/finishline/backend/internal/intelligence/proposals"
 	"github.com/ashklucy5/finishline/backend/internal/shared/id"
 )
@@ -96,6 +97,7 @@ func (s *Service) Approve(
 		approvedView.Events,
 		approvedEvent.Actor,
 		approvedEvent.OccurredAt,
+		nil,
 	)
 	if err != nil {
 		return ApprovalOutcome{}, err
@@ -118,10 +120,31 @@ func buildCommitRequest(
 	reviewEvents []proposals.ReviewEvent,
 	actor string,
 	committedAt time.Time,
+	captureReview *CaptureApprovalEvidence,
 ) (CommitRequest, error) {
 	projectID, err := id.NewUUIDv7At(committedAt)
 	if err != nil {
 		return CommitRequest{}, fmt.Errorf("generate Project ID: %w", err)
+	}
+
+	timezone := "UTC"
+
+	var targetDate *time.Time
+
+	if captureReview != nil {
+		timezone = captureReview.TimeZone
+
+		if captureReview.Input.TargetDate != "" {
+			date, err := time.Parse(
+				"2006-01-02",
+				captureReview.Input.TargetDate,
+			)
+			if err != nil {
+				return CommitRequest{}, err
+			}
+
+			targetDate = &date
+		}
 	}
 
 	project, err := projectdomain.NewProject(
@@ -130,7 +153,8 @@ func buildCommitRequest(
 			Title:       document.Objective.Title,
 			Description: document.Objective.Description,
 			Priority:    projectdomain.DefaultPriority,
-			Timezone:    "UTC",
+			Timezone:    timezone,
+			TargetDate:  targetDate,
 		},
 		committedAt,
 	)
@@ -199,15 +223,42 @@ func buildCommitRequest(
 			milestoneID = &milestoneCopy
 		}
 
+		var estimate *taskdomain.DurationEstimate
+		var lifeAreaID *id.UUID
+
+		if captureReview != nil {
+			estimate, err = intake.EstimateForTask(
+				captureReview.Input,
+				item.LocalID,
+			)
+			if err != nil {
+				return CommitRequest{}, err
+			}
+
+			if estimate == nil {
+				return CommitRequest{}, ErrProposalNeedsClarification
+			}
+
+			lifeAreaID, err = intake.LifeAreaForTask(
+				captureReview.Input,
+				item.LocalID,
+			)
+			if err != nil {
+				return CommitRequest{}, err
+			}
+		}
+
 		task, err := taskdomain.NewTask(
 			taskID,
 			taskdomain.TaskCreateParams{
 				ProjectID:   &projectIDCopy,
 				MilestoneID: milestoneID,
+				LifeAreaID:  lifeAreaID,
 				Title:       item.Title,
 				Description: item.Description,
 				Type:        taskdomain.TaskTypeTask,
 				Priority:    taskdomain.TaskPriority3,
+				Estimate:    estimate,
 			},
 			committedAt,
 		)
@@ -238,5 +289,6 @@ func buildCommitRequest(
 		Project:          project,
 		Milestones:       milestones,
 		Tasks:            tasks,
+		CaptureReview:    captureReview,
 	}, nil
 }

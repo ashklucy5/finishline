@@ -421,6 +421,10 @@ func EnsureSchema(
 		return err
 	}
 
+	if err := ensureDocumentProjection(ctx, tx); err != nil {
+		return err
+	}
+
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit Search projection initialization: %w", err)
 	}

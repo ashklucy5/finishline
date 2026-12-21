@@ -43,6 +43,12 @@ func executeCapture(
 		return executeCaptureStatusAction(
 			"archive", args[1:], options, stdout,
 		)
+	case "analyze":
+		return executeCaptureAnalyze(args[1:], options, stdout, stderr)
+	case "review":
+		return executeCaptureReview(args[1:], options, stdout, stderr)
+	case "approve":
+		return executeCaptureApprove(args[1:], options, stdout, stderr)
 
 	case "help", "--help", "-h":
 		printCaptureHelp(stdout)
@@ -299,8 +305,11 @@ func printCaptureHelp(output io.Writer) {
 	fmt.Fprintln(output, "  capture add --text TEXT [--source manual|voice|file|link|quick_task]")
 	fmt.Fprintln(output, "  capture list [--status STATUS] [--source SOURCE]")
 	fmt.Fprintln(output, "  capture show ID")
+	fmt.Fprintln(output, "  capture analyze --id UUID --timezone IANA")
+	fmt.Fprintln(output, "  capture review --id UUID --timezone IANA --review-file PATH")
 	fmt.Fprintln(output, "  capture process ID")
 	fmt.Fprintln(output, "  capture archive ID")
+	fmt.Fprintln(output, "  capture approve --id UUID --proposal-id UUID --revision N --digest SHA256 --timezone IANA --review-file PATH --confirm")
 }
 
 func printCaptureList(

@@ -58,3 +58,9 @@ Thumbs.db
 /backend/custom-project.json
 '@ | Add-Content ..\.gitignore
 /FINISHLINE-AI/
+/tmp
+*.flbackup
+**/docs/
+finishline.zip
+.migration*
+.recovery

@@ -36,9 +36,11 @@ type CommitRequest struct {
 	Proposal     proposals.ProposalDocument
 	ReviewEvents []proposals.ReviewEvent
 
-	Project    *projectdomain.Project
-	Milestones []MilestoneCommit
-	Tasks      []TaskCommit
+	Project       *projectdomain.Project
+	Milestones    []MilestoneCommit
+	Tasks         []TaskCommit
+	CaptureReview *CaptureApprovalEvidence
+	Dependencies  []taskdomain.TaskDependency
 }
 
 type CommitResult struct {

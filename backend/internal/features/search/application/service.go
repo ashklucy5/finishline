@@ -35,8 +35,9 @@ type SearchQuery struct {
 }
 
 type DuplicateQuery struct {
-	Text  string
-	Limit int
+	Text            string
+	Limit           int
+	IncludeProjects bool
 }
 
 func NewService(repository ports.Repository) (*Service, error) {
@@ -128,6 +129,23 @@ func (s *Service) SuggestDuplicates(
 		)
 	}
 
+	if query.IncludeProjects {
+		projects, err := s.repository.Search(
+			ctx,
+			match,
+			domain.EntityProject,
+			duplicateCandidateLimit,
+			0,
+		)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"find duplicate project candidates: %w",
+				err,
+			)
+		}
+
+		candidates = append(candidates, projects...)
+	}
 	suggestions := make(
 		[]domain.DuplicateSuggestion,
 		0,
