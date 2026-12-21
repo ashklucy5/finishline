@@ -48,3 +48,13 @@ Thumbs.db
 **/local.properties
 .vscode/settings.json
 .vscode/c_cpp_properties.json
+@'
+
+# Local development artifacts
+/backend/tmp/
+/backend/backend.zip
+/docs/acceptance/
+/handsoff_newchat.md
+/backend/custom-project.json
+'@ | Add-Content ..\.gitignore
+/FINISHLINE-AI/
