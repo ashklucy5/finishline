@@ -60,6 +60,7 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 	registerExecution(handlers, application)
 	registerWorkspace(handlers, application)
 	registerPlanningWorkspace(handlers, application)
+	registerExecutionWorkspace(handlers, application)
 
 	return newWithComputations(
 		handlers,
@@ -78,6 +79,9 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 			"planning.version.get",
 			"planning.compare",
 			"planning.proposal.get",
+			"execution.insights",
+			"execution.estimate",
+			"execution.accountability",
 		},
 	)
 }
