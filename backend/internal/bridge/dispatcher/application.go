@@ -55,8 +55,11 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 	registerTasks(handlers, taskService)
 
 	registerIntelligence(handlers, application)
+	registerProjectMap(handlers, application)
 	registerCompletion(handlers, application)
 	registerExecution(handlers, application)
+	registerWorkspace(handlers, application)
+	registerPlanningWorkspace(handlers, application)
 
 	return newWithComputations(
 		handlers,
@@ -65,10 +68,16 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 			"capture.review",
 			"dashboard.get",
 			"graph.get",
+			"graph.map",
 			"project.next_action",
 			"schedule.preview",
 			"search.query",
 			"search.duplicates",
+			"planning.calendar",
+			"planning.history",
+			"planning.version.get",
+			"planning.compare",
+			"planning.proposal.get",
 		},
 	)
 }

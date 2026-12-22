@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import 'native_bindings.dart';
 import 'native_protocol.dart';
+import 'desktop_data_directory.dart';
 
 enum RuntimePhase { stopped, opening, ready, closing, faulted }
 
@@ -113,7 +114,10 @@ final class NativeRuntime {
 
         // Explicit directory required during integration.
         // This prevents accidentally opening the existing live database.
-        const directory = String.fromEnvironment('FINISHLINE_DATA_DIR');
+        final directory = DesktopDataDirectory.resolve(
+          override: const String.fromEnvironment('FINISHLINE_DATA_DIR'),
+          localAppData: Platform.environment['LOCALAPPDATA'],
+        );
 
         if (directory.isEmpty || !p.isAbsolute(directory)) {
           throw const NativeFailure(

@@ -26,6 +26,9 @@ func errorCode(err error) string {
 	if code := extendedErrorCode(err); code != "" {
 		return code
 	}
+	if code := workspaceErrorCode(err); code != "" {
+		return code
+	}
 
 	if code, ok := apperrors.CodeOf(err); ok {
 		switch code {

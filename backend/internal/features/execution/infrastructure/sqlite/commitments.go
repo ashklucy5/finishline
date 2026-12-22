@@ -4,9 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"time"
+
 	d "github.com/ashklucy5/finishline/backend/internal/features/execution/domain"
 	"github.com/ashklucy5/finishline/backend/internal/shared/id"
-	"time"
 )
 
 const commitmentCols = `id,task_id,supersedes_id,plan_project_id,plan_date,plan_time_zone,plan_version,time_zone,start_at_ms,end_at_ms,status,resolution_reason,resolved_at_ms,remaining_minutes,created_at_ms,updated_at_ms,revision`
@@ -133,6 +134,14 @@ func insertCommit(ctx context.Context, tx *sql.Tx, now time.Time, cmd d.CommitCo
 		}
 		if !taskMatch || !blockMatch {
 			return out, d.ErrStale
+		}
+		if err := validateReviewedWorkSlot(
+			ctx,
+			tx,
+			cmd,
+			raw,
+		); err != nil {
+			return out, err
 		}
 		pp = p.ProjectID.Bytes()
 		pd = p.Date
