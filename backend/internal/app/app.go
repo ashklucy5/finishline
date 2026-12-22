@@ -74,6 +74,8 @@ type Application struct {
 
 	recurrenceScheduler RecurrenceScheduler
 	execution           *executionService
+	localJobs           *localJobService
+	automaticBackup     AutomaticBackupService
 
 	backgroundMu      sync.Mutex
 	backgroundStarted bool
@@ -238,6 +240,17 @@ func (a *Application) Close() error {
 				a.closeErr,
 				err,
 			)
+		}
+		if a.automaticBackup != nil {
+			if err := a.automaticBackup.Close(); err != nil {
+				a.closeErr = errors.Join(
+					a.closeErr,
+					fmt.Errorf(
+						"close automatic backup service: %w",
+						err,
+					),
+				)
+			}
 		}
 
 		if a.attachmentStore != nil {

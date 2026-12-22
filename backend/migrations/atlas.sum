@@ -1,4 +1,4 @@
-h1:pIC6BzCTyYE3jeWWpry6tj4xViPEMBiSkGpNcn+EJj4=
+h1:Qq4U1djF4BUgh0rMJyAd9fVyWvia3qV02xyheHgC9w4=
 20261129202020_initial_core.sql h1:I6QqlGctWVFUiRohP+wPI6SmEphbseVadVTsj4nJ+F0=
 20261202125055_goal_metrics_progress.sql h1:a8dtgeTbMPWzHWhBCkpbvL8QOiy/kX+ZYF7liM2oKkQ=
 20261203143843_task_execution.sql h1:9bicsVbxG8SfPj6eRVkkKfvaR+tm9VuE/+fVEuIXsAY=
@@ -17,3 +17,4 @@ h1:pIC6BzCTyYE3jeWWpry6tj4xViPEMBiSkGpNcn+EJj4=
 20261218085908_ai_objective_operations_policy_corrections.sql h1:4001Q390JxZfLdpg2hyGU1u673wA2U2AiiiXQQpF1V4=
 20261220134329_execution_accountability_reminders.sql h1:THo44KsEAryn3jE9KapIuI0fKkSPIV8HkI4ur4ZUGsc=
 20261221021012_document_intelligence.sql h1:p15ZoLtVh9XPvhU6ZlSnqE7rWkrJ2RzqdnlLmgrM/2M=
+20261221125550_local_jobs.sql h1:KiXf5MB80ojYMicUAgERCcQssLfG+owSB6tjhND0/gQ=

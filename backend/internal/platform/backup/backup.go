@@ -276,25 +276,20 @@ func (s *Service) Create(
 	}
 	clear(wrappedMasterKey)
 
-	attachmentStore, err := security.NewAttachmentStore(
+	attachmentSnapshots, err := snapshotAttachmentSet(
+		ctx,
+		databaseSnapshot,
+		keys.DatabaseKey,
+		schemaVersion,
 		filepath.Join(s.dataDir, "attachments"),
+		attachmentsDir,
 		attachmentKey,
 	)
 	if err != nil {
-		return Manifest{}, fmt.Errorf("open attachment store for backup: %w", err)
-	}
-
-	attachmentSnapshots, snapshotErr := attachmentStore.SnapshotEncrypted(
-		ctx,
-		attachmentsDir,
-	)
-	closeErr := attachmentStore.Close()
-
-	if snapshotErr != nil {
-		return Manifest{}, fmt.Errorf("snapshot encrypted attachments: %w", snapshotErr)
-	}
-	if closeErr != nil {
-		return Manifest{}, fmt.Errorf("close attachment store after snapshot: %w", closeErr)
+		return Manifest{}, fmt.Errorf(
+			"snapshot consistent encrypted attachments: %w",
+			err,
+		)
 	}
 
 	createdAt := time.Now().UTC()
@@ -702,6 +697,19 @@ func (s *Service) Restore(
 	}
 
 	databasePath := filepath.Join(dataDir, "finishline.db")
+	if err := validateBackupAttachmentReferences(
+		ctx,
+		databasePath,
+		databaseKey,
+		manifest.SchemaVersion,
+		filepath.Join(dataDir, "attachments"),
+		attachmentKey,
+	); err != nil {
+		return nil, fmt.Errorf(
+			"validate restored attachment references: %w",
+			err,
+		)
+	}
 	if err := validateRestoredDatabase(
 		ctx,
 		databasePath,

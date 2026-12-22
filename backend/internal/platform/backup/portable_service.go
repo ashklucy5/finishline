@@ -211,26 +211,22 @@ func (s *Service) CreatePortable(
 	clear(wrappedMasterKey)
 
 	// 4. Snapshot all encrypted attachments.
-	attachmentStore, err := security.NewAttachmentStore(
+	// Snapshot the encrypted attachments referenced by
+	// the captured database state.
+	attachmentSnapshots, err := snapshotAttachmentSet(
+		ctx,
+		databaseSnapshot,
+		keys.DatabaseKey,
+		schemaVersion,
 		filepath.Join(s.dataDir, "attachments"),
+		attachmentsDir,
 		attachmentKey,
 	)
 	if err != nil {
-		return Manifest{}, fmt.Errorf("open attachment store: %w", err)
-	}
-
-	attachmentSnapshots, snapshotErr := attachmentStore.SnapshotEncrypted(
-		ctx,
-		attachmentsDir,
-	)
-
-	closeErr := attachmentStore.Close()
-
-	if snapshotErr != nil {
-		return Manifest{}, fmt.Errorf("snapshot encrypted attachments: %w", snapshotErr)
-	}
-	if closeErr != nil {
-		return Manifest{}, fmt.Errorf("close attachment store: %w", closeErr)
+		return Manifest{}, fmt.Errorf(
+			"snapshot consistent encrypted attachments: %w",
+			err,
+		)
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -665,6 +661,19 @@ func (s *Service) RestorePortable(
 
 	// 9. Validate SQLCipher, foreign keys and Atlas schema version.
 	databasePath := filepath.Join(dataDir, "finishline.db")
+	if err := validateBackupAttachmentReferences(
+		ctx,
+		databasePath,
+		databaseKey,
+		manifest.SchemaVersion,
+		filepath.Join(dataDir, "attachments"),
+		attachmentKey,
+	); err != nil {
+		return nil, fmt.Errorf(
+			"validate restored attachment references: %w",
+			err,
+		)
+	}
 
 	if err := validateRestoredDatabase(
 		ctx,

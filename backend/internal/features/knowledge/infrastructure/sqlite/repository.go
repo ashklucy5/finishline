@@ -9,6 +9,8 @@ import (
 
 	"github.com/ashklucy5/finishline/backend/internal/features/knowledge/domain"
 	"github.com/ashklucy5/finishline/backend/internal/features/knowledge/ports"
+	jobstore "github.com/ashklucy5/finishline/backend/internal/platform/localjobs"
+	"github.com/ashklucy5/finishline/backend/internal/shared/documenttext"
 	"github.com/ashklucy5/finishline/backend/internal/shared/id"
 )
 
@@ -405,17 +407,36 @@ func (r *Repository) CreateAttachment(
 	ctx context.Context,
 	attachment *domain.Attachment,
 ) error {
-	if err := validateContextAndAttachment(ctx, attachment); err != nil {
+	if err := validateContextAndAttachment(
+		ctx,
+		attachment,
+	); err != nil {
 		return err
 	}
 
 	snapshot := attachment.Snapshot()
 
-	_, err := r.writer.ExecContext(ctx, `
-        INSERT INTO attachment_metadata (
-            id, note_id, file_name, relative_path, mime_type, size_bytes, sha256,
-            encryption_version, lifecycle_state, created_at_ms, revision
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+	tx, err := r.writer.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO attachment_metadata (
+			id,
+			note_id,
+			file_name,
+			relative_path,
+			mime_type,
+			size_bytes,
+			sha256,
+			encryption_version,
+			lifecycle_state,
+			created_at_ms,
+			revision
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+	`,
 		snapshot.ID.Bytes(),
 		snapshot.NoteID.Bytes(),
 		snapshot.FileName,
@@ -430,13 +451,29 @@ func (r *Repository) CreateAttachment(
 	)
 	if err != nil {
 		return fmt.Errorf(
-			"insert attachment metadata %s: %w",
-			snapshot.ID.String(),
+			"insert attachment metadata: %w",
 			err,
 		)
 	}
 
-	return nil
+	if snapshot.LifecycleState == domain.AttachmentStateActive {
+		_, err := jobstore.EnqueueDocumentTx(
+			ctx,
+			tx,
+			snapshot.ID,
+			snapshot.Revision,
+			documenttext.EngineVersion,
+			snapshot.CreatedAt,
+		)
+		if err != nil {
+			return fmt.Errorf(
+				"enqueue document indexing: %w",
+				err,
+			)
+		}
+	}
+
+	return tx.Commit()
 }
 
 func (r *Repository) FindAttachment(

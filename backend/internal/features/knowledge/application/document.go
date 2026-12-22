@@ -68,6 +68,32 @@ func (s *Service) IndexDocument(
 	key id.UUID,
 	force bool,
 ) (domain.DocumentIndex, error) {
+	return s.indexDocument(ctx, key, force, 0)
+}
+
+func (s *Service) IndexDocumentRevision(
+	ctx context.Context,
+	key id.UUID,
+	expectedRevision int64,
+) (domain.DocumentIndex, error) {
+	if expectedRevision < 1 {
+		return domain.DocumentIndex{}, domain.ErrDocumentInvalid
+	}
+
+	return s.indexDocument(
+		ctx,
+		key,
+		false,
+		expectedRevision,
+	)
+}
+
+func (s *Service) indexDocument(
+	ctx context.Context,
+	key id.UUID,
+	force bool,
+	expectedRevision int64,
+) (domain.DocumentIndex, error) {
 	if err := validateContext(ctx); err != nil {
 		return domain.DocumentIndex{}, err
 	}
@@ -84,6 +110,12 @@ func (s *Service) IndexDocument(
 	before, err := repo.ReadDocumentState(ctx, key)
 	if err != nil {
 		return domain.DocumentIndex{}, err
+	}
+
+	if expectedRevision > 0 &&
+		before.AttachmentRevision != expectedRevision {
+
+		return domain.DocumentIndex{}, ports.ErrRevisionConflict
 	}
 
 	if !before.Eligible {

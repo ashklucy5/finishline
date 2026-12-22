@@ -223,3 +223,28 @@ Java_com_finishline_runtime_FinishlineNative_shutdownForWorker(
 
     return (jint)g_shutdown_for_worker();
 }
+
+typedef int32_t (*FLRunMaintenanceOnceFn)(void);
+
+JNIEXPORT jint JNICALL
+Java_com_finishline_runtime_FinishlineNative_runMaintenanceOnce(
+    JNIEnv *env,
+    jclass clazz
+) {
+    (void)env;
+    (void)clazz;
+
+    if (!ensure_recurrence_exports()) {
+        return -1;
+    }
+
+    FLRunMaintenanceOnceFn run_maintenance =
+        (FLRunMaintenanceOnceFn)
+            resolve_recurrence_symbol("FLRunMaintenanceOnce");
+
+    if (run_maintenance == NULL) {
+        return -1;
+    }
+
+    return (jint)run_maintenance();
+}

@@ -160,6 +160,13 @@ func executeWithIO(
 
 	case "history":
 		return executeHistory(commandArgs, options, stdout, stderr)
+	case "jobs":
+		return executeLocalJobs(
+			commandArgs,
+			options,
+			stdout,
+			stderr,
+		)
 
 	case "search":
 		return executeSearch(commandArgs, options, stdout, stderr)
@@ -277,7 +284,8 @@ func printHelp(output io.Writer) {
 	fmt.Fprintln(output, "  finishline [global options] recurrence <command>")
 	fmt.Fprintln(output, "  finishline [global options] knowledge <command>")
 	fmt.Fprintln(output, "  finishline [global options] history <command>")
-	fmt.Fprintln(output, "  finishline [global options] search <command>")
+
+	fmt.Fprintln(output, "  finishline [global options] jobs <list|tick>")
 	fmt.Fprintln(output, "  finishline [global options] proposal <command>")
 	fmt.Fprintln(output, "  finishline ai-preview fixture --provider fixture --action preview|decline|cancel")
 	fmt.Fprintln(output, "  finishline [global options] ai-provider <command>")

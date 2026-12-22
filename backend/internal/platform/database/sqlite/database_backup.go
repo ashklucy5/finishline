@@ -44,15 +44,24 @@ func (d *Database) BackupTo(
 		return errors.New("backup destination is required")
 	}
 
-	d.lifecycleMu.RLock()
+	// Maintain the lifecycle -> backup lock order used by restore.
+	if err := waitForBackupLock(ctx, d.lifecycleMu.TryRLock); err != nil {
+		return err
+	}
 	defer d.lifecycleMu.RUnlock()
 
 	if d.writer == nil || len(d.key) != databaseKeySize {
 		return errors.New("database is not available for backup")
 	}
 
-	d.backupMu.Lock()
+	if err := waitForBackupLock(ctx, d.backupMu.TryLock); err != nil {
+		return err
+	}
 	defer d.backupMu.Unlock()
+
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 
 	destination, err := filepath.Abs(destinationPath)
 	if err != nil {
@@ -88,19 +97,22 @@ func (d *Database) BackupTo(
 	temporaryPath := temporary.Name()
 
 	if err := temporary.Chmod(0600); err != nil {
-		temporary.Close()
-		os.Remove(temporaryPath)
+		_ = temporary.Close()
+		_ = os.Remove(temporaryPath)
 
 		return fmt.Errorf("secure temporary backup: %w", err)
 	}
 
 	if err := temporary.Close(); err != nil {
-		os.Remove(temporaryPath)
+		_ = os.Remove(temporaryPath)
 
 		return fmt.Errorf("close temporary backup: %w", err)
 	}
 
-	defer os.Remove(temporaryPath)
+	defer func() {
+		_ = os.Remove(temporaryPath)
+		_ = removeSQLiteSidecars(temporaryPath)
+	}()
 
 	if err := d.backupInto(ctx, temporaryPath); err != nil {
 		return err
@@ -131,22 +143,83 @@ func (d *Database) BackupTo(
 		return fmt.Errorf("close completed backup: %w", closeErr)
 	}
 
-	if _, err := os.Lstat(destination); err == nil {
-		return ErrBackupDestinationExists
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("recheck backup destination: %w", err)
-	}
-
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 
-	if err := os.Rename(temporaryPath, destination); err != nil {
-		if _, statErr := os.Lstat(destination); statErr == nil {
+	return publishDatabaseBackup(
+		temporaryPath,
+		destination,
+	)
+}
+
+// waitForBackupLock keeps cancellable callers from waiting
+// indefinitely behind another backup or lifecycle operation.
+func waitForBackupLock(
+	ctx context.Context,
+	tryLock func() bool,
+) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	if tryLock() {
+		return nil
+	}
+
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+
+		case <-ticker.C:
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+
+			if tryLock() {
+				return nil
+			}
+		}
+	}
+}
+
+// publishDatabaseBackup publishes a completed encrypted snapshot
+// without replacing an existing destination.
+//
+// The platform-specific implementation provides the atomic
+// no-overwrite guarantee. The existence check alone is not
+// relied upon for publication safety.
+//
+// Android uses no-replace rename because SELinux may prohibit
+// hard-link creation within application storage.
+//
+// Other platforms retain hard-link publication.
+func publishDatabaseBackup(
+	temporaryPath string,
+	destination string,
+) error {
+	if _, err := os.Lstat(destination); err == nil {
+		return ErrBackupDestinationExists
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("inspect backup destination: %w", err)
+	}
+
+	if err := publishBackupNoReplace(
+		temporaryPath,
+		destination,
+	); err != nil {
+		if errors.Is(err, os.ErrExist) {
 			return ErrBackupDestinationExists
 		}
 
-		return fmt.Errorf("publish database backup: %w", err)
+		return fmt.Errorf(
+			"publish database backup: %w",
+			err,
+		)
 	}
 
 	return nil
@@ -156,7 +229,6 @@ func (d *Database) backupInto(
 	ctx context.Context,
 	destinationPath string,
 ) (result error) {
-
 	// The driver requires identical keys for an encrypted
 	// source and destination backup.
 	backupKey := append([]byte(nil), d.key...)
@@ -179,16 +251,25 @@ func (d *Database) backupInto(
 	}()
 
 	if err := backupDB.PingContext(ctx); err != nil {
-		return fmt.Errorf("initialize encrypted backup database: %w", err)
+		return fmt.Errorf(
+			"initialize encrypted backup database: %w",
+			err,
+		)
 	}
 
 	if _, err := verifyCipher(ctx, backupDB); err != nil {
-		return fmt.Errorf("verify backup encryption: %w", err)
+		return fmt.Errorf(
+			"verify backup encryption: %w",
+			err,
+		)
 	}
 
 	sourceConn, err := d.writer.Conn(ctx)
 	if err != nil {
-		return fmt.Errorf("acquire source database connection: %w", err)
+		return fmt.Errorf(
+			"acquire source database connection: %w",
+			err,
+		)
 	}
 
 	defer func() {
@@ -197,89 +278,95 @@ func (d *Database) backupInto(
 
 	destinationConn, err := backupDB.Conn(ctx)
 	if err != nil {
-		return fmt.Errorf("acquire backup database connection: %w", err)
+		return fmt.Errorf(
+			"acquire backup database connection: %w",
+			err,
+		)
 	}
 
 	defer func() {
-		result = errors.Join(result, destinationConn.Close())
+		result = errors.Join(
+			result,
+			destinationConn.Close(),
+		)
 	}()
 
-	var sourceSQLite *sqlite3.SQLiteConn
-
-	if err := sourceConn.Raw(func(raw any) error {
-		conn, ok := raw.(*sqlite3.SQLiteConn)
+	// database/sql only permits use of driver connections
+	// within their Raw callbacks.
+	//
+	// Complete and finish the native backup while both
+	// callbacks remain active.
+	return sourceConn.Raw(func(rawSource any) error {
+		sourceSQLite, ok := rawSource.(*sqlite3.SQLiteConn)
 		if !ok {
-			return errors.New("unexpected source SQLite connection type")
+			return errors.New(
+				"unexpected source SQLite connection type",
+			)
 		}
 
-		sourceSQLite = conn
-		return nil
-	}); err != nil {
-		return fmt.Errorf("access source SQLite connection: %w", err)
-	}
+		return destinationConn.Raw(
+			func(rawDestination any) (result error) {
+				destinationSQLite, ok :=
+					rawDestination.(*sqlite3.SQLiteConn)
 
-	var destinationSQLite *sqlite3.SQLiteConn
+				if !ok {
+					return errors.New(
+						"unexpected backup SQLite connection type",
+					)
+				}
 
-	if err := destinationConn.Raw(func(raw any) error {
-		conn, ok := raw.(*sqlite3.SQLiteConn)
-		if !ok {
-			return errors.New("unexpected backup SQLite connection type")
-		}
+				backup, err := destinationSQLite.Backup(
+					"main",
+					sourceSQLite,
+					"main",
+				)
+				if err != nil {
+					return fmt.Errorf(
+						"initialize SQLite online backup: %w",
+						err,
+					)
+				}
 
-		destinationSQLite = conn
-		return nil
-	}); err != nil {
-		return fmt.Errorf("access backup SQLite connection: %w", err)
-	}
+				defer func() {
+					if err := backup.Finish(); err != nil {
+						result = errors.Join(
+							result,
+							fmt.Errorf(
+								"finish SQLite backup: %w",
+								err,
+							),
+						)
+					}
+				}()
 
-	backup, err := destinationSQLite.Backup(
-		"main",
-		sourceSQLite,
-		"main",
-	)
-	if err != nil {
-		return fmt.Errorf("initialize SQLite online backup: %w", err)
-	}
+				for {
+					if err := ctx.Err(); err != nil {
+						return err
+					}
 
-	finished := false
+					done, err := backup.Step(128)
+					if err != nil {
+						return fmt.Errorf(
+							"copy SQLite backup pages: %w",
+							err,
+						)
+					}
 
-	defer func() {
-		if !finished {
-			result = errors.Join(result, backup.Finish())
-		}
-	}()
+					if done {
+						return nil
+					}
 
-	for {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
+					// Allow cancellation between backup batches.
+					select {
+					case <-ctx.Done():
+						return ctx.Err()
 
-		done, err := backup.Step(128)
-		if err != nil {
-			return fmt.Errorf("copy SQLite backup pages: %w", err)
-		}
-
-		if done {
-			break
-		}
-
-		// Give concurrent application operations an opportunity
-		// to proceed between backup batches.
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(5 * time.Millisecond):
-		}
-	}
-
-	if err := backup.Finish(); err != nil {
-		finished = true
-		return fmt.Errorf("finish SQLite backup: %w", err)
-	}
-
-	finished = true
-
-	return nil
+					case <-time.After(5 * time.Millisecond):
+					}
+				}
+			},
+		)
+	})
 }
 
 func buildBackupDSN(path string) string {
@@ -289,7 +376,10 @@ func buildBackupDSN(path string) string {
 		"_synchronous":  "FULL",
 	}
 
-	return buildDSNWithParameters(path, parameters)
+	return buildDSNWithParameters(
+		path,
+		parameters,
+	)
 }
 
 func sameDatabasePath(first, second string) bool {
@@ -311,7 +401,10 @@ func buildDSNWithParameters(
 	query := make([]string, 0, len(parameters))
 
 	for key, value := range parameters {
-		query = append(query, key+"="+urlQueryEscape(value))
+		query = append(
+			query,
+			key+"="+urlQueryEscape(value),
+		)
 	}
 
 	return path + "?" + strings.Join(query, "&")

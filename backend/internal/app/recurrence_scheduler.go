@@ -115,10 +115,29 @@ func (a *Application) StartBackgroundServices(
 			defer close(executionDone)
 			a.runExecution(serviceCtx)
 		}()
+		jobsDone := make(chan struct{})
+
+		go func() {
+			defer close(jobsDone)
+			a.runLocalJobs(serviceCtx)
+		}()
+
+		backupDone := make(chan struct{})
+
+		go func() {
+			defer close(backupDone)
+
+			a.runAutomaticBackups(serviceCtx)
+		}()
+
 		err := a.recurrenceScheduler.Run(serviceCtx)
+
 		cancel()
+
 		<-aiDone
 		<-executionDone
+		<-backupDone
+		<-jobsDone
 		done <- err
 		close(done)
 	}()

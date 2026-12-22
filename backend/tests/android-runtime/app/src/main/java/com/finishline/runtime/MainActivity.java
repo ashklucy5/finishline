@@ -192,7 +192,10 @@ public final class MainActivity extends Activity {
                                                                         + initializeStatus);
                                 }
 
+
+
                                 nativeInitialized = true;
+                                NativeDispatchSmoke.verifyActive();
 
                                 Log.i(
                                                 TAG,
@@ -208,6 +211,8 @@ public final class MainActivity extends Activity {
                                                         "Go shutdown failed with status "
                                                                         + shutdownStatus);
                                 }
+
+                                NativeDispatchSmoke.verifyUnavailable();
 
                                 Log.i(
                                                 TAG,

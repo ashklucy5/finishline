@@ -1121,6 +1121,30 @@ func NewWithOptionsAndKeyProviderAndVaultSession(
 	// Application now owns the database and attachment store.
 	closeAttachmentStoreOnError = false
 	closeDatabaseOnError = false
+	if err := installLocalJobs(
+		application,
+		database,
+		knowledgeRepository,
+	); err != nil {
+		_ = application.Close()
+
+		return nil, fmt.Errorf(
+			"install local jobs: %w",
+			err,
+		)
+	}
+
+	if err := installAutomaticBackup(
+		application,
+		database,
+		cfg.DataDir,
+		vaultSession,
+		databaseKey,
+	); err != nil {
+		logger.Warn(
+			"Automatic backup service unavailable",
+		)
+	}
 
 	if err := application.SetScheduleVersions(
 		scheduleVersionRepository,

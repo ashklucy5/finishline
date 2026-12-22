@@ -20,8 +20,7 @@ public final class RecurrenceWorker extends Worker {
 
     public RecurrenceWorker(
             @NonNull Context context,
-            @NonNull WorkerParameters parameters
-    ) {
+            @NonNull WorkerParameters parameters) {
         super(context, parameters);
     }
 
@@ -33,22 +32,17 @@ public final class RecurrenceWorker extends Worker {
             Result result = Result.retry();
 
             try (
-                    AndroidVaultBootstrap.Keys keys =
-                            AndroidVaultBootstrap.loadOrCreate(
-                                    getApplicationContext()
-                            )
-            ) {
+                    AndroidVaultBootstrap.Keys keys = AndroidVaultBootstrap.loadOrCreate(
+                            getApplicationContext())) {
                 int initializeStatus = FinishlineNative.initializeForWorker(
                         keys.dataDirectory(),
                         keys.masterKey(),
-                        keys.databaseKey()
-                );
+                        keys.databaseKey());
 
                 if (initializeStatus != 0) {
                     Log.e(
                             TAG,
-                            "Worker Go initialization failed: " + initializeStatus
-                    );
+                            "Worker Go initialization failed: " + initializeStatus);
                     return Result.retry();
                 }
 
@@ -60,14 +54,30 @@ public final class RecurrenceWorker extends Worker {
                     Log.i(
                             TAG,
                             "ANDROID_RECURRENCE_WORKER=PASS generated="
-                                    + generatedCount
-                    );
-                    result = Result.success();
+                                    + generatedCount);
+
+                    int maintenanceStatus = FinishlineNative.runMaintenanceOnce();
+
+                    if (maintenanceStatus == 0) {
+                        Log.i(
+                                TAG,
+                                "ANDROID_MAINTENANCE_WORKER=PASS");
+
+                        result = Result.success();
+                    } else {
+                        Log.e(
+                                TAG,
+                                "Native maintenance failed: "
+                                        + maintenanceStatus);
+
+                        result = Result.retry();
+                    }
                 } else {
                     Log.e(
                             TAG,
-                            "Recurrence scheduling pass failed: " + generatedCount
-                    );
+                            "Recurrence scheduling pass failed: "
+                                    + generatedCount);
+
                     result = Result.retry();
                 }
 
@@ -82,8 +92,7 @@ public final class RecurrenceWorker extends Worker {
                     if (shutdownStatus != 0) {
                         Log.e(
                                 TAG,
-                                "Worker Go shutdown failed: " + shutdownStatus
-                        );
+                                "Worker Go shutdown failed: " + shutdownStatus);
                         result = Result.retry();
                     }
                 }

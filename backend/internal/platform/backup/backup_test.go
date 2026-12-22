@@ -302,6 +302,11 @@ func TestRestoreRejectsWrongBackupKey(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	t.Cleanup(func() {
+		if err := database.Close(); err != nil {
+			t.Errorf("close test database: %v", err)
+		}
+	})
 	if _, err := database.Writer().ExecContext(ctx, `
 		CREATE TABLE atlas_schema_revisions (
 			version TEXT NOT NULL PRIMARY KEY
@@ -312,7 +317,7 @@ func TestRestoreRejectsWrongBackupKey(t *testing.T) {
 
 	if _, err := database.Writer().ExecContext(
 		ctx,
-		`INSERT INTO atlas_schema_revisions(version) VALUES('v1')`,
+		`INSERT INTO atlas_schema_revisions(version) VALUES('20261129202020')`,
 	); err != nil {
 		t.Fatal(err)
 	}

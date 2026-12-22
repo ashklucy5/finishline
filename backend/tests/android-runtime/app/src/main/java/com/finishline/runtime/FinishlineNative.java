@@ -1,7 +1,6 @@
-
 package com.finishline.runtime;
 
-/** JNI entry points used by a bounded Android WorkManager execution. */
+/** Native entry points used by bounded WorkManager execution. */
 public final class FinishlineNative {
 
     static {
@@ -18,6 +17,8 @@ public final class FinishlineNative {
     );
 
     public static native int runRecurrenceOnce();
+
+    public static native int runMaintenanceOnce();
 
     public static native int shutdownForWorker();
 }
