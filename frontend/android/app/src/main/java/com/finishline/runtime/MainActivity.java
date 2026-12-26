@@ -1,7 +1,13 @@
 package com.finishline.runtime;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -23,6 +29,8 @@ public final class MainActivity extends FlutterActivity {
     private static final String CHANNEL =
             "com.finishline.app/native_runtime";
 
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 4701;
+
     private static final ExecutorService EXECUTOR =
             Executors.newSingleThreadExecutor();
 
@@ -37,6 +45,10 @@ public final class MainActivity extends FlutterActivity {
             new Handler(Looper.getMainLooper());
 
     private MethodChannel channel;
+
+    private MethodChannel.Result pendingNotificationPermission;
+
+    private boolean notificationPermissionRequested;
 
     private static native int nativeVersion();
 
@@ -62,11 +74,27 @@ public final class MainActivity extends FlutterActivity {
         channel.setMethodCallHandler((call, result) -> {
             switch (call.method) {
                 case "initialize":
-                    EXECUTOR.execute(() -> initializeRuntime(result));
+                    EXECUTOR.execute(
+                            () -> initializeRuntime(result)
+                    );
                     break;
 
                 case "shutdown":
-                    EXECUTOR.execute(() -> shutdownRuntime(result));
+                    EXECUTOR.execute(
+                            () -> shutdownRuntime(result)
+                    );
+                    break;
+
+                case "notifications.status":
+                    notificationStatus(result);
+                    break;
+
+                case "notifications.request":
+                    requestNotificationPermission(result);
+                    break;
+
+                case "notifications.check":
+                    enqueueNotificationCheck(result);
                     break;
 
                 default:
@@ -76,7 +104,164 @@ public final class MainActivity extends FlutterActivity {
         });
     }
 
-    private void initializeRuntime(MethodChannel.Result result) {
+    private void notificationStatus(
+            MethodChannel.Result result
+    ) {
+        try {
+            result.success(
+                    ReminderDelivery.isEnabled(
+                            getApplicationContext()
+                    )
+            );
+        } catch (RuntimeException error) {
+            result.error(
+                    "notification_status_failed",
+                    "Could not inspect notification settings.",
+                    null
+            );
+        }
+    }
+
+    private void openNotificationSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent settings = new Intent(
+                    Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            );
+
+            settings.putExtra(
+                    Settings.EXTRA_APP_PACKAGE,
+                    getPackageName()
+            );
+
+            startActivity(settings);
+
+        } else {
+            Intent settings = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())
+            );
+
+            startActivity(settings);
+        }
+    }
+
+    private void requestNotificationPermission(
+            MethodChannel.Result result
+    ) {
+        if (pendingNotificationPermission != null) {
+            result.error(
+                    "permission_request_in_progress",
+                    "A notification permission request is already active.",
+                    null
+            );
+
+            return;
+        }
+
+        try {
+            if (ReminderDelivery.isEnabled(
+                    getApplicationContext()
+            )) {
+                result.success(true);
+
+                return;
+            }
+
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(
+                            Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED) {
+
+                if (notificationPermissionRequested &&
+                        !shouldShowRequestPermissionRationale(
+                                Manifest.permission.POST_NOTIFICATIONS
+                        )) {
+                    openNotificationSettings();
+
+                    result.success(false);
+
+                    return;
+                }
+
+                pendingNotificationPermission = result;
+
+                notificationPermissionRequested = true;
+
+                requestPermissions(
+                        new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS
+                        },
+                        NOTIFICATION_PERMISSION_REQUEST
+                );
+
+                return;
+            }
+
+            openNotificationSettings();
+
+            result.success(false);
+
+        } catch (RuntimeException error) {
+            pendingNotificationPermission = null;
+
+            result.error(
+                    "notification_permission_failed",
+                    "Could not open notification permissions.",
+                    null
+            );
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(
+                requestCode,
+                permissions,
+                grantResults
+        );
+
+        if (requestCode != NOTIFICATION_PERMISSION_REQUEST) {
+            return;
+        }
+
+        MethodChannel.Result result =
+                pendingNotificationPermission;
+
+        pendingNotificationPermission = null;
+
+        if (result == null) {
+            return;
+        }
+
+        notificationStatus(result);
+    }
+
+    private void enqueueNotificationCheck(
+            MethodChannel.Result result
+    ) {
+        try {
+            RecurrenceWorkScheduler.enqueueImmediate(
+                    getApplicationContext()
+            );
+
+            result.success(null);
+
+        } catch (RuntimeException error) {
+            result.error(
+                    "notification_check_failed",
+                    "Could not schedule a reminder check.",
+                    null
+            );
+        }
+    }
+
+    private void initializeRuntime(
+            MethodChannel.Result result
+    ) {
         try {
             final int status;
 
@@ -89,11 +274,15 @@ public final class MainActivity extends FlutterActivity {
                             "Unsupported native protocol.",
                             null
                     ));
+
                     return;
                 }
 
                 if (foregroundOwner == ownerId) {
-                    mainHandler.post(() -> result.success(0));
+                    mainHandler.post(
+                            () -> result.success(0)
+                    );
+
                     return;
                 }
 
@@ -124,15 +313,24 @@ public final class MainActivity extends FlutterActivity {
                     RecurrenceWorkScheduler.enqueueImmediate(
                             getApplicationContext()
                     );
+
                 } catch (RuntimeException error) {
-                    Log.e(TAG, "Background scheduling registration failed.");
+                    Log.e(
+                            TAG,
+                            "Background scheduling registration failed."
+                    );
                 }
             }
 
-            mainHandler.post(() -> result.success(status));
+            mainHandler.post(
+                    () -> result.success(status)
+            );
 
         } catch (Exception | LinkageError error) {
-            Log.e(TAG, "Native runtime initialization failed.");
+            Log.e(
+                    TAG,
+                    "Native runtime initialization failed."
+            );
 
             mainHandler.post(() -> result.error(
                     "native_initialization_failed",
@@ -156,13 +354,22 @@ public final class MainActivity extends FlutterActivity {
         }
     }
 
-    private void shutdownRuntime(MethodChannel.Result result) {
+    private void shutdownRuntime(
+            MethodChannel.Result result
+    ) {
         try {
             final int status = releaseRuntime();
 
-            mainHandler.post(() -> result.success(status));
+            mainHandler.post(
+                    () -> result.success(status)
+            );
 
         } catch (Exception | LinkageError error) {
+            Log.e(
+                    TAG,
+                    "Native runtime shutdown failed."
+            );
+
             mainHandler.post(() -> result.error(
                     "native_shutdown_failed",
                     "Could not shut down the local runtime.",
@@ -175,8 +382,19 @@ public final class MainActivity extends FlutterActivity {
     public void cleanUpFlutterEngine(
             @NonNull FlutterEngine flutterEngine
     ) {
+        if (pendingNotificationPermission != null) {
+            pendingNotificationPermission.error(
+                    "permission_request_cancelled",
+                    "Notification permission request was interrupted.",
+                    null
+            );
+
+            pendingNotificationPermission = null;
+        }
+
         if (channel != null) {
             channel.setMethodCallHandler(null);
+
             channel = null;
         }
 
@@ -185,10 +403,18 @@ public final class MainActivity extends FlutterActivity {
                 int status = releaseRuntime();
 
                 if (status != 0) {
-                    Log.e(TAG, "Native runtime cleanup failed: " + status);
+                    Log.e(
+                            TAG,
+                            "Native runtime cleanup failed: "
+                                    + status
+                    );
                 }
+
             } catch (Exception | LinkageError error) {
-                Log.e(TAG, "Native runtime cleanup failed.");
+                Log.e(
+                        TAG,
+                        "Native runtime cleanup failed."
+                );
             }
         });
 

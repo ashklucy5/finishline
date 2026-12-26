@@ -1,16 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
-import '../../../core/native/workspace_api.dart';
 import '../../workspace/presentation/workspace_screen.dart'
     show workspaceChangesProvider;
 import '../domain/execution_data.dart';
 import 'execution_repository.dart';
 
-final focusControllerProvider = Provider<FocusController>((ref) {
-  final controller = FocusController(
+final focusControllerProvider = ChangeNotifierProvider<FocusController>((ref) {
+  return FocusController(
     repository: ref.watch(executionRepositoryProvider),
     onChanged: () {
       if (ref.mounted) {
@@ -18,350 +17,401 @@ final focusControllerProvider = Provider<FocusController>((ref) {
       }
     },
   );
-
-  ref.onDispose(controller.dispose);
-
-  return controller;
 });
 
-class FocusController extends ChangeNotifier
-    with WidgetsBindingObserver {
-  FocusController({
-    required this.repository,
-    required this.onChanged,
-    bool observeLifecycle = true,
-  }) : _observeLifecycle = observeLifecycle {
-    if (_observeLifecycle) {
-      final lifecycle = WidgetsBinding.instance.lifecycleState;
+class FocusController extends ChangeNotifier with WidgetsBindingObserver {
+  FocusController({required this.repository, VoidCallback? onChanged})
+    : _onChanged = onChanged {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
 
-      _foreground =
-          lifecycle == null ||
-          lifecycle == AppLifecycleState.resumed;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
 
-      WidgetsBinding.instance.addObserver(this);
-    }
+    WidgetsBinding.instance.addObserver(this);
+
+    _heartbeat = Timer.periodic(ExecutionLimits.heartbeat, (_) => _tick());
   }
 
   final ExecutionRepository repository;
+  final VoidCallback? _onChanged;
 
-  final VoidCallback onChanged;
+  final Stopwatch _observation = Stopwatch();
 
-  final bool _observeLifecycle;
+  Timer? _heartbeat;
 
-  final Stopwatch _clock = Stopwatch();
+  FocusSession? _session;
 
-  Timer? _worker;
-
-  FocusSessionRecord? _session;
-
-  List<FocusSessionRecord> _history = const [];
+  List<FocusSession> _history = const [];
 
   String? _token;
-
-  String? _error;
+  Object? _error;
 
   bool _busy = false;
-
-  bool _initialized = false;
-
+  bool _loaded = false;
   bool _foreground = true;
-
   bool _disposed = false;
 
-  bool _verified = false;
+  FocusSession? get session => _session;
 
-  bool _interruptPending = false;
+  FocusSession? get active => _session;
 
-  FocusSessionRecord? get session => _session;
+  List<FocusSession> get history => _history;
 
-  List<FocusSessionRecord> get history =>
-      List.unmodifiable(_history);
-
-  String? get error => _error;
+  Object? get error => _error;
 
   bool get busy => _busy;
 
-  bool get initialized => _initialized;
+  bool get loaded => _loaded;
 
   bool get foreground => _foreground;
 
-  bool get owned =>
-      _session?.active == true &&
-      _token != null &&
-      _verified;
+  bool get ownsLease {
+    final session = _session;
+    final token = _token;
+    final expiry = session?.leaseExpires;
 
-  bool get canControl =>
-      owned && _foreground && !_busy;
+    if (session == null ||
+        token == null ||
+        token.isEmpty ||
+        expiry == null ||
+        !session.status.active) {
+      return false;
+    }
 
-  bool get canStart =>
-      _initialized &&
-      _verified &&
-      _foreground &&
-      !_busy &&
-      _session?.active != true;
+    final allowance = expiry.difference(session.observedAt);
 
-  int get displayMillis =>
-      _session?.displayMillis(
-        _clock.elapsed,
-        owned: owned && _foreground,
-      ) ??
-      0;
+    return allowance > Duration.zero && _observation.elapsed < allowance;
+  }
 
-  void _emit() {
+  bool get canControl => !_disposed && !_busy && _foreground && ownsLease;
+
+  Duration get displayedEffort {
+    final session = _session;
+
+    if (session == null) {
+      return Duration.zero;
+    }
+
+    return session.displayEffort(
+      sinceObservation: _observation.elapsed,
+      foreground: _foreground,
+      ownsLease: ownsLease,
+    );
+  }
+
+  int get displayMillis => displayedEffort.inMilliseconds;
+
+  void _notify() {
     if (!_disposed) {
       notifyListeners();
     }
   }
 
-  void _stopClock() {
-    _clock.stop();
-    _worker?.cancel();
-    _worker = null;
+  void _begin() {
+    _busy = true;
+    _error = null;
+
+    _notify();
   }
 
-  void _scheduleHeartbeat() {
-    _worker?.cancel();
-
-    if (!owned || !_foreground || _disposed) {
+  void _finish() {
+    if (_disposed) {
       return;
     }
 
-    _worker = Timer.periodic(
-      ExecutionLimits.heartbeat,
-      (_) {
-        if (canControl) {
-          unawaited(change('heartbeat'));
-        }
-      },
+    _busy = false;
+
+    _notify();
+
+    if (!_foreground && ownsLease) {
+      unawaited(change('interrupt'));
+    }
+  }
+
+  void _observe() {
+    _observation
+      ..reset()
+      ..start();
+  }
+
+  void _remember(FocusSession value) {
+    _history = List.unmodifiable(
+      [
+        value,
+        for (final item in _history)
+          if (item.id != value.id) item,
+      ].take(ExecutionLimits.historyLimit),
     );
   }
 
-  void _accept(
-    FocusSessionRecord value, {
-    required String? token,
-  }) {
-    _session = value;
+  void _accept(FocusSession value, {required bool ownsResult}) {
+    _remember(value);
 
-    _history = [
-      value,
-      ..._history.where((item) => item.id != value.id),
-    ].take(ExecutionLimits.sessionHistorySize).toList();
+    if (value.status.active) {
+      _session = value;
 
-    _token = value.active ? token : null;
-    _verified = true;
+      if (ownsResult) {
+        _token = value.leaseToken;
+      }
 
-    _clock
-      ..stop()
-      ..reset();
+      _observe();
+    } else {
+      _session = null;
+      _token = null;
 
-    if (owned && value.running && _foreground) {
-      _clock.start();
+      _observation.stop();
     }
 
-    _scheduleHeartbeat();
+    _loaded = true;
   }
 
-  Future<void> _run(
-    Future<void> Function() operation,
-  ) async {
+  Future<void> refresh() async {
     if (_disposed || _busy) {
       return;
     }
 
-    _busy = true;
-    _error = null;
-    _emit();
+    _begin();
 
     try {
-      await operation();
-    } catch (error) {
-      if (!_disposed) {
-        _verified = false;
-        _stopClock();
-        _error = workspaceErrorMessage(error);
-      }
-    } finally {
-      if (!_disposed) {
-        _busy = false;
-        _emit();
-
-        if (_interruptPending) {
-          _interruptPending = false;
-
-          if (owned) {
-            unawaited(change('interrupt'));
-          }
-        }
-      }
-    }
-  }
-
-  Future<void> refresh() async {
-    await _run(() async {
-      final previous = _session;
-      final token = _token;
-
-      final history = await repository.sessions();
+      final records = await repository.sessions();
 
       if (_disposed) {
         return;
       }
 
-      _history = history;
-      _initialized = true;
+      final activeSessions = records
+          .where((item) => item.status.active)
+          .toList();
 
-      FocusSessionRecord? active;
-
-      for (final item in history) {
-        if (item.active) {
-          active = item;
-          break;
-        }
+      if (activeSessions.length > 1) {
+        throw const FormatException(
+          'Multiple active focus sessions were returned.',
+        );
       }
 
-      if (active == null) {
-        _stopClock();
+      final previous = _session;
+
+      final current = activeSessions.isEmpty ? null : activeSessions.single;
+
+      _history = records;
+
+      final sameObservation =
+          previous != null &&
+          current != null &&
+          previous.id == current.id &&
+          previous.revision == current.revision &&
+          previous.observedAt == current.observedAt;
+
+      if (!sameObservation) {
         _token = null;
-        _session = history.firstOrNull;
-        _verified = true;
 
-        return;
+        _observe();
       }
 
-      final retainToken =
-          previous?.id == active.id &&
-          previous?.revision == active.revision;
+      _session = current;
 
-      _accept(
-        active,
-        token: retainToken ? token : null,
-      );
+      if (current == null) {
+        _token = null;
 
-      if (!_foreground && owned) {
-        _interruptPending = true;
+        _observation.stop();
       }
-    });
+
+      _loaded = true;
+    } catch (error) {
+      if (!_disposed) {
+        _error = error;
+      }
+    } finally {
+      _finish();
+    }
   }
 
-  Future<void> start({
+  Future<bool> start({
     required String taskId,
     required int taskRevision,
-    int? plannedMinutes,
     String? commitmentId,
+    int? plannedMinutes,
   }) async {
-    if (!canStart) {
-      return;
+    if (_disposed || _busy || !_loaded || !_foreground || _session != null) {
+      return false;
     }
 
-    await _run(() async {
+    _begin();
+
+    try {
       final value = await repository.start(
         taskId: taskId,
         taskRevision: taskRevision,
-        plannedMinutes: plannedMinutes,
         commitmentId: commitmentId,
+        plannedMinutes: plannedMinutes,
       );
 
       if (_disposed) {
-        return;
+        return false;
       }
 
-      _accept(value, token: value.leaseToken);
-
-      if (!_foreground && owned) {
-        _interruptPending = true;
+      if (!value.status.active ||
+          value.leaseToken == null ||
+          value.leaseToken!.isEmpty) {
+        throw const FormatException(
+          'Focus initialization did not return '
+          'a usable session lease.',
+        );
       }
 
-      onChanged();
-    });
+      _accept(value, ownsResult: true);
+
+      _onChanged?.call();
+
+      return true;
+    } catch (error) {
+      if (!_disposed) {
+        _error = error;
+
+        // A failed response may have followed a committed
+        // native operation. Reload before starting again.
+        _loaded = false;
+        _token = null;
+      }
+
+      return false;
+    } finally {
+      _finish();
+    }
   }
 
-  Future<void> change(String action) async {
+  Future<bool> change(String action) async {
     final current = _session;
     final token = _token;
 
-    if (_disposed ||
-        _busy ||
-        !owned ||
-        current == null ||
-        token == null ||
-        (!_foreground && action != 'interrupt')) {
-      return;
+    if (_disposed || _busy || !ownsLease || current == null || token == null) {
+      return false;
     }
 
-    await _run(() async {
-      final next = await repository.change(
-        id: current.id,
-        revision: current.revision,
+    if (!_foreground && action != 'interrupt') {
+      return false;
+    }
+
+    if (!const {
+      'heartbeat',
+      'pause',
+      'resume',
+      'end',
+      'interrupt',
+    }.contains(action)) {
+      throw ArgumentError.value(
+        action,
+        'action',
+        'Unsupported focus transition.',
+      );
+    }
+
+    _begin();
+
+    try {
+      final updated = await repository.change(
+        session: current,
         token: token,
         action: action,
       );
 
       if (_disposed) {
-        return;
+        return false;
       }
 
-      _accept(next, token: next.leaseToken);
-
-      if (!_foreground && owned) {
-        _interruptPending = true;
+      if (updated.id != current.id || updated.revision <= current.revision) {
+        throw const FormatException(
+          'The native focus transition could not be verified.',
+        );
       }
+
+      _accept(updated, ownsResult: true);
 
       if (action != 'heartbeat') {
-        onChanged();
+        _onChanged?.call();
       }
-    });
+
+      return true;
+    } catch (error) {
+      if (!_disposed) {
+        _error = error;
+
+        // Never assume that a failed or interrupted transport
+        // retained the previous native revision.
+        _token = null;
+        _loaded = false;
+
+        _observation.stop();
+      }
+
+      return false;
+    } finally {
+      _finish();
+    }
   }
 
-  void setForeground(bool foreground) {
-    if (_disposed || _foreground == foreground) {
+  void _tick() {
+    if (_disposed || !_foreground || _busy) {
       return;
     }
 
-    _foreground = foreground;
+    if (ownsLease) {
+      unawaited(change('heartbeat'));
 
-    if (!foreground) {
-      _stopClock();
-
-      if (_busy) {
-        _interruptPending = true;
-      } else if (owned) {
-        unawaited(change('interrupt'));
-      }
-    } else if (_initialized && !_busy) {
-      unawaited(refresh());
+      return;
     }
 
-    _emit();
+    if (_session != null) {
+      unawaited(refresh());
+    }
+  }
+
+  void setForeground(bool value) {
+    if (_disposed || _foreground == value) {
+      return;
+    }
+
+    _foreground = value;
+
+    _notify();
+
+    if (!value) {
+      if (ownsLease && !_busy) {
+        unawaited(change('interrupt'));
+      }
+
+      return;
+    }
+
+    if (!_busy && _loaded) {
+      unawaited(refresh());
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    switch (state) {
-      case AppLifecycleState.resumed:
-        setForeground(true);
+    setForeground(state == AppLifecycleState.resumed);
+  }
 
-      case AppLifecycleState.hidden:
-      case AppLifecycleState.paused:
-      case AppLifecycleState.detached:
-        setForeground(false);
-
-      case AppLifecycleState.inactive:
-        // A desktop focus change or permission dialog is not
-        // itself evidence of application backgrounding.
-        break;
+  Future<bool> interruptForShutdown() async {
+    if (_busy) {
+      return false;
     }
+
+    if (!ownsLease) {
+      return true;
+    }
+
+    return change('interrupt');
   }
 
   @override
   void dispose() {
     _disposed = true;
 
-    _stopClock();
-    _token = null;
+    _heartbeat?.cancel();
+    _observation.stop();
 
-    if (_observeLifecycle) {
-      WidgetsBinding.instance.removeObserver(this);
-    }
+    WidgetsBinding.instance.removeObserver(this);
 
     super.dispose();
   }

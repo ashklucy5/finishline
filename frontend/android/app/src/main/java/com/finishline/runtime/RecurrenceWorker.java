@@ -1,4 +1,3 @@
-
 package com.finishline.runtime;
 
 import android.content.Context;
@@ -11,16 +10,18 @@ import androidx.work.WorkerParameters;
 import com.finishline.runtime.security.AndroidVaultBootstrap;
 
 /**
- * Opens a short-lived Go runtime lease, processes due recurrence work once,
- * and releases the lease without shutting down a foreground FINISHLINE session.
+ * Acquires a bounded local runtime lease, processes recurrence,
+ * maintenance and reminder delivery, then releases the lease.
  */
 public final class RecurrenceWorker extends Worker {
 
-    private static final String TAG = "FinishlineRecurrenceWorker";
+    private static final String TAG =
+            "FinishlineRecurrenceWorker";
 
     public RecurrenceWorker(
             @NonNull Context context,
-            @NonNull WorkerParameters parameters) {
+            @NonNull WorkerParameters parameters
+    ) {
         super(context, parameters);
     }
 
@@ -29,70 +30,104 @@ public final class RecurrenceWorker extends Worker {
     public Result doWork() {
         synchronized (FinishlineRuntimeLock.LOCK) {
             boolean initialized = false;
+
             Result result = Result.retry();
 
             try (
-                    AndroidVaultBootstrap.Keys keys = AndroidVaultBootstrap.loadOrCreate(
-                            getApplicationContext())) {
-                int initializeStatus = FinishlineNative.initializeForWorker(
-                        keys.dataDirectory(),
-                        keys.masterKey(),
-                        keys.databaseKey());
+                    AndroidVaultBootstrap.Keys keys =
+                            AndroidVaultBootstrap.loadOrCreate(
+                                    getApplicationContext()
+                            )
+            ) {
+                int initializeStatus =
+                        FinishlineNative.initializeForWorker(
+                                keys.dataDirectory(),
+                                keys.masterKey(),
+                                keys.databaseKey()
+                        );
 
                 if (initializeStatus != 0) {
                     Log.e(
                             TAG,
-                            "Worker Go initialization failed: " + initializeStatus);
+                            "Worker Go initialization failed: "
+                                    + initializeStatus
+                    );
+
                     return Result.retry();
                 }
 
                 initialized = true;
 
-                int generatedCount = FinishlineNative.runRecurrenceOnce();
+                int generatedCount =
+                        FinishlineNative.runRecurrenceOnce();
 
                 if (generatedCount >= 0) {
                     Log.i(
                             TAG,
                             "ANDROID_RECURRENCE_WORKER=PASS generated="
-                                    + generatedCount);
+                                    + generatedCount
+                    );
 
-                    int maintenanceStatus = FinishlineNative.runMaintenanceOnce();
+                    int maintenanceStatus =
+                            FinishlineNative.runMaintenanceOnce();
 
                     if (maintenanceStatus == 0) {
                         Log.i(
                                 TAG,
-                                "ANDROID_MAINTENANCE_WORKER=PASS");
+                                "ANDROID_MAINTENANCE_WORKER=PASS"
+                        );
+
+                        ReminderDelivery.run(
+                                getApplicationContext()
+                        );
+
+                        Log.i(
+                                TAG,
+                                "ANDROID_REMINDER_WORKER=PASS"
+                        );
 
                         result = Result.success();
+
                     } else {
                         Log.e(
                                 TAG,
                                 "Native maintenance failed: "
-                                        + maintenanceStatus);
+                                        + maintenanceStatus
+                        );
 
                         result = Result.retry();
                     }
+
                 } else {
                     Log.e(
                             TAG,
                             "Recurrence scheduling pass failed: "
-                                    + generatedCount);
+                                    + generatedCount
+                    );
 
                     result = Result.retry();
                 }
 
-            } catch (Throwable error) {
-                Log.e(TAG, "Recurrence worker execution failed", error);
+            } catch (Exception | LinkageError error) {
+                Log.e(
+                        TAG,
+                        "Local background worker execution failed"
+                );
+
                 result = Result.retry();
 
             } finally {
                 if (initialized) {
-                    int shutdownStatus = FinishlineNative.shutdownForWorker();
+                    int shutdownStatus =
+                            FinishlineNative.shutdownForWorker();
 
                     if (shutdownStatus != 0) {
                         Log.e(
                                 TAG,
-                                "Worker Go shutdown failed: " + shutdownStatus);
+                                "Worker Go shutdown failed: "
+                                        + shutdownStatus
+                        );
+
                         result = Result.retry();
                     }
                 }

@@ -22,19 +22,19 @@ var (
 )
 
 type DocumentIndex struct {
-	AttachmentID, NoteID             id.UUID
-	FileName                         string
-	AttachmentRevision               int64
+	AttachmentID, NoteID              id.UUID
+	FileName                          string
+	AttachmentRevision                int64
 	AttachmentSHA256, AttachmentState string
-	Eligible, Current                bool
-	Status, StoredStatus, ReasonCode string
-	SourceRevision                   int64
-	SourceSHA256                     string
-	ExtractorVersion                 int
-	Extractor                        string
-	ExtractedRunes, ChunkCount       int
-	ProcessedAt                      *time.Time
-	Revision                         int64
+	Eligible, Current                 bool
+	Status, StoredStatus, ReasonCode  string
+	SourceRevision                    int64
+	SourceSHA256                      string
+	ExtractorVersion                  int
+	Extractor                         string
+	ExtractedRunes, ChunkCount        int
+	ProcessedAt                       *time.Time
+	Revision                          int64
 }
 
 type DocumentBatch struct {

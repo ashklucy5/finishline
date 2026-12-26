@@ -9,6 +9,7 @@ import '../design_system/motion/motion_policy.dart';
 import '../design_system/theme/app_theme.dart';
 import '../design_system/theme/appearance.dart';
 import '../design_system/tokens/motion.dart';
+import '../features/execution/application/focus_controller.dart';
 import '../features/runtime/runtime_controller.dart';
 import 'shell/workspace_shell.dart';
 
@@ -92,6 +93,22 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
   Future<AppExitResponse> _closeApplication(
     RuntimeController controller,
   ) async {
+    final runtime = ref.read(runtimeControllerProvider);
+
+    if (runtime.ready) {
+      final focus = ref.read(focusControllerProvider);
+
+      final released = await focus.interruptForShutdown();
+
+      if (!released) {
+        return AppExitResponse.cancel;
+      }
+    }
+
+    if (!mounted) {
+      return AppExitResponse.cancel;
+    }
+
     final closed = await controller.disconnect();
 
     if (!closed) {

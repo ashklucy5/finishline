@@ -25,12 +25,12 @@ func executeSearch(
 
 	switch args[0] {
 	case "documents":
-	return executeDocumentSearch(
-		args[1:],
-		options,
-		stdout,
-		stderr,
-	)
+		return executeDocumentSearch(
+			args[1:],
+			options,
+			stdout,
+			stderr,
+		)
 	case "context":
 		return executeMemoryContext(
 			args[1:], options, stdout, stderr,
@@ -42,7 +42,6 @@ func executeSearch(
 				"usage: search query TEXT [--type project|task|note|project_decision]",
 			)
 		}
-		
 
 		queryText := args[1]
 

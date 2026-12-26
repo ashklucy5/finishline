@@ -31,12 +31,12 @@ type executionInsightsInput struct {
 type executionRecoveryInput struct {
 	revisionInput
 
-	RemainingMinutes   *int   `json:"remaining_minutes"`
-	Start              string `json:"start"`
-	MaxFocusMinutes    int    `json:"max_focus_minutes"`
-	BufferBeforeMinutes int   `json:"buffer_before_minutes"`
-	BreakAfterMinutes  int    `json:"break_after_minutes"`
-	Confirmed          bool   `json:"confirmed"`
+	RemainingMinutes    *int   `json:"remaining_minutes"`
+	Start               string `json:"start"`
+	MaxFocusMinutes     int    `json:"max_focus_minutes"`
+	BufferBeforeMinutes int    `json:"buffer_before_minutes"`
+	BreakAfterMinutes   int    `json:"break_after_minutes"`
+	Confirmed           bool   `json:"confirmed"`
 }
 
 type reminderRuleInput struct {
@@ -152,19 +152,19 @@ func executionReminderOutput(
 	includeLease bool,
 ) object {
 	result := object{
-		"id":             value.ID.String(),
-		"rule_id":        value.RuleID.String(),
-		"task_id":        value.TaskID.String(),
-		"due_at":         value.Due,
-		"available_at":   value.Available,
-		"status":         value.Status,
-		"attempts":       value.Attempts,
-		"escalation":     value.Escalation,
-		"registered_at":  value.Registered,
-		"delivered_at":   value.Delivered,
-		"resolved_at":    value.Resolved,
-		"lease_expires":  value.LeaseExpires,
-		"revision":       value.Revision,
+		"id":            value.ID.String(),
+		"rule_id":       value.RuleID.String(),
+		"task_id":       value.TaskID.String(),
+		"due_at":        value.Due,
+		"available_at":  value.Available,
+		"status":        value.Status,
+		"attempts":      value.Attempts,
+		"escalation":    value.Escalation,
+		"registered_at": value.Registered,
+		"delivered_at":  value.Delivered,
+		"resolved_at":   value.Resolved,
+		"lease_expires": value.LeaseExpires,
+		"revision":      value.Revision,
 	}
 
 	if includeLease {
@@ -339,7 +339,7 @@ func registerExecutionWorkspace(
 				"history_median_minutes": value.HistoryMedianMins,
 				"history_p75_minutes":    value.HistoryP75Mins,
 				"history_ewma_minutes":   value.HistoryEWMAMins,
-				"history_policy":        value.HistoryPolicy,
+				"history_policy":         value.HistoryPolicy,
 				"read_only":              true,
 			}, nil
 		},

@@ -145,8 +145,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(
         g_dispatch_free == NULL) {
 
         /*
-         * Do not explicitly unload the Go shared library.
-         * Keep its runtime loaded for the process lifetime.
+         * Keep the Go shared library loaded for the
+         * lifetime of the process.
          */
 
         g_version = NULL;
@@ -514,20 +514,16 @@ cleanup:
 }
 
 /*
- * JSON dispatcher acceptance boundary.
+ * Shared JSON dispatcher boundary.
  *
- * The Go library owns the native response allocation.
- * Java receives a separate byte array.
- * FLFree releases the native response exactly once.
+ * Go owns the response allocation. Java receives
+ * a separate byte array. FLFree releases the
+ * native allocation exactly once.
  */
-JNIEXPORT jbyteArray JNICALL
-Java_com_finishline_runtime_NativeDispatchSmoke_nativeCall(
+static jbyteArray dispatch_request(
     JNIEnv *env,
-    jclass clazz,
     jbyteArray request
 ) {
-    (void)clazz;
-
     if (request == NULL ||
         g_dispatch_call == NULL ||
         g_dispatch_free == NULL) {
@@ -603,4 +599,26 @@ Java_com_finishline_runtime_NativeDispatchSmoke_nativeCall(
     }
 
     return result;
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_com_finishline_runtime_NativeDispatchSmoke_nativeCall(
+    JNIEnv *env,
+    jclass clazz,
+    jbyteArray request
+) {
+    (void)clazz;
+
+    return dispatch_request(env, request);
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_com_finishline_runtime_FinishlineNative_call(
+    JNIEnv *env,
+    jclass clazz,
+    jbyteArray request
+) {
+    (void)clazz;
+
+    return dispatch_request(env, request);
 }

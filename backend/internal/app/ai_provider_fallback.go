@@ -16,6 +16,7 @@ var ErrNoConfiguredAIProviders = errors.New(
 var ErrAIBudgetedEvaluationRequired = errors.New(
 	"live AI evaluation requires a revisioned objective draft and a current free allocation",
 )
+
 const aiProviderEvaluationTimeout = 90 * time.Second
 
 type AIProviderFallbackEvaluator struct {

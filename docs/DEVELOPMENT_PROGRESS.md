@@ -1,7 +1,7 @@
 # FINISHLINE — Development progress
 
-**Checkpoint:** 22 December 2026 (Japan time)  
-**Project state:** Native Go backend and first native contract/integration hardening accepted for progression to Flutter; final all-platform release acceptance remains open.  
+**Checkpoint:** 22 December 2026 (Japan time)
+**Project state:** Native Go backend and first native contract/integration hardening accepted for progression to Flutter; final all-platform release acceptance remains open.
 **Last confirmed remote baseline:** `c1ec1fa`, branch `main`, previously synchronized with `origin/main`. The user is preparing the next GitHub commit. The next commit hash and push outcome are not yet known.
 
 This register records supplied test output and user-reported acceptance, not an independently executed continuous integration run. The current checkout is on the user's Windows computer. Historical measurements and formal records are preserved below; the new checkpoint overrides stale current-status text.
@@ -774,3 +774,131 @@ The immediate continuation is Phase 7A durable AI operations and pre-task draft 
 Do not begin frontend work. Do not apply the pending migration. Do not claim live provider availability or full-suite verification without new evidence.
 
 The next acceptance decision requires reviewed SQL, reviewed checksums, explicit migration approval, implementation, and the relevant backend verification.
+# FINISHLINE — Frontend Development Progress
+
+**Checkpoint:** 26 December 2026 (Japan time)
+**Scope:** Frontend Phases 1–8 and native integration
+**Development status:** Previous local builds and automated tests reported green. Runtime stabilization and complete Phase 8 feature acceptance remain open.
+
+## 1. Architecture baseline
+
+FINISHLINE remains an offline-first intelligent planning and execution application. Flutter provides the Windows and Android interface; Go remains the authoritative engine for domain rules, local intelligence, graph analysis, planning, execution and encrypted persistence.
+
+- Native integration: versioned C FFI/JSON dispatch, Android JNI and platform workers.
+- Persistence: SQLCipher, Atlas-managed migrations, local FTS5 search and supported document indexing.
+- Intelligence: deterministic capture, project proposals, dependency reasoning, adaptive estimates, scheduling and recovery recommendations without mandatory AI.
+- Optional AI: externally hosted providers only when selected by the user, with credentials entered through the UI and protected by the local vault. No hardcoded credentials or Ollama dependency.
+- Design: Champagne Gold and Sunrise Coral, both light and dark, with centralized typography, colors, spacing, motion, reusable glass surfaces and responsive layout.
+
+No manual database migration, checksum modification or database reset is required for the runtime stabilization work.
+
+## 2. Progress by frontend phase
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Design system and reusable foundations | Previous development acceptance retained |
+| 2 | Application shell and adaptive navigation | Previous development acceptance retained |
+| 3 | Projects, goals, tasks and capture | Implemented; previous acceptance retained |
+| 4 | Today dashboard and native intelligence | Implemented; previous acceptance retained |
+| 5 | Interactive project graph | Implemented; previous acceptance retained |
+| 6 | Planning, scheduling and rescheduling | Implemented; previous acceptance retained |
+| 7 | Focus, execution and accountability | Local update and regression tests reported green |
+| 8 | Knowledge management and contextual memory | Latest development checkpoint green as reported; complete knowledge UI acceptance not evidenced |
+
+### Phase 1 — Design system
+
+Reusable theme tokens, local fonts, responsive geometry, glass surfaces, motion policies and component foundations. The four theme/appearance combinations preserve the approved warm liquid-glass visual direction. Full device-level visual and performance verification remains open.
+
+### Phase 2 — Navigation and application shell
+
+Adaptive Windows and Android workspace; Today, Map, Tasks, Focus, Search and Settings navigation; native runtime readiness handling; persisted appearance; desktop shortcuts; responsive navigation and safe-area handling.
+
+### Phase 3 — Core workspace
+
+Native project, goal, task and capture workflows; record lifecycle and revision-aware operations; task relationships and recurrence; deterministic capture review and explicit approval. Shared forms, loading, empty, validation and error states.
+
+### Phase 4 — Today dashboard
+
+Native workload, capacity, recommendations, commitments, goal progress and project health; evidence-driven explanations and drill-down workflows. No invented productivity metrics or mandatory model inference.
+
+### Phase 5 — Interactive project map
+
+Dependency visualization with project and task selection, critical-path display, graph navigation, pan/zoom and layout persistence where supported. Visual fidelity and frame timing require further device-level evaluation.
+
+### Phase 6 — Planning and scheduling
+
+Availability, calendar blocks, commitments, time zones, proposal review, revision-aware schedule history and explicit approval. Native constraints remain authoritative and accepted commitments are not silently moved.
+
+### Phase 7 — Focus and execution
+
+Local implementation covers focus lifecycle, timing, effort review, accountability, reminders, recovery and execution insights. Frontend analysis and the combined test suite previously passed. Actual reminder delivery and background/foreground lifecycle behavior still require dedicated runtime verification.
+
+### Phase 8 — Knowledge and contextual memory
+
+The backend already provides local knowledge, encrypted attachments, FTS5, supported text/DOCX extraction and contextual retrieval. The latest local build checkpoint was reported green. Complete knowledge-specific frontend acceptance, including note/reference editing, attachment/index states, safe previews, local search and evidence-linked retrieval, has not been separately demonstrated in the supplied logs. Aggregate test success must not be interpreted as certification of every knowledge workflow.
+
+## 3. Test and build evidence
+
+| Verification | Result |
+|---|---|
+| Backend and native regression | Previous acceptance/user-reported green |
+| Dart formatting | 76 files processed; 12 changed in the supplied previous run |
+| Flutter analysis | No issues found in the supplied previous run |
+| Flutter automated tests | 168/168 passed in the supplied previous run |
+| Windows debug application | Build reported green after session-local UCRT include/library corrections |
+| Android x86_64 debug application | Build reported green; application runtime logs supplied |
+| Current Android graphics diagnostic | Inconclusive — no attached views or frame statistics returned |
+| Latest local source/device independently tested here | No; results are based on the user's local outputs |
+| Physical Android ARM64 acceptance | Deferred |
+| Final release/profile performance acceptance | Pending |
+
+The earlier database acceptance observed 19 Atlas revisions, most recently version 20261221125550, and SQLCipher 4.17.0 community. That historical baseline is not a new verification of the current local database.
+
+## 4. Known issues to address before subsequent feature development
+
+### Issue 1 — Android keyboard animation and frame pacing
+
+**Status:** Open; optimization deferred at the current checkpoint.
+
+The previously supplied Android log for process 3695 showed missed application and SurfaceFlinger frames during keyboard show/hide animations, repeated IME requests, canceled input animations and an inactive input-connection warning.
+
+During keyboard dismissal, the pasted excerpt contains nine distinct reported warning frames after deduplication by vsync ID. Eight had total durations above the 16.67 ms reference frame budget for 60 Hz, and the largest reported duration was approximately 46.6 ms. These are selected warning records, not a complete frame distribution. They do not establish the cause or overall refresh rate.
+
+Investigate keyboard/focus ownership, layout changes, inactive workspace lifecycle, repaint boundaries, blur/compositing cost and emulator/debug overhead. Profile the current local build on a real device when available. Preserve the approved design and reduced-motion behavior.
+
+### Issue 2 — Latest diagnostic captured no usable graphics sample
+
+**Status:** Open; measurement must be repeated.
+
+The latest PowerShell diagnostic found process 3371 but reported:
+
+- Total ViewRootImpl: 0
+- Total attached Views: 0
+- Total RenderNode: 0.00 kB
+- No frame timings or fresh filtered frame logs
+
+The command completed without errors, but the result is not a performance pass. It may reflect activity/surface state or the limitations of Android View graphics statistics for Flutter rendering. The exact cause is not established. Process 3371 must not be conflated with the older process 3695 log.
+
+### Issue 3 — Windows SDK build configuration
+
+**Status:** Workaround accepted; permanent repair deferred.
+
+Previous clean Windows compilation failed due to missing UCRT library/include search paths. Session-local MSVC environment corrections restored the reported builds. Permanent toolchain repair is required to make normal clean compilation reliable without extra terminal settings.
+
+### Issue 4 — Final workflow and platform acceptance
+
+**Status:** Open.
+
+Phase 8 knowledge-specific verification, reliable notification delivery, interruption/reopening behavior, physical Android testing, full responsiveness and accessibility, and profile/release frame timing must be recorded before final release acceptance.
+
+## 5. Development rules and next checkpoint
+
+- Preserve the approved Champagne Gold / Sunrise Coral liquid-glass design and all four appearances.
+- Keep design tokens and reusable components centralized.
+- Keep deterministic domain intelligence and transactional validation in Go.
+- Use PowerShell locally for formatting, building, diagnostics and tests, not to generate source or manually apply migrations.
+- Finish the existing runtime fixes and regression tests before moving to the next feature phase.
+- Do not interpret green static analysis and unit/widget tests as evidence that animation performance is resolved.
+- No new source edits, database changes or additional feature development were performed for this report.
+
+**Checkpoint conclusion:** Development through the current Phase 8-labelled milestone is green as reported. The keyboard/rendering issue and incomplete runtime measurement remain open. Full roadmap Phase 8 knowledge acceptance and release readiness are not yet established.

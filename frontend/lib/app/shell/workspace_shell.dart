@@ -10,14 +10,15 @@ import '../../design_system/surfaces/ambient_backdrop.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/motion.dart';
+import '../../features/execution/presentation/focus_screen.dart';
+import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
 import '../../features/runtime/runtime_screen.dart';
 import '../../features/settings/appearance_screen.dart';
+import '../../features/today/presentation/today_screen.dart';
 import '../../features/workspace/domain/workspace_record.dart';
 import '../../features/workspace/presentation/workspace_screen.dart';
 import '../navigation/workspace_navigation.dart';
-import '../../features/today/presentation/today_screen.dart';
-import '../../features/project_map/presentation/project_map_screen.dart';
 import 'workspace_navigation_bar.dart';
 
 class WorkspaceShell extends ConsumerStatefulWidget {
@@ -32,7 +33,9 @@ class WorkspaceShell extends ConsumerStatefulWidget {
 class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
     with SingleTickerProviderStateMixin {
   late final WorkspaceNavigation _navigation;
+
   late final AnimationController _pageFade;
+
   late final Animation<double> _pageOpacity;
 
   @override
@@ -63,7 +66,9 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
   }
 
   void _navigationChanged() {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     setState(() {});
 
@@ -150,8 +155,11 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
                             selected: selected,
                             onSelected: _navigation.open,
                           ),
+
                           const Divider(),
+
                           const SizedBox(height: AppSpace.sm),
+
                           Expanded(
                             child: FadeTransition(
                               opacity: _pageOpacity,
@@ -161,9 +169,12 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
                               ),
                             ),
                           ),
+
                           if (!desktop) ...[
                             const SizedBox(height: AppSpace.sm),
+
                             const Divider(),
+
                             WorkspaceBottomNavigation(
                               selected: selected,
                               onSelected: _navigation.open,
@@ -242,6 +253,7 @@ class _WorkspaceDestinationView extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (destination) {
       WorkspaceDestination.today => const TodayScreen(),
+
       WorkspaceDestination.map => const ProjectMapScreen(
         key: ValueKey('project-map-workspace'),
       ),
@@ -250,20 +262,18 @@ class _WorkspaceDestinationView extends StatelessWidget {
         initialKind: WorkspaceKind.task,
         tasksOnly: true,
       ),
-      WorkspaceDestination.focus => _WorkspacePlaceholder(
-        destination: destination,
-        heading: 'Focus',
-        title: 'No active focus workspace',
-        message:
-            'Focus session controls will be connected '
-            'to the execution engine.',
+
+      WorkspaceDestination.focus => const FocusScreen(
+        key: ValueKey('focus-workspace'),
       ),
 
       WorkspaceDestination.search => _WorkspacePlaceholder(
         destination: destination,
         heading: 'Search',
         title: 'Search workspace',
-        message: 'Search is not connected to this screen yet.',
+        message:
+            'Search is not connected to '
+            'this screen yet.',
       ),
 
       WorkspaceDestination.settings => const SizedBox.shrink(),
@@ -292,7 +302,9 @@ class _WorkspacePlaceholder extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(heading, style: Theme.of(context).textTheme.headlineMedium),
+
           const SizedBox(height: AppSpace.md),
+
           GlassSurface(
             child: AppNotice(
               title: title,

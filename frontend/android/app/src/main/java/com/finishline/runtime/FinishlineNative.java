@@ -1,6 +1,6 @@
 package com.finishline.runtime;
 
-/** Native entry points used by bounded WorkManager execution. */
+/** Native entry points used by bounded local background workers. */
 public final class FinishlineNative {
 
     static {
@@ -19,6 +19,8 @@ public final class FinishlineNative {
     public static native int runRecurrenceOnce();
 
     public static native int runMaintenanceOnce();
+
+    public static native byte[] call(byte[] request);
 
     public static native int shutdownForWorker();
 }
