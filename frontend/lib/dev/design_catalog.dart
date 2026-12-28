@@ -11,6 +11,7 @@ import '../design_system/theme/app_theme.dart';
 import '../design_system/theme/appearance.dart';
 import '../design_system/tokens/colors.dart';
 import '../design_system/tokens/geometry.dart';
+import '../design_system/tokens/icons.dart';
 import '../design_system/tokens/motion.dart';
 import '../design_system/tokens/typography.dart';
 import 'graph_specimen.dart';
@@ -307,7 +308,8 @@ class _WorkspaceSpecimenState extends State<_WorkspaceSpecimen> {
 
                   AppButton(
                     label: 'Start focus',
-                    icon: Icons.play_arrow_rounded,
+                    emphasized: true,
+                    icon: AppIcons.play,
                     onPressed: () {
                       _showPreviewNotice('Focus preview');
                     },

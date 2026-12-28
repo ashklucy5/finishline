@@ -12,8 +12,8 @@ abstract final class AppSpace {
   static const double section = 48;
 
   static const EdgeInsets control = EdgeInsets.symmetric(
-    horizontal: md,
-    vertical: sm,
+    horizontal: sm,
+    vertical: xs,
   );
 
   static const EdgeInsets content = EdgeInsets.all(md);
@@ -22,9 +22,9 @@ abstract final class AppSpace {
 
 abstract final class AppRadius {
   static const double small = 6;
-  static const double control = 8;
-  static const double panel = 12;
-  static const double frame = 18;
+  static const double control = 12;
+  static const double panel = 16;
+  static const double frame = 20;
   static const double pill = 1000;
 
   static BorderRadius get controlBorder => BorderRadius.circular(control);

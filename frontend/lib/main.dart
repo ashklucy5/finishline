@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/finishline_app.dart';
 import 'core/configuration/appearance_store.dart';
+import 'core/configuration/language_preferences.dart';
 import 'core/configuration/time_zone_preferences.dart';
 
 Future<void> main() async {
@@ -15,6 +16,10 @@ Future<void> main() async {
 
   final appearance = await loadAppearance(appearanceStore);
 
+  final languageController = await LanguageController.load(
+    DeviceLanguageStore(preferences),
+  );
+
   final timeZoneController = await TimeZoneController.load(
     store: DeviceTimeZoneStore(preferences),
     detector: detectDeviceTimeZone,
@@ -25,6 +30,7 @@ Future<void> main() async {
       child: FinishlineApp(
         appearanceStore: appearanceStore,
         initialAppearance: appearance,
+        languageController: languageController,
         timeZoneController: timeZoneController,
       ),
     ),

@@ -5,6 +5,7 @@ import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/colors.dart';
 import '../../../design_system/tokens/geometry.dart';
+import '../../../design_system/tokens/icons.dart';
 import '../domain/project_graph.dart';
 import 'graph_painter.dart';
 
@@ -109,7 +110,8 @@ class GraphInspector extends StatelessWidget {
               width: double.infinity,
               child: AppButton(
                 label: 'Start focus',
-                icon: Icons.play_arrow_rounded,
+                emphasized: true,
+                icon: AppIcons.play,
                 onPressed: busy ? null : onStartFocus,
               ),
             ),

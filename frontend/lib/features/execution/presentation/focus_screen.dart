@@ -7,6 +7,7 @@ import '../../../design_system/components/feedback.dart';
 import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/motion/motion_policy.dart';
 import '../../../design_system/tokens/geometry.dart';
+import '../../../design_system/tokens/icons.dart';
 import '../../planning/presentation/planning_dialog.dart';
 import '../../workspace/presentation/workspace_screen.dart'
     show workspaceChangesProvider;
@@ -309,7 +310,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           children: [
             AppButton(
               label: 'Start focus',
-              icon: Icons.play_arrow,
+              emphasized: true,
+              icon: AppIcons.play,
               onPressed:
                   _busy ||
                       controller.busy ||
@@ -604,6 +606,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             if (status == 'committed') ...[
               AppButton(
                 label: 'Start focus',
+                emphasized: true,
+                icon: AppIcons.play,
                 onPressed:
                     _busy ||
                         controller.busy ||

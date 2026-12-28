@@ -64,3 +64,10 @@ Thumbs.db
 finishline.zip
 .migration*
 .recovery
+#zip
+*.zip
+
+# Flutter test artifacts
+**/failures/
+**/coverage/
+*.log

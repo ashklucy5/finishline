@@ -91,7 +91,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
       quality: widget.quality,
     );
 
-    _moving = policy.ambient;
+    _moving = policy.ambient && Theme.of(context).brightness == Brightness.dark;
 
     // Suspend decorative movement during IME transitions,
     // retaining the current animation position.
@@ -179,27 +179,9 @@ class _AmbientPainter extends CustomPainter {
 
     final bounds = Offset.zero & size;
 
-    canvas.drawRect(
-      bounds,
+    canvas.drawRect(bounds, Paint()..color = colors.canvas);
 
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-
-          colors: [
-            colors.canvas,
-
-            Color.lerp(colors.canvas, colors.tint, dark ? 0.28 : 0.20)!,
-
-            colors.canvas,
-          ],
-
-          stops: const [0, 0.56, 1],
-        ).createShader(bounds),
-    );
-
-    if (reducedTransparency) {
+    if (reducedTransparency || !dark) {
       return;
     }
 

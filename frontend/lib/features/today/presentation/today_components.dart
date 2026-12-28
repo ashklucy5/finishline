@@ -4,6 +4,7 @@ import '../../../design_system/components/feedback.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/colors.dart';
 import '../../../design_system/tokens/geometry.dart';
+import '../../../design_system/tokens/workspace_colors.dart';
 import '../domain/today_snapshot.dart';
 
 String todayLabel(String? value) {
@@ -135,7 +136,7 @@ class TodaySection extends StatelessWidget {
                 Icon(
                   icon,
                   size: AppSize.icon,
-                  color: AppColors.of(context).focus,
+                  color: WorkspaceColors.of(context).sectionIcon(icon),
                 ),
                 const SizedBox(width: AppSpace.xs),
               ],

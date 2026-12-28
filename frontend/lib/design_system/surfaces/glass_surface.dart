@@ -53,7 +53,12 @@ class GlassSurface extends StatelessWidget {
       (GlassRole.elevated, false) => AppGlass.lightPanelOpacity,
     };
 
-    final base = role == GlassRole.elevated ? colors.panel : colors.surface;
+    final frame = role == GlassRole.frame;
+    final base = frame
+        ? colors.canvas
+        : dark && role == GlassRole.surface
+        ? colors.surface
+        : colors.panel;
 
     final fill = settings.reduceTransparency
         ? base
@@ -83,18 +88,35 @@ class GlassSurface extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
-      borderRadius: borderRadius,
+    final shadow = Colors.black.withValues(
+      alpha: dark ? AppGlass.darkShadowAlpha : AppGlass.shadowAlpha,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: frame || settings.reduceTransparency
+            ? null
+            : [
+                BoxShadow(
+                  color: shadow,
+                  blurRadius: AppGlass.shadowBlur,
+                  offset: const Offset(0, AppGlass.shadowDrop),
+                ),
+              ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
 
-      child: CustomPaint(
-        foregroundPainter: _GlassRimPainter(
-          colors: colors,
-          role: role,
-          radius: radius,
-          dark: dark,
+        child: CustomPaint(
+          foregroundPainter: _GlassRimPainter(
+            colors: colors,
+            role: role,
+            radius: radius,
+            dark: dark,
+          ),
+
+          child: content,
         ),
-
-        child: content,
       ),
     );
   }
@@ -130,9 +152,9 @@ class _GlassRimPainter extends CustomPainter {
 
     final frame = role == GlassRole.frame;
 
-    final strength = frame ? AppGlass.strongRimOpacity : AppGlass.rimOpacity;
+    final strength = frame ? AppGlass.controlOpacity : AppGlass.rimOpacity;
 
-    final edge = dark ? colors.highlight : colors.accent;
+    final edge = dark ? colors.highlight : colors.blocked;
 
     final gradient = LinearGradient(
       begin: Alignment.topLeft,
@@ -143,7 +165,7 @@ class _GlassRimPainter extends CustomPainter {
 
         colors.tint.withValues(alpha: AppGlass.rimOpacity),
 
-        colors.accent.withValues(alpha: strength * 0.48),
+        edge.withValues(alpha: strength * 0.48),
 
         edge.withValues(alpha: strength),
       ],

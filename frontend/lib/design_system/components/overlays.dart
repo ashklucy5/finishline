@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../motion/motion_policy.dart';
 import '../surfaces/glass_surface.dart';
-import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import '../tokens/glass.dart';
 import '../tokens/motion.dart';
@@ -15,13 +14,13 @@ abstract final class AppOverlays {
   }) {
     final policy = MotionPolicy.of(context);
 
-    final colors = AppColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
 
     return showGeneralDialog<T>(
       context: context,
       barrierDismissible: dismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: colors.canvas.withValues(alpha: AppGlass.scrimOpacity),
+      barrierColor: scheme.scrim.withValues(alpha: AppGlass.scrimOpacity),
       transitionDuration: policy.duration(AppMotion.overlay),
       pageBuilder: (context, _, _) {
         return SafeArea(
@@ -62,7 +61,7 @@ abstract final class AppOverlays {
   }) {
     final policy = MotionPolicy.of(context);
 
-    final colors = AppColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
 
     return showModalBottomSheet<T>(
       context: context,
@@ -71,7 +70,7 @@ abstract final class AppOverlays {
       isDismissible: dismissible,
       enableDrag: dismissible,
       backgroundColor: Colors.transparent,
-      barrierColor: colors.canvas.withValues(alpha: AppGlass.scrimOpacity),
+      barrierColor: scheme.scrim.withValues(alpha: AppGlass.scrimOpacity),
       sheetAnimationStyle: AnimationStyle(
         duration: policy.duration(AppMotion.overlay),
         reverseDuration: policy.duration(AppMotion.control),

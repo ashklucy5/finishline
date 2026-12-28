@@ -38,21 +38,39 @@ void main() {
       expect(cache.length, 1);
     });
 
-    test('retains separate layouts for different themes', () {
+    test('retains separate layouts for different text colors', () {
       final cache = GraphTextCache();
 
       addTearDown(cache.dispose);
 
-      final gold = cache.obtain(
-        _spec('Task', color: AppPalettes.champagneDark.text),
-      );
+      final darkColor = AppPalettes.champagneDark.text;
+      final lightColor = AppPalettes.champagneLight.text;
 
-      final coral = cache.obtain(
-        _spec('Task', color: AppPalettes.coralDark.text),
-      );
+      expect(darkColor, isNot(lightColor));
 
-      expect(identical(gold, coral), isFalse);
+      final dark = cache.obtain(_spec('Task', color: darkColor));
+
+      final light = cache.obtain(_spec('Task', color: lightColor));
+
+      expect(identical(dark, light), isFalse);
       expect(cache.length, 2);
+    });
+
+    test('reuses equivalent text styles across theme families', () {
+      final cache = GraphTextCache();
+
+      addTearDown(cache.dispose);
+
+      final goldColor = AppPalettes.champagneDark.text;
+      final coralColor = AppPalettes.coralDark.text;
+
+      final gold = cache.obtain(_spec('Task', color: goldColor));
+
+      final coral = cache.obtain(_spec('Task', color: coralColor));
+
+      expect(identical(gold, coral), goldColor == coralColor);
+
+      expect(cache.length, goldColor == coralColor ? 1 : 2);
     });
 
     test('respects accessibility text scaling', () {
@@ -67,7 +85,6 @@ void main() {
       );
 
       expect(enlarged.height, greaterThan(standard.height));
-
       expect(cache.length, 2);
     });
 
@@ -77,11 +94,9 @@ void main() {
       addTearDown(cache.dispose);
 
       final first = cache.obtain(_spec('First'));
-
       final second = cache.obtain(_spec('Second'));
 
       cache.obtain(_spec('First'));
-
       cache.obtain(_spec('Third'));
 
       expect(cache.length, 2);

@@ -7,6 +7,7 @@ import '../../../design_system/components/controls.dart';
 import '../../../design_system/components/feedback.dart';
 import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/layout/adaptive_layout.dart';
+import '../../../design_system/localization/localization_extension.dart';
 import '../../../design_system/motion/motion_policy.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/geometry.dart';
@@ -117,14 +118,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Today',
+                      context.l10n.overview,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
+
                     if (dashboard != null) ...[
                       const SizedBox(height: AppSpace.xxs),
+
                       TodayMuted(
-                        'Evidence updated '
-                        '${todayTimestamp(context, dashboard.asOf)}',
+                        context.l10n.evidenceUpdated(
+                          todayTimestamp(context, dashboard.asOf),
+                        ),
                       ),
                     ],
                   ],
@@ -133,7 +137,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
 
               AppIconButton(
                 icon: Icons.refresh,
-                label: 'Refresh Today',
+                label: context.l10n.refreshOverview,
                 onPressed: state.isLoading ? null : _refresh,
               ),
             ],

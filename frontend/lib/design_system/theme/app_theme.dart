@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
 
 import '../tokens/colors.dart';
@@ -63,13 +64,16 @@ abstract final class AppTheme {
       onInverseSurface: colors.canvas,
       inversePrimary: colors.action,
 
-      scrim: colors.canvas,
-      shadow: colors.canvas,
+      scrim: Colors.black,
+      shadow: Colors.black,
     );
 
-    final shape = RoundedRectangleBorder(borderRadius: AppRadius.controlBorder);
+    const shape = StadiumBorder();
 
-    final textTheme = AppTypography.build(colors);
+    final textTheme = AppTypography.build(
+      colors,
+      compact: foundation.defaultTargetPlatform == TargetPlatform.android,
+    );
 
     final focusBorder = OutlineInputBorder(
       borderRadius: AppRadius.controlBorder,
@@ -90,8 +94,8 @@ abstract final class AppTheme {
 
     final primaryStyle =
         FilledButton.styleFrom(
-          backgroundColor: colors.action,
-          foregroundColor: colors.onAction,
+          backgroundColor: colors.panel,
+          foregroundColor: colors.text,
           disabledBackgroundColor: colors.blocked.withValues(
             alpha: AppGlass.disabledOpacity,
           ),
@@ -107,7 +111,10 @@ abstract final class AppTheme {
               return BorderSide(color: colors.focus, width: AppStroke.focus);
             }
 
-            return BorderSide.none;
+            return BorderSide(
+              color: colors.blocked.withValues(alpha: AppGlass.rimOpacity),
+              width: AppStroke.hairline,
+            );
           }),
         );
 
@@ -184,6 +191,41 @@ abstract final class AppTheme {
         ),
       ),
 
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: colors.panel,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.panelBorder,
+          side: BorderSide(color: colors.tint, width: AppStroke.hairline),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: colors.blocked.withValues(alpha: AppGlass.rimOpacity),
+        thickness: AppStroke.hairline,
+      ),
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.disabled)) return null;
+          return states.contains(WidgetState.selected)
+              ? colors.success
+              : colors.tint;
+        }),
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.disabled)) return null;
+          return states.contains(WidgetState.selected)
+              ? colors.onAction
+              : colors.muted;
+        }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpace.xxs),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: colors.success,
+        linearTrackColor: colors.tint,
+      ),
       tooltipTheme: TooltipThemeData(
         textStyle: textTheme.bodySmall?.copyWith(color: colors.text),
         decoration: BoxDecoration(

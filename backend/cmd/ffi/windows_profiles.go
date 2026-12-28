@@ -314,7 +314,8 @@ func restoreWindowsProfile(
 
 // FLManageWindowsProfile is a disconnected-runtime operation.
 //
-//  0: success
+//	0: success
+//
 // -1: invalid input
 // -2: runtime or profile directory is busy
 // -3: restore or verification failed

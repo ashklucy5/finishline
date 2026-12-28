@@ -21,9 +21,15 @@ import 'planning_dialog.dart';
 enum PlanningSection { calendar, schedule, history }
 
 class PlanningScreen extends ConsumerStatefulWidget {
-  const PlanningScreen({super.key, this.initialProjectId});
+  const PlanningScreen({
+    super.key,
+    this.initialProjectId,
+    this.embedded = false,
+  });
 
   final String? initialProjectId;
+
+  final bool embedded;
 
   @override
   ConsumerState<PlanningScreen> createState() => _PlanningScreenState();
@@ -1520,165 +1526,163 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       PlanningSection.history => _historyView(),
     };
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: AppSpace.md,
+          runSpacing: AppSpace.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (!widget.embedded)
+              AppIconButton(
+                icon: Icons.arrow_back,
+                label: 'Back to workspace',
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.of(context).maybePop(),
+              ),
+
+            Text(
+              widget.embedded ? 'Plan' : 'Planning',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+
+            AppIconButton(
+              icon: Icons.refresh,
+              label: 'Refresh planning',
+              onPressed: _busy ? null : () => _run(_refreshData),
+            ),
+          ],
+        ),
+
+        AppSectionTabs<PlanningSection>(
+          options: const {
+            PlanningSection.calendar: 'Calendar',
+            PlanningSection.schedule: 'Schedule',
+            PlanningSection.history: 'History',
+          },
+          selected: _section,
+          onSelected: _busy
+              ? null
+              : (section) {
+                  setState(() => _section = section);
+                },
+        ),
+
+        const Divider(),
+
+        Expanded(
+          child: SingleChildScrollView(
+            key: PageStorageKey('planning-scroll-${_section.name}'),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.sm,
+                  children: [
+                    AppIconButton(
+                      icon: Icons.chevron_left,
+                      label: 'Previous period',
+                      onPressed: _busy ? null : () => _moveDate(-1),
+                    ),
+
+                    AppButton(
+                      label: _date.isEmpty ? 'Select date' : _date,
+                      icon: Icons.calendar_today_outlined,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: _busy ? null : _selectDate,
+                    ),
+
+                    AppIconButton(
+                      icon: Icons.chevron_right,
+                      label: 'Next period',
+                      onPressed: _busy ? null : () => _moveDate(1),
+                    ),
+
+                    AppButton(
+                      label: 'Today',
+                      variant: AppButtonVariant.secondary,
+                      onPressed: _busy ? null : () => _changePeriod(date: ''),
+                    ),
+
+                    AppButton(
+                      label: _zone,
+                      icon: Icons.public,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: _busy ? null : _changeZone,
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: AppSpace.md),
+
+                Wrap(
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.sm,
+                  children: [
+                    ChoiceChip(
+                      selected: _days == 1,
+                      label: const Text('Day'),
+                      onSelected: _busy ? null : (_) => _changePeriod(days: 1),
+                    ),
+
+                    ChoiceChip(
+                      selected: _days == 7,
+                      label: const Text('7 days'),
+                      onSelected: _busy ? null : (_) => _changePeriod(days: 7),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: AppSpace.md),
+
+                if (_busy) ...[
+                  const AppLoading(label: 'Updating planning workspace'),
+                  const SizedBox(height: AppSpace.md),
+                ],
+
+                if (_error case final error?) ...[
+                  AppNotice(
+                    title: 'Planning needs attention',
+                    message: error,
+                    icon: Icons.error_outline,
+                    actionLabel: 'Refresh',
+                    onAction: _busy ? null : () => _run(_refreshData),
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                ],
+
+                if (_notice case final notice?) ...[
+                  AppNotice(
+                    title: 'Planning updated',
+                    message: notice,
+                    icon: Icons.check_circle_outline,
+                  ),
+                  const SizedBox(height: AppSpace.md),
+                ],
+
+                AppContentTransition(
+                  child: KeyedSubtree(key: ValueKey(_section), child: body),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (widget.embedded) {
+      return content;
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: AmbientBackdrop(
         focused: false,
-        child: AppSafeContent(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Wrap(
-                spacing: AppSpace.md,
-                runSpacing: AppSpace.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  AppIconButton(
-                    icon: Icons.arrow_back,
-                    label: 'Back to workspace',
-                    onPressed: _busy
-                        ? null
-                        : () => Navigator.of(context).maybePop(),
-                  ),
-
-                  Text(
-                    'Planning',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-
-                  AppIconButton(
-                    icon: Icons.refresh,
-                    label: 'Refresh planning',
-                    onPressed: _busy ? null : () => _run(_refreshData),
-                  ),
-                ],
-              ),
-
-              AppSectionTabs<PlanningSection>(
-                options: const {
-                  PlanningSection.calendar: 'Calendar',
-                  PlanningSection.schedule: 'Schedule',
-                  PlanningSection.history: 'History',
-                },
-                selected: _section,
-                onSelected: _busy
-                    ? null
-                    : (section) => setState(() => _section = section),
-              ),
-
-              const Divider(),
-
-              Expanded(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        spacing: AppSpace.sm,
-                        runSpacing: AppSpace.sm,
-                        children: [
-                          AppIconButton(
-                            icon: Icons.chevron_left,
-                            label: 'Previous period',
-                            onPressed: _busy ? null : () => _moveDate(-1),
-                          ),
-
-                          AppButton(
-                            label: _date.isEmpty ? 'Select date' : _date,
-                            icon: Icons.calendar_today_outlined,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: _busy ? null : _selectDate,
-                          ),
-
-                          AppIconButton(
-                            icon: Icons.chevron_right,
-                            label: 'Next period',
-                            onPressed: _busy ? null : () => _moveDate(1),
-                          ),
-
-                          AppButton(
-                            label: 'Today',
-                            variant: AppButtonVariant.secondary,
-                            onPressed: _busy
-                                ? null
-                                : () => _changePeriod(date: ''),
-                          ),
-
-                          AppButton(
-                            label: _zone,
-                            icon: Icons.public,
-                            variant: AppButtonVariant.secondary,
-                            onPressed: _busy ? null : _changeZone,
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: AppSpace.md),
-
-                      Wrap(
-                        spacing: AppSpace.sm,
-                        runSpacing: AppSpace.sm,
-                        children: [
-                          ChoiceChip(
-                            selected: _days == 1,
-                            label: const Text('Day'),
-                            onSelected: _busy
-                                ? null
-                                : (_) => _changePeriod(days: 1),
-                          ),
-
-                          ChoiceChip(
-                            selected: _days == 7,
-                            label: const Text('7 days'),
-                            onSelected: _busy
-                                ? null
-                                : (_) => _changePeriod(days: 7),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: AppSpace.md),
-
-                      if (_busy) ...[
-                        const AppLoading(label: 'Updating planning workspace'),
-                        const SizedBox(height: AppSpace.md),
-                      ],
-
-                      if (_error case final error?) ...[
-                        AppNotice(
-                          title: 'Planning needs attention',
-                          message: error,
-                          icon: Icons.error_outline,
-                          actionLabel: 'Refresh',
-                          onAction: _busy ? null : () => _run(_refreshData),
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                      ],
-
-                      if (_notice case final notice?) ...[
-                        AppNotice(
-                          title: 'Planning updated',
-                          message: notice,
-                          icon: Icons.check_circle_outline,
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                      ],
-
-                      AppContentTransition(
-                        child: KeyedSubtree(
-                          key: ValueKey(_section),
-                          child: body,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        child: AppSafeContent(child: content),
       ),
     );
   }

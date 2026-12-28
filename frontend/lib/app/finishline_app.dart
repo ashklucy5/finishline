@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/configuration/appearance_store.dart';
+import '../core/configuration/language_preferences.dart';
 import '../core/configuration/time_zone_preferences.dart';
 import '../core/diagnostics/frame_performance_host.dart';
 import '../design_system/motion/keyboard_motion.dart';
-import '../design_system/motion/render_activity_host.dart';
 import '../design_system/motion/motion_policy.dart';
+import '../design_system/motion/render_activity_host.dart';
 import '../design_system/theme/app_theme.dart';
 import '../design_system/theme/appearance.dart';
 import '../design_system/tokens/motion.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../features/execution/application/focus_controller.dart';
 import '../features/runtime/runtime_controller.dart';
 import 'shell/workspace_shell.dart';
@@ -23,14 +25,17 @@ final class FinishlineApp extends ConsumerStatefulWidget {
     required this.appearanceStore,
     this.initialAppearance = const AppearanceLoad(),
     this.timeZoneController,
+    this.languageController,
     this.autoConnect = true,
   });
 
   final AppearanceStore appearanceStore;
+
   final AppearanceLoad initialAppearance;
 
-  /// When supplied, ownership transfers to the application.
   final TimeZoneController? timeZoneController;
+
+  final LanguageController? languageController;
 
   final bool autoConnect;
 
@@ -47,6 +52,8 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
 
   late final TimeZoneController _timeZones;
 
+  late final LanguageController _languages;
+
   Future<AppExitResponse>? _pendingExit;
 
   @override
@@ -62,9 +69,9 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
       initialReadFailed: widget.initialAppearance.failed,
     );
 
-    // The fallback also allows tests and isolated design previews
-    // to run without invoking native platform plugins.
     _timeZones = widget.timeZoneController ?? TimeZoneController();
+
+    _languages = widget.languageController ?? LanguageController();
 
     _appearance.addListener(_saveAppearance);
 
@@ -89,7 +96,9 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
   }
 
   void _refreshDeviceTimeZone() {
-    if (!mounted || _pendingExit != null) return;
+    if (!mounted || _pendingExit != null) {
+      return;
+    }
 
     unawaited(_timeZones.refreshDeviceZone());
   }
@@ -140,7 +149,10 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
     }
 
     await _persistence.flush();
+
     await _timeZones.flush();
+
+    await _languages.flush();
 
     return AppExitResponse.exit;
   }
@@ -152,54 +164,83 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
     _appearance.removeListener(_saveAppearance);
 
     _persistence.dispose();
+
     _appearance.dispose();
+
     _timeZones.dispose();
+
+    _languages.dispose();
 
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return TimeZoneScope(
-      controller: _timeZones,
-      child: AppearanceScope(
-        controller: _appearance,
-        child: ValueListenableBuilder<AppearanceSettings>(
-          valueListenable: _appearance,
-          builder: (context, settings, _) {
-            final systemReduced =
-                MediaQuery.maybeDisableAnimationsOf(context) ??
-                WidgetsBinding
-                    .instance
-                    .platformDispatcher
-                    .accessibilityFeatures
-                    .disableAnimations;
+    return LanguageScope(
+      controller: _languages,
+      child: TimeZoneScope(
+        controller: _timeZones,
+        child: AppearanceScope(
+          controller: _appearance,
+          child: ValueListenableBuilder<AppearanceSettings>(
+            valueListenable: _appearance,
+            builder: (context, settings, _) {
+              final systemReduced =
+                  MediaQuery.maybeDisableAnimationsOf(context) ??
+                  WidgetsBinding
+                      .instance
+                      .platformDispatcher
+                      .accessibilityFeatures
+                      .disableAnimations;
 
-            final motion = MotionPolicy.resolve(
-              settings: settings,
-              systemReduced: systemReduced,
-            );
+              final motion = MotionPolicy.resolve(
+                settings: settings,
+                systemReduced: systemReduced,
+              );
 
-            return MaterialApp(
-              title: 'FINISHLINE',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.light(settings.family),
-              darkTheme: AppTheme.dark(settings.family),
-              themeMode: settings.mode,
-              themeAnimationDuration: motion.duration(AppMotion.content),
-              themeAnimationCurve: AppMotion.standard,
-              builder: (context, child) {
-                return RenderActivityHost(
-                  child: FramePerformanceHost(
-                    child: KeyboardMotionHost(
-                      child: child ?? const SizedBox.shrink(),
-                    ),
-                  ),
-                );
-              },
-              home: WorkspaceShell(persistence: _persistence),
-            );
-          },
+              return ListenableBuilder(
+                listenable: _languages,
+                builder: (context, _) {
+                  return MaterialApp(
+                    onGenerateTitle: (context) {
+                      return AppLocalizations.of(context).appName;
+                    },
+
+                    debugShowCheckedModeBanner: false,
+
+                    locale: _languages.locale,
+
+                    supportedLocales: AppLocalizations.supportedLocales,
+
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+
+                    theme: AppTheme.light(settings.family),
+
+                    darkTheme: AppTheme.dark(settings.family),
+
+                    themeMode: settings.mode,
+
+                    themeAnimationDuration: motion.duration(AppMotion.content),
+
+                    themeAnimationCurve: AppMotion.standard,
+
+                    builder: (context, child) {
+                      return RenderActivityHost(
+                        child: FramePerformanceHost(
+                          child: KeyboardMotionHost(
+                            child: child ?? const SizedBox.shrink(),
+                          ),
+                        ),
+                      );
+                    },
+
+                    home: WorkspaceShell(persistence: _persistence),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

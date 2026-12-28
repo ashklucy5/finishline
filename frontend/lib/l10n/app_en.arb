@@ -1,0 +1,240 @@
+{
+  "@@locale": "en",
+
+  "appName": "FINISHLINE",
+
+  "overview": "Overview",
+  "map": "Map",
+  "tasks": "Tasks",
+  "plan": "Plan",
+  "focus": "Focus",
+  "search": "Search",
+  "settings": "Settings",
+
+  "appearance": "Appearance",
+  "preferences": "Preferences",
+  "language": "Language",
+  "followSystem": "Follow system",
+  "english": "English",
+  "simplifiedChinese": "简体中文",
+
+  "languageDescription": "Choose the language used throughout FINISHLINE.",
+  "languageSaved": "Language saved",
+  "languageSaving": "Saving language…",
+  "languageReadFailed": "Your saved language could not be loaded. The system language is being used.",
+  "languageWriteFailed": "Language changed for this session but could not be saved.",
+  "languageStorageUnavailable": "Language preferences unavailable",
+  "retrySave": "Save again",
+
+  "theme": "Theme",
+  "champagneGold": "Champagne Gold",
+  "sunriseCoral": "Sunrise Coral",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+
+  "motion": "Motion",
+  "reduced": "Reduced",
+  "off": "Off",
+
+  "ambientReflections": "Ambient reflections",
+  "ambientReflectionsDescription": "Subtle moving light when the workspace is active.",
+
+  "reduceTransparency": "Reduce transparency",
+  "reduceTransparencyDescription": "Use more opaque surfaces for improved readability.",
+
+  "restoreDefaultAppearance": "Restore default appearance",
+  "savingAppearance": "Saving appearance…",
+  "appearanceSaved": "Appearance saved",
+  "appearanceReadFailed": "Saved appearance could not be loaded. The default appearance is being used.",
+  "appearanceWriteFailed": "Appearance changed for this session, but could not be saved.",
+  "appearanceStorageUnavailable": "Appearance storage unavailable",
+  "saveCurrentAppearance": "Save current appearance",
+
+  "planningNotifications": "Planning & notifications",
+  "aiProviders": "AI providers",
+  "backupSecurity": "Backup & security",
+  "runtime": "Runtime",
+
+  "workspace": "Workspace",
+  "notifications": "Notifications",
+  "intelligence": "Intelligence",
+  "security": "Security",
+  "backup": "Backup",
+  "help": "Help",
+
+  "searchWorkspace": "Search workspace",
+  "searchUnavailable": "Search is not connected to this screen yet.",
+  "searchHint": "Search projects, tasks and notes",
+
+  "refreshOverview": "Refresh Today",
+  "refresh": "Refresh",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "save": "Save",
+  "deleteAction": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "confirm": "Confirm",
+  "back": "Back",
+  "add": "Add",
+  "create": "Create",
+  "select": "Select",
+  "clearSelection": "Clear selection",
+  "loading": "Loading…",
+
+  "nextAction": "Next action",
+  "nextSuggestedAction": "Next suggested action",
+  "workspaceReady": "Your workspace is ready",
+  "workspaceReadyDescription": "Create or capture work to receive local recommendations.",
+
+  "commitments": "Commitments",
+  "projectHealth": "Project health",
+  "workload": "Your workload",
+  "capacityAvailability": "Capacity and availability",
+  "goalsProgress": "Goals and progress",
+  "evidenceDiagnostics": "Evidence and diagnostics",
+
+  "currentFocus": "Current focus",
+  "startFocus": "Start focus",
+  "pauseFocus": "Pause",
+  "resumeFocus": "Resume",
+  "endFocus": "End focus",
+
+  "priorities": "Priorities",
+  "projects": "Projects",
+  "project": "Project",
+  "todaySchedule": "Today's schedule",
+  "newTask": "New task",
+  "createTask": "Create task",
+  "createProject": "Create project",
+  "editTask": "Edit task",
+  "taskDetails": "Task details",
+
+  "allTasks": "All tasks",
+  "criticalPath": "Critical path",
+
+  "inbox": "Inbox",
+  "ready": "Ready",
+  "inProgress": "In progress",
+  "onHold": "On hold",
+  "completed": "Completed",
+  "blocked": "Blocked",
+  "atRisk": "At risk",
+  "overdue": "Overdue",
+  "upcoming": "Upcoming",
+
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "calendar": "Calendar",
+  "schedule": "Schedule",
+  "history": "History",
+  "day": "Day",
+  "week": "Week",
+
+  "timeZone": "Time zone",
+  "dueDate": "Due date",
+  "startDate": "Start date",
+  "targetDate": "Target date",
+
+  "unknown": "Unknown",
+  "notSet": "Not set",
+
+  "completedTasks": "{completed} of {total} completed",
+  "@completedTasks": {
+    "description": "Completed task count compared with the total.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+
+  "remainingTasks": "{count, plural, =0{No tasks remaining} =1{1 task remaining} other{{count} tasks remaining}}",
+  "@remainingTasks": {
+    "description": "Number of tasks still open.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "shortMinutes": "{count} min",
+  "@shortMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "shortHours": "{count} h",
+  "@shortHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "hoursAndMinutes": "{hours} h {minutes} min",
+  "@hoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+
+  "updatedAt": "Updated {value}",
+  "@updatedAt": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+
+  "evidenceUpdated": "Evidence updated {value}",
+  "@evidenceUpdated": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+
+  "taskProgress": "{value}% complete",
+  "@taskProgress": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  }
+}

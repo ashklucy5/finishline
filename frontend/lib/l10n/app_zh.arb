@@ -1,0 +1,162 @@
+{
+  "@@locale": "zh",
+
+  "appName": "FINISHLINE",
+
+  "overview": "概览",
+  "map": "图谱",
+  "tasks": "任务",
+  "plan": "计划",
+  "focus": "专注",
+  "search": "搜索",
+  "settings": "设置",
+
+  "appearance": "外观",
+  "preferences": "偏好设置",
+  "language": "语言",
+  "followSystem": "跟随系统",
+  "english": "English",
+  "simplifiedChinese": "简体中文",
+
+  "languageDescription": "选择 FINISHLINE 的界面语言。",
+  "languageSaved": "语言设置已保存",
+  "languageSaving": "正在保存语言设置…",
+  "languageReadFailed": "无法加载已保存的语言设置，当前使用系统语言。",
+  "languageWriteFailed": "语言已切换，但无法保存本次设置。",
+  "languageStorageUnavailable": "语言设置暂不可用",
+  "retrySave": "重新保存",
+
+  "theme": "主题",
+  "champagneGold": "香槟金",
+  "sunriseCoral": "晨曦珊瑚",
+  "light": "浅色",
+  "dark": "深色",
+  "system": "跟随系统",
+
+  "motion": "动效",
+  "reduced": "减少动效",
+  "off": "关闭",
+
+  "ambientReflections": "环境光影",
+  "ambientReflectionsDescription": "使用工作区时显示柔和的动态光影。",
+
+  "reduceTransparency": "降低透明度",
+  "reduceTransparencyDescription": "提高界面背景的不透明度，增强可读性。",
+
+  "restoreDefaultAppearance": "恢复默认外观",
+  "savingAppearance": "正在保存外观设置…",
+  "appearanceSaved": "外观设置已保存",
+  "appearanceReadFailed": "无法加载已保存的外观设置，当前使用默认外观。",
+  "appearanceWriteFailed": "外观已更改，但无法保存本次设置。",
+  "appearanceStorageUnavailable": "外观设置暂不可用",
+  "saveCurrentAppearance": "保存当前外观",
+
+  "planningNotifications": "计划与通知",
+  "aiProviders": "AI 服务商",
+  "backupSecurity": "备份与安全",
+  "runtime": "运行状态",
+
+  "workspace": "工作区",
+  "notifications": "通知",
+  "intelligence": "智能助手",
+  "security": "安全",
+  "backup": "备份",
+  "help": "帮助",
+
+  "searchWorkspace": "搜索工作区",
+  "searchUnavailable": "此页面的搜索功能尚未接入。",
+  "searchHint": "搜索项目、任务和笔记",
+
+  "refreshOverview": "刷新概览",
+  "refresh": "刷新",
+  "retry": "重试",
+  "cancel": "取消",
+  "save": "保存",
+  "deleteAction": "删除",
+  "edit": "编辑",
+  "close": "关闭",
+  "confirm": "确认",
+  "back": "返回",
+  "add": "添加",
+  "create": "创建",
+  "select": "选择",
+  "clearSelection": "清除选择",
+  "loading": "加载中…",
+
+  "nextAction": "下一步行动",
+  "nextSuggestedAction": "建议的下一步行动",
+  "workspaceReady": "工作区已准备就绪",
+  "workspaceReadyDescription": "创建或记录任务，即可获取本地智能建议。",
+
+  "commitments": "任务承诺",
+  "projectHealth": "项目状态",
+  "workload": "工作量",
+  "capacityAvailability": "工作容量与可用时间",
+  "goalsProgress": "目标与进度",
+  "evidenceDiagnostics": "依据与诊断",
+
+  "currentFocus": "当前专注",
+  "startFocus": "开始专注",
+  "pauseFocus": "暂停",
+  "resumeFocus": "继续",
+  "endFocus": "结束专注",
+
+  "priorities": "优先事项",
+  "projects": "项目",
+  "project": "项目",
+  "todaySchedule": "今日日程",
+  "newTask": "新建任务",
+  "createTask": "创建任务",
+  "createProject": "创建项目",
+  "editTask": "编辑任务",
+  "taskDetails": "任务详情",
+
+  "allTasks": "全部任务",
+  "criticalPath": "关键路径",
+
+  "inbox": "收件箱",
+  "ready": "就绪",
+  "inProgress": "进行中",
+  "onHold": "已暂停",
+  "completed": "已完成",
+  "blocked": "受阻",
+  "atRisk": "有风险",
+  "overdue": "已逾期",
+  "upcoming": "即将开始",
+
+  "today": "今天",
+  "tomorrow": "明天",
+  "calendar": "日历",
+  "schedule": "日程",
+  "history": "历史记录",
+  "day": "日",
+  "week": "周",
+
+  "timeZone": "时区",
+  "dueDate": "截止日期",
+  "startDate": "开始日期",
+  "targetDate": "目标日期",
+
+  "unknown": "未知",
+  "notSet": "未设置",
+
+  "completedTasks": "已完成 {completed}/{total} 项",
+
+  "remainingTasks": "{count, plural, =0{所有任务均已完成} other{剩余 {count} 项任务}}",
+
+  "minutes": "{count, plural, other{{count} 分钟}}",
+
+  "hours": "{count, plural, other{{count} 小时}}",
+
+  "shortMinutes": "{count} 分钟",
+
+  "shortHours": "{count} 小时",
+
+  "hoursAndMinutes": "{hours} 小时 {minutes} 分钟",
+
+  "updatedAt": "更新于 {value}",
+
+  "evidenceUpdated": "数据更新于 {value}",
+
+  "taskProgress": "已完成 {value}%"
+}

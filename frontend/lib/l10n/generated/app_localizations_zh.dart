@@ -1,0 +1,427 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appName => 'FINISHLINE';
+
+  @override
+  String get overview => '概览';
+
+  @override
+  String get map => '图谱';
+
+  @override
+  String get tasks => '任务';
+
+  @override
+  String get plan => '计划';
+
+  @override
+  String get focus => '专注';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String get settings => '设置';
+
+  @override
+  String get appearance => '外观';
+
+  @override
+  String get preferences => '偏好设置';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get followSystem => '跟随系统';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get simplifiedChinese => '简体中文';
+
+  @override
+  String get languageDescription => '选择 FINISHLINE 的界面语言。';
+
+  @override
+  String get languageSaved => '语言设置已保存';
+
+  @override
+  String get languageSaving => '正在保存语言设置…';
+
+  @override
+  String get languageReadFailed => '无法加载已保存的语言设置，当前使用系统语言。';
+
+  @override
+  String get languageWriteFailed => '语言已切换，但无法保存本次设置。';
+
+  @override
+  String get languageStorageUnavailable => '语言设置暂不可用';
+
+  @override
+  String get retrySave => '重新保存';
+
+  @override
+  String get theme => '主题';
+
+  @override
+  String get champagneGold => '香槟金';
+
+  @override
+  String get sunriseCoral => '晨曦珊瑚';
+
+  @override
+  String get light => '浅色';
+
+  @override
+  String get dark => '深色';
+
+  @override
+  String get system => '跟随系统';
+
+  @override
+  String get motion => '动效';
+
+  @override
+  String get reduced => '减少动效';
+
+  @override
+  String get off => '关闭';
+
+  @override
+  String get ambientReflections => '环境光影';
+
+  @override
+  String get ambientReflectionsDescription => '使用工作区时显示柔和的动态光影。';
+
+  @override
+  String get reduceTransparency => '降低透明度';
+
+  @override
+  String get reduceTransparencyDescription => '提高界面背景的不透明度，增强可读性。';
+
+  @override
+  String get restoreDefaultAppearance => '恢复默认外观';
+
+  @override
+  String get savingAppearance => '正在保存外观设置…';
+
+  @override
+  String get appearanceSaved => '外观设置已保存';
+
+  @override
+  String get appearanceReadFailed => '无法加载已保存的外观设置，当前使用默认外观。';
+
+  @override
+  String get appearanceWriteFailed => '外观已更改，但无法保存本次设置。';
+
+  @override
+  String get appearanceStorageUnavailable => '外观设置暂不可用';
+
+  @override
+  String get saveCurrentAppearance => '保存当前外观';
+
+  @override
+  String get planningNotifications => '计划与通知';
+
+  @override
+  String get aiProviders => 'AI 服务商';
+
+  @override
+  String get backupSecurity => '备份与安全';
+
+  @override
+  String get runtime => '运行状态';
+
+  @override
+  String get workspace => '工作区';
+
+  @override
+  String get notifications => '通知';
+
+  @override
+  String get intelligence => '智能助手';
+
+  @override
+  String get security => '安全';
+
+  @override
+  String get backup => '备份';
+
+  @override
+  String get help => '帮助';
+
+  @override
+  String get searchWorkspace => '搜索工作区';
+
+  @override
+  String get searchUnavailable => '此页面的搜索功能尚未接入。';
+
+  @override
+  String get searchHint => '搜索项目、任务和笔记';
+
+  @override
+  String get refreshOverview => '刷新概览';
+
+  @override
+  String get refresh => '刷新';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get deleteAction => '删除';
+
+  @override
+  String get edit => '编辑';
+
+  @override
+  String get close => '关闭';
+
+  @override
+  String get confirm => '确认';
+
+  @override
+  String get back => '返回';
+
+  @override
+  String get add => '添加';
+
+  @override
+  String get create => '创建';
+
+  @override
+  String get select => '选择';
+
+  @override
+  String get clearSelection => '清除选择';
+
+  @override
+  String get loading => '加载中…';
+
+  @override
+  String get nextAction => '下一步行动';
+
+  @override
+  String get nextSuggestedAction => '建议的下一步行动';
+
+  @override
+  String get workspaceReady => '工作区已准备就绪';
+
+  @override
+  String get workspaceReadyDescription => '创建或记录任务，即可获取本地智能建议。';
+
+  @override
+  String get commitments => '任务承诺';
+
+  @override
+  String get projectHealth => '项目状态';
+
+  @override
+  String get workload => '工作量';
+
+  @override
+  String get capacityAvailability => '工作容量与可用时间';
+
+  @override
+  String get goalsProgress => '目标与进度';
+
+  @override
+  String get evidenceDiagnostics => '依据与诊断';
+
+  @override
+  String get currentFocus => '当前专注';
+
+  @override
+  String get startFocus => '开始专注';
+
+  @override
+  String get pauseFocus => '暂停';
+
+  @override
+  String get resumeFocus => '继续';
+
+  @override
+  String get endFocus => '结束专注';
+
+  @override
+  String get priorities => '优先事项';
+
+  @override
+  String get projects => '项目';
+
+  @override
+  String get project => '项目';
+
+  @override
+  String get todaySchedule => '今日日程';
+
+  @override
+  String get newTask => '新建任务';
+
+  @override
+  String get createTask => '创建任务';
+
+  @override
+  String get createProject => '创建项目';
+
+  @override
+  String get editTask => '编辑任务';
+
+  @override
+  String get taskDetails => '任务详情';
+
+  @override
+  String get allTasks => '全部任务';
+
+  @override
+  String get criticalPath => '关键路径';
+
+  @override
+  String get inbox => '收件箱';
+
+  @override
+  String get ready => '就绪';
+
+  @override
+  String get inProgress => '进行中';
+
+  @override
+  String get onHold => '已暂停';
+
+  @override
+  String get completed => '已完成';
+
+  @override
+  String get blocked => '受阻';
+
+  @override
+  String get atRisk => '有风险';
+
+  @override
+  String get overdue => '已逾期';
+
+  @override
+  String get upcoming => '即将开始';
+
+  @override
+  String get today => '今天';
+
+  @override
+  String get tomorrow => '明天';
+
+  @override
+  String get calendar => '日历';
+
+  @override
+  String get schedule => '日程';
+
+  @override
+  String get history => '历史记录';
+
+  @override
+  String get day => '日';
+
+  @override
+  String get week => '周';
+
+  @override
+  String get timeZone => '时区';
+
+  @override
+  String get dueDate => '截止日期';
+
+  @override
+  String get startDate => '开始日期';
+
+  @override
+  String get targetDate => '目标日期';
+
+  @override
+  String get unknown => '未知';
+
+  @override
+  String get notSet => '未设置';
+
+  @override
+  String completedTasks(int completed, int total) {
+    return '已完成 $completed/$total 项';
+  }
+
+  @override
+  String remainingTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩余 $count 项任务',
+      zero: '所有任务均已完成',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shortMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String shortHours(int count) {
+    return '$count 小时';
+  }
+
+  @override
+  String hoursAndMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String updatedAt(String value) {
+    return '更新于 $value';
+  }
+
+  @override
+  String evidenceUpdated(String value) {
+    return '数据更新于 $value';
+  }
+
+  @override
+  String taskProgress(int value) {
+    return '已完成 $value%';
+  }
+}

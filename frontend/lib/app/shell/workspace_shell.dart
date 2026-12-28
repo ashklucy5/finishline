@@ -4,15 +4,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/configuration/appearance_store.dart';
 import '../../design_system/components/feedback.dart';
-import '../../design_system/layout/adaptive_layout.dart';
 import '../../design_system/layout/route_keyboard_viewport.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/motion/motion_policy.dart';
 import '../../design_system/surfaces/ambient_backdrop.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
-import '../../design_system/tokens/motion.dart';
+import '../../design_system/tokens/workspace_geometry.dart';
 import '../../features/execution/application/focus_controller.dart';
 import '../../features/execution/presentation/focus_screen.dart';
+import '../../features/planning/presentation/planning_screen.dart';
 import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
 import '../../features/runtime/runtime_screen.dart';
@@ -37,18 +38,15 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
     with SingleTickerProviderStateMixin {
   late final WorkspaceNavigation _navigation;
 
-  late final AnimationController _pageFade;
+  late final AnimationController _pageController;
 
   late final Animation<double> _pageOpacity;
 
   bool get _animateNavigation {
     final motion = MotionPolicy.of(context);
 
-    final windows = Theme.of(context).platform == TargetPlatform.windows;
-
-    // Windows navigation is immediate. Individual controls,
-    // overlays and graph interactions retain their animations.
-    return motion.transitions && !windows;
+    return motion.transitions &&
+        Theme.of(context).platform != TargetPlatform.windows;
   }
 
   @override
@@ -57,13 +55,15 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
 
     _navigation = WorkspaceNavigation()..addListener(_navigationChanged);
 
-    _pageFade = AnimationController(
+    _pageController = AnimationController(
       vsync: this,
-      duration: AppMotion.content,
+      duration: WorkspaceMotion.mobilePage,
       value: 1,
     );
 
-    _pageOpacity = _pageFade.drive(CurveTween(curve: AppMotion.enter));
+    _pageOpacity = _pageController.drive(
+      CurveTween(curve: WorkspaceMotion.enter),
+    );
   }
 
   @override
@@ -71,9 +71,20 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
     super.didChangeDependencies();
 
     if (!_animateNavigation) {
-      _pageFade.stop();
-      _pageFade.value = 1;
+      _pageController.stop();
+      _pageController.value = 1;
     }
+  }
+
+  @override
+  void dispose() {
+    _navigation.removeListener(_navigationChanged);
+
+    _navigation.dispose();
+
+    _pageController.dispose();
+
+    super.dispose();
   }
 
   void _navigationChanged() {
@@ -84,44 +95,54 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
     setState(() {});
 
     if (_animateNavigation) {
-      _pageFade.forward(from: 0);
+      _pageController.forward(from: 0);
     } else {
-      _pageFade.stop();
-      _pageFade.value = 1;
+      _pageController.stop();
+      _pageController.value = 1;
     }
   }
 
-  @override
-  void dispose() {
-    _navigation.removeListener(_navigationChanged);
-    _navigation.dispose();
-    _pageFade.dispose();
+  void _open(WorkspaceDestination destination) {
+    if (_navigation.current == destination) {
+      return;
+    }
 
-    super.dispose();
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    _navigation.open(destination);
   }
 
   void _goBack() {
+    if (!_navigation.canGoBack) {
+      return;
+    }
+
+    FocusManager.instance.primaryFocus?.unfocus();
+
     _navigation.goBack();
   }
 
   Map<ShortcutActivator, VoidCallback> get _shortcuts => {
     const SingleActivator(LogicalKeyboardKey.digit1, control: true): () =>
-        _navigation.open(WorkspaceDestination.today),
+        _open(WorkspaceDestination.today),
 
     const SingleActivator(LogicalKeyboardKey.digit2, control: true): () =>
-        _navigation.open(WorkspaceDestination.map),
+        _open(WorkspaceDestination.map),
 
     const SingleActivator(LogicalKeyboardKey.digit3, control: true): () =>
-        _navigation.open(WorkspaceDestination.tasks),
+        _open(WorkspaceDestination.tasks),
 
     const SingleActivator(LogicalKeyboardKey.digit4, control: true): () =>
-        _navigation.open(WorkspaceDestination.focus),
+        _open(WorkspaceDestination.focus),
+
+    const SingleActivator(LogicalKeyboardKey.digit5, control: true): () =>
+        _open(WorkspaceDestination.plan),
 
     const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
-        _navigation.open(WorkspaceDestination.search),
+        _open(WorkspaceDestination.search),
 
     const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
-        _navigation.open(WorkspaceDestination.settings),
+        _open(WorkspaceDestination.settings),
 
     const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): _goBack,
   };
@@ -132,8 +153,6 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
       runtimeControllerProvider.select((state) => state.ready),
     );
 
-    // Focus ownership and heartbeats must remain independent
-    // of the currently visible destination.
     if (ready) {
       ref.listen(focusControllerProvider, (_, _) {});
     }
@@ -142,78 +161,78 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
 
     return PopScope<void>(
       canPop: !_navigation.canGoBack,
-
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _navigation.canGoBack) {
           _goBack();
         }
       },
-
       child: CallbackShortcuts(
         bindings: _shortcuts,
-
         child: Focus(
           autofocus: true,
-
           child: RouteKeyboardViewport(
-            child: Scaffold(
-              resizeToAvoidBottomInset: true,
+            child: Builder(
+              builder: (context) {
+                final keyboardVisible =
+                    MediaQuery.viewInsetsOf(context).bottom > 0;
 
-              body: AmbientBackdrop(
-                focused: selected == WorkspaceDestination.focus,
+                return Scaffold(
+                  resizeToAvoidBottomInset: true,
+                  body: AmbientBackdrop(
+                    focused: selected == WorkspaceDestination.focus,
+                    child: SafeArea(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final desktop =
+                              constraints.maxWidth >=
+                              WorkspaceGeometry.minimumDesktopNavigationWidth;
 
-                child: AppSafeContent(
-                  child: AppWorkspaceSurface(
-                    child: AdaptiveLayout(
-                      builder: (context, windowClass) {
-                        final desktop = windowClass.supportsInspector;
+                          final shortViewport =
+                              constraints.maxHeight <
+                              WorkspaceGeometry.minimumWorkspaceHeight;
 
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          final showBottomNavigation =
+                              !desktop && !keyboardVisible && !shortViewport;
 
-                          children: [
-                            WorkspaceHeader(
-                              desktop: desktop,
-                              selected: selected,
-                              onSelected: _navigation.open,
-                            ),
-
-                            if (desktop)
-                              const Divider()
-                            else
-                              const Divider(height: AppStroke.hairline),
-
-                            SizedBox(
-                              height: desktop ? AppSpace.sm : AppSpace.xs,
-                            ),
-
-                            Expanded(
-                              child: FadeTransition(
-                                opacity: _pageOpacity,
-                                child: _workspace(
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (!shortViewport)
+                                WorkspaceHeader(
+                                  desktop: desktop,
                                   selected: selected,
-                                  ready: ready,
+                                  onSelected: _open,
+                                ),
+
+                              Expanded(
+                                key: const ValueKey('workspace-content'),
+                                child: Padding(
+                                  padding: desktop
+                                      ? WorkspaceGeometry.desktopContentPadding
+                                      : WorkspaceGeometry.mobileContentPadding,
+                                  child: FadeTransition(
+                                    opacity: _pageOpacity,
+                                    child: _workspace(
+                                      selected: selected,
+                                      ready: ready,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
 
-                            if (!desktop) ...[
-                              const SizedBox(height: AppSpace.xs),
-
-                              const Divider(height: AppStroke.hairline),
-
-                              WorkspaceBottomNavigation(
-                                selected: selected,
-                                onSelected: _navigation.open,
-                              ),
+                              if (showBottomNavigation)
+                                WorkspaceBottomNavigation(
+                                  selected: selected,
+                                  onSelected: _open,
+                                ),
                             ],
-                          ],
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ),
@@ -233,21 +252,24 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
       key: ValueKey(ready),
       index: selected.index,
       itemCount: WorkspaceDestination.values.length,
-
       itemBuilder: (context, index) {
         final destination = WorkspaceDestination.values[index];
 
-        return destination == WorkspaceDestination.settings
-            ? AppearanceScreen(persistence: widget.persistence)
-            : !ready
-            ? const SizedBox.shrink()
-            : _WorkspaceDestinationView(
-                key: ValueKey('workspace-${destination.name}'),
-                destination: destination,
-                onFocus: () {
-                  _navigation.open(WorkspaceDestination.focus);
-                },
-              );
+        if (destination == WorkspaceDestination.settings) {
+          return AppearanceScreen(persistence: widget.persistence);
+        }
+
+        if (!ready) {
+          return const SizedBox.shrink();
+        }
+
+        return _WorkspaceDestinationView(
+          key: ValueKey('workspace-${destination.name}'),
+          destination: destination,
+          onFocus: () {
+            _open(WorkspaceDestination.focus);
+          },
+        );
       },
     );
   }
@@ -260,13 +282,10 @@ class _RuntimeGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       key: const PageStorageKey('runtime-gate'),
-
       child: Align(
         alignment: Alignment.topCenter,
-
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSize.readingWidth),
-
           child: const SizedBox(width: double.infinity, child: RuntimeScreen()),
         ),
       ),
@@ -300,58 +319,46 @@ class _WorkspaceDestinationView extends StatelessWidget {
         tasksOnly: true,
       ),
 
+      WorkspaceDestination.plan => const PlanningScreen(
+        key: ValueKey('planning-workspace'),
+        embedded: true,
+      ),
+
       WorkspaceDestination.focus => const FocusScreen(
         key: ValueKey('focus-workspace'),
       ),
 
-      WorkspaceDestination.search => _WorkspacePlaceholder(
-        destination: destination,
-        heading: 'Search',
-        title: 'Search workspace',
-        message:
-            'Search is not connected to '
-            'this screen yet.',
-      ),
+      WorkspaceDestination.search => const _WorkspaceSearchPlaceholder(),
 
       WorkspaceDestination.settings => const SizedBox.shrink(),
     };
   }
 }
 
-class _WorkspacePlaceholder extends StatelessWidget {
-  const _WorkspacePlaceholder({
-    required this.destination,
-    required this.heading,
-    required this.title,
-    required this.message,
-  });
-
-  final WorkspaceDestination destination;
-
-  final String heading;
-
-  final String title;
-
-  final String message;
+class _WorkspaceSearchPlaceholder extends StatelessWidget {
+  const _WorkspaceSearchPlaceholder();
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      key: PageStorageKey('workspace-scroll-${destination.name}'),
+    final strings = context.l10n;
 
+    return SingleChildScrollView(
+      key: const PageStorageKey('workspace-scroll-search'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-
         children: [
-          Text(heading, style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            strings.search,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
 
           const SizedBox(height: AppSpace.md),
 
           GlassSurface(
             child: AppNotice(
-              title: title,
-              message: message,
-              icon: destination.icon,
+              title: strings.searchWorkspace,
+              message: strings.searchUnavailable,
+              icon: WorkspaceDestination.search.icon,
             ),
           ),
         ],

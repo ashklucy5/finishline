@@ -1,4 +1,5 @@
 import 'package:finishline/app/finishline_app.dart';
+import 'package:finishline/app/navigation/workspace_navigation.dart';
 import 'package:finishline/app/shell/workspace_deck.dart';
 import 'package:finishline/core/configuration/appearance_store.dart';
 import 'package:finishline/design_system/components/overlays.dart';
@@ -206,11 +207,17 @@ void main() {
 
         expect(blurEnabled(), isFalse);
 
-        await tester.pump(AppMotion.control);
+        await tester.pump(AppMotion.keyboardSettle);
+
+        await tester.pump();
 
         expect(blurEnabled(), isTrue);
 
         expect(tester.state<EditableTextState>(editable), same(editingState));
+
+        expect(find.text('Unsaved draft'), findsOneWidget);
+
+        expect(focus.hasFocus, isTrue);
 
         expect(tester.takeException(), isNull);
 
@@ -277,7 +284,7 @@ void main() {
 
     expect(animation.value, phase);
 
-    await tester.pump(AppMotion.control);
+    await tester.pump(AppMotion.keyboardSettle);
 
     expect(animation.isAnimating, isTrue);
 
@@ -338,7 +345,7 @@ void main() {
 
     expect(runtime.openCalls, 1);
 
-    await tester.tap(find.text('Today'));
+    await tester.tap(find.byKey(const ValueKey(WorkspaceDestination.today)));
 
     await tester.pumpAndSettle();
 

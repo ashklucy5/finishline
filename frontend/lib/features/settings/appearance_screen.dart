@@ -5,23 +5,25 @@ import 'package:flutter/material.dart';
 import '../../core/configuration/appearance_store.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/feedback.dart';
-import '../../design_system/components/select.dart';
 import '../../design_system/components/section_navigation.dart';
+import '../../design_system/components/select.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/motion/motion_policy.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/theme/appearance.dart';
-import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/colors.dart';
+import '../../design_system/tokens/geometry.dart';
 import '../runtime/runtime_screen.dart';
+import 'language_settings_panel.dart';
 import 'notification_settings_panel.dart';
+import 'objective_followup_panel.dart';
 import 'objective_settings_panel.dart';
 import 'planning_settings_panel.dart';
 import 'provider_settings_panel.dart';
+import 'recovery_settings_panel.dart';
 import 'security_settings_panel.dart';
 import 'theme_previews.dart';
 import 'time_zone_settings_panel.dart';
-import 'objective_followup_panel.dart';
-import 'recovery_settings_panel.dart';
 
 enum _SettingsSection { appearance, planning, intelligence, recovery, advanced }
 
@@ -39,7 +41,10 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.l10n;
+
     final controller = AppearanceScope.of(context);
+
     final settings = controller.value;
 
     final appearance = GlassSurface(
@@ -47,7 +52,10 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            strings.appearance,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
 
           const SizedBox(height: AppSpace.md),
 
@@ -59,11 +67,11 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 width: AppSize.preferenceWidth,
                 child: AppSelect<ThemeFamily>(
                   key: const ValueKey('appearance-family'),
-                  label: 'Theme',
+                  label: strings.theme,
                   value: settings.family,
-                  options: const {
-                    ThemeFamily.champagneGold: 'Champagne Gold',
-                    ThemeFamily.sunriseCoral: 'Sunrise Coral',
+                  options: {
+                    ThemeFamily.champagneGold: strings.champagneGold,
+                    ThemeFamily.sunriseCoral: strings.sunriseCoral,
                   },
                   onChanged: controller.setFamily,
                 ),
@@ -73,12 +81,12 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 width: AppSize.preferenceWidth,
                 child: AppSelect<ThemeMode>(
                   key: const ValueKey('appearance-mode'),
-                  label: 'Appearance',
+                  label: strings.appearance,
                   value: settings.mode,
-                  options: const {
-                    ThemeMode.light: 'Light',
-                    ThemeMode.dark: 'Dark',
-                    ThemeMode.system: 'System',
+                  options: {
+                    ThemeMode.light: strings.light,
+                    ThemeMode.dark: strings.dark,
+                    ThemeMode.system: strings.system,
                   },
                   onChanged: controller.setMode,
                 ),
@@ -88,12 +96,12 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                 width: AppSize.preferenceWidth,
                 child: AppSelect<MotionPreference>(
                   key: const ValueKey('appearance-motion'),
-                  label: 'Motion',
+                  label: strings.motion,
                   value: settings.motion,
-                  options: const {
-                    MotionPreference.system: 'System',
-                    MotionPreference.reduced: 'Reduced',
-                    MotionPreference.off: 'Off',
+                  options: {
+                    MotionPreference.system: strings.system,
+                    MotionPreference.reduced: strings.reduced,
+                    MotionPreference.off: strings.off,
                   },
                   onChanged: controller.setMotion,
                 ),
@@ -106,11 +114,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           SwitchListTile(
             key: const ValueKey('appearance-ambient'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ambient reflections'),
-            subtitle: const Text(
-              'Subtle moving light when '
-              'the workspace is active.',
-            ),
+            title: Text(strings.ambientReflections),
+            subtitle: Text(strings.ambientReflectionsDescription),
             value: settings.ambientMotion,
             onChanged: controller.setAmbientMotion,
           ),
@@ -118,11 +123,8 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           SwitchListTile(
             key: const ValueKey('appearance-transparency'),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Reduce transparency'),
-            subtitle: const Text(
-              'Use more opaque surfaces '
-              'for improved readability.',
-            ),
+            title: Text(strings.reduceTransparency),
+            subtitle: Text(strings.reduceTransparencyDescription),
             value: settings.reduceTransparency,
             onChanged: controller.setReducedTransparency,
           ),
@@ -130,7 +132,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           const SizedBox(height: AppSpace.sm),
 
           AppButton(
-            label: 'Restore default appearance',
+            label: strings.restoreDefaultAppearance,
             variant: AppButtonVariant.secondary,
             onPressed: () {
               controller.value = const AppearanceSettings();
@@ -147,7 +149,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           appearance,
+
           const SizedBox(height: AppSpace.md),
+
+          const LanguageSettingsPanel(),
+
+          const SizedBox(height: AppSpace.md),
+
           const ThemePreviews(),
         ],
       ),
@@ -156,9 +164,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TimeZoneSettingsPanel(),
+
           SizedBox(height: AppSpace.md),
+
           PlanningSettingsPanel(),
+
           SizedBox(height: AppSpace.md),
+
           NotificationSettingsPanel(),
         ],
       ),
@@ -167,9 +179,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ProviderSettingsPanel(),
+
           SizedBox(height: AppSpace.md),
+
           ObjectiveSettingsPanel(),
+
           SizedBox(height: AppSpace.md),
+
           ObjectiveFollowupPanel(),
         ],
       ),
@@ -178,7 +194,9 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           RecoverySettingsPanel(),
+
           SizedBox(height: AppSpace.md),
+
           SecuritySettingsPanel(),
         ],
       ),
@@ -189,17 +207,20 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Settings', style: Theme.of(context).textTheme.headlineMedium),
+        Text(
+          strings.settings,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
 
         const SizedBox(height: AppSpace.xs),
 
         AppSectionTabs<_SettingsSection>(
-          options: const {
-            _SettingsSection.appearance: 'Appearance',
-            _SettingsSection.planning: 'Planning & notifications',
-            _SettingsSection.intelligence: 'AI providers',
-            _SettingsSection.recovery: 'Backup & security',
-            _SettingsSection.advanced: 'Runtime',
+          options: {
+            _SettingsSection.appearance: strings.appearance,
+            _SettingsSection.planning: strings.planningNotifications,
+            _SettingsSection.intelligence: strings.aiProviders,
+            _SettingsSection.recovery: strings.backupSecurity,
+            _SettingsSection.advanced: strings.runtime,
           },
           selected: _section,
           onSelected: (section) {
@@ -244,23 +265,25 @@ class _PersistenceFeedback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.l10n;
+
     return ValueListenableBuilder<AppearanceSaveStatus>(
       valueListenable: persistence,
       builder: (context, status, _) {
         return switch (status) {
           AppearanceSaveStatus.idle => const SizedBox.shrink(),
 
-          AppearanceSaveStatus.saving => const Padding(
-            padding: EdgeInsets.only(top: AppSpace.sm),
-            child: Text('Saving appearance…'),
+          AppearanceSaveStatus.saving => Padding(
+            padding: const EdgeInsets.only(top: AppSpace.sm),
+            child: Text(strings.savingAppearance),
           ),
 
-          AppearanceSaveStatus.saved => const Padding(
-            padding: EdgeInsets.only(top: AppSpace.sm),
+          AppearanceSaveStatus.saved => Padding(
+            padding: const EdgeInsets.only(top: AppSpace.sm),
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppStatus(
-                label: 'Appearance saved',
+                label: strings.appearanceSaved,
                 tone: StatusTone.success,
               ),
             ),
@@ -268,14 +291,12 @@ class _PersistenceFeedback extends StatelessWidget {
 
           AppearanceSaveStatus.readFailed => _failure(
             context,
-            'Saved appearance could not be loaded. '
-            'The default appearance is being used.',
+            strings.appearanceReadFailed,
           ),
 
           AppearanceSaveStatus.writeFailed => _failure(
             context,
-            'Appearance changed for this session, '
-            'but could not be saved.',
+            strings.appearanceWriteFailed,
           ),
         };
       },
@@ -285,11 +306,13 @@ class _PersistenceFeedback extends StatelessWidget {
   Widget _failure(BuildContext context, String message) {
     final settings = AppearanceScope.settingsOf(context);
 
+    final strings = context.l10n;
+
     return AppNotice(
-      title: 'Appearance storage unavailable',
+      title: strings.appearanceStorageUnavailable,
       message: message,
       icon: Icons.warning_amber_rounded,
-      actionLabel: 'Save current appearance',
+      actionLabel: strings.saveCurrentAppearance,
       onAction: () {
         unawaited(persistence.save(settings));
       },

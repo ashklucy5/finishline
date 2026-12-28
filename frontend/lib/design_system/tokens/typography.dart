@@ -10,12 +10,12 @@ abstract final class AppTypography {
   static const double bodySize = 14;
   static const double bodyLargeSize = 15;
   static const double titleSize = 16;
-  static const double sectionSize = 20;
-  static const double headlineSize = 26;
+  static const double sectionSize = 18;
+  static const double headlineSize = 24;
   static const double displaySize = 32;
 
   static const double compactHeight = 1.25;
-  static const double readingHeight = 1.5;
+  static const double readingHeight = 1.42;
 
   static const double brandTracking = 1.2;
 
@@ -29,7 +29,7 @@ abstract final class AppTypography {
     height: compactHeight,
   );
 
-  static TextTheme build(AppColors colors) {
+  static TextTheme build(AppColors colors, {bool compact = false}) {
     TextStyle style(
       double size, {
       FontWeight weight = regular,
@@ -52,18 +52,18 @@ abstract final class AppTypography {
       displaySmall: style(sectionSize, weight: bold),
 
       headlineLarge: style(headlineSize, weight: bold),
-      headlineMedium: style(sectionSize, weight: bold),
+      headlineMedium: style(compact ? 21 : headlineSize, weight: bold),
       headlineSmall: style(titleSize, weight: bold),
 
-      titleLarge: style(sectionSize, weight: bold),
-      titleMedium: style(titleSize, weight: bold),
+      titleLarge: style(compact ? titleSize : sectionSize, weight: bold),
+      titleMedium: style(bodyLargeSize, weight: bold),
       titleSmall: style(bodySize, weight: bold),
 
       bodyLarge: style(bodyLargeSize, height: readingHeight),
       bodyMedium: style(bodySize, height: readingHeight),
       bodySmall: style(captionSize, color: colors.muted, height: readingHeight),
 
-      labelLarge: style(labelSize, weight: bold),
+      labelLarge: style(labelSize),
       labelMedium: style(labelSize),
       labelSmall: style(captionSize, color: colors.muted),
     );
