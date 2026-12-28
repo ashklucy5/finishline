@@ -50,8 +50,8 @@ abstract final class AppSize {
   static const double dialogWidth = 480;
   static const double preferenceWidth = 220;
 
-  static const double graphNode = 36;
-  static const double graphSelectedNode = 46;
+  static const double graphNode = 44;
+  static const double graphSelectedNode = 54;
   static const double graphSpecimenWidth = 680;
   static const double graphSpecimenHeight = 260;
 }

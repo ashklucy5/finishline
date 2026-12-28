@@ -44,10 +44,12 @@ class MotionPolicy {
     bool foreground = true,
     RenderQuality quality = RenderQuality.standard,
   }) {
+    final routeVisible = ModalRoute.isCurrentOf(context) != false;
+
     return resolve(
       settings: AppearanceScope.settingsOf(context),
-      systemReduced: MediaQuery.maybeOf(context)?.disableAnimations ?? false,
-      visible: visible && TickerMode.of(context),
+      systemReduced: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+      visible: visible && routeVisible && TickerMode.of(context),
       focused: focused,
       foreground: foreground,
       quality: quality,
@@ -68,12 +70,11 @@ class AppContentTransition extends StatelessWidget {
   Widget build(BuildContext context) {
     final policy = MotionPolicy.of(context);
 
-    if (!policy.transitions) {
-      return child;
-    }
-
+    // Keep the widget structure stable when motion preferences
+    // or route visibility change.
     return AnimatedSwitcher(
       duration: policy.duration(AppMotion.content),
+      reverseDuration: policy.duration(AppMotion.content),
       switchInCurve: AppMotion.enter,
       switchOutCurve: AppMotion.exit,
       transitionBuilder: (child, animation) {

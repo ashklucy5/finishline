@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/configuration/appearance_store.dart';
 import '../../design_system/components/feedback.dart';
 import '../../design_system/layout/adaptive_layout.dart';
+import '../../design_system/layout/route_keyboard_viewport.dart';
 import '../../design_system/motion/motion_policy.dart';
 import '../../design_system/surfaces/ambient_backdrop.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/motion.dart';
+import '../../features/execution/application/focus_controller.dart';
 import '../../features/execution/presentation/focus_screen.dart';
 import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
@@ -19,6 +21,7 @@ import '../../features/today/presentation/today_screen.dart';
 import '../../features/workspace/domain/workspace_record.dart';
 import '../../features/workspace/presentation/workspace_screen.dart';
 import '../navigation/workspace_navigation.dart';
+import 'workspace_deck.dart';
 import 'workspace_navigation_bar.dart';
 
 class WorkspaceShell extends ConsumerStatefulWidget {
@@ -37,6 +40,16 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
   late final AnimationController _pageFade;
 
   late final Animation<double> _pageOpacity;
+
+  bool get _animateNavigation {
+    final motion = MotionPolicy.of(context);
+
+    final windows = Theme.of(context).platform == TargetPlatform.windows;
+
+    // Windows navigation is immediate. Individual controls,
+    // overlays and graph interactions retain their animations.
+    return motion.transitions && !windows;
+  }
 
   @override
   void initState() {
@@ -57,9 +70,7 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final motion = MotionPolicy.of(context);
-
-    if (!motion.transitions) {
+    if (!_animateNavigation) {
       _pageFade.stop();
       _pageFade.value = 1;
     }
@@ -72,9 +83,7 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
 
     setState(() {});
 
-    final motion = MotionPolicy.of(context);
-
-    if (motion.transitions) {
+    if (_animateNavigation) {
       _pageFade.forward(from: 0);
     } else {
       _pageFade.stop();
@@ -123,66 +132,85 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
       runtimeControllerProvider.select((state) => state.ready),
     );
 
+    // Focus ownership and heartbeats must remain independent
+    // of the currently visible destination.
+    if (ready) {
+      ref.listen(focusControllerProvider, (_, _) {});
+    }
+
     final selected = _navigation.current;
 
     return PopScope<void>(
       canPop: !_navigation.canGoBack,
+
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _navigation.canGoBack) {
           _goBack();
         }
       },
+
       child: CallbackShortcuts(
         bindings: _shortcuts,
+
         child: Focus(
           autofocus: true,
-          child: Scaffold(
-            resizeToAvoidBottomInset: true,
-            body: AmbientBackdrop(
-              focused: selected == WorkspaceDestination.focus,
-              child: AppSafeContent(
-                child: GlassSurface(
-                  role: GlassRole.frame,
-                  child: AdaptiveLayout(
-                    builder: (context, windowClass) {
-                      final desktop = windowClass.supportsInspector;
 
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          WorkspaceHeader(
-                            desktop: desktop,
-                            selected: selected,
-                            onSelected: _navigation.open,
-                          ),
+          child: RouteKeyboardViewport(
+            child: Scaffold(
+              resizeToAvoidBottomInset: true,
 
-                          const Divider(),
+              body: AmbientBackdrop(
+                focused: selected == WorkspaceDestination.focus,
 
-                          const SizedBox(height: AppSpace.sm),
+                child: AppSafeContent(
+                  child: AppWorkspaceSurface(
+                    child: AdaptiveLayout(
+                      builder: (context, windowClass) {
+                        final desktop = windowClass.supportsInspector;
 
-                          Expanded(
-                            child: FadeTransition(
-                              opacity: _pageOpacity,
-                              child: _workspace(
-                                selected: selected,
-                                ready: ready,
-                              ),
-                            ),
-                          ),
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
 
-                          if (!desktop) ...[
-                            const SizedBox(height: AppSpace.sm),
-
-                            const Divider(),
-
-                            WorkspaceBottomNavigation(
+                          children: [
+                            WorkspaceHeader(
+                              desktop: desktop,
                               selected: selected,
                               onSelected: _navigation.open,
                             ),
+
+                            if (desktop)
+                              const Divider()
+                            else
+                              const Divider(height: AppStroke.hairline),
+
+                            SizedBox(
+                              height: desktop ? AppSpace.sm : AppSpace.xs,
+                            ),
+
+                            Expanded(
+                              child: FadeTransition(
+                                opacity: _pageOpacity,
+                                child: _workspace(
+                                  selected: selected,
+                                  ready: ready,
+                                ),
+                              ),
+                            ),
+
+                            if (!desktop) ...[
+                              const SizedBox(height: AppSpace.xs),
+
+                              const Divider(height: AppStroke.hairline),
+
+                              WorkspaceBottomNavigation(
+                                selected: selected,
+                                onSelected: _navigation.open,
+                              ),
+                            ],
                           ],
-                        ],
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -201,27 +229,26 @@ class _WorkspaceShellState extends ConsumerState<WorkspaceShell>
       return const _RuntimeGate();
     }
 
-    return IndexedStack(
+    return WorkspaceDeck(
+      key: ValueKey(ready),
       index: selected.index,
-      sizing: StackFit.expand,
-      children: [
-        for (final destination in WorkspaceDestination.values)
-          TickerMode(
-            key: ValueKey(destination),
-            enabled: destination == selected,
-            child: ExcludeFocus(
-              excluding: destination != selected,
-              child: destination == WorkspaceDestination.settings
-                  ? AppearanceScreen(persistence: widget.persistence)
-                  : !ready
-                  ? const SizedBox.shrink()
-                  : _WorkspaceDestinationView(
-                      key: ValueKey('workspace-${destination.name}'),
-                      destination: destination,
-                    ),
-            ),
-          ),
-      ],
+      itemCount: WorkspaceDestination.values.length,
+
+      itemBuilder: (context, index) {
+        final destination = WorkspaceDestination.values[index];
+
+        return destination == WorkspaceDestination.settings
+            ? AppearanceScreen(persistence: widget.persistence)
+            : !ready
+            ? const SizedBox.shrink()
+            : _WorkspaceDestinationView(
+                key: ValueKey('workspace-${destination.name}'),
+                destination: destination,
+                onFocus: () {
+                  _navigation.open(WorkspaceDestination.focus);
+                },
+              );
+      },
     );
   }
 }
@@ -233,10 +260,13 @@ class _RuntimeGate extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       key: const PageStorageKey('runtime-gate'),
+
       child: Align(
         alignment: Alignment.topCenter,
+
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppSize.readingWidth),
+
           child: const SizedBox(width: double.infinity, child: RuntimeScreen()),
         ),
       ),
@@ -245,17 +275,24 @@ class _RuntimeGate extends StatelessWidget {
 }
 
 class _WorkspaceDestinationView extends StatelessWidget {
-  const _WorkspaceDestinationView({super.key, required this.destination});
+  const _WorkspaceDestinationView({
+    super.key,
+    required this.destination,
+    required this.onFocus,
+  });
 
   final WorkspaceDestination destination;
+
+  final VoidCallback onFocus;
 
   @override
   Widget build(BuildContext context) {
     return switch (destination) {
       WorkspaceDestination.today => const TodayScreen(),
 
-      WorkspaceDestination.map => const ProjectMapScreen(
-        key: ValueKey('project-map-workspace'),
+      WorkspaceDestination.map => ProjectMapScreen(
+        key: const ValueKey('project-map-workspace'),
+        onFocus: onFocus,
       ),
 
       WorkspaceDestination.tasks => const WorkspaceScreen(
@@ -290,16 +327,21 @@ class _WorkspacePlaceholder extends StatelessWidget {
   });
 
   final WorkspaceDestination destination;
+
   final String heading;
+
   final String title;
+
   final String message;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       key: PageStorageKey('workspace-scroll-${destination.name}'),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+
         children: [
           Text(heading, style: Theme.of(context).textTheme.headlineMedium),
 

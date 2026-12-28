@@ -9,6 +9,7 @@ import '../../../design_system/tokens/graph.dart';
 import '../../../design_system/tokens/typography.dart';
 import '../domain/project_graph.dart';
 import '../layout/graph_layout.dart';
+import 'graph_text_cache.dart';
 
 Color graphNodeColor(GraphTask task, AppColors colors) {
   return switch (task.state) {
@@ -47,19 +48,20 @@ class ProjectGraphPainter extends CustomPainter {
     required this.reduceTransparency,
     required this.animation,
     this.previewPosition,
+    this.textCache,
   }) : super(repaint: animation);
 
   final GraphLayout layout;
   final GraphCamera camera;
   final AppColors colors;
   final TextScaler scaler;
-
   final String? selectedId;
   final bool criticalOnly;
   final bool conservative;
   final bool reduceTransparency;
   final Animation<double> animation;
   final Offset? previewPosition;
+  final GraphTextCache? textCache;
 
   double _radius(String id) {
     return (id == selectedId ? AppSize.graphSelectedNode : AppSize.graphNode) /
@@ -68,7 +70,9 @@ class ProjectGraphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
+    if (size.isEmpty) {
+      return;
+    }
 
     final visible = camera
         .visibleBounds(size)
@@ -81,19 +85,27 @@ class ProjectGraphPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
 
+    if (detailed && !conservative && !reduceTransparency) {
+      _drawGrid(canvas, size);
+    }
+
     canvas.translate(camera.offset.dx, camera.offset.dy);
     canvas.scale(camera.scale);
 
     for (final edge in layout.graph.edges) {
-      if (criticalOnly && !edge.critical) continue;
+      if (criticalOnly && !edge.critical) {
+        continue;
+      }
 
       final start = layout.positions[edge.from]!;
       final end = layout.positions[edge.to]!;
 
-      if (!Rect.fromPoints(
+      final edgeBounds = Rect.fromPoints(
         start,
         end,
-      ).inflate(GraphMetrics.haloRadius).overlaps(visible)) {
+      ).inflate(GraphMetrics.haloRadius);
+
+      if (!edgeBounds.overlaps(visible)) {
         continue;
       }
 
@@ -101,11 +113,15 @@ class ProjectGraphPainter extends CustomPainter {
     }
 
     for (final task in layout.graph.nodes) {
-      if (criticalOnly && !task.critical) continue;
+      if (criticalOnly && !task.critical) {
+        continue;
+      }
 
       final position = layout.positions[task.id]!;
 
-      if (!visible.contains(position)) continue;
+      if (!visible.contains(position)) {
+        continue;
+      }
 
       _drawNode(canvas, task, position, detailed, glowEnabled);
     }
@@ -124,6 +140,21 @@ class ProjectGraphPainter extends CustomPainter {
     }
 
     canvas.restore();
+  }
+
+  void _drawGrid(Canvas canvas, Size size) {
+    // Screen-space grid density is bounded independently
+    // of graph size. The grid moves with the camera.
+    final step = GraphMetrics.gridSpacing;
+
+    final paint = Paint()
+      ..color = colors.muted.withValues(alpha: GraphMetrics.gridOpacity);
+
+    for (var x = camera.offset.dx % step; x < size.width; x += step) {
+      for (var y = camera.offset.dy % step; y < size.height; y += step) {
+        canvas.drawCircle(Offset(x, y), GraphMetrics.gridDotRadius, paint);
+      }
+    }
   }
 
   void _drawEdge(
@@ -211,13 +242,32 @@ class ProjectGraphPainter extends CustomPainter {
         ..color = color,
     );
 
-    if (camera.scale < GraphMetrics.iconZoom) return;
+    if (illuminated && glowEnabled && animation.value < 1) {
+      final metric = path.computeMetrics().first;
+
+      final tangent = metric.getTangentForOffset(
+        metric.length * animation.value,
+      );
+
+      if (tangent != null) {
+        canvas.drawCircle(
+          tangent.position,
+          GraphMetrics.pathDotRadius,
+          Paint()..color = colors.highlight,
+        );
+      }
+    }
+
+    if (camera.scale < GraphMetrics.iconZoom) {
+      return;
+    }
 
     final tangent = end - controlB;
 
     final direction = tangent.distance > 0 ? tangent / tangent.distance : unit;
 
     final normal = Offset(-direction.dy, direction.dx);
+
     final base = end - direction * GraphMetrics.arrowLength;
 
     final arrow = Path()
@@ -244,7 +294,6 @@ class ProjectGraphPainter extends CustomPainter {
   ) {
     final selected = task.id == selectedId;
     final color = graphNodeColor(task, colors);
-
     final radius = _radius(task.id);
 
     if (selected && glowEnabled) {
@@ -278,16 +327,25 @@ class ProjectGraphPainter extends CustomPainter {
       );
     }
 
-    final fill = Paint()
-      ..color = Color.lerp(colors.panel, color, AppGlass.controlOpacity)!;
+    final fillMix = selected
+        ? AppGlass.graphGlowOpacity
+        : AppGlass.controlOpacity;
+
+    final fill = Paint()..color = Color.lerp(colors.panel, color, fillMix)!;
 
     if (detailed && !conservative && !reduceTransparency) {
       fill.shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color.lerp(colors.panel, color, AppGlass.controlOpacity)!,
-          colors.surface,
+          Color.lerp(colors.panel, color, fillMix)!,
+          selected
+              ? Color.lerp(
+                  colors.surface,
+                  colors.tint,
+                  AppGlass.reflectionOpacity,
+                )!
+              : colors.surface,
         ],
       ).createShader(Rect.fromCircle(center: position, radius: radius));
     }
@@ -308,8 +366,9 @@ class ProjectGraphPainter extends CustomPainter {
     if (camera.scale >= GraphMetrics.iconZoom) {
       final icon = graphNodeIcon(task);
 
-      final painter = TextPainter(
-        text: TextSpan(
+      _paintText(
+        canvas,
+        (
           text: String.fromCharCode(icon.codePoint),
           style: TextStyle(
             fontFamily: icon.fontFamily,
@@ -317,41 +376,82 @@ class ProjectGraphPainter extends CustomPainter {
             fontSize: AppSize.iconSmall,
             color: selected ? colors.focus : color,
           ),
+          scaler: TextScaler.noScaling,
+          alignment: TextAlign.start,
+          maxLines: null,
+          ellipsis: null,
+          maxWidth: double.infinity,
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-
-      painter.paint(
-        canvas,
-        position - Offset(painter.width / 2, painter.height / 2),
+        position,
+        centerVertically: true,
       );
-
-      painter.dispose();
     }
 
-    if (!detailed) return;
+    if (!detailed) {
+      return;
+    }
 
-    final label = TextPainter(
-      text: TextSpan(
+    _paintText(
+      canvas,
+      (
         text: task.title,
         style: AppTypography.caption.copyWith(
+          fontSize: AppTypography.labelSize,
           color: selected ? colors.text : colors.muted,
           fontWeight: selected ? AppTypography.bold : AppTypography.regular,
         ),
+        scaler: scaler,
+        alignment: TextAlign.center,
+        maxLines: 2,
+        ellipsis: '…',
+        maxWidth: GraphMetrics.labelWidth,
       ),
-      textAlign: TextAlign.center,
-      textDirection: TextDirection.ltr,
-      textScaler: scaler,
-      maxLines: 2,
-      ellipsis: '…',
-    )..layout(maxWidth: GraphMetrics.labelWidth);
-
-    label.paint(
-      canvas,
-      Offset(position.dx - label.width / 2, position.dy + radius + AppSpace.xs),
+      Offset(position.dx, position.dy + radius + GraphMetrics.labelBelowNode),
+      highlighted: selected,
     );
+  }
 
-    label.dispose();
+  void _paintText(
+    Canvas canvas,
+    GraphTextSpec spec,
+    Offset anchor, {
+    bool centerVertically = false,
+    bool highlighted = false,
+  }) {
+    final cache = textCache;
+
+    final painter = cache?.obtain(spec) ?? GraphTextCache.createPainter(spec);
+
+    try {
+      final origin =
+          anchor -
+          Offset(painter.width / 2, centerVertically ? painter.height / 2 : 0);
+
+      if (highlighted) {
+        final rect = (origin & painter.size).inflate(
+          GraphMetrics.selectedLabelPadding,
+        );
+
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.small)),
+          Paint()..color = colors.panel,
+        );
+
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.small)),
+          Paint()
+            ..color = colors.focus.withValues(alpha: AppGlass.strongRimOpacity)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = AppStroke.hairline,
+        );
+      }
+
+      painter.paint(canvas, origin);
+    } finally {
+      if (cache == null) {
+        painter.dispose();
+      }
+    }
   }
 
   @override
@@ -365,6 +465,7 @@ class ProjectGraphPainter extends CustomPainter {
         oldDelegate.conservative != conservative ||
         oldDelegate.reduceTransparency != reduceTransparency ||
         oldDelegate.previewPosition != previewPosition ||
-        oldDelegate.animation != animation;
+        oldDelegate.animation != animation ||
+        oldDelegate.textCache != textCache;
   }
 }

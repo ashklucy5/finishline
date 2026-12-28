@@ -1,22 +1,32 @@
 import 'geometry.dart';
 
 abstract final class GraphMetrics {
-  static const double columnSpacing = 132;
-  static const double rowSpacing = 108;
+  static const double columnSpacing = 152;
+  static const double rowSpacing = 132;
+
+  // Detail-first camera; Fit graph remains a separate overview.
+  static const double initialDetailZoom = 1.00;
+  static const double readableZoom = 1.10;
+  static const double labelBelowNode = AppSpace.xs;
+  static const double labelHitHeight = AppSpace.section;
+  static const double compactWorkspaceHeight = 340;
+  static const double indicatorHeight = 3;
+  static const double pathDotRadius = 3;
+  static const double selectedLabelPadding = AppSpace.xxs;
+  static const double gridSpacing = AppSpace.xxl;
+  static const double gridDotRadius = AppStroke.hairline;
+  static const double gridOpacity = 0.12;
 
   static const double canvasPadding = AppSpace.section;
-  static const double labelWidth = 120;
+  static const double labelWidth = 132;
 
   static const double minimumCanvasHeight = 280;
-  static const double maximumCanvasHeight = 640;
-  static const double mobileCanvasHeight = 320;
-  static const double inspectorHeight = 500;
 
   static const double minimumZoom = 0.00001;
   static const double maximumZoom = 3.5;
   static const double preferredZoom = 1.0;
 
-  static const double detailZoom = 0.52;
+  static const double detailZoom = 0.65;
   static const double iconZoom = 0.35;
   static const double zoomStep = 1.2;
   static const double wheelSensitivity = 0.0015;
@@ -32,7 +42,7 @@ abstract final class GraphMetrics {
   static const double edgeGlowWidth = AppStroke.focus * 3;
   static const double edgeGlowBlur = AppStroke.focus * 2;
 
-  static const double dimmedPathOpacity = 0.14;
+  static const double dimmedPathOpacity = 0.28;
   static const double normalPathOpacity = 0.58;
   static const double haloPulseStrength = 0.25;
 

@@ -68,7 +68,8 @@ public final class AndroidVaultBootstrap {
         // default-profile initialization behavior.
         String activeProfileId = AndroidActiveProfileStore.load(context);
 
-        if (activeProfileId != null) {
+        if (activeProfileId != null &&
+                !"default".equals(activeProfileId)) {
 
             File restoredDirectory = AndroidActiveProfileStore.profileDirectory(
                     context,
@@ -85,6 +86,17 @@ public final class AndroidVaultBootstrap {
                         restored.masterKey().clone(),
                         restored.databaseKey().clone());
             }
+        }
+
+        return loadDefault(context);
+    }
+
+    public static Keys loadDefault(Context context)
+            throws GeneralSecurityException, IOException {
+
+        if (context == null) {
+            throw new IllegalArgumentException(
+                    "Android context is required");
         }
 
         File dataDirectory = context.getNoBackupFilesDir();

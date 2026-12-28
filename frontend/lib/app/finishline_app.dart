@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/configuration/appearance_store.dart';
+import '../core/configuration/time_zone_preferences.dart';
+import '../core/diagnostics/frame_performance_host.dart';
+import '../design_system/motion/keyboard_motion.dart';
+import '../design_system/motion/render_activity_host.dart';
 import '../design_system/motion/motion_policy.dart';
 import '../design_system/theme/app_theme.dart';
 import '../design_system/theme/appearance.dart';
@@ -18,11 +22,16 @@ final class FinishlineApp extends ConsumerStatefulWidget {
     super.key,
     required this.appearanceStore,
     this.initialAppearance = const AppearanceLoad(),
+    this.timeZoneController,
     this.autoConnect = true,
   });
 
   final AppearanceStore appearanceStore;
   final AppearanceLoad initialAppearance;
+
+  /// When supplied, ownership transfers to the application.
+  final TimeZoneController? timeZoneController;
+
   final bool autoConnect;
 
   @override
@@ -35,6 +44,8 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
   late final AppearanceController _appearance;
 
   late final AppearancePersistence _persistence;
+
+  late final TimeZoneController _timeZones;
 
   Future<AppExitResponse>? _pendingExit;
 
@@ -51,9 +62,16 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
       initialReadFailed: widget.initialAppearance.failed,
     );
 
+    // The fallback also allows tests and isolated design previews
+    // to run without invoking native platform plugins.
+    _timeZones = widget.timeZoneController ?? TimeZoneController();
+
     _appearance.addListener(_saveAppearance);
 
-    _lifecycle = AppLifecycleListener(onExitRequested: _requestExit);
+    _lifecycle = AppLifecycleListener(
+      onExitRequested: _requestExit,
+      onResume: _refreshDeviceTimeZone,
+    );
 
     if (widget.autoConnect) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -68,6 +86,12 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
 
   void _saveAppearance() {
     unawaited(_persistence.save(_appearance.value));
+  }
+
+  void _refreshDeviceTimeZone() {
+    if (!mounted || _pendingExit != null) return;
+
+    unawaited(_timeZones.refreshDeviceZone());
   }
 
   Future<AppExitResponse> _requestExit() async {
@@ -116,6 +140,7 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
     }
 
     await _persistence.flush();
+    await _timeZones.flush();
 
     return AppExitResponse.exit;
   }
@@ -128,47 +153,54 @@ final class _FinishlineAppState extends ConsumerState<FinishlineApp> {
 
     _persistence.dispose();
     _appearance.dispose();
+    _timeZones.dispose();
 
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AppearanceScope(
-      controller: _appearance,
-      child: ValueListenableBuilder<AppearanceSettings>(
-        valueListenable: _appearance,
-        builder: (context, settings, _) {
-          final systemReduced =
-              MediaQuery.maybeOf(context)?.disableAnimations ??
-              WidgetsBinding
-                  .instance
-                  .platformDispatcher
-                  .accessibilityFeatures
-                  .disableAnimations;
+    return TimeZoneScope(
+      controller: _timeZones,
+      child: AppearanceScope(
+        controller: _appearance,
+        child: ValueListenableBuilder<AppearanceSettings>(
+          valueListenable: _appearance,
+          builder: (context, settings, _) {
+            final systemReduced =
+                MediaQuery.maybeDisableAnimationsOf(context) ??
+                WidgetsBinding
+                    .instance
+                    .platformDispatcher
+                    .accessibilityFeatures
+                    .disableAnimations;
 
-          final motion = MotionPolicy.resolve(
-            settings: settings,
-            systemReduced: systemReduced,
-          );
+            final motion = MotionPolicy.resolve(
+              settings: settings,
+              systemReduced: systemReduced,
+            );
 
-          return MaterialApp(
-            title: 'FINISHLINE',
-            debugShowCheckedModeBanner: false,
-
-            theme: AppTheme.light(settings.family),
-
-            darkTheme: AppTheme.dark(settings.family),
-
-            themeMode: settings.mode,
-
-            themeAnimationDuration: motion.duration(AppMotion.content),
-
-            themeAnimationCurve: AppMotion.standard,
-
-            home: WorkspaceShell(persistence: _persistence),
-          );
-        },
+            return MaterialApp(
+              title: 'FINISHLINE',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light(settings.family),
+              darkTheme: AppTheme.dark(settings.family),
+              themeMode: settings.mode,
+              themeAnimationDuration: motion.duration(AppMotion.content),
+              themeAnimationCurve: AppMotion.standard,
+              builder: (context, child) {
+                return RenderActivityHost(
+                  child: FramePerformanceHost(
+                    child: KeyboardMotionHost(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                );
+              },
+              home: WorkspaceShell(persistence: _persistence),
+            );
+          },
+        ),
       ),
     );
   }

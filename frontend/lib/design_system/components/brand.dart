@@ -19,7 +19,7 @@ class AppBrand extends StatelessWidget {
           children: [
             CustomPaint(
               size: const Size.square(AppSize.iconLarge),
-              painter: _BrandMarkPainter(color: colors.focus),
+              painter: BrandMarkPainter(color: colors.focus),
             ),
 
             const SizedBox(width: AppSpace.xs),
@@ -41,8 +41,12 @@ class AppBrand extends StatelessWidget {
   }
 }
 
-class _BrandMarkPainter extends CustomPainter {
-  const _BrandMarkPainter({required this.color});
+/// Shared FINISHLINE mark.
+///
+/// Used by the live application and launcher-asset tooling
+/// so the two cannot develop different flag designs.
+class BrandMarkPainter extends CustomPainter {
+  const BrandMarkPainter({required this.color});
 
   final Color color;
 
@@ -90,7 +94,7 @@ class _BrandMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BrandMarkPainter oldDelegate) {
+  bool shouldRepaint(covariant BrandMarkPainter oldDelegate) {
     return color != oldDelegate.color;
   }
 }

@@ -1,20 +1,40 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/configuration/time_zone_preferences.dart';
 import '../../../core/native/workspace_api.dart';
 import '../../../design_system/components/controls.dart';
+import '../../../design_system/components/date_input.dart';
+import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/components/feedback.dart';
 import '../../../design_system/components/overlays.dart';
 import '../../../design_system/tokens/geometry.dart';
+import '../application/workspace_changes.dart';
 import '../application/workspace_repository.dart';
+import '../domain/task_form_validation.dart';
 import '../domain/workspace_record.dart';
 import 'workspace_fields.dart';
 
 Future<T?> workspaceOverlay<T>(BuildContext context, Widget child) {
   final compact = MediaQuery.sizeOf(context).width < AppBreakpoint.medium;
 
+  // Editing forms have their own explicit Cancel and Save
+  // controls. An outside tap or swipe must not discard them.
+  final dismissible = child is! WorkspaceForm;
+
   return compact
-      ? AppOverlays.sheet<T>(context: context, child: child)
-      : AppOverlays.dialog<T>(context: context, child: child);
+      ? AppOverlays.sheet<T>(
+          context: context,
+          child: child,
+          dismissible: dismissible,
+        )
+      : AppOverlays.dialog<T>(
+          context: context,
+          child: child,
+          dismissible: dismissible,
+        );
 }
 
 class WorkspaceForm extends StatefulWidget {
@@ -35,7 +55,6 @@ class WorkspaceForm extends StatefulWidget {
   final JsonObject initial;
   final String? projectId;
   final String submitLabel;
-
   final Future<void> Function(JsonObject) onSave;
 
   @override
@@ -49,8 +68,17 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
 
   final Map<String, String> _relationNames = {};
 
+  String? _relationNote;
   bool _busy = false;
   String? _error;
+
+  bool _zoneInitialized = false;
+  late String _applicationZone;
+  String? _inheritedZone;
+  bool _manualZone = false;
+  bool _zoneLoading = false;
+  bool _zoneUnavailable = false;
+  int _zoneRequest = 0;
 
   @override
   void initState() {
@@ -76,6 +104,159 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     }
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // Preserve the user's draft if the OS time zone changes.
+    if (_zoneInitialized) return;
+
+    _zoneInitialized = true;
+    _applicationZone = TimeZoneScope.defaultOf(context);
+
+    final key = _zoneKey;
+    final explicit = _display(_values[key]).trim();
+
+    if (explicit.isNotEmpty) {
+      _manualZone = true;
+    } else {
+      _values[key] = _applicationZone;
+    }
+
+    _inheritedZone = _applicationZone;
+
+    if (_inheritsProjectZone && _selectedProject != null) {
+      _zoneLoading = true;
+
+      final projectId = _selectedProject!;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _selectedProject == projectId && _zoneRequest == 0) {
+          unawaited(_resolveProjectZone(projectId, preserveDraft: true));
+        }
+      });
+    }
+  }
+
+  String get _zoneKey => _values.containsKey('timezone')
+      ? 'timezone'
+      : _values.containsKey('schedule.time_zone')
+      ? 'schedule.time_zone'
+      : '@time_zone';
+
+  bool get _inheritsProjectZone =>
+      !_values.containsKey('timezone') &&
+      (widget.fields.any((field) => field.type == WorkspaceFieldType.instant) ||
+          _values.containsKey('schedule.time_zone'));
+
+  bool get _hasLocalTimeDraft {
+    return widget.fields.any((field) {
+      if (field.type != WorkspaceFieldType.instant &&
+          field.key != 'schedule.local_time') {
+        return false;
+      }
+
+      final value = _display(_values[field.key]).trim();
+
+      return value.isNotEmpty &&
+          !RegExp(r'(Z|[+-]\d{2}:\d{2})$').hasMatch(value);
+    });
+  }
+
+  bool get _hasScheduledValues {
+    return widget.fields.any((field) {
+      return (field.type == WorkspaceFieldType.instant ||
+              field.key == 'schedule.time_zone') &&
+          _display(_values[field.key]).trim().isNotEmpty;
+    });
+  }
+
+  Future<void> _resolveProjectZone(
+    String? projectId, {
+    WorkspaceRecord? record,
+    bool preserveDraft = false,
+  }) async {
+    final request = ++_zoneRequest;
+    final priorZone = _timeZone;
+
+    if (projectId == null) {
+      setState(() {
+        _zoneLoading = false;
+        _zoneUnavailable = false;
+
+        _applyInheritedZone(_applicationZone, priorZone, preserveDraft);
+      });
+
+      return;
+    }
+
+    setState(() {
+      _zoneLoading = true;
+      _zoneUnavailable = false;
+    });
+
+    String? zone;
+
+    try {
+      final listedZone = record?.value('timezone');
+
+      final stored =
+          listedZone is String && supportedTimeZone(listedZone) != null
+          ? listedZone
+          : (await widget.repository.get(
+              WorkspaceKind.project,
+              projectId,
+            )).value('timezone');
+
+      if (stored is String && supportedTimeZone(stored) != null) {
+        // Preserve the stored IANA identifier.
+        zone = stored;
+      }
+    } catch (_) {
+      // Failed lookups must not silently reinterpret entered times.
+    }
+
+    if (!mounted || request != _zoneRequest || _selectedProject != projectId) {
+      return;
+    }
+
+    setState(() {
+      _zoneLoading = false;
+      _zoneUnavailable = zone == null;
+
+      if (zone == null) {
+        _inheritedZone = null;
+      } else {
+        _applyInheritedZone(zone, priorZone, preserveDraft);
+      }
+    });
+  }
+
+  void _applyInheritedZone(
+    String zone,
+    String previousZone,
+    bool preserveDraft,
+  ) {
+    _inheritedZone = zone;
+
+    if (_manualZone) return;
+
+    if (preserveDraft && _hasLocalTimeDraft && previousZone != zone) {
+      // Preserve the current interpretation until explicitly reset.
+      _manualZone = true;
+      return;
+    }
+
+    _values[_zoneKey] = zone;
+  }
+
+  bool get _taskForm =>
+      widget.fields.any((field) => field.key == 'estimate.likely_minutes');
+
+  String? get _selectedProject => _values.containsKey('project_id')
+      ? _values['project_id'] as String?
+      : widget.projectId ?? widget.initial['project_id'] as String?;
+
   String _display(Object? value) {
     if (value == null) {
       return '';
@@ -87,6 +268,26 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
 
     return '$value';
   }
+
+  bool _isTimeZone(WorkspaceField field) {
+    return field.key == 'timezone' || field.key == 'schedule.time_zone';
+  }
+
+  String get _timeZone {
+    final stored = _display(_values[_zoneKey]).trim();
+
+    return supportedTimeZone(stored) == null ? _applicationZone : stored;
+  }
+
+  bool _endOfDay(WorkspaceField field) {
+    return field.key == 'target_at' || field.key == 'deadline.flexible_until';
+  }
+
+  bool get _combinedDeadline =>
+      _values.containsKey('deadline.due_date') &&
+      _values.containsKey('deadline.due_at');
+
+  bool get _specificDeadline => _values['deadline.due_at'] != null;
 
   Object? _parse(WorkspaceField field, Object? value) {
     if (field.type == WorkspaceFieldType.boolean) {
@@ -107,6 +308,11 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       };
     }
 
+    if (_isTimeZone(field)) {
+      projectLocation(text);
+      return text;
+    }
+
     return switch (field.type) {
       WorkspaceFieldType.integer =>
         int.tryParse(text) ??
@@ -114,9 +320,16 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
 
       WorkspaceFieldType.decimal => _parseDecimal(text),
 
-      WorkspaceFieldType.instant => _parseInstant(text),
+      WorkspaceFieldType.calendarInstant => parseCalendarInstant(text),
 
-      WorkspaceFieldType.date => _parseDate(text),
+      WorkspaceFieldType.instant => parseProjectTimestamp(
+        text,
+        timeZone: _timeZone,
+        endOfDay: _endOfDay(field),
+        allowDateOnly: field.key != 'deadline.due_at',
+      ),
+
+      WorkspaceFieldType.date => calendarDateText(parseCalendarDate(text)),
 
       WorkspaceFieldType.weekdays => _parseWeekdays(text),
 
@@ -134,44 +347,6 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     }
 
     return parsed;
-  }
-
-  String _parseInstant(String value) {
-    final pattern = RegExp(
-      r'^\d{4}-\d{2}-\d{2}T'
-      r'(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d'
-      r'(?:\.\d{1,9})?'
-      r'(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$',
-    );
-
-    if (!pattern.hasMatch(value)) {
-      throw const FormatException(
-        'Use an RFC3339 timestamp with an explicit offset.',
-      );
-    }
-
-    _parseDate(value.substring(0, 10));
-
-    final parsed = DateTime.tryParse(value);
-
-    if (parsed == null) {
-      throw const FormatException('Invalid timestamp.');
-    }
-
-    return value;
-  }
-
-  String _parseDate(String value) {
-    final parsed = DateTime.tryParse(value);
-
-    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) ||
-        parsed == null ||
-        parsed.year < 1 ||
-        parsed.toIso8601String().substring(0, 10) != value) {
-      throw const FormatException('Use a valid YYYY-MM-DD date.');
-    }
-
-    return value;
   }
 
   List<int> _parseWeekdays(String value) {
@@ -192,46 +367,115 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     return result;
   }
 
+  void _setRelation(WorkspaceField field, WorkspaceRecord? record) {
+    final projectChanged =
+        field.key == 'project_id' && _values[field.key] != record?.id;
+
+    setState(() {
+      final previous = _values[field.key];
+
+      _values[field.key] = record?.id;
+      _relationNames.remove(field.key);
+
+      if (record != null) {
+        _relationNames[field.key] = record.title;
+      }
+
+      _error = null;
+
+      if (field.key == 'project_id' && previous != record?.id) {
+        final cleared = <String>[];
+
+        for (final key in ['milestone_id', 'parent_task_id']) {
+          if (_values[key] != null) {
+            _values[key] = null;
+            _relationNames.remove(key);
+
+            cleared.add(key == 'milestone_id' ? 'milestone' : 'parent task');
+          }
+        }
+
+        _relationNote = cleared.isEmpty
+            ? null
+            : 'Project changed. Reselect '
+                  '${cleared.join(' and ')} if needed.';
+      }
+    });
+
+    if (projectChanged && _inheritsProjectZone) {
+      unawaited(
+        _resolveProjectZone(record?.id, record: record, preserveDraft: true),
+      );
+    }
+  }
+
   Future<void> _chooseRelation(WorkspaceField field) async {
     final kind = field.relation!;
+    final scopedParent = field.key == 'parent_task_id';
 
-    String? scope;
+    final scope = kind == WorkspaceKind.milestone || scopedParent
+        ? _selectedProject
+        : null;
 
-    if (kind == WorkspaceKind.milestone) {
-      scope = _values.containsKey('project_id')
-          ? _values['project_id'] as String?
-          : widget.projectId;
-
-      if (scope == null) {
-        setState(() {
-          _error = 'Select a project before selecting a milestone.';
-        });
-
-        return;
-      }
+    if (kind == WorkspaceKind.milestone && scope == null) {
+      return;
     }
+
+    FocusScope.of(context).unfocus();
 
     final selected = await workspaceOverlay<WorkspaceRecord>(
       context,
       WorkspaceRecordPicker(
         repository: widget.repository,
         location: WorkspaceLocation(kind, parentId: scope),
+        excludeId: scopedParent ? widget.initial['id'] as String? : null,
+        filterParentProject: scopedParent,
       ),
     );
 
-    if (!mounted || selected == null) {
-      return;
-    }
+    if (!mounted || selected == null) return;
 
-    setState(() {
-      _values[field.key] = selected.id;
-      _relationNames[field.key] = selected.title;
-      _error = null;
-    });
+    _setRelation(field, selected);
   }
 
   Future<void> _submit() async {
-    if (_busy || !_form.currentState!.validate()) {
+    final form = _form.currentState;
+
+    if (_busy || form == null) {
+      return;
+    }
+
+    final invalid = form.validateGranularly();
+
+    if (invalid.isNotEmpty) {
+      final firstInvalid = invalid.first;
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !firstInvalid.mounted) {
+          return;
+        }
+
+        unawaited(
+          Scrollable.ensureVisible(
+            firstInvalid.context,
+            duration: Duration.zero,
+          ),
+        );
+      });
+
+      return;
+    }
+
+    if (_inheritsProjectZone &&
+        _hasScheduledValues &&
+        !_manualZone &&
+        (_zoneLoading || _zoneUnavailable)) {
+      setState(() {
+        _error = _zoneLoading
+            ? 'Wait for the project time zone to load.'
+            : 'Select a time zone before saving scheduled times.';
+      });
+
       return;
     }
 
@@ -240,6 +484,16 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     try {
       for (final field in widget.fields) {
         input[field.key] = _parse(field, _values[field.key]);
+      }
+
+      final priority = input['priority'];
+
+      if (priority is int && (priority < 1 || priority > 5)) {
+        throw const FormatException('Priority must be between 1 and 5.');
+      }
+
+      if (_taskForm) {
+        validateTaskForm(input);
       }
     } on FormatException catch (error) {
       setState(() {
@@ -271,44 +525,86 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
   }
 
   Widget _relationField(WorkspaceField field, Object? value) {
+    final blocked =
+        field.relation == WorkspaceKind.milestone && _selectedProject == null;
+
+    final knownName = _relationNames[field.key];
+
+    final canCreate =
+        [
+          WorkspaceKind.project,
+          WorkspaceKind.lifeArea,
+          WorkspaceKind.milestone,
+        ].contains(field.relation) &&
+        widget.repository.supports('${field.relation!.action}.create');
+
+    final label =
+        knownName ??
+        (value == null
+            ? '${canCreate ? 'Select or create' : 'Select'} '
+                  '${field.label.toLowerCase()}'
+            : 'Change ${field.label.toLowerCase()}');
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(field.label, style: Theme.of(context).textTheme.labelLarge),
+
         const SizedBox(height: AppSpace.xs),
-        Wrap(
-          spacing: AppSpace.xs,
-          runSpacing: AppSpace.xs,
+
+        Row(
           children: [
-            AppButton(
-              label:
-                  _relationNames[field.key] ??
-                  (value == null ? 'Select' : 'Change selection'),
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy ? null : () => _chooseRelation(field),
+            Expanded(
+              child: OutlinedButton(
+                onPressed: _busy || blocked
+                    ? null
+                    : () => _chooseRelation(field),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(label, overflow: TextOverflow.ellipsis),
+                    ),
+                    const Icon(Icons.expand_more),
+                  ],
+                ),
+              ),
             ),
+
             if (value != null && !field.required)
               AppIconButton(
                 icon: Icons.close,
                 label: 'Clear ${field.label}',
-                onPressed: _busy
-                    ? null
-                    : () {
-                        setState(() {
-                          _values[field.key] = null;
-
-                          _relationNames.remove(field.key);
-                        });
-                      },
+                onPressed: _busy ? null : () => _setRelation(field, null),
               ),
           ],
         ),
-        if (value != null)
-          _RelationName(
+
+        if (value != null && knownName == null)
+          WorkspaceRelationName(
             repository: widget.repository,
             kind: field.relation!,
             id: value as String,
           ),
+
+        if (blocked)
+          Text(
+            'Select a project first.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+
+        if (_taskForm && field.key == 'project_id') ...[
+          const SizedBox(height: AppSpace.xxs),
+
+          Text(
+            'Tasks without a project remain in Tasks. '
+            'Project tasks appear on their project map. '
+            'Changing project clears its milestone and parent task.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+
+          if (_relationNote != null)
+            Text(_relationNote!, style: Theme.of(context).textTheme.bodySmall),
+        ],
       ],
     );
   }
@@ -331,6 +627,11 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
           : (selected) {
               setState(() {
                 _values[field.key] = selected;
+
+                // Hard deadlines have no flexible boundary.
+                if (field.key == 'deadline.kind' && selected == 'hard') {
+                  _values['deadline.flexible_until'] = null;
+                }
               });
             },
       validator: (value) {
@@ -364,25 +665,13 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
           : multiline
           ? TextInputType.multiline
           : TextInputType.text,
-      decoration: InputDecoration(
-        labelText: field.label,
-        hintText:
-            field.hint ??
-            switch (field.type) {
-              WorkspaceFieldType.instant => 'YYYY-MM-DDTHH:mm:ss+09:00',
-
-              WorkspaceFieldType.date => 'YYYY-MM-DD',
-
-              _ => null,
-            },
-      ),
+      decoration: InputDecoration(labelText: field.label, hintText: field.hint),
       onChanged: (value) {
         _values[field.key] = value;
       },
       validator: (value) {
         try {
           _parse(field, value);
-
           return null;
         } on FormatException catch (error) {
           return error.message;
@@ -391,10 +680,193 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     );
   }
 
+  Widget _zonePicker(
+    String key, {
+    String label = 'Time zone',
+    bool required = true,
+  }) {
+    return AppTimeZoneInput(
+      value: _display(_values[key]),
+      label: label,
+      required: required,
+      enabled: !_busy,
+      onChanged: (zone) {
+        setState(() {
+          _values[key] = zone;
+          _manualZone = true;
+          _error = null;
+        });
+      },
+    );
+  }
+
+  Widget _zoneContext() {
+    if (!_inheritsProjectZone) {
+      return const SizedBox.shrink();
+    }
+
+    final inherited = _inheritedZone;
+    final project = _selectedProject != null;
+
+    final retainedDraftZone =
+        _manualZone &&
+        _hasLocalTimeDraft &&
+        inherited != null &&
+        _timeZone != inherited;
+
+    final String message;
+
+    if (_zoneLoading) {
+      message = 'Loading project time zone…';
+    } else if (retainedDraftZone) {
+      message = 'Entered times keep their previous time zone.';
+    } else if (_manualZone) {
+      message = 'This form uses a selected time zone.';
+    } else if (_zoneUnavailable) {
+      message =
+          'Project time zone unavailable. Select a time zone to schedule.';
+    } else if (project) {
+      message = 'Inherited from project';
+    } else {
+      message = 'Uses the application default.';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(message, style: Theme.of(context).textTheme.bodySmall),
+
+        if (_manualZone && inherited != null && !_zoneLoading)
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () {
+                    setState(() {
+                      _manualZone = false;
+                      _values[_zoneKey] = inherited;
+                      _error = null;
+                    });
+                  },
+            child: Text(
+              project ? 'Use project time zone' : 'Use application default',
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _calendarField(WorkspaceField field) {
+    final value = _display(_values[field.key]);
+
+    final instant = field.type == WorkspaceFieldType.instant;
+
+    final calendarInstant = field.type == WorkspaceFieldType.calendarInstant;
+
+    return AppDateInput(
+      key: ValueKey(instant ? '${field.key}:$_timeZone' : field.key),
+      label: field.label,
+      initialValue: calendarInstant ? calendarInstantDate(value) : value,
+      timeZone: instant ? _timeZone : null,
+      calendarZone: _timeZone,
+      endOfDay: _endOfDay(field),
+      allowDateOnly: field.key != 'deadline.due_at',
+      enabled: !_busy,
+      required: field.required,
+      onChanged: (date) {
+        _values[field.key] = date;
+      },
+    );
+  }
+
+  void _changeDeadlineMode(bool specific) {
+    setState(() {
+      if (specific) {
+        _values['deadline.due_at'] = _display(_values['deadline.due_date']);
+
+        _values['deadline.due_date'] = null;
+      } else {
+        final raw = _display(_values['deadline.due_at']);
+
+        String date = raw;
+
+        if (raw.trim().isNotEmpty) {
+          try {
+            final displayed = projectDateDisplay(raw, _timeZone);
+
+            date = calendarDateText(
+              parseCalendarDate(displayed.trim().split(RegExp(r'[ T]')).first),
+            );
+          } on FormatException {
+            // Preserve invalid input so the user can correct it.
+          }
+        }
+
+        _values['deadline.due_date'] = date.isEmpty ? null : date;
+
+        _values['deadline.due_at'] = null;
+      }
+
+      _error = null;
+    });
+  }
+
+  Widget _deadlineInput(WorkspaceField field) {
+    final actual = _specificDeadline
+        ? widget.fields.firstWhere((item) => item.key == 'deadline.due_at')
+        : field;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Set a specific time'),
+          value: _specificDeadline,
+          onChanged: _busy ? null : _changeDeadlineMode,
+        ),
+
+        const SizedBox(height: AppSpace.xs),
+
+        _calendarField(actual),
+      ],
+    );
+  }
+
   Widget _field(WorkspaceField field) {
     final value = _values[field.key];
 
+    if (_isTimeZone(field)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _zonePicker(field.key, label: field.label, required: field.required),
+          _zoneContext(),
+        ],
+      );
+    }
+
+    if (_combinedDeadline && field.key == 'deadline.due_date') {
+      return _deadlineInput(field);
+    }
+
+    if (field.key.startsWith('estimate.') &&
+        field.type == WorkspaceFieldType.integer) {
+      return AppEffortInput(
+        key: ValueKey(field.key),
+        label: field.label.replaceFirst(' (minutes)', ''),
+        initialMinutes: value as int?,
+        enabled: !_busy,
+        onChanged: (minutes) {
+          _values[field.key] = minutes;
+        },
+      );
+    }
+
     return switch (field.type) {
+      WorkspaceFieldType.date ||
+      WorkspaceFieldType.calendarInstant ||
+      WorkspaceFieldType.instant => _calendarField(field),
+
       WorkspaceFieldType.relation => _relationField(field, value),
 
       WorkspaceFieldType.choice => _choiceField(field, value),
@@ -427,13 +899,50 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
                   _values[field.key] = null;
                 });
               },
-        child: const Text('Clear selection'),
+        child: Text(
+          field.key == 'deadline.kind'
+              ? 'Clear deadline type'
+              : 'Clear selection',
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final visibleFields = widget.fields
+        .where((field) {
+          if (_combinedDeadline && field.key == 'deadline.due_at') {
+            return false;
+          }
+
+          if (field.key == 'deadline.flexible_until' &&
+              _values['deadline.kind'] == 'hard' &&
+              _values[field.key] == null) {
+            return false;
+          }
+
+          return true;
+        })
+        .toList(growable: false);
+
+    WorkspaceField? zoneAnchor;
+
+    if (!_values.containsKey('timezone') &&
+        !_values.containsKey('schedule.time_zone')) {
+      for (final field in visibleFields) {
+        final deadlineAnchor =
+            _combinedDeadline &&
+            field.key == 'deadline.due_date' &&
+            (_specificDeadline || _values['deadline.kind'] != 'hard');
+
+        if (deadlineAnchor || field.type == WorkspaceFieldType.instant) {
+          zoneAnchor = field;
+          break;
+        }
+      }
+    }
+
     return PopScope(
       canPop: !_busy,
       child: Form(
@@ -443,21 +952,38 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+
             const SizedBox(height: AppSpace.lg),
-            for (final field in widget.fields) ...[
+
+            for (final field in visibleFields) ...[
+              if (identical(field, zoneAnchor)) ...[
+                _zonePicker(
+                  '@time_zone',
+                  label: 'Time zone for scheduled times',
+                ),
+
+                _zoneContext(),
+
+                const SizedBox(height: AppSpace.md),
+              ],
+
               _field(field),
+
               if (field.type == WorkspaceFieldType.choice &&
                   !field.required &&
                   _values[field.key] != null)
                 _optionalChoiceReset(field),
+
               const SizedBox(height: AppSpace.md),
             ],
+
             if (_error != null)
               AppNotice(
                 title: 'Review the submitted values',
                 message: _error!,
                 icon: Icons.error_outline,
               ),
+
             if (_busy)
               const AppLoading(label: 'Saving to the local workspace')
             else
@@ -473,6 +999,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
                       Navigator.of(context).pop(false);
                     },
                   ),
+
                   AppButton(label: widget.submitLabel, onPressed: _submit),
                 ],
               ),
@@ -483,22 +1010,25 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
   }
 }
 
-class _RelationName extends StatefulWidget {
-  const _RelationName({
+class WorkspaceRelationName extends StatefulWidget {
+  const WorkspaceRelationName({
+    super.key,
     required this.repository,
     required this.kind,
     required this.id,
+    this.style,
   });
 
   final WorkspaceRepository repository;
   final WorkspaceKind kind;
   final String id;
+  final TextStyle? style;
 
   @override
-  State<_RelationName> createState() => _RelationNameState();
+  State<WorkspaceRelationName> createState() => _RelationNameState();
 }
 
-class _RelationNameState extends State<_RelationName> {
+class _RelationNameState extends State<WorkspaceRelationName> {
   late Future<WorkspaceRecord> _record;
 
   @override
@@ -509,7 +1039,7 @@ class _RelationNameState extends State<_RelationName> {
   }
 
   @override
-  void didUpdateWidget(covariant _RelationName oldWidget) {
+  void didUpdateWidget(covariant WorkspaceRelationName oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (widget.id != oldWidget.id ||
@@ -540,7 +1070,7 @@ class _RelationNameState extends State<_RelationName> {
 
         return Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall,
+          style: widget.style ?? Theme.of(context).textTheme.bodySmall,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         );
@@ -549,24 +1079,85 @@ class _RelationNameState extends State<_RelationName> {
   }
 }
 
-class WorkspaceRecordPicker extends StatefulWidget {
+/// Shared record creation flow for relation pickers and project maps.
+Future<WorkspaceRecord?> createWorkspaceRecord(
+  BuildContext context, {
+  required WorkspaceRepository repository,
+  required WorkspaceLocation location,
+  required VoidCallback onCreated,
+}) async {
+  WorkspaceRecord? created;
+
+  final saved = await workspaceOverlay<bool>(
+    context,
+    WorkspaceForm(
+      title: 'Create ${recordKindName(location.kind)}',
+      repository: repository,
+      fields: fieldsFor(location.kind),
+      initial: initialFields(location, null),
+      projectId:
+          location.kind == WorkspaceKind.task ||
+              location.kind == WorkspaceKind.milestone
+          ? location.projectId ?? location.parentId
+          : location.projectId,
+      submitLabel: 'Create ${recordKindName(location.kind)}',
+      onSave: (values) async {
+        created = await repository.create(
+          location.kind,
+          buildWorkspacePayload(location, null, values),
+        );
+
+        onCreated();
+      },
+    ),
+  );
+
+  return saved == true ? created : null;
+}
+
+String recordKindName(WorkspaceKind kind) => switch (kind) {
+  WorkspaceKind.project => 'project',
+  WorkspaceKind.lifeArea => 'life area',
+  WorkspaceKind.milestone => 'milestone',
+  WorkspaceKind.task => 'task',
+  WorkspaceKind.tag => 'tag',
+  _ => kind.label.toLowerCase(),
+};
+
+class WorkspaceRecordPicker extends ConsumerStatefulWidget {
   const WorkspaceRecordPicker({
     super.key,
     required this.repository,
     required this.location,
+    this.excludeId,
+    this.filterParentProject = false,
   });
 
   final WorkspaceRepository repository;
   final WorkspaceLocation location;
+  final String? excludeId;
+  final bool filterParentProject;
 
   @override
-  State<WorkspaceRecordPicker> createState() => _WorkspaceRecordPickerState();
+  ConsumerState<WorkspaceRecordPicker> createState() =>
+      _WorkspaceRecordPickerState();
 }
 
-class _WorkspaceRecordPickerState extends State<WorkspaceRecordPicker> {
+class _WorkspaceRecordPickerState extends ConsumerState<WorkspaceRecordPicker> {
   late Future<WorkspacePage> _records;
 
   int _page = 0;
+  bool _creating = false;
+
+  bool get _canCreate =>
+      [
+        WorkspaceKind.project,
+        WorkspaceKind.lifeArea,
+        WorkspaceKind.milestone,
+      ].contains(widget.location.kind) &&
+      (widget.location.kind != WorkspaceKind.milestone ||
+          widget.location.parentId != null) &&
+      widget.repository.supports('${widget.location.kind.action}.create');
 
   @override
   void initState() {
@@ -586,18 +1177,68 @@ class _WorkspaceRecordPickerState extends State<WorkspaceRecordPicker> {
     });
   }
 
+  Future<void> _create() async {
+    if (_creating) return;
+
+    setState(() => _creating = true);
+
+    final changes = ref.read(workspaceChangesProvider.notifier);
+
+    final created = await createWorkspaceRecord(
+      context,
+      repository: widget.repository,
+      location: widget.location,
+      onCreated: changes.changed,
+    );
+
+    if (!mounted) return;
+
+    setState(() => _creating = false);
+
+    if (created != null) {
+      Navigator.of(context).pop(created);
+    } else {
+      _move(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final kind = recordKindName(widget.location.kind);
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Select from '
-          '${widget.location.kind.label.toLowerCase()}',
-          style: Theme.of(context).textTheme.titleLarge,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Select $kind',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+
+            AppIconButton(
+              icon: Icons.close,
+              label: 'Close picker',
+              onPressed: _creating ? null : () => Navigator.of(context).pop(),
+            ),
+          ],
         ),
+
+        if (_canCreate) ...[
+          const SizedBox(height: AppSpace.sm),
+
+          AppButton(
+            label: 'Create $kind',
+            icon: Icons.add,
+            onPressed: _creating ? null : _create,
+          ),
+        ],
+
         const SizedBox(height: AppSpace.md),
+
         FutureBuilder<WorkspacePage>(
           future: _records,
           builder: (context, snapshot) {
@@ -616,42 +1257,59 @@ class _WorkspaceRecordPickerState extends State<WorkspaceRecordPicker> {
 
             final page = snapshot.data!;
 
+            final records = page.records.where((record) {
+              if (record.id == widget.excludeId || record.archived) {
+                return false;
+              }
+
+              return !widget.filterParentProject ||
+                  record.value('project_id') == widget.location.parentId;
+            });
+
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (page.records.isEmpty)
-                  const AppNotice(
-                    title: 'No records available',
-                    message: 'Create the necessary record first.',
+                if (records.isEmpty)
+                  AppNotice(
+                    title: 'No matching records',
+                    message: _canCreate
+                        ? 'Create a $kind using the button above.'
+                        : 'Choose another page or create the '
+                              'required record first.',
                   ),
-                for (final record in page.records)
+
+                for (final record in records)
                   ListTile(
                     title: Text(record.title),
                     subtitle: record.status == null
                         ? null
                         : Text(humanize(record.status!)),
-                    onTap: () {
-                      Navigator.of(context).pop(record);
-                    },
+                    onTap: _creating
+                        ? null
+                        : () => Navigator.of(context).pop(record),
                   ),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpace.sm,
-                  children: [
-                    AppIconButton(
-                      icon: Icons.chevron_left,
-                      label: 'Previous page',
-                      onPressed: _page > 0 ? () => _move(_page - 1) : null,
-                    ),
-                    Text('Page ${_page + 1}'),
-                    AppIconButton(
-                      icon: Icons.chevron_right,
-                      label: 'Next page',
-                      onPressed: page.hasMore ? () => _move(_page + 1) : null,
-                    ),
-                  ],
-                ),
+
+                if (_page > 0 || page.hasMore)
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpace.sm,
+                    children: [
+                      AppIconButton(
+                        icon: Icons.chevron_left,
+                        label: 'Previous page',
+                        onPressed: _page > 0 ? () => _move(_page - 1) : null,
+                      ),
+
+                      Text('Page ${_page + 1}'),
+
+                      AppIconButton(
+                        icon: Icons.chevron_right,
+                        label: 'Next page',
+                        onPressed: page.hasMore ? () => _move(_page + 1) : null,
+                      ),
+                    ],
+                  ),
               ],
             );
           },

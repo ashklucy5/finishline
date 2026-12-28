@@ -2,13 +2,16 @@
 
     <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.INTERNET" />
 
     <application
-        android:label="finishline"
-        android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false"
-        android:fullBackupContent="false">
+    android:label="FINISHLINE"
+    android:name="${applicationName}"
+    android:icon="@mipmap/ic_launcher"
+    android:allowBackup="false"
+    android:fullBackupContent="false"
+    android:usesCleartextTraffic="false">
 
         <activity
             android:name="com.finishline.runtime.MainActivity"

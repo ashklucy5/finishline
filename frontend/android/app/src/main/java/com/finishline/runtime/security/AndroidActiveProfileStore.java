@@ -13,20 +13,17 @@ import java.nio.charset.StandardCharsets;
 
 public final class AndroidActiveProfileStore {
 
-    private static final String ACTIVE_PROFILE_FILENAME =
-            "active-profile";
+    private static final String ACTIVE_PROFILE_FILENAME = "active-profile";
 
     private AndroidActiveProfileStore() {
     }
 
     public static File profileDirectory(
             Context context,
-            String profileId
-    ) {
+            String profileId) {
         if (context == null) {
             throw new IllegalArgumentException(
-                    "Android context is required"
-            );
+                    "Android context is required");
         }
 
         validateProfileId(profileId);
@@ -34,10 +31,8 @@ public final class AndroidActiveProfileStore {
         return new File(
                 new File(
                         context.getNoBackupFilesDir(),
-                        "finishline/profiles"
-                ),
-                profileId
-        );
+                        "finishline/profiles"),
+                profileId);
     }
 
     public static String load(Context context)
@@ -45,15 +40,18 @@ public final class AndroidActiveProfileStore {
 
         AtomicFile file = activeProfileFile(context);
 
-        if (!file.getBaseFile().exists()) {
+        File marker = file.getBaseFile();
+
+        File recoveryMarker = new File(
+                marker.getAbsolutePath() + ".bak");
+
+        if (!marker.exists() && !recoveryMarker.exists()) {
             return null;
         }
 
         try (
                 FileInputStream input = file.openRead();
-                ByteArrayOutputStream output =
-                        new ByteArrayOutputStream()
-        ) {
+                ByteArrayOutputStream output = new ByteArrayOutputStream()) {
 
             byte[] buffer = new byte[64];
             int total = 0;
@@ -70,8 +68,7 @@ public final class AndroidActiveProfileStore {
 
                 if (total > 64) {
                     throw new IOException(
-                            "Active profile identifier is too large"
-                    );
+                            "Active profile identifier is too large");
                 }
 
                 output.write(buffer, 0, count);
@@ -79,16 +76,14 @@ public final class AndroidActiveProfileStore {
 
             String profileId = new String(
                     output.toByteArray(),
-                    StandardCharsets.US_ASCII
-            );
+                    StandardCharsets.US_ASCII);
 
             try {
                 validateProfileId(profileId);
             } catch (IllegalArgumentException error) {
                 throw new IOException(
                         "Active profile identifier is invalid",
-                        error
-                );
+                        error);
             }
 
             return profileId;
@@ -101,32 +96,44 @@ public final class AndroidActiveProfileStore {
      */
     public static void activate(
             Context context,
-            String profileId
-    ) throws IOException {
+            String profileId) throws IOException {
 
         validateProfileId(profileId);
 
-        File profileDirectory = profileDirectory(
-                context,
-                profileId
-        );
+        try {
+            if ("default".equals(profileId)) {
+                File directory = context.getNoBackupFilesDir();
 
-        try (
-                AndroidVaultRestoreImporter.RestoredKeys ignored =
-                        AndroidVaultRestoreImporter.loadExisting(
+                if (!new File(directory, "finishline.db").isFile() ||
+                        !new File(
+                                directory,
+                                "vault/vault.metadata.json").isFile()) {
+                    throw new IOException(
+                            "Default profile is unavailable");
+                }
+
+                try (
+                        AndroidVaultBootstrap.Keys ignored = AndroidVaultBootstrap.loadDefault(context)) {
+                    // Existing protected default keys were reopened.
+                }
+
+            } else {
+                File directory = profileDirectory(context, profileId);
+
+                try (
+                        AndroidVaultRestoreImporter.RestoredKeys ignored = AndroidVaultRestoreImporter.loadExisting(
                                 context,
-                                profileDirectory,
-                                profileId
-                        )
-        ) {
-            // Successful loading confirms the profile is available.
+                                directory,
+                                profileId)) {
+                    // Existing protected recovery keys were reopened.
+                }
+            }
+
         } catch (java.security.GeneralSecurityException error) {
             throw new IOException(
                     "Cannot activate profile with unavailable protected keys",
-                    error
-            );
+                    error);
         }
-
         AtomicFile file = activeProfileFile(context);
 
         FileOutputStream output = null;
@@ -136,8 +143,7 @@ public final class AndroidActiveProfileStore {
             output = file.startWrite();
 
             byte[] contents = profileId.getBytes(
-                    StandardCharsets.US_ASCII
-            );
+                    StandardCharsets.US_ASCII);
 
             try {
                 output.write(contents);
@@ -158,38 +164,31 @@ public final class AndroidActiveProfileStore {
 
             throw new IOException(
                     "Cannot persist active FINISHLINE profile",
-                    error
-            );
+                    error);
         }
     }
 
     private static AtomicFile activeProfileFile(
-            Context context
-    ) throws IOException {
+            Context context) throws IOException {
 
         if (context == null) {
             throw new IllegalArgumentException(
-                    "Android context is required"
-            );
+                    "Android context is required");
         }
 
         File directory = new File(
                 context.getNoBackupFilesDir(),
-                "finishline/profiles"
-        );
+                "finishline/profiles");
 
         if (!directory.exists() && !directory.mkdirs()) {
             throw new IOException(
-                    "Cannot create FINISHLINE profile directory"
-            );
+                    "Cannot create FINISHLINE profile directory");
         }
 
         return new AtomicFile(
                 new File(
                         directory,
-                        ACTIVE_PROFILE_FILENAME
-                )
-        );
+                        ACTIVE_PROFILE_FILENAME));
     }
 
     private static void validateProfileId(String profileId) {
@@ -198,8 +197,7 @@ public final class AndroidActiveProfileStore {
                 !profileId.matches("[A-Za-z0-9_-]{1,64}")) {
 
             throw new IllegalArgumentException(
-                    "Invalid FINISHLINE profile ID"
-            );
+                    "Invalid FINISHLINE profile ID");
         }
     }
 }

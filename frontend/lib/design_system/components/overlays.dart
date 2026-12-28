@@ -11,13 +11,15 @@ abstract final class AppOverlays {
   static Future<T?> dialog<T>({
     required BuildContext context,
     required Widget child,
+    bool dismissible = true,
   }) {
     final policy = MotionPolicy.of(context);
+
     final colors = AppColors.of(context);
 
     return showGeneralDialog<T>(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: dismissible,
       barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
       barrierColor: colors.canvas.withValues(alpha: AppGlass.scrimOpacity),
       transitionDuration: policy.duration(AppMotion.overlay),
@@ -27,12 +29,17 @@ abstract final class AppOverlays {
             backgroundColor: Colors.transparent,
             elevation: 0,
             insetPadding: AppSpace.panel,
+            insetAnimationDuration: Duration.zero,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppSize.dialogWidth),
               child: GlassSurface(
                 role: GlassRole.elevated,
                 blur: true,
-                child: SingleChildScrollView(child: child),
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -51,14 +58,18 @@ abstract final class AppOverlays {
   static Future<T?> sheet<T>({
     required BuildContext context,
     required Widget child,
+    bool dismissible = true,
   }) {
     final policy = MotionPolicy.of(context);
+
     final colors = AppColors.of(context);
 
     return showModalBottomSheet<T>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      isDismissible: dismissible,
+      enableDrag: dismissible,
       backgroundColor: Colors.transparent,
       barrierColor: colors.canvas.withValues(alpha: AppGlass.scrimOpacity),
       sheetAnimationStyle: AnimationStyle(

@@ -306,6 +306,7 @@ class _ExecutionPeriodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ExpansionTile(
+      key: PageStorageKey<String>('execution-period-$title'),
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: AppSpace.md),
       title: Text(title),

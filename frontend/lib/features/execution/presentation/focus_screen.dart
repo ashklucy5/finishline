@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/native/workspace_api.dart';
 import '../../../design_system/components/controls.dart';
 import '../../../design_system/components/feedback.dart';
+import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/motion/motion_policy.dart';
 import '../../../design_system/tokens/geometry.dart';
 import '../../planning/presentation/planning_dialog.dart';
@@ -45,6 +46,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   Object? _error;
 
   String _taskStatus = 'ready';
+  String? _observedActiveSession;
+
   int _page = 0;
 
   @override
@@ -289,6 +292,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ExecutionStatus(status: task.text('status')),
+
             Text(
               minutes == null
                   ? 'Estimate unavailable'
@@ -443,7 +447,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 ],
               );
             },
+
             loading: () => const AppLoading(label: 'Loading executable tasks…'),
+
             error: (error, _) => ExecutionError(
               error: error,
               onRetry: () {
@@ -704,7 +710,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                     _commitmentTile(commitment, controller),
                 ],
               ),
+
         loading: () => const AppLoading(label: 'Loading commitments…'),
+
         error: (error, _) => ExecutionError(
           error: error,
           onRetry: () {
@@ -733,6 +741,16 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             'to use the Focus workspace.',
         icon: Icons.extension_off_outlined,
       );
+    }
+
+    final activeId = controller.session?.id;
+
+    if (activeId != _observedActiveSession) {
+      _observedActiveSession = activeId;
+
+      if (activeId != null) {
+        _section = ExecutionSection.focus;
+      }
     }
 
     final body = switch (_section) {
@@ -768,28 +786,18 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           ],
         ),
 
-        const SizedBox(height: AppSpace.md),
-
-        Wrap(
-          spacing: AppSpace.xs,
-          runSpacing: AppSpace.xs,
-          children: [
+        AppSectionTabs<ExecutionSection>(
+          options: {
             for (final section in ExecutionSection.values)
-              ChoiceChip(
-                label: Text(section.label),
-                selected: _section == section,
-                onSelected: _busy
-                    ? null
-                    : (_) {
-                        setState(() {
-                          _section = section;
-                        });
-                      },
-              ),
-          ],
+              section: section.label,
+          },
+          selected: _section,
+          onSelected: _busy
+              ? null
+              : (section) => setState(() => _section = section),
         ),
 
-        const SizedBox(height: AppSpace.md),
+        const SizedBox(height: AppSpace.sm),
 
         if (_error case final error?) ...[
           AppNotice(
@@ -804,8 +812,21 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         Expanded(
           child: SingleChildScrollView(
             key: PageStorageKey('execution-${_section.name}'),
-            child: AppContentTransition(
-              child: KeyedSubtree(key: ValueKey(_section), child: body),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: _section == ExecutionSection.focus
+                      ? AppSize.readingWidth
+                      : AppSize.workspaceWidth,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: AppContentTransition(
+                    child: KeyedSubtree(key: ValueKey(_section), child: body),
+                  ),
+                ),
+              ),
             ),
           ),
         ),

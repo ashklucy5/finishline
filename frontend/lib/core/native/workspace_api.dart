@@ -12,7 +12,17 @@ final workspaceTransportProvider = Provider<NativeWorkspaceTransport>((ref) {
   final runtime = ref.watch(nativeRuntimeProvider);
 
   return (action, params) {
-    return runtime.call(action, params: params);
+    return runtime.call(
+      action,
+      params: params,
+      timeoutMs:
+          action == 'objective.evaluate' ||
+              action == 'objective.followup.evaluate' ||
+              action == 'settings.backup.check' ||
+              action == 'settings.backup.export'
+          ? NativeProtocol.maxTimeoutMs
+          : NativeProtocol.defaultTimeoutMs,
+    );
   };
 });
 

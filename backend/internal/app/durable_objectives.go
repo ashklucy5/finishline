@@ -452,11 +452,12 @@ func (s *DurableObjectiveService) Eligibility(ctx context.Context, draftID id.UU
 }
 
 type DurableEvaluationCommand struct {
-	DraftID          id.UUID
-	ExpectedRevision int64
-	Kind             string // initial_evaluation, manual_change, deadline_suggestion
-	Actor            string
-	Grants           []draftsqlite.FreeAllocation
+	DraftID               id.UUID
+	ExpectedRevision      int64
+	ExpectedRequestDigest string
+	Kind                  string
+	Actor                 string
+	Grants                []draftsqlite.FreeAllocation
 }
 
 func (s *DurableObjectiveService) Evaluate(ctx context.Context, c DurableEvaluationCommand) (drafts.Aggregate, error) {
@@ -521,6 +522,12 @@ func (s *DurableObjectiveService) Evaluate(ctx context.Context, c DurableEvaluat
 	if err != nil {
 		return a, err
 	}
+	if c.ExpectedRequestDigest != "" &&
+		c.ExpectedRequestDigest != request.DigestHex() {
+
+		return a, drafts.ErrStale
+	}
+
 	inputRaw, err := json.Marshal(i)
 	if err != nil {
 		return a, err

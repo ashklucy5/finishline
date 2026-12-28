@@ -38,6 +38,9 @@ dependencies:
   ffi: ^2.2.0
   path: ^1.9.1
   shared_preferences: 2.5.3
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

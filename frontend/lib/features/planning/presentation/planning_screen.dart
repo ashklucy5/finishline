@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/components/controls.dart';
 import '../../../design_system/components/feedback.dart';
+import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/layout/adaptive_layout.dart';
 import '../../../design_system/motion/motion_policy.dart';
 import '../../../design_system/surfaces/ambient_backdrop.dart';
@@ -10,8 +11,10 @@ import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/geometry.dart';
 import '../../workspace/presentation/workspace_screen.dart'
     show workspaceChangesProvider;
+import '../application/planning_defaults.dart';
 import '../application/planning_repository.dart';
 import '../domain/planning_data.dart';
+import '../../../core/configuration/time_zone_preferences.dart';
 import 'planning_components.dart';
 import 'planning_dialog.dart';
 
@@ -134,26 +137,46 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   }
 
   Future<void> _initialize() async {
+    final defaultZone = TimeZoneScope.defaultOf(context);
+
     await _run((repository) async {
       final projectId = _projectId;
+
+      _zone = defaultZone;
+
+      try {
+        final defaults = await ref.read(planningDefaultsStoreProvider).load();
+
+        if (!mounted) return;
+
+        _preferences = defaults;
+      } catch (_) {
+        if (!mounted) return;
+
+        _preferences = const PlanningPreferences();
+      }
 
       if (projectId != null) {
         final project = await repository.request('project.get', {
           'id': projectId,
         });
 
-        if (!mounted) {
-          return;
+        if (!mounted) return;
+
+        final timezone = project.optionalText('timezone');
+
+        if (supportedTimeZone(timezone) == null) {
+          throw const FormatException(
+            'The project time zone is invalid. '
+            'Select a valid time zone in the project settings.',
+          );
         }
 
         setState(() {
           _projectTitle = project.text('title');
 
-          final timezone = project.optionalText('timezone');
-
-          if (timezone != null && timezone.isNotEmpty) {
-            _zone = timezone;
-          }
+          // Preserve the project's exact saved identifier.
+          _zone = timezone!;
         });
       }
 
@@ -848,6 +871,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           key: 'reason',
           label: 'Reason for selecting this alternative',
         ),
+
         if (incomplete)
           const PlanningField(
             key: 'accept_incomplete',
@@ -998,6 +1022,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           ),
           const SizedBox(height: AppSpace.md),
         ],
+
         AdaptiveInspectorLayout(
           workspace: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1042,6 +1067,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
               ),
             ],
           ),
+
           inspector: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1049,7 +1075,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                 day: day,
                 configured: calendar.flag('configured'),
               ),
+
               const SizedBox(height: AppSpace.md),
+
               PlanningPanel(
                 title: 'Availability',
                 action: AppIconButton(
@@ -1073,6 +1101,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                         );
                       },
                     ),
+
                   AppButton(
                     label: 'Add working hours',
                     variant: AppButtonVariant.secondary,
@@ -1112,6 +1141,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
               label: alreadyApproved ? 'Previously approved' : 'Saved proposal',
               tone: alreadyApproved ? StatusTone.success : StatusTone.warning,
             ),
+
             PlanningMetrics(
               values: {
                 'Baseline': '${proposal.number('baseline')}',
@@ -1121,36 +1151,43 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                 'Affected tasks': '${impact.number('affected_tasks')}',
               },
             ),
+
             Text(
               'Missed allocation: '
               '${planningIntervalLabel(impact.object('missed_block'))}',
             ),
+
             if (impact.flag('graph_revision_changed'))
               const Text(
                 'The dependency graph has changed since the baseline.',
               ),
+
             if (impact.flag('deadline_impossible'))
               const AppStatus(
                 label: 'Historical deadline cannot be met',
                 tone: StatusTone.error,
               ),
+
             if (impact.flag('remaining_exceeds_historical_capacity'))
               const AppStatus(
                 label: 'Remaining work exceeds historical capacity',
                 tone: StatusTone.warning,
               ),
+
             if (!proposal.flag('risk_available'))
               Text(
                 'Deadline risk is incomplete. '
                 '${proposal.number('missing_risk_estimates')} '
                 'remaining estimates are missing.',
               ),
+
             for (final risk in proposal.rows('risks'))
               Text(
                 '${risk.text('title')}: '
                 '${planningReason(risk.text('status'))}'
                 '${risk['slack_ms'] is int ? ' · ${planningDuration(risk.number('slack_ms'))} slack' : ''}',
               ),
+
             Text(
               'Dependency-only deadline margins are optimistic scenarios, '
               'not calendar completion guarantees.',
@@ -1158,7 +1195,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             ),
           ],
         ),
+
         const SizedBox(height: AppSpace.md),
+
         PlanningPanel(
           title: 'Compare alternatives',
           children: [
@@ -1178,6 +1217,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   ),
               ],
             ),
+
             if (candidate == null)
               const Text('Select an alternative to inspect its changes.')
             else ...[
@@ -1193,17 +1233,22 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                       '${candidate.number('unknown_remaining_tasks')}',
                 },
               ),
+
               if (candidate.flag('incomplete'))
                 const AppStatus(
                   label: 'Incomplete alternative',
                   tone: StatusTone.warning,
                 ),
+
               for (final review in candidate.rows('reviews'))
                 Text(planningReason(review.text('kind'))),
+
               PlanningComparisonView(
                 comparison: candidate.object('comparison'),
               ),
+
               PlanningSnapshotView(snapshot: candidate.object('snapshot')),
+
               if (!alreadyApproved)
                 AppButton(
                   label: 'Approve alternative',
@@ -1211,6 +1256,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   onPressed: _busy ? null : _approve,
                 ),
             ],
+
             AppButton(
               label: 'Close review without approval',
               variant: AppButtonVariant.secondary,
@@ -1250,10 +1296,12 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           title: _projectTitle ?? 'Project planning',
           children: [
             Text('$_planDate · $_zone'),
+
             const Text(
               'Proposals do not reserve time. Confirm individual work '
               'allocations after reviewing the native feasibility report.',
             ),
+
             AppButton(
               label: 'Generate schedule',
               icon: Icons.auto_awesome_outlined,
@@ -1261,7 +1309,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             ),
           ],
         ),
+
         const SizedBox(height: AppSpace.md),
+
         if (proposal != null)
           AppContentTransition(
             child: KeyedSubtree(
@@ -1279,7 +1329,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
               ),
             ],
           ),
+
           const SizedBox(height: AppSpace.md),
+
           PlanningSnapshotView(
             key: ValueKey(version.number('version')),
             snapshot: version.object('snapshot'),
@@ -1325,6 +1377,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           children: [
             if (versions.isEmpty)
               const Text('No saved schedule versions for this date.'),
+
             for (final version in versions)
               GlassSurface(
                 role: GlassRole.elevated,
@@ -1335,6 +1388,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                       'Version ${version.number('version')}',
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
+
                     AppStatus(
                       label: version.flag('approved')
                           ? 'Approved rescheduling'
@@ -1343,15 +1397,20 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                           ? StatusTone.success
                           : StatusTone.neutral,
                     ),
+
                     const SizedBox(height: AppSpace.xs),
+
                     Text(
                       '${version.number('scheduled')} scheduled · '
                       '${version.number('unscheduled')} unscheduled',
                     ),
+
                     if (version.optionalText('approval_reason')
                         case final reason?)
                       Text(reason),
+
                     const SizedBox(height: AppSpace.sm),
+
                     AppButton(
                       label: 'Open version',
                       variant: AppButtonVariant.secondary,
@@ -1362,6 +1421,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   ],
                 ),
               ),
+
             Wrap(
               spacing: AppSpace.sm,
               runSpacing: AppSpace.sm,
@@ -1371,6 +1431,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   variant: AppButtonVariant.secondary,
                   onPressed: _busy ? null : () => _run(_refreshHistory),
                 ),
+
                 if (next > 0)
                   AppButton(
                     label: 'Older versions',
@@ -1386,7 +1447,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             ),
           ],
         ),
+
         const SizedBox(height: AppSpace.md),
+
         PlanningPanel(
           title: 'Rescheduling proposals',
           children: [
@@ -1398,8 +1461,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                     'Additional historical events may exist.',
                 icon: Icons.info_outline,
               ),
+
             if (proposals.isEmpty)
               const Text('No proposals in the returned history.'),
+
             PlanningPagedList(
               count: proposals.length,
               itemBuilder: (context, index) {
@@ -1410,11 +1475,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Baseline version ${item.number('baseline')}'),
+
                       if (item['approved_version'] case final int approved)
                         Text('Approved as version $approved')
                       else
                         const Text('Saved proposal'),
+
                       const SizedBox(height: AppSpace.sm),
+
                       AppButton(
                         label: 'Open review',
                         variant: AppButtonVariant.secondary,
@@ -1429,8 +1497,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             ),
           ],
         ),
+
         if (_comparison case final comparison?) ...[
           const SizedBox(height: AppSpace.md),
+
           AppContentTransition(
             child: PlanningComparisonView(
               key: ObjectKey(comparison),
@@ -1455,156 +1525,158 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       body: AmbientBackdrop(
         focused: false,
         child: AppSafeContent(
-          child: GlassSurface(
-            role: GlassRole.frame,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: AppSpace.md,
-                  runSpacing: AppSpace.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    AppIconButton(
-                      icon: Icons.arrow_back,
-                      label: 'Back to workspace',
-                      onPressed: _busy
-                          ? null
-                          : () => Navigator.of(context).maybePop(),
-                    ),
-                    Text(
-                      'Planning',
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    AppIconButton(
-                      icon: Icons.refresh,
-                      label: 'Refresh planning',
-                      onPressed: _busy ? null : () => _run(_refreshData),
-                    ),
-                  ],
-                ),
-                const Divider(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.sm,
-                          children: [
-                            AppIconButton(
-                              icon: Icons.chevron_left,
-                              label: 'Previous period',
-                              onPressed: _busy ? null : () => _moveDate(-1),
-                            ),
-                            AppButton(
-                              label: _date.isEmpty ? 'Select date' : _date,
-                              icon: Icons.calendar_today_outlined,
-                              variant: AppButtonVariant.secondary,
-                              onPressed: _busy ? null : _selectDate,
-                            ),
-                            AppIconButton(
-                              icon: Icons.chevron_right,
-                              label: 'Next period',
-                              onPressed: _busy ? null : () => _moveDate(1),
-                            ),
-                            AppButton(
-                              label: 'Today',
-                              variant: AppButtonVariant.secondary,
-                              onPressed: _busy
-                                  ? null
-                                  : () => _changePeriod(date: ''),
-                            ),
-                            AppButton(
-                              label: _zone,
-                              icon: Icons.public,
-                              variant: AppButtonVariant.secondary,
-                              onPressed: _busy ? null : _changeZone,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.sm,
-                          children: [
-                            ChoiceChip(
-                              selected: _days == 1,
-                              label: const Text('Day'),
-                              onSelected: _busy
-                                  ? null
-                                  : (_) => _changePeriod(days: 1),
-                            ),
-                            ChoiceChip(
-                              selected: _days == 7,
-                              label: const Text('7 days'),
-                              onSelected: _busy
-                                  ? null
-                                  : (_) => _changePeriod(days: 7),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.sm,
-                          children: [
-                            for (final section in PlanningSection.values)
-                              ChoiceChip(
-                                selected: _section == section,
-                                label: Text(switch (section) {
-                                  PlanningSection.calendar => 'Calendar',
-                                  PlanningSection.schedule => 'Schedule',
-                                  PlanningSection.history => 'History',
-                                }),
-                                onSelected: _busy
-                                    ? null
-                                    : (_) => setState(() {
-                                        _section = section;
-                                      }),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpace.md),
-                        if (_busy) ...[
-                          const AppLoading(
-                            label: 'Updating planning workspace',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: AppSpace.md,
+                runSpacing: AppSpace.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AppIconButton(
+                    icon: Icons.arrow_back,
+                    label: 'Back to workspace',
+                    onPressed: _busy
+                        ? null
+                        : () => Navigator.of(context).maybePop(),
+                  ),
+
+                  Text(
+                    'Planning',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+
+                  AppIconButton(
+                    icon: Icons.refresh,
+                    label: 'Refresh planning',
+                    onPressed: _busy ? null : () => _run(_refreshData),
+                  ),
+                ],
+              ),
+
+              AppSectionTabs<PlanningSection>(
+                options: const {
+                  PlanningSection.calendar: 'Calendar',
+                  PlanningSection.schedule: 'Schedule',
+                  PlanningSection.history: 'History',
+                },
+                selected: _section,
+                onSelected: _busy
+                    ? null
+                    : (section) => setState(() => _section = section),
+              ),
+
+              const Divider(),
+
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.sm,
+                        children: [
+                          AppIconButton(
+                            icon: Icons.chevron_left,
+                            label: 'Previous period',
+                            onPressed: _busy ? null : () => _moveDate(-1),
                           ),
-                          const SizedBox(height: AppSpace.md),
+
+                          AppButton(
+                            label: _date.isEmpty ? 'Select date' : _date,
+                            icon: Icons.calendar_today_outlined,
+                            variant: AppButtonVariant.secondary,
+                            onPressed: _busy ? null : _selectDate,
+                          ),
+
+                          AppIconButton(
+                            icon: Icons.chevron_right,
+                            label: 'Next period',
+                            onPressed: _busy ? null : () => _moveDate(1),
+                          ),
+
+                          AppButton(
+                            label: 'Today',
+                            variant: AppButtonVariant.secondary,
+                            onPressed: _busy
+                                ? null
+                                : () => _changePeriod(date: ''),
+                          ),
+
+                          AppButton(
+                            label: _zone,
+                            icon: Icons.public,
+                            variant: AppButtonVariant.secondary,
+                            onPressed: _busy ? null : _changeZone,
+                          ),
                         ],
-                        if (_error case final error?) ...[
-                          AppNotice(
-                            title: 'Planning needs attention',
-                            message: error,
-                            icon: Icons.error_outline,
-                            actionLabel: 'Refresh',
-                            onAction: _busy ? null : () => _run(_refreshData),
+                      ),
+
+                      const SizedBox(height: AppSpace.md),
+
+                      Wrap(
+                        spacing: AppSpace.sm,
+                        runSpacing: AppSpace.sm,
+                        children: [
+                          ChoiceChip(
+                            selected: _days == 1,
+                            label: const Text('Day'),
+                            onSelected: _busy
+                                ? null
+                                : (_) => _changePeriod(days: 1),
                           ),
-                          const SizedBox(height: AppSpace.md),
+
+                          ChoiceChip(
+                            selected: _days == 7,
+                            label: const Text('7 days'),
+                            onSelected: _busy
+                                ? null
+                                : (_) => _changePeriod(days: 7),
+                          ),
                         ],
-                        if (_notice case final notice?) ...[
-                          AppNotice(
-                            title: 'Planning updated',
-                            message: notice,
-                            icon: Icons.check_circle_outline,
-                          ),
-                          const SizedBox(height: AppSpace.md),
-                        ],
-                        AppContentTransition(
-                          child: KeyedSubtree(
-                            key: ValueKey(_section),
-                            child: body,
-                          ),
-                        ),
+                      ),
+
+                      const SizedBox(height: AppSpace.md),
+
+                      if (_busy) ...[
+                        const AppLoading(label: 'Updating planning workspace'),
+                        const SizedBox(height: AppSpace.md),
                       ],
-                    ),
+
+                      if (_error case final error?) ...[
+                        AppNotice(
+                          title: 'Planning needs attention',
+                          message: error,
+                          icon: Icons.error_outline,
+                          actionLabel: 'Refresh',
+                          onAction: _busy ? null : () => _run(_refreshData),
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                      ],
+
+                      if (_notice case final notice?) ...[
+                        AppNotice(
+                          title: 'Planning updated',
+                          message: notice,
+                          icon: Icons.check_circle_outline,
+                        ),
+                        const SizedBox(height: AppSpace.md),
+                      ],
+
+                      AppContentTransition(
+                        child: KeyedSubtree(
+                          key: ValueKey(_section),
+                          child: body,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

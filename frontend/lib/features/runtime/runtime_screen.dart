@@ -109,6 +109,7 @@ class _RuntimeError extends StatelessWidget {
 
           SelectableText(
             state.failure!.code,
+            key: const PageStorageKey<String>('runtime-error-code'),
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: colors.muted),
@@ -188,6 +189,7 @@ class _RuntimeDetails extends StatelessWidget {
         ),
 
         ExpansionTile(
+          key: const PageStorageKey<String>('runtime-native-operations'),
           tilePadding: EdgeInsets.zero,
           childrenPadding: AppSpace.content,
           title: const Text('Available native operations'),
@@ -197,7 +199,10 @@ class _RuntimeDetails extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.xxs),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: SelectableText(action),
+                  child: SelectableText(
+                    action,
+                    key: PageStorageKey<String>('runtime-action-$action'),
+                  ),
                 ),
               ),
           ],

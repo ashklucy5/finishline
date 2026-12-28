@@ -1,37 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/configuration/time_zone_preferences.dart';
 import '../../../core/native/workspace_api.dart';
+import '../../../core/time/calendar_time.dart';
 import '../../../design_system/components/controls.dart';
+import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/components/feedback.dart';
+import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/geometry.dart';
+import '../application/workspace_changes.dart';
 import '../application/workspace_repository.dart';
 import '../domain/workspace_record.dart';
 import 'capture_review_screen.dart';
 import 'workspace_fields.dart';
 import 'workspace_form.dart';
 
-final workspaceChangesProvider = NotifierProvider<WorkspaceChanges, int>(
-  WorkspaceChanges.new,
-);
-
-class WorkspaceChanges extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void changed() => state++;
-}
+export '../application/workspace_changes.dart';
 
 class WorkspaceScreen extends StatefulWidget {
   const WorkspaceScreen({
     super.key,
     this.initialKind = WorkspaceKind.project,
     this.tasksOnly = false,
+    this.initialRecord,
   });
 
   final WorkspaceKind initialKind;
   final bool tasksOnly;
+  final WorkspaceRecord? initialRecord;
 
   @override
   State<WorkspaceScreen> createState() => _WorkspaceScreenState();
@@ -96,6 +94,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
               ],
             ),
           ),
+
         if (_locations.length > 1)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
@@ -109,11 +108,17 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
               ),
             ),
           ),
+
         Expanded(
           child: _WorkspaceBrowser(
             key: ValueKey(location.key),
             location: location,
             onOpen: _open,
+            initialRecord:
+                _locations.length == 1 &&
+                    location.kind == widget.initialRecord?.kind
+                ? widget.initialRecord
+                : null,
           ),
         ),
       ],
@@ -126,10 +131,12 @@ class _WorkspaceBrowser extends ConsumerStatefulWidget {
     super.key,
     required this.location,
     required this.onOpen,
+    this.initialRecord,
   });
 
   final WorkspaceLocation location;
   final ValueChanged<WorkspaceLocation> onOpen;
+  final WorkspaceRecord? initialRecord;
 
   @override
   ConsumerState<_WorkspaceBrowser> createState() => _WorkspaceBrowserState();
@@ -143,6 +150,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
 
   int _page = 0;
   int _observedChanges = -1;
+
+  String _taskStatus = 'all';
+
   bool _includeArchived = false;
 
   WorkspaceLocation get location => widget.location;
@@ -161,6 +171,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       location,
       page: _page,
       includeArchived: _includeArchived,
+      taskStatus: _taskStatus == 'all' ? null : _taskStatus,
     );
   }
 
@@ -182,6 +193,8 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
   Future<void> _edit([WorkspaceRecord? record]) async {
     final currentRepository = repository;
 
+    WorkspaceRecord? updated;
+
     final fields = fieldsFor(
       location.kind,
     ).where((field) => record == null || !field.createOnly).toList();
@@ -189,14 +202,17 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     final saved = await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: record == null ? 'Create record' : 'Edit record',
+        title: record == null
+            ? 'Create ${recordKindName(location.kind)}'
+            : 'Edit ${recordKindName(location.kind)}',
         repository: currentRepository,
         fields: fields,
         initial: initialFields(location, record),
         projectId:
             record?.value('project_id') as String? ??
             location.projectId ??
-            (location.kind == WorkspaceKind.deliverable
+            (location.kind == WorkspaceKind.deliverable ||
+                    location.kind == WorkspaceKind.milestone
                 ? location.parentId
                 : null),
         onSave: (values) async {
@@ -205,7 +221,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
           if (record == null) {
             await currentRepository.create(location.kind, payload);
           } else {
-            await currentRepository.update(record, payload);
+            updated = await currentRepository.update(record, payload);
           }
 
           _committed();
@@ -213,7 +229,18 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       ),
     );
 
-    if (mounted && saved == true) _refresh();
+    if (mounted && saved == true) {
+      if (updated != null && identical(currentRepository, repository)) {
+        setState(() {
+          _observedChanges = ref.read(workspaceChangesProvider);
+
+          _selected = updated;
+          _future = null;
+        });
+      } else {
+        _refresh();
+      }
+    }
   }
 
   Future<void> _operation(
@@ -240,12 +267,15 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             ...additional,
             ...values,
           });
+
           _committed();
         },
       ),
     );
 
-    if (mounted && saved == true) _refresh();
+    if (mounted && saved == true) {
+      _refresh();
+    }
   }
 
   Future<void> _status(WorkspaceRecord record) async {
@@ -274,12 +304,15 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             record,
             values['status'] as String,
           );
+
           _committed();
         },
       ),
     );
 
-    if (mounted && saved == true) _refresh();
+    if (mounted && saved == true) {
+      _refresh();
+    }
   }
 
   Future<void> _attachTag() async {
@@ -313,7 +346,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       ),
     );
 
-    if (mounted && saved == true) _refresh();
+    if (mounted && saved == true) {
+      _refresh();
+    }
   }
 
   Future<void> _detachTag(WorkspaceRecord record) async {
@@ -337,7 +372,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       ),
     );
 
-    if (mounted && saved == true) _refresh();
+    if (mounted && saved == true) {
+      _refresh();
+    }
   }
 
   Future<void> _reviewCompletion(WorkspaceRecord record) async {
@@ -354,7 +391,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     }
   }
 
-  Widget _button(String label, VoidCallback onPressed, {IconData? icon}) {
+  AppButton _button(String label, VoidCallback onPressed, {IconData? icon}) {
     return AppButton(
       label: label,
       icon: icon,
@@ -383,7 +420,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     );
   }
 
-  List<Widget> _actions(WorkspaceRecord record) {
+  List<AppButton> _actions(WorkspaceRecord record) {
     final kind = record.kind;
     final prefix = kind.action;
 
@@ -413,7 +450,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
           'Tasks',
           () => _children(record, WorkspaceKind.task, taskFilter: 'project_id'),
         ),
+
         _button('Milestones', () => _children(record, WorkspaceKind.milestone)),
+
         _button(
           'Deliverables',
           () => _children(record, WorkspaceKind.deliverable),
@@ -422,6 +461,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
 
       if (kind == WorkspaceKind.lifeArea) ...[
         _button('Goals', () => _children(record, WorkspaceKind.goal)),
+
         _button(
           'Tasks',
           () =>
@@ -461,22 +501,27 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             taskFilter: 'parent_task_id',
           ),
         ),
+
         _button(
           'Dependencies',
           () => _children(record, WorkspaceKind.dependency),
         ),
+
         _button(
           'Definition of done',
           () => _children(record, WorkspaceKind.definition),
         ),
+
         _button(
           'Tags',
           () => _children(record, WorkspaceKind.tag, attachedTags: true),
         ),
+
         _button(
           'Recurrence',
           () => _children(record, WorkspaceKind.recurrence),
         ),
+
         if (!record.archived &&
             record.status != 'completed' &&
             repository.supports('task.complete'))
@@ -500,6 +545,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
               ],
             ),
           ),
+
           _button(
             'Waive criterion',
             () => _operation(
@@ -536,11 +582,13 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             'Pause',
             () => _operation(record, 'pause', 'Pause recurring tasks?'),
           ),
+
         if (record.status == 'paused')
           _button(
             'Resume',
             () => _operation(record, 'resume', 'Resume recurring tasks?'),
           ),
+
         if (record.status == 'active' || record.status == 'paused')
           _button(
             'Stop series',
@@ -564,6 +612,21 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
   }
 
   Widget _detail(WorkspaceRecord record) {
+    final actions = _actions(record);
+
+    final primary = actions
+        .where(
+          (action) =>
+              action.label == 'Edit' ||
+              action.label == 'Review completion' ||
+              action.label == 'Change status',
+        )
+        .toList();
+
+    final secondary = actions
+        .where((action) => !primary.contains(action))
+        .toList();
+
     return ListView(
       padding: AppSpace.content,
       children: [
@@ -575,7 +638,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             icon: Icons.arrow_back,
           ),
         ),
+
         const SizedBox(height: AppSpace.md),
+
         GlassSurface(
           role: GlassRole.elevated,
           child: Column(
@@ -585,60 +650,162 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                 record.title,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
+
               if (record.status != null || record.archived) ...[
                 const SizedBox(height: AppSpace.xs),
+
                 Text(humanize(record.archived ? 'archived' : record.status!)),
               ],
-              if (record.kind != WorkspaceKind.capture)
-                for (final field in fieldsFor(record.kind))
-                  if (record.value(field.key) != null &&
-                      field.key != 'title' &&
-                      field.key != 'name' &&
-                      '${record.value(field.key)}'.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpace.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            field.label,
-                            style: Theme.of(context).textTheme.labelMedium,
-                          ),
-                          Text(
-                            '${record.value(field.key)}',
-                            style: Theme.of(context).textTheme.bodyMedium,
-                          ),
-                        ],
-                      ),
-                    ),
+
+              if (primary.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.sm),
+
+                Wrap(
+                  spacing: AppSpace.xs,
+                  runSpacing: AppSpace.xs,
+                  children: primary,
+                ),
+              ],
+
+              if (record.kind != WorkspaceKind.capture) ...[
+                const SizedBox(height: AppSpace.md),
+
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final factWidth =
+                        constraints.maxWidth >= AppBreakpoint.medium
+                        ? (constraints.maxWidth - AppSpace.md) / 2
+                        : constraints.maxWidth;
+
+                    return Wrap(
+                      spacing: AppSpace.md,
+                      runSpacing: AppSpace.md,
+                      children: [
+                        for (final field in fieldsFor(record.kind))
+                          if (field.key != 'title' &&
+                              field.key != 'name' &&
+                              ((record.kind == WorkspaceKind.task &&
+                                      field.key == 'project_id') ||
+                                  (record.value(field.key) != null &&
+                                      '${record.value(field.key)}'.isNotEmpty)))
+                            SizedBox(
+                              width: field.key == 'description'
+                                  ? constraints.maxWidth
+                                  : factWidth,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    field.key.startsWith('estimate.')
+                                        ? field.label.replaceFirst(
+                                            ' (minutes)',
+                                            '',
+                                          )
+                                        : field.label,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelMedium,
+                                  ),
+
+                                  if (field.relation != null &&
+                                      record.value(field.key) is String)
+                                    WorkspaceRelationName(
+                                      repository: repository,
+                                      kind: field.relation!,
+                                      id: record.value(field.key) as String,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    )
+                                  else
+                                    Text(
+                                      switch (record.value(field.key)) {
+                                        null => 'Standalone · No project map',
+
+                                        final int minutes
+                                            when field.key.startsWith(
+                                              'estimate.',
+                                            ) =>
+                                          effortSummary(minutes),
+
+                                        final String value
+                                            when field.type ==
+                                                WorkspaceFieldType
+                                                    .calendarInstant =>
+                                          calendarInstantDate(value),
+
+                                        final String value
+                                            when field.type ==
+                                                WorkspaceFieldType.instant =>
+                                          displayInstantInDefaultZone(
+                                            context,
+                                            value,
+                                          ),
+
+                                        final value => '$value',
+                                      },
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
+                                    ),
+                                ],
+                              ),
+                            ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+
               if (record.kind == WorkspaceKind.metric) ...[
                 const SizedBox(height: AppSpace.md),
+
                 Text(
                   'Current: ${record.value('current_value')} '
                   '${record.value('unit') ?? ''}',
                 ),
+
                 if (record.value('progress_percentage') != null)
-                  Text('Progress: ${record.value('progress_percentage')}%'),
+                  Text(
+                    'Progress: '
+                    '${record.value('progress_percentage')}%',
+                  ),
+
                 if (record.value('maintain_state') != null)
                   Text(humanize('${record.value('maintain_state')}')),
               ],
+
               if (record.kind == WorkspaceKind.capture) ...[
                 const SizedBox(height: AppSpace.md),
+
                 Text('Captured: ${record.value('captured_at')}'),
+
                 Text('Source: ${record.value('source')}'),
               ],
+
               const SizedBox(height: AppSpace.lg),
-              Wrap(
-                spacing: AppSpace.sm,
-                runSpacing: AppSpace.sm,
-                children: _actions(record),
-              ),
+
+              if (secondary.isNotEmpty)
+                AppDisclosure(
+                  key: PageStorageKey(
+                    'task-actions-${record.kind.name}-${record.id}',
+                  ),
+                  title: 'More actions',
+                  icon: Icons.more_horiz,
+                  child: Wrap(
+                    spacing: AppSpace.xs,
+                    runSpacing: AppSpace.xs,
+                    children: secondary,
+                  ),
+                ),
             ],
           ),
         ),
+
         if (record.kind == WorkspaceKind.capture &&
             record.status == 'inbox') ...[
           const SizedBox(height: AppSpace.md),
+
           CaptureReviewScreen(
             key: ValueKey(record.id),
             capture: record,
@@ -661,18 +828,29 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     WorkspaceKind.milestone ||
     WorkspaceKind.deliverable ||
     WorkspaceKind.capture => true,
+
     _ => false,
   };
 
   @override
   Widget build(BuildContext context) {
     final currentRepository = ref.watch(workspaceRepositoryProvider);
+
     final changes = ref.watch(workspaceChangesProvider);
 
     if (!identical(currentRepository, _repository)) {
+      final firstLoad = _repository == null;
+
       _repository = currentRepository;
-      _selected = null;
+
+      _selected = firstLoad ? widget.initialRecord : null;
+
+      if (firstLoad) {
+        _observedChanges = changes;
+      }
+
       _page = 0;
+      _taskStatus = 'all';
       _future = null;
     }
 
@@ -691,16 +869,21 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       );
     }
 
-    if (_future == null) _load();
+    if (_future == null) {
+      _load();
+    }
 
     final selected = _selected;
 
-    if (selected != null) return _detail(selected);
+    if (selected != null) {
+      return _detail(selected);
+    }
 
     return FutureBuilder<WorkspacePage>(
       future: _future,
       builder: (context, snapshot) {
         final loading = snapshot.connectionState != ConnectionState.done;
+
         final page = snapshot.data;
 
         return ListView(
@@ -716,6 +899,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                   location.title,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
+
                 Wrap(
                   spacing: AppSpace.xs,
                   children: [
@@ -724,6 +908,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                       label: 'Refresh',
                       onPressed: loading ? null : _refresh,
                     ),
+
                     if (location.attachedTags &&
                         repository.supports('tag.link'))
                       AppButton(
@@ -735,7 +920,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                       AppButton(
                         label: location.kind == WorkspaceKind.capture
                             ? 'Capture idea'
-                            : 'Create',
+                            : 'Create ${recordKindName(location.kind)}',
                         icon: Icons.add,
                         onPressed: () => _edit(),
                       ),
@@ -743,20 +928,41 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                 ),
               ],
             ),
+
+            if (location.kind == WorkspaceKind.task)
+              AppSectionTabs<String>(
+                options: const {
+                  'all': 'All tasks',
+                  'ready': 'Ready',
+                  'in_progress': 'In progress',
+                  'on_hold': 'On hold',
+                  'completed': 'Completed',
+                  'cancelled': 'Cancelled',
+                },
+                selected: _taskStatus,
+                onSelected: (status) => setState(() {
+                  _taskStatus = status;
+                  _page = 0;
+                  _load();
+                }),
+              ),
+
             if (_supportsArchiveFilter)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Include archived'),
-                value: _includeArchived,
-                onChanged: (value) {
-                  setState(() {
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilterChip(
+                  label: const Text('Include archived'),
+                  selected: _includeArchived,
+                  onSelected: (value) => setState(() {
                     _includeArchived = value;
                     _page = 0;
                     _load();
-                  });
-                },
+                  }),
+                ),
               ),
+
             const SizedBox(height: AppSpace.md),
+
             if (loading)
               const AppLoading(label: 'Loading local records')
             else if (snapshot.hasError)
@@ -794,6 +1000,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                     ),
                   ),
                 ),
+
             if (!loading && page != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.md),
@@ -812,7 +1019,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                               _load();
                             }),
                     ),
+
                     Text('Page ${_page + 1}'),
+
                     AppIconButton(
                       icon: Icons.chevron_right,
                       label: 'Next page',
@@ -863,6 +1072,7 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
   @override
   void dispose() {
     _explanation.dispose();
+
     super.dispose();
   }
 
@@ -870,7 +1080,10 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
     if (_busy) return;
 
     if (mode == 'with_exceptions' && _explanation.text.trim().isEmpty) {
-      setState(() => _error = 'An explanation is required.');
+      setState(() {
+        _error = 'An explanation is required.';
+      });
+
       return;
     }
 
@@ -887,7 +1100,9 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
         'confirmed': true,
       });
 
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
     } catch (error) {
       if (!mounted) return;
 
@@ -926,22 +1141,29 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
                 'Complete ${widget.task.title}?',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+
               const SizedBox(height: AppSpace.md),
+
               Text(
                 '${review['completed_required_items']} of '
                 '${review['required_items']} required criteria completed.',
               ),
+
               const SizedBox(height: AppSpace.md),
+
               if (review['can_complete_with_exceptions'] == true) ...[
                 AppTextField(
                   label: 'Explain the completion exception',
                   controller: _explanation,
                   enabled: !_busy,
                 ),
+
                 const SizedBox(height: AppSpace.md),
               ],
+
               if (_error != null)
                 AppNotice(title: 'Completion rejected', message: _error!),
+
               if (_busy)
                 const AppLoading(label: 'Saving completion')
               else
@@ -954,15 +1176,19 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
                         label: 'Confirm completion',
                         onPressed: () => _complete('normal'),
                       ),
+
                     if (review['can_complete_with_exceptions'] == true)
                       AppButton(
                         label: 'Confirm with exceptions',
                         onPressed: () => _complete('with_exceptions'),
                       ),
+
                     AppButton(
                       label: 'Cancel',
                       variant: AppButtonVariant.secondary,
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed: () {
+                        Navigator.of(context).pop(false);
+                      },
                     ),
                   ],
                 ),

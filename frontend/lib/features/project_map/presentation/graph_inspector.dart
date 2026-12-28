@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../design_system/components/controls.dart';
+import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/colors.dart';
 import '../../../design_system/tokens/geometry.dart';
@@ -17,6 +18,10 @@ class GraphInspector extends StatelessWidget {
     required this.onUnpin,
     required this.moving,
     required this.busy,
+    this.onRename,
+    this.onEdit,
+    this.onOpenTask,
+    this.onStartFocus,
   });
 
   final ProjectGraph graph;
@@ -30,6 +35,11 @@ class GraphInspector extends StatelessWidget {
   final bool moving;
   final bool busy;
 
+  final VoidCallback? onRename;
+  final VoidCallback? onEdit;
+  final VoidCallback? onOpenTask;
+  final VoidCallback? onStartFocus;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
@@ -41,6 +51,7 @@ class GraphInspector extends StatelessWidget {
     final outgoing = graph.edges.where((edge) => edge.from == task.id).toList();
 
     final milestone = graph.milestonesById[task.milestoneId];
+
     final parent = graph.tasksById[task.parentId];
 
     return GlassSurface(
@@ -67,6 +78,12 @@ class GraphInspector extends StatelessWidget {
               ),
               const SizedBox(width: AppSpace.sm),
               Expanded(child: Text(task.title, style: text.titleMedium)),
+              if (onRename != null)
+                AppIconButton(
+                  icon: Icons.edit_outlined,
+                  label: 'Rename task',
+                  onPressed: busy ? null : onRename,
+                ),
             ],
           ),
 
@@ -83,8 +100,37 @@ class GraphInspector extends StatelessWidget {
             icon: Icons.schedule_rounded,
             label: task.estimateMinutes == null
                 ? 'Estimate not provided'
-                : '${task.estimateMinutes} min estimated',
+                : '${effortSummary(task.estimateMinutes!)} estimated',
           ),
+
+          if (onStartFocus != null) ...[
+            const SizedBox(height: AppSpace.sm),
+            SizedBox(
+              width: double.infinity,
+              child: AppButton(
+                label: 'Start focus',
+                icon: Icons.play_arrow_rounded,
+                onPressed: busy ? null : onStartFocus,
+              ),
+            ),
+          ],
+
+          if (onEdit != null || onOpenTask != null)
+            Wrap(
+              spacing: AppSpace.xs,
+              children: [
+                if (onEdit != null)
+                  TextButton(
+                    onPressed: busy ? null : onEdit,
+                    child: const Text('Edit task'),
+                  ),
+                if (onOpenTask != null)
+                  TextButton(
+                    onPressed: busy ? null : onOpenTask,
+                    child: const Text('Task details'),
+                  ),
+              ],
+            ),
 
           if (task.critical)
             _EvidenceLine(
@@ -111,60 +157,71 @@ class GraphInspector extends StatelessWidget {
               label: 'Dependency lag timing is unverified',
             ),
 
-          if (milestone != null) ...[
-            const Divider(),
-            Text('Milestone', style: text.labelLarge),
-            const SizedBox(height: AppSpace.xs),
-            Text(milestone.title, style: text.bodyMedium),
-            Text(graphLabel(milestone.status), style: text.bodySmall),
-          ],
-
-          if (parent != null) ...[
-            const Divider(),
-            Text('Parent task', style: text.labelLarge),
-            TextButton(
-              onPressed: () => onTaskSelected(parent.id),
-              child: Text(parent.title),
+          ExpansionTile(
+            key: PageStorageKey('map-dependencies-${task.id}'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(
+              'Dependencies (${incoming.length + outgoing.length})',
+              style: text.titleSmall,
             ),
-          ],
+            children: [
+              if (milestone != null) ...[
+                const Divider(),
+                Text('Milestone', style: text.labelLarge),
+                const SizedBox(height: AppSpace.xs),
+                Text(milestone.title, style: text.bodyMedium),
+                Text(graphLabel(milestone.status), style: text.bodySmall),
+              ],
 
-          const Divider(),
+              if (parent != null) ...[
+                const Divider(),
+                Text('Parent task', style: text.labelLarge),
+                TextButton(
+                  onPressed: () => onTaskSelected(parent.id),
+                  child: Text(parent.title),
+                ),
+              ],
 
-          _DependencySection(
-            heading: 'Prerequisites',
-            emptyMessage: 'No local prerequisites',
-            edges: incoming,
-            graph: graph,
-            incoming: true,
-            onSelected: onTaskSelected,
-          ),
+              const Divider(),
 
-          const SizedBox(height: AppSpace.md),
-
-          _DependencySection(
-            heading: 'Dependents',
-            emptyMessage: 'No local dependents',
-            edges: outgoing,
-            graph: graph,
-            incoming: false,
-            onSelected: onTaskSelected,
-          ),
-
-          const Divider(),
-
-          if (graph.layoutAvailable) ...[
-            AppButton(
-              label: moving ? 'Selecting position' : 'Move node',
-              icon: Icons.open_with_rounded,
-              variant: AppButtonVariant.secondary,
-              onPressed: moving || busy ? null : onMove,
-            ),
-            if (task.savedPosition != null)
-              TextButton(
-                onPressed: busy || moving ? null : onUnpin,
-                child: const Text('Restore automatic position'),
+              _DependencySection(
+                heading: 'Prerequisites',
+                emptyMessage: 'No local prerequisites',
+                edges: incoming,
+                graph: graph,
+                incoming: true,
+                onSelected: onTaskSelected,
               ),
-          ],
+
+              const SizedBox(height: AppSpace.md),
+
+              _DependencySection(
+                heading: 'Dependents',
+                emptyMessage: 'No local dependents',
+                edges: outgoing,
+                graph: graph,
+                incoming: false,
+                onSelected: onTaskSelected,
+              ),
+
+              const Divider(),
+
+              if (graph.layoutAvailable) ...[
+                AppButton(
+                  label: moving ? 'Selecting position' : 'Move node',
+                  icon: Icons.open_with_rounded,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: moving || busy ? null : onMove,
+                ),
+
+                if (task.savedPosition != null)
+                  TextButton(
+                    onPressed: busy || moving ? null : onUnpin,
+                    child: const Text('Restore automatic position'),
+                  ),
+              ],
+            ],
+          ),
 
           const SizedBox(height: AppSpace.sm),
 
@@ -281,7 +338,6 @@ class _DependencySection extends StatelessWidget {
                     itemCount: edges.length,
                     itemBuilder: (context, index) {
                       final edge = edges[index];
-
                       final id = incoming ? edge.from : edge.to;
 
                       return ListTile(

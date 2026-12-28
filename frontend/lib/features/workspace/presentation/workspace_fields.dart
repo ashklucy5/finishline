@@ -6,6 +6,7 @@ enum WorkspaceFieldType {
   integer,
   decimal,
   instant,
+  calendarInstant,
   date,
   choice,
   boolean,
@@ -66,21 +67,16 @@ List<WorkspaceField> fieldsFor(WorkspaceKind kind) {
       titleField,
       descriptionField,
       priorityField,
-      WorkspaceField(
-        'timezone',
-        'Time zone',
-        required: true,
-        hint: 'Asia/Tokyo, Asia/Shanghai or UTC',
-      ),
+      WorkspaceField('timezone', 'Time zone', required: true),
       WorkspaceField(
         'start_date',
-        'Start timestamp',
-        type: WorkspaceFieldType.instant,
+        'Start date',
+        type: WorkspaceFieldType.calendarInstant,
       ),
       WorkspaceField(
         'target_date',
-        'Target timestamp',
-        type: WorkspaceFieldType.instant,
+        'Target date',
+        type: WorkspaceFieldType.calendarInstant,
       ),
     ],
 
@@ -114,8 +110,8 @@ List<WorkspaceField> fieldsFor(WorkspaceKind kind) {
       priorityField,
       WorkspaceField(
         'target_date',
-        'Target timestamp',
-        type: WorkspaceFieldType.instant,
+        'Target date',
+        type: WorkspaceFieldType.calendarInstant,
       ),
     ],
 
@@ -164,7 +160,7 @@ List<WorkspaceField> fieldsFor(WorkspaceKind kind) {
       descriptionField,
       WorkspaceField(
         'target_at',
-        'Target timestamp',
+        'Target date and time',
         type: WorkspaceFieldType.instant,
       ),
       WorkspaceField(
@@ -255,9 +251,8 @@ List<WorkspaceField> fieldsFor(WorkspaceKind kind) {
       ),
       WorkspaceField(
         'deadline.due_at',
-        'Due timestamp',
+        'Due date and time',
         type: WorkspaceFieldType.instant,
-        hint: 'Use a date or timestamp, not both',
       ),
       WorkspaceField(
         'deadline.flexible_until',
@@ -362,12 +357,7 @@ List<WorkspaceField> fieldsFor(WorkspaceKind kind) {
         required: true,
         hint: 'HH:mm',
       ),
-      WorkspaceField(
-        'schedule.time_zone',
-        'Time zone',
-        required: true,
-        hint: 'Explicit IANA time zone',
-      ),
+      WorkspaceField('schedule.time_zone', 'Time zone', required: true),
       WorkspaceField(
         'schedule.end_date',
         'End date',

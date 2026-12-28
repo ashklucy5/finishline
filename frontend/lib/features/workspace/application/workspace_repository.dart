@@ -20,6 +20,7 @@ class WorkspaceRepository {
     WorkspaceLocation location, {
     int page = 0,
     bool includeArchived = false,
+    String? taskStatus,
   }) async {
     final kind = location.kind;
     final parent = location.parentId;
@@ -39,6 +40,8 @@ class WorkspaceRepository {
         'limit': pageSize,
         'offset': page * pageSize,
         'include_archived': includeArchived,
+        if (kind == WorkspaceKind.task && taskStatus != null)
+          'status': taskStatus,
       },
     };
 

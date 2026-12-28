@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design_system/components/controls.dart';
 import '../../../design_system/components/feedback.dart';
+import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/layout/adaptive_layout.dart';
 import '../../../design_system/motion/motion_policy.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
@@ -46,7 +47,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     super.didChangeDependencies();
 
     final visible = TickerMode.of(context);
-
     final returned = _visibilityKnown && !_visible && visible;
 
     _visible = visible;
@@ -86,11 +86,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
   @override
   Widget build(BuildContext context) {
     final repository = ref.watch(todayRepositoryProvider);
+
     final state = ref.watch(todaySnapshotProvider);
 
     final loaded = state.hasValue ? state.requireValue : null;
 
-    // Never show evidence originating from a previous native session.
+    // Never show evidence originating from
+    // a previous native session.
     final snapshot = loaded != null && identical(loaded.repository, repository)
         ? loaded.snapshot
         : null;
@@ -128,6 +130,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                   ],
                 ),
               ),
+
               AppIconButton(
                 icon: Icons.refresh,
                 label: 'Refresh Today',
@@ -135,7 +138,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
               ),
             ],
           ),
+
           const SizedBox(height: AppSpace.md),
+
           if (snapshot == null)
             GlassSurface(
               child: state.isLoading
@@ -158,6 +163,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
               ),
               const SizedBox(height: AppSpace.sm),
             ],
+
             if (stale) ...[
               GlassSurface(
                 child: Column(
@@ -167,7 +173,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                       label: 'Showing previous evidence',
                       tone: StatusTone.warning,
                     ),
+
                     const SizedBox(height: AppSpace.xs),
+
                     TodayMuted(
                       state.hasError
                           ? TodayRepository.errorMessage(state.error!)
@@ -178,14 +186,15 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
               ),
               const SizedBox(height: AppSpace.md),
             ],
+
             _TodayRecommendation(
               dashboard: snapshot.dashboard,
               repository: repository,
               stale: stale,
             ),
+
             const SizedBox(height: AppSpace.md),
-            _TodayOverview(dashboard: snapshot.dashboard),
-            const SizedBox(height: AppSpace.md),
+
             AdaptiveInspectorLayout(
               workspace: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,21 +203,43 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
                     result: snapshot.commitments,
                     repository: repository,
                   ),
+
                   const SizedBox(height: AppSpace.md),
+
                   _PortfolioSection(
                     dashboard: snapshot.dashboard,
                     repository: repository,
                   ),
                 ],
               ),
+
               inspector: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _CapacitySection(dashboard: snapshot.dashboard),
-                  const SizedBox(height: AppSpace.md),
-                  _GoalsSection(result: snapshot.goals, repository: repository),
-                  const SizedBox(height: AppSpace.md),
-                  _EvidenceSection(dashboard: snapshot.dashboard),
+                  _TodayOverview(dashboard: snapshot.dashboard),
+
+                  const SizedBox(height: AppSpace.sm),
+
+                  AppDisclosure(
+                    key: const PageStorageKey('today-capacity-disclosure'),
+                    title: 'Capacity and availability',
+                    child: _CapacitySection(dashboard: snapshot.dashboard),
+                  ),
+
+                  AppDisclosure(
+                    key: const PageStorageKey('today-goals-disclosure'),
+                    title: 'Goals and progress',
+                    child: _GoalsSection(
+                      result: snapshot.goals,
+                      repository: repository,
+                    ),
+                  ),
+
+                  AppDisclosure(
+                    key: const PageStorageKey('today-diagnostics-disclosure'),
+                    title: 'Evidence and diagnostics',
+                    child: _EvidenceSection(dashboard: snapshot.dashboard),
+                  ),
                 ],
               ),
             ),
@@ -246,16 +277,22 @@ class _TodayRecommendation extends StatelessWidget {
               label: todayLabel(focus.text('status')),
               tone: StatusTone.active,
             ),
+
             const SizedBox(height: AppSpace.sm),
+
             const Text(
               'A focus session was active in the latest native snapshot.',
             ),
+
             const SizedBox(height: AppSpace.xs),
+
             TodayMuted(
               'Lease expires '
               '${todayTimestamp(context, focus.instant('lease_expires_at'))}',
             ),
+
             const SizedBox(height: AppSpace.md),
+
             AppButton(
               label: 'Review current task',
               icon: Icons.task_alt,
@@ -318,16 +355,24 @@ class _TodayRecommendation extends StatelessWidget {
                   : 'Native recommendation',
               tone: stale ? StatusTone.warning : StatusTone.active,
             ),
+
             const SizedBox(height: AppSpace.md),
+
             Text(
               action.requireText('title'),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
+
             const SizedBox(height: AppSpace.xs),
+
             TodayMuted(project.title),
+
             const SizedBox(height: AppSpace.sm),
+
             Text(instruction),
+
             const SizedBox(height: AppSpace.md),
+
             TodayFacts(
               values: [
                 (label: 'Remaining effort', value: todayMinutes(remaining)),
@@ -337,6 +382,7 @@ class _TodayRecommendation extends StatelessWidget {
                 ),
               ],
             ),
+
             if (action.instant('deadline_influence') != null) ...[
               const SizedBox(height: AppSpace.sm),
               TodayMuted(
@@ -344,7 +390,9 @@ class _TodayRecommendation extends StatelessWidget {
                 '${todayTimestamp(context, action.instant('deadline_influence'))}',
               ),
             ],
+
             const SizedBox(height: AppSpace.md),
+
             Wrap(
               spacing: AppSpace.xs,
               runSpacing: AppSpace.xs,
@@ -358,6 +406,7 @@ class _TodayRecommendation extends StatelessWidget {
                     action.requireText('task_id'),
                   ),
                 ),
+
                 AppButton(
                   label: 'Why this task?',
                   variant: AppButtonVariant.secondary,
@@ -366,7 +415,9 @@ class _TodayRecommendation extends StatelessWidget {
                 ),
               ],
             ),
+
             const SizedBox(height: AppSpace.sm),
+
             const TodayMuted(
               'First available suggestion in native portfolio order. '
               'Not a global ranking of all your tasks.',
@@ -411,7 +462,9 @@ class _TodayOverview extends StatelessWidget {
               ),
             ],
           ),
+
           const SizedBox(height: AppSpace.sm),
+
           const TodayMuted(
             'Global non-archived task counts. Ready status does not '
             'necessarily establish graph eligibility.',
@@ -444,7 +497,9 @@ class _CapacitySection extends StatelessWidget {
               label: 'Availability not configured',
               tone: StatusTone.warning,
             ),
+
             const SizedBox(height: AppSpace.xs),
+
             const TodayMuted('Available working time is unknown, not zero.'),
           ] else
             TodayFacts(
@@ -459,12 +514,16 @@ class _CapacitySection extends StatelessWidget {
                 ),
               ],
             ),
+
           const SizedBox(height: AppSpace.md),
+
           TodayMuted(
             'Through '
             '${todayTimestamp(context, dashboard.capacityThrough)}',
           ),
+
           const SizedBox(height: AppSpace.xs),
+
           const TodayMuted(
             'Capacity is shared across projects. It is not an '
             'allocation or completion guarantee.',
@@ -503,11 +562,14 @@ class _CommitmentsSection extends StatelessWidget {
                     (label: 'Upcoming', value: '${commitments.upcoming}'),
                   ],
                 ),
+
                 const SizedBox(height: AppSpace.sm),
+
                 if (commitments.items.isEmpty)
                   const TodayMuted(
                     'No matching commitments in the returned records.',
                   ),
+
                 for (final commitment in commitments.items)
                   TodayLink(
                     title: commitment.taskTitle ?? 'Task commitment',
@@ -518,7 +580,9 @@ class _CommitmentsSection extends StatelessWidget {
                     status: AppStatus(
                       label: switch (commitment.attention) {
                         CommitmentAttention.elapsed => 'Awaiting resolution',
+
                         CommitmentAttention.missed => 'Recorded missed',
+
                         CommitmentAttention.upcoming => 'Upcoming',
                       },
                       tone: commitment.attention == CommitmentAttention.upcoming
@@ -531,12 +595,15 @@ class _CommitmentsSection extends StatelessWidget {
                       commitment.taskId,
                     ),
                   ),
+
                 if (commitments.matchingCount > commitments.items.length)
                   TodayMuted(
                     'Showing ${commitments.items.length} of '
                     '${commitments.matchingCount} matching records.',
                   ),
+
                 const SizedBox(height: AppSpace.xs),
+
                 TodayMuted(
                   commitments.sourceLimitReached
                       ? 'Latest ${TodayPolicy.commitmentLimit} records only. '
@@ -566,10 +633,13 @@ class _PortfolioSection extends StatelessWidget {
         children: [
           if (dashboard.projects.isEmpty)
             const TodayMuted('No projects in the current portfolio.'),
+
           for (final project in dashboard.projects) ...[
             _ProjectHealthCard(project: project, repository: repository),
+
             const SizedBox(height: AppSpace.sm),
           ],
+
           if (dashboard.omittedProjects > 0)
             TodayMuted(
               'Showing ${dashboard.projects.length} of '
@@ -591,7 +661,6 @@ class _ProjectHealthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final evidence = project.evidence;
-
     final action = project.recommendation;
 
     final outcomes = evidence.requireObject('outcomes');
@@ -609,7 +678,9 @@ class _ProjectHealthCard extends StatelessWidget {
             ),
             onPressed: () => TodayDetails.project(context, repository, project),
           ),
+
           const Divider(),
+
           TodayFacts(
             values: [
               (label: 'Open', value: '${evidence.requireCount('open')}'),
@@ -635,21 +706,27 @@ class _ProjectHealthCard extends StatelessWidget {
               ),
             ],
           ),
+
           const SizedBox(height: AppSpace.md),
+
           TodayMuted(
             'Known remaining leaf work: '
             '${todayMinutes(evidence.count('known_leaf_minutes'))}',
           ),
+
           TodayMuted(
             'Dependency-only critical path: '
             '${todayMinutes(evidence.count('remaining_critical_path_minutes'))}',
           ),
+
           if (!project.workloadComplete) ...[
             const SizedBox(height: AppSpace.xs),
+
             const AppStatus(
               label: 'Workload incomplete',
               tone: StatusTone.warning,
             ),
+
             TodayMuted(
               '${evidence.requireCount('unknown_effort_tasks')} '
               'tasks with unknown effort; '
@@ -657,27 +734,35 @@ class _ProjectHealthCard extends StatelessWidget {
               'open parent tasks.',
             ),
           ],
+
           const SizedBox(height: AppSpace.sm),
+
           TodayMuted(
             'Target: '
             '${todayTimestamp(context, evidence.instant('target_at'))}',
           ),
+
           TodayMuted(todayLabel(evidence.text('target_assessment'))),
+
           if ((outcomes.count('overdue_milestones') ?? 0) > 0)
             TodayMuted(
               '${outcomes.count('overdue_milestones')} overdue milestones',
             ),
+
           if ((outcomes.count('missed_milestones') ?? 0) > 0)
             TodayMuted(
               '${outcomes.count('missed_milestones')} missed milestones',
             ),
+
           if ((outcomes.count('rejected_deliverables') ?? 0) > 0)
             TodayMuted(
               '${outcomes.count('rejected_deliverables')} '
               'rejected deliverables',
             ),
+
           if (action != null) ...[
             const SizedBox(height: AppSpace.sm),
+
             TodayLink(
               title: action.requireText('title'),
               subtitle: action.requireText('instruction'),
@@ -688,10 +773,12 @@ class _ProjectHealthCard extends StatelessWidget {
               ),
             ),
           ],
+
           for (final finding in project.findings.take(
             TodayPolicy.visibleFindings,
           ))
             TodayFinding(finding: finding),
+
           if (project.findings.length > TodayPolicy.visibleFindings ||
               evidence.requireCount('omitted_findings') > 0)
             TextButton(
@@ -699,7 +786,9 @@ class _ProjectHealthCard extends StatelessWidget {
                   TodayDetails.project(context, repository, project),
               child: const Text('Review supporting findings'),
             ),
+
           const SizedBox(height: AppSpace.xs),
+
           AppButton(
             label: 'Preview schedule',
             icon: Icons.calendar_month_outlined,
@@ -733,6 +822,7 @@ class _GoalsSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (goals.isEmpty) const TodayMuted('No goals available.'),
+
                 for (final goal in goals) ...[
                   TodayLink(
                     title: goal.title,
@@ -740,6 +830,7 @@ class _GoalsSection extends StatelessWidget {
                     onPressed: () =>
                         TodayDetails.goal(context, repository, goal.id),
                   ),
+
                   if (goal.metrics.value case final metrics?)
                     if (metrics.isEmpty)
                       const TodayMuted('No quantitative metric configured.')
@@ -754,13 +845,16 @@ class _GoalsSection extends StatelessWidget {
                     TodayMuted(
                       goal.metrics.error ?? 'Metric evidence unavailable.',
                     ),
+
                   if ((goal.metrics.value?.length ?? 0) >
                       TodayPolicy.visibleMetrics)
                     const TodayMuted(
                       'Open the goal to review additional metrics.',
                     ),
+
                   const Divider(),
                 ],
+
                 if (goals.length >= TodayPolicy.goalLimit)
                   const TodayMuted(
                     'Additional goals may exist. Open the Map workspace '
@@ -783,6 +877,7 @@ class _EvidenceSection extends StatelessWidget {
       title: 'Evidence and methodology',
       icon: Icons.info_outline,
       child: ExpansionTile(
+        key: const PageStorageKey<String>('today-evidence-methodology'),
         tilePadding: EdgeInsets.zero,
         childrenPadding: EdgeInsets.zero,
         title: const Text('How these insights are calculated'),
@@ -791,11 +886,14 @@ class _EvidenceSection extends StatelessWidget {
             'Native rules version '
             '${dashboard.evidence.requireCount('rules_version')}',
           ),
+
           const SizedBox(height: AppSpace.sm),
+
           for (final explanation in dashboard.interpretation) ...[
             TodayMuted(explanation),
             const SizedBox(height: AppSpace.sm),
           ],
+
           const TodayMuted(
             'Dashboard evidence uses its native snapshot timestamp. '
             'Commitment and goal records are supplementary reads.',

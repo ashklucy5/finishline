@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
-
+import '../diagnostics/app_performance.dart';
 import 'native_bindings.dart';
 import 'native_protocol.dart';
 import 'desktop_data_directory.dart';
@@ -90,7 +90,10 @@ final class NativeRuntime {
 
     _phase = RuntimePhase.opening;
 
-    final opening = _openInternal();
+    final opening = AppPerformance.measure(
+      'native_runtime_open',
+      _openInternal,
+    );
 
     _opening = opening;
 

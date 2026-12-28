@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/configuration/time_zone_preferences.dart';
 import '../../../design_system/components/controls.dart';
+import '../../../design_system/components/date_input.dart';
 import '../../../design_system/tokens/geometry.dart';
 
 class PlanningField {
@@ -19,6 +21,8 @@ class PlanningField {
   final String? hint;
   final Map<String, String>? options;
   final bool required;
+
+  bool get isTimeZone => key == 'timezone' || key == 'time_zone';
 }
 
 Future<Map<String, String>?> showPlanningDialog(
@@ -28,6 +32,8 @@ Future<Map<String, String>?> showPlanningDialog(
   required List<PlanningField> fields,
   required String confirmLabel,
 }) {
+  final defaultZone = TimeZoneScope.defaultOf(context);
+
   return showDialog<Map<String, String>>(
     context: context,
     builder: (context) => _PlanningDialog(
@@ -35,6 +41,7 @@ Future<Map<String, String>?> showPlanningDialog(
       message: message,
       fields: fields,
       confirmLabel: confirmLabel,
+      defaultZone: defaultZone,
     ),
   );
 }
@@ -45,12 +52,14 @@ class _PlanningDialog extends StatefulWidget {
     required this.message,
     required this.fields,
     required this.confirmLabel,
+    required this.defaultZone,
   });
 
   final String title;
   final String message;
   final List<PlanningField> fields;
   final String confirmLabel;
+  final String defaultZone;
 
   @override
   State<_PlanningDialog> createState() => _PlanningDialogState();
@@ -68,13 +77,16 @@ class _PlanningDialogState extends State<_PlanningDialog> {
 
     _controllers = {
       for (final field in widget.fields)
-        if (field.options == null)
+        if (field.options == null && !field.isTimeZone)
           field.key: TextEditingController(text: field.initial),
     };
 
     _selections = {
       for (final field in widget.fields)
-        if (field.options != null) field.key: field.initial,
+        if (field.options != null || field.isTimeZone)
+          field.key: field.isTimeZone && field.initial.trim().isEmpty
+              ? widget.defaultZone
+              : field.initial,
     };
   }
 
@@ -97,8 +109,17 @@ class _PlanningDialogState extends State<_PlanningDialog> {
     final errors = <String, String>{};
 
     for (final field in widget.fields) {
-      if (field.required && (result[field.key] ?? '').isEmpty) {
+      final value = result[field.key] ?? '';
+
+      if (field.required && value.isEmpty) {
         errors[field.key] = 'Required';
+        continue;
+      }
+
+      if (field.isTimeZone &&
+          value.isNotEmpty &&
+          supportedTimeZone(value) == null) {
+        errors[field.key] = 'Select a supported time zone.';
       }
     }
 
@@ -115,6 +136,86 @@ class _PlanningDialogState extends State<_PlanningDialog> {
     Navigator.of(context).pop(result);
   }
 
+  Widget _zoneField(PlanningField field) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppTimeZoneInput(
+          value: _selections[field.key] ?? widget.defaultZone,
+          label: 'Time zone',
+          required: field.required,
+          onChanged: (zone) {
+            setState(() {
+              _selections[field.key] = zone;
+              _errors.remove(field.key);
+            });
+          },
+        ),
+
+        if (_errors.containsKey(field.key)) ...[
+          const SizedBox(height: AppSpace.xs),
+
+          Text(
+            _errors[field.key]!,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _field(PlanningField field) {
+    if (field.isTimeZone) {
+      return _zoneField(field);
+    }
+
+    final options = field.options;
+
+    if (options != null) {
+      return DropdownButtonFormField<String>(
+        initialValue: options.containsKey(_selections[field.key])
+            ? _selections[field.key]
+            : null,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: field.label,
+          errorText: _errors[field.key],
+        ),
+        items: [
+          for (final option in options.entries)
+            DropdownMenuItem(
+              value: option.key,
+              child: Text(option.value, overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (value) {
+          if (value == null) return;
+
+          setState(() {
+            _selections[field.key] = value;
+            _errors.remove(field.key);
+          });
+        },
+      );
+    }
+
+    return AppTextField(
+      label: field.label,
+      controller: _controllers[field.key],
+      hint: field.hint,
+      error: _errors[field.key],
+      onChanged: (_) {
+        if (_errors.containsKey(field.key)) {
+          setState(() {
+            _errors.remove(field.key);
+          });
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -127,53 +228,12 @@ class _PlanningDialogState extends State<_PlanningDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(widget.message),
-            const SizedBox(height: AppSpace.lg),
-            for (final field in widget.fields) ...[
-              if (field.options case final options?)
-                DropdownButtonFormField<String>(
-                  initialValue: options.containsKey(_selections[field.key])
-                      ? _selections[field.key]
-                      : null,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: field.label,
-                    errorText: _errors[field.key],
-                  ),
-                  items: [
-                    for (final option in options.entries)
-                      DropdownMenuItem(
-                        value: option.key,
-                        child: Text(
-                          option.value,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) {
-                      return;
-                    }
 
-                    setState(() {
-                      _selections[field.key] = value;
-                      _errors.remove(field.key);
-                    });
-                  },
-                )
-              else
-                AppTextField(
-                  label: field.label,
-                  controller: _controllers[field.key],
-                  hint: field.hint,
-                  error: _errors[field.key],
-                  onChanged: (_) {
-                    if (_errors.containsKey(field.key)) {
-                      setState(() {
-                        _errors.remove(field.key);
-                      });
-                    }
-                  },
-                ),
+            const SizedBox(height: AppSpace.lg),
+
+            for (final field in widget.fields) ...[
+              _field(field),
+
               const SizedBox(height: AppSpace.md),
             ],
           ],
@@ -185,6 +245,7 @@ class _PlanningDialogState extends State<_PlanningDialog> {
           variant: AppButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
+
         AppButton(label: widget.confirmLabel, onPressed: _submit),
       ],
     );

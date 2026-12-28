@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../motion/keyboard_motion.dart';
 import '../motion/motion_policy.dart';
 import '../theme/appearance.dart';
 import '../tokens/colors.dart';
@@ -18,8 +19,11 @@ class AmbientBackdrop extends StatefulWidget {
   });
 
   final Widget child;
+
   final bool visible;
+
   final bool focused;
+
   final RenderQuality quality;
 
   @override
@@ -31,6 +35,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   late final AnimationController _controller;
 
   bool _foreground = true;
+
   bool _moving = false;
 
   @override
@@ -49,21 +54,26 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
     _synchronize();
   }
 
   @override
   void didUpdateWidget(covariant AmbientBackdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     _synchronize();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
 
     setState(() {
       _foreground = state == AppLifecycleState.resumed;
+
       _synchronize();
     });
   }
@@ -71,15 +81,21 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   void _synchronize() {
     final policy = MotionPolicy.of(
       context,
+
       visible: widget.visible,
+
       focused: widget.focused,
+
       foreground: _foreground,
+
       quality: widget.quality,
     );
 
     _moving = policy.ambient;
 
-    if (_moving) {
+    // Suspend decorative movement during IME transitions,
+    // retaining the current animation position.
+    if (_moving && !KeyboardMotionHost.isMovingOf(context)) {
       if (!_controller.isAnimating) {
         _controller.repeat();
       }
@@ -91,6 +107,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+
     _controller.dispose();
 
     super.dispose();
@@ -106,18 +123,23 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
     return Stack(
       fit: StackFit.expand,
+
       children: [
         Positioned.fill(
           child: IgnorePointer(
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: _controller,
+
                 builder: (context, _) {
                   return CustomPaint(
                     painter: _AmbientPainter(
                       colors: colors,
+
                       dark: dark,
+
                       reducedTransparency: settings.reduceTransparency,
+
                       phase: _moving ? _controller.value : 0,
                     ),
                   );
@@ -126,6 +148,7 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
             ),
           ),
         ),
+
         widget.child,
       ],
     );
@@ -141,34 +164,47 @@ class _AmbientPainter extends CustomPainter {
   });
 
   final AppColors colors;
+
   final bool dark;
+
   final bool reducedTransparency;
+
   final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
+    if (size.isEmpty) {
+      return;
+    }
 
     final bounds = Offset.zero & size;
 
     canvas.drawRect(
       bounds,
+
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
+
           colors: [
             colors.canvas,
+
             Color.lerp(colors.canvas, colors.tint, dark ? 0.28 : 0.20)!,
+
             colors.canvas,
           ],
+
           stops: const [0, 0.56, 1],
         ).createShader(bounds),
     );
 
-    if (reducedTransparency) return;
+    if (reducedTransparency) {
+      return;
+    }
 
     canvas.save();
+
     canvas.clipRect(bounds);
 
     final drift = math.sin(phase * math.pi * 2) * AppGlass.ambientTravel;
@@ -180,48 +216,76 @@ class _AmbientPainter extends CustomPainter {
     _reflection(
       canvas,
       size,
+
       x: 0.23 + drift,
+
       y: 0.84,
+
       width: 0.42,
+
       height: 0.09,
+
       angle: -0.12,
+
       color: colors.accent,
+
       strength: intensity,
     );
 
     _reflection(
       canvas,
       size,
+
       x: 0.77 - drift,
+
       y: 0.18,
+
       width: 0.39,
+
       height: 0.08,
+
       angle: -0.28,
+
       color: colors.accent,
+
       strength: intensity * 0.65,
     );
 
     _reflection(
       canvas,
       size,
+
       x: 0.50,
+
       y: 0.98,
+
       width: 0.52,
+
       height: 0.045,
+
       angle: 0,
+
       color: colors.highlight,
+
       strength: intensity * 0.85,
     );
 
     _reflection(
       canvas,
       size,
+
       x: 0.09,
+
       y: 0.12,
+
       width: 0.22,
+
       height: 0.12,
+
       angle: -0.25,
+
       color: colors.highlight,
+
       strength: intensity * 0.32,
     );
 
@@ -251,11 +315,15 @@ class _AmbientPainter extends CustomPainter {
 
     final shader = RadialGradient(
       radius: 0.5,
+
       colors: [
         color.withValues(alpha: strength),
+
         color.withValues(alpha: strength * 0.25),
+
         color.withValues(alpha: 0),
       ],
+
       stops: const [0, 0.52, 1],
     ).createShader(area);
 

@@ -61,6 +61,9 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 	registerWorkspace(handlers, application)
 	registerPlanningWorkspace(handlers, application)
 	registerExecutionWorkspace(handlers, application)
+	registerManagement(handlers, application)
+	registerPortableBackup(handlers, application)
+	registerObjectiveFollowup(handlers, application)
 
 	return newWithComputations(
 		handlers,

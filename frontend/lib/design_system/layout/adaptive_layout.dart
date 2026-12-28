@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../surfaces/glass_surface.dart';
 import '../tokens/geometry.dart';
 
 typedef AdaptiveBuilder =
@@ -37,9 +38,13 @@ class AppSafeContent extends StatelessWidget {
     return SafeArea(
       child: AdaptiveLayout(
         builder: (context, windowClass) {
-          final inset = windowClass == WindowClass.compact
-              ? AppSpace.sm
-              : AppSpace.lg;
+          final desktop = windowClass.supportsInspector;
+
+          final padding = desktop
+              ? const EdgeInsets.all(AppSpace.lg)
+              : scrollable
+              ? const EdgeInsets.all(AppSpace.sm)
+              : EdgeInsets.zero;
 
           final content = Align(
             alignment: Alignment.topCenter,
@@ -47,7 +52,7 @@ class AppSafeContent extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: maximumWidth),
               child: SizedBox(
                 width: double.infinity,
-                child: Padding(padding: EdgeInsets.all(inset), child: child),
+                child: Padding(padding: padding, child: child),
               ),
             ),
           );
@@ -62,6 +67,51 @@ class AppSafeContent extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Desktop retains the glass workspace frame.
+/// Mobile uses the complete available safe viewport,
+/// without an additional floating-window border.
+class AppWorkspaceSurface extends StatelessWidget {
+  const AppWorkspaceSurface({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AdaptiveLayout(
+      builder: (context, windowClass) {
+        final desktop = windowClass.supportsInspector;
+
+        return ClipRRect(
+          borderRadius: desktop ? AppRadius.frameBorder : BorderRadius.zero,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (desktop)
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: GlassSurface(
+                      role: GlassRole.frame,
+                      padding: EdgeInsets.zero,
+                      child: SizedBox.expand(),
+                    ),
+                  ),
+                ),
+
+              Padding(
+                key: const ValueKey('workspace-body'),
+                padding: desktop
+                    ? AppSpace.content
+                    : const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+                child: child,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
