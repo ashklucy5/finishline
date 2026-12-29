@@ -27,7 +27,9 @@ class AmbientBackdrop extends StatefulWidget {
   final RenderQuality quality;
 
   @override
-  State<AmbientBackdrop> createState() => _AmbientBackdropState();
+  State<AmbientBackdrop> createState() {
+    return _AmbientBackdropState();
+  }
 }
 
 class _AmbientBackdropState extends State<AmbientBackdrop>
@@ -38,6 +40,8 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
   bool _moving = false;
 
+  bool _keyboardMoving = false;
+
   @override
   void initState() {
     super.initState();
@@ -46,61 +50,91 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 
     final state = WidgetsBinding.instance.lifecycleState;
 
-    _foreground = state == null || state == AppLifecycleState.resumed;
+    _foreground =
+        state == null || state == AppLifecycleState.resumed;
 
-    _controller = AnimationController(vsync: this, duration: AppMotion.ambient);
+    _controller = AnimationController(
+      vsync: this,
+      duration: AppMotion.ambient,
+    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    _synchronize();
+    _resolvePolicy();
   }
 
   @override
-  void didUpdateWidget(covariant AmbientBackdrop oldWidget) {
+  void didUpdateWidget(
+    covariant AmbientBackdrop oldWidget,
+  ) {
     super.didUpdateWidget(oldWidget);
 
-    _synchronize();
+    if (oldWidget.visible != widget.visible ||
+        oldWidget.focused != widget.focused ||
+        oldWidget.quality != widget.quality) {
+      _resolvePolicy();
+    }
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
+  void didChangeAppLifecycleState(
+    AppLifecycleState state,
+  ) {
     if (!mounted) {
       return;
     }
 
-    setState(() {
-      _foreground = state == AppLifecycleState.resumed;
+    final foreground =
+        state == AppLifecycleState.resumed;
 
-      _synchronize();
+    if (_foreground == foreground) {
+      return;
+    }
+
+    setState(() {
+      _foreground = foreground;
+
+      _resolvePolicy();
     });
   }
 
-  void _synchronize() {
+  void _resolvePolicy() {
     final policy = MotionPolicy.of(
       context,
-
       visible: widget.visible,
-
       focused: widget.focused,
-
       foreground: _foreground,
-
       quality: widget.quality,
     );
 
-    _moving = policy.ambient && Theme.of(context).brightness == Brightness.dark;
+    final dark =
+        Theme.of(context).brightness == Brightness.dark;
 
-    // Suspend decorative movement during IME transitions,
-    // retaining the current animation position.
-    if (_moving && !KeyboardMotionHost.isMovingOf(context)) {
+    _keyboardMoving =
+        KeyboardMotionHost.isMovingOf(context);
+
+    _moving = policy.ambient && dark;
+
+    _synchronizeTicker();
+  }
+
+  void _synchronizeTicker() {
+    final shouldAnimate =
+        _moving && !_keyboardMoving && _foreground;
+
+    if (shouldAnimate) {
       if (!_controller.isAnimating) {
         _controller.repeat();
       }
-    } else {
-      _controller.stop();
+
+      return;
+    }
+
+    if (_controller.isAnimating) {
+      _controller.stop(canceled: false);
     }
   }
 
@@ -117,38 +151,34 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dark =
+        Theme.of(context).brightness == Brightness.dark;
 
-    final settings = AppearanceScope.settingsOf(context);
+    final settings =
+        AppearanceScope.settingsOf(context);
 
     return Stack(
       fit: StackFit.expand,
-
       children: [
         Positioned.fill(
           child: IgnorePointer(
             child: RepaintBoundary(
-              child: AnimatedBuilder(
-                animation: _controller,
-
-                builder: (context, _) {
-                  return CustomPaint(
-                    painter: _AmbientPainter(
-                      colors: colors,
-
-                      dark: dark,
-
-                      reducedTransparency: settings.reduceTransparency,
-
-                      phase: _moving ? _controller.value : 0,
-                    ),
-                  );
-                },
+              child: CustomPaint(
+                painter: _AmbientPainter(
+                  colors: colors,
+                  dark: dark,
+                  reducedTransparency:
+                      settings.reduceTransparency,
+                  animation: _controller,
+                  moving: _moving,
+                ),
+                willChange: _moving &&
+                    !_keyboardMoving &&
+                    _foreground,
               ),
             ),
           ),
         ),
-
         widget.child,
       ],
     );
@@ -156,12 +186,15 @@ class _AmbientBackdropState extends State<AmbientBackdrop>
 }
 
 class _AmbientPainter extends CustomPainter {
-  const _AmbientPainter({
+  _AmbientPainter({
     required this.colors,
     required this.dark,
     required this.reducedTransparency,
-    required this.phase,
-  });
+    required this.animation,
+    required this.moving,
+  }) : super(
+          repaint: moving ? animation : null,
+        );
 
   final AppColors colors;
 
@@ -169,7 +202,18 @@ class _AmbientPainter extends CustomPainter {
 
   final bool reducedTransparency;
 
-  final double phase;
+  final Animation<double> animation;
+
+  final bool moving;
+
+  static const Rect _reflectionArea =
+      Rect.fromLTRB(-1, -1, 1, 1);
+
+  static const List<double> _reflectionStops = [
+    0,
+    .52,
+    1,
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -179,7 +223,10 @@ class _AmbientPainter extends CustomPainter {
 
     final bounds = Offset.zero & size;
 
-    canvas.drawRect(bounds, Paint()..color = colors.canvas);
+    canvas.drawRect(
+      bounds,
+      Paint()..color = colors.canvas,
+    );
 
     if (reducedTransparency || !dark) {
       return;
@@ -189,86 +236,60 @@ class _AmbientPainter extends CustomPainter {
 
     canvas.clipRect(bounds);
 
-    final drift = math.sin(phase * math.pi * 2) * AppGlass.ambientTravel;
+    final phase = moving ? animation.value : 0.0;
 
-    final intensity = dark
-        ? AppGlass.ambientStrength
-        : AppGlass.lightAmbientStrength;
+    final drift =
+        math.sin(phase * math.pi * 2) *
+            AppGlass.ambientTravel;
+
+    final intensity = AppGlass.ambientStrength;
 
     _reflection(
       canvas,
       size,
-
-      x: 0.23 + drift,
-
-      y: 0.84,
-
-      width: 0.42,
-
-      height: 0.09,
-
-      angle: -0.12,
-
+      x: .23 + drift,
+      y: .84,
+      width: .42,
+      height: .09,
+      angle: -.12,
       color: colors.accent,
-
       strength: intensity,
     );
 
     _reflection(
       canvas,
       size,
-
-      x: 0.77 - drift,
-
-      y: 0.18,
-
-      width: 0.39,
-
-      height: 0.08,
-
-      angle: -0.28,
-
+      x: .77 - drift,
+      y: .18,
+      width: .39,
+      height: .08,
+      angle: -.28,
       color: colors.accent,
-
-      strength: intensity * 0.65,
+      strength: intensity * .65,
     );
 
     _reflection(
       canvas,
       size,
-
-      x: 0.50,
-
-      y: 0.98,
-
-      width: 0.52,
-
-      height: 0.045,
-
+      x: .50,
+      y: .98,
+      width: .52,
+      height: .045,
       angle: 0,
-
       color: colors.highlight,
-
-      strength: intensity * 0.85,
+      strength: intensity * .85,
     );
 
     _reflection(
       canvas,
       size,
-
-      x: 0.09,
-
-      y: 0.12,
-
-      width: 0.22,
-
-      height: 0.12,
-
-      angle: -0.25,
-
+      x: .09,
+      y: .12,
+      width: .22,
+      height: .12,
+      angle: -.25,
       color: colors.highlight,
-
-      strength: intensity * 0.32,
+      strength: intensity * .32,
     );
 
     canvas.restore();
@@ -287,38 +308,45 @@ class _AmbientPainter extends CustomPainter {
   }) {
     canvas.save();
 
-    canvas.translate(size.width * x, size.height * y);
+    canvas.translate(
+      size.width * x,
+      size.height * y,
+    );
 
     canvas.rotate(angle);
 
-    canvas.scale(size.width * width, size.height * height);
-
-    const area = Rect.fromLTRB(-1, -1, 1, 1);
+    canvas.scale(
+      size.width * width,
+      size.height * height,
+    );
 
     final shader = RadialGradient(
-      radius: 0.5,
-
+      radius: .5,
       colors: [
         color.withValues(alpha: strength),
-
-        color.withValues(alpha: strength * 0.25),
-
+        color.withValues(alpha: strength * .25),
         color.withValues(alpha: 0),
       ],
+      stops: _reflectionStops,
+    ).createShader(_reflectionArea);
 
-      stops: const [0, 0.52, 1],
-    ).createShader(area);
-
-    canvas.drawRect(area, Paint()..shader = shader);
+    canvas.drawRect(
+      _reflectionArea,
+      Paint()..shader = shader,
+    );
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _AmbientPainter oldDelegate) {
-    return colors != oldDelegate.colors ||
-        dark != oldDelegate.dark ||
-        phase != oldDelegate.phase ||
-        reducedTransparency != oldDelegate.reducedTransparency;
+  bool shouldRepaint(
+    covariant _AmbientPainter oldDelegate,
+  ) {
+    return oldDelegate.colors != colors ||
+        oldDelegate.dark != dark ||
+        oldDelegate.reducedTransparency !=
+            reducedTransparency ||
+        oldDelegate.moving != moving ||
+        oldDelegate.animation != animation;
   }
 }
