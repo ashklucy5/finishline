@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/native/workspace_api.dart';
 
 import '../../../design_system/components/feedback.dart';
+import '../../../design_system/tokens/colors.dart';
 import '../../../design_system/tokens/geometry.dart';
 import '../../../design_system/tokens/graph.dart';
 import '../../../design_system/tokens/map_tokens.dart';
@@ -16,6 +17,7 @@ import '../../execution/domain/execution_data.dart';
 import '../../planning/presentation/planning_dialog.dart';
 import '../../planning/presentation/planning_screen.dart';
 
+import '../../today/presentation/overview_completion.dart';
 import '../../workspace/application/workspace_repository.dart';
 import '../../workspace/domain/workspace_record.dart';
 import '../../workspace/presentation/workspace_fields.dart';
@@ -31,12 +33,10 @@ import 'graph_inspector.dart';
 import 'graph_painter.dart';
 import 'map_glass.dart';
 import 'map_strings.dart';
+import 'map_trace.dart';
 
 class ProjectMapScreen extends ConsumerStatefulWidget {
-  const ProjectMapScreen({
-    super.key,
-    this.onFocus,
-  });
+  const ProjectMapScreen({super.key, this.onFocus});
 
   final VoidCallback? onFocus;
 
@@ -46,8 +46,7 @@ class ProjectMapScreen extends ConsumerStatefulWidget {
   }
 }
 
-class _ProjectMapScreenState
-    extends ConsumerState<ProjectMapScreen> {
+class _ProjectMapScreenState extends ConsumerState<ProjectMapScreen> {
   String? _projectId;
 
   int _page = 0;
@@ -71,35 +70,27 @@ class _ProjectMapScreenState
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _create(
-    WorkspaceLocation location,
-  ) async {
+  Future<void> _create(WorkspaceLocation location) async {
     if (_creating) {
       return;
     }
 
     final strings = MapStrings.of(context);
 
-    final repository = ref.read(
-      workspaceRepositoryProvider,
-    );
+    final repository = ref.read(workspaceRepositoryProvider);
 
-    if (!repository.supports(
-      '${location.kind.action}.create',
-    )) {
+    if (!repository.supports('${location.kind.action}.create')) {
       _message(strings.createUnavailable);
 
       return;
     }
 
-    final changes = ref.read(
-      workspaceChangesProvider.notifier,
-    );
+    final changes = ref.read(workspaceChangesProvider.notifier);
 
     setState(() {
       _creating = true;
@@ -117,10 +108,9 @@ class _ProjectMapScreenState
         return;
       }
 
-      final projectId =
-          created.kind == WorkspaceKind.project
-              ? created.id
-              : created.value('project_id') as String?;
+      final projectId = created.kind == WorkspaceKind.project
+          ? created.id
+          : created.value('project_id') as String?;
 
       if (projectId == null) {
         _message(strings.standaloneCreated);
@@ -149,9 +139,7 @@ class _ProjectMapScreenState
   void _planning() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PlanningScreen(
-          initialProjectId: _projectId,
-        ),
+        builder: (_) => PlanningScreen(initialProjectId: _projectId),
       ),
     );
   }
@@ -185,14 +173,10 @@ class _ProjectMapScreenState
   Widget _projectPicker() {
     final strings = MapStrings.of(context);
 
-    final projects = ref.watch(
-      mapProjectsProvider(_page),
-    );
+    final projects = ref.watch(mapProjectsProvider(_page));
 
     return projects.when(
-      loading: () => AppLoading(
-        label: strings.loadingProjects,
-      ),
+      loading: () => AppLoading(label: strings.loadingProjects),
       error: (_, _) => SingleChildScrollView(
         child: AppNotice(
           title: strings.projectsUnavailable,
@@ -210,11 +194,8 @@ class _ProjectMapScreenState
               message: strings.noProjectsDescription,
               icon: Icons.account_tree_outlined,
               actionLabel: strings.createProject,
-              onAction: () => _create(
-                const WorkspaceLocation(
-                  WorkspaceKind.project,
-                ),
-              ),
+              onAction: () =>
+                  _create(const WorkspaceLocation(WorkspaceKind.project)),
             ),
           );
         }
@@ -230,9 +211,7 @@ class _ProjectMapScreenState
                 onPressed: _creating
                     ? null
                     : () => _create(
-                        const WorkspaceLocation(
-                          WorkspaceKind.project,
-                        ),
+                        const WorkspaceLocation(WorkspaceKind.project),
                       ),
               ),
             ),
@@ -259,8 +238,7 @@ class _ProjectMapScreenState
                       children: [
                         Icon(
                           Icons.folder_outlined,
-                          color: MapPalette.of(context)
-                              .completed,
+                          color: MapPalette.of(context).completed,
                         ),
 
                         const SizedBox(width: 12),
@@ -270,17 +248,13 @@ class _ProjectMapScreenState
                             project.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: MapGeometry.titleStyle(
-                              context,
-                            ),
+                            style: MapGeometry.titleStyle(context),
                           ),
                         ),
 
                         const SizedBox(width: 10),
 
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                        ),
+                        const Icon(Icons.chevron_right_rounded),
                       ],
                     ),
                   );
@@ -316,8 +290,7 @@ class _ProjectMapScreenState
                 MapIconControl(
                   icon: Icons.chevron_right_rounded,
                   label: strings.more,
-                  onPressed: items.length <
-                          GraphMetrics.projectPageSize
+                  onPressed: items.length < GraphMetrics.projectPageSize
                       ? null
                       : () {
                           setState(() {
@@ -348,11 +321,7 @@ class _ProjectMapScreenState
           ),
         ),
 
-        Expanded(
-          child: SingleChildScrollView(
-            child: body,
-          ),
-        ),
+        Expanded(child: SingleChildScrollView(child: body)),
       ],
     );
   }
@@ -360,18 +329,12 @@ class _ProjectMapScreenState
   Widget _projectView(String projectId) {
     final strings = MapStrings.of(context);
 
-    final state = ref.watch(
-      projectGraphProvider(projectId),
-    );
+    final state = ref.watch(projectGraphProvider(projectId));
 
     return state.when(
       skipLoadingOnRefresh: true,
       skipLoadingOnReload: true,
-      loading: () => _fallback(
-        AppLoading(
-          label: strings.loadingMap,
-        ),
-      ),
+      loading: () => _fallback(AppLoading(label: strings.loadingMap)),
       error: (_, _) => _fallback(
         AppNotice(
           title: strings.mapUnavailable,
@@ -424,12 +387,8 @@ class _ProjectMapScreenState
               children: [
                 Expanded(
                   child: Text(
-                    _manage
-                        ? strings.manage
-                        : strings.projectMap,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge,
+                    _manage ? strings.manage : strings.projectMap,
+                    style: Theme.of(context).textTheme.titleLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -451,9 +410,7 @@ class _ProjectMapScreenState
                   icon: _manage
                       ? Icons.account_tree_outlined
                       : Icons.folder_open_outlined,
-                  label: _manage
-                      ? strings.showMap
-                      : strings.manage,
+                  label: _manage ? strings.showMap : strings.manage,
                   onPressed: _toggleManage,
                 ),
               ],
@@ -462,28 +419,21 @@ class _ProjectMapScreenState
             const SizedBox(height: 12),
 
             Expanded(
-              child: _manage
-                  ? const WorkspaceScreen()
-                  : _projectPicker(),
+              child: _manage ? const WorkspaceScreen() : _projectPicker(),
             ),
           ],
         );
 
         if (short) {
           return SingleChildScrollView(
-            child: SizedBox(
-              height: 320,
-              child: body,
-            ),
+            child: SizedBox(height: 320, child: body),
           );
         }
 
         return Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: 1000,
-            ),
+            constraints: const BoxConstraints(maxWidth: 1000),
             child: body,
           ),
         );
@@ -492,8 +442,7 @@ class _ProjectMapScreenState
   }
 }
 
-class _ProjectGraphWorkspace
-    extends ConsumerStatefulWidget {
+class _ProjectGraphWorkspace extends ConsumerStatefulWidget {
   const _ProjectGraphWorkspace({
     super.key,
     required this.graph,
@@ -551,17 +500,14 @@ class _ProjectGraphWorkspaceState
   ProjectGraph get graph => widget.graph;
 
   bool get _busy {
-    return _saving ||
-        _editing ||
-        _starting ||
-        widget.refreshing;
+    return _saving || _editing || _starting || widget.refreshing;
   }
 
   @override
   void initState() {
     super.initState();
 
-    _layout = GraphLayout(graph);
+    _layout = MapTrace.layoutFor(graph, _via);
 
     _selectedId = _initialSelection();
   }
@@ -579,19 +525,17 @@ class _ProjectGraphWorkspaceState
       }
     }
 
-    return graph.nodes.isEmpty
-        ? null
-        : graph.nodes.first.id;
+    return graph.nodes.isEmpty ? null : graph.nodes.first.id;
   }
 
   @override
-  void didUpdateWidget(
-    covariant _ProjectGraphWorkspace oldWidget,
-  ) {
+  void didUpdateWidget(covariant _ProjectGraphWorkspace oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.graph != widget.graph) {
-      _layout = GraphLayout(graph);
+      final pairs = {for (final edge in graph.edges) (edge.from, edge.to)};
+      _via.removeWhere((to, from) => !pairs.contains((from, to)));
+      _layout = MapTrace.layoutFor(graph, _via);
 
       if (!graph.tasksById.containsKey(_selectedId)) {
         _selectedId = _initialSelection();
@@ -615,21 +559,13 @@ class _ProjectGraphWorkspaceState
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  void _select(
-    String id, {
-    bool center = false,
-  }) {
-    if (!graph.tasksById.containsKey(id) ||
-        _saving ||
-        _editing ||
-        _starting) {
+  void _select(String id, {bool center = false}) {
+    if (!graph.tasksById.containsKey(id) || _saving || _editing || _starting) {
       return;
     }
 
@@ -640,8 +576,7 @@ class _ProjectGraphWorkspaceState
 
       _previewPosition = null;
 
-      if (_criticalOnly &&
-          !graph.tasksById[id]!.critical) {
+      if (_criticalOnly && !graph.tasksById[id]!.critical) {
         _criticalOnly = false;
       }
 
@@ -654,16 +589,11 @@ class _ProjectGraphWorkspaceState
   Future<void> _findTask() async {
     final selected = await showDialog<String>(
       context: context,
-      builder: (_) => _GraphTaskPicker(
-        graph: graph,
-      ),
+      builder: (_) => _GraphTaskPicker(graph: graph),
     );
 
     if (mounted && selected != null) {
-      _select(
-        selected,
-        center: true,
-      );
+      _select(selected, center: true);
     }
   }
 
@@ -683,9 +613,7 @@ class _ProjectGraphWorkspaceState
 
       _previewPosition = null;
 
-      if (_criticalOnly &&
-          graph.tasksById[_selectedId]?.critical !=
-              true) {
+      if (_criticalOnly && graph.tasksById[_selectedId]?.critical != true) {
         for (final task in graph.nodes) {
           if (task.critical) {
             _selectedId = task.id;
@@ -707,9 +635,7 @@ class _ProjectGraphWorkspaceState
     }
 
     if (!_layout.canPlace(id, position)) {
-      _message(
-        MapStrings.of(context).invalidPosition,
-      );
+      _message(MapStrings.of(context).invalidPosition);
 
       return;
     }
@@ -767,12 +693,14 @@ class _ProjectGraphWorkspaceState
     });
 
     try {
-      await ref.read(projectMapGatewayProvider).savePosition(
-        projectId: projectId,
-        task: task,
-        position: position,
-        pinned: pinned,
-      );
+      await ref
+          .read(projectMapGatewayProvider)
+          .savePosition(
+            projectId: projectId,
+            task: task,
+            position: position,
+            pinned: pinned,
+          );
 
       if (!mounted) {
         return;
@@ -786,11 +714,7 @@ class _ProjectGraphWorkspaceState
 
       ref.invalidate(projectGraphProvider(projectId));
 
-      _message(
-        pinned
-            ? strings.positionSaved
-            : strings.positionRestored,
-      );
+      _message(pinned ? strings.positionSaved : strings.positionRestored);
     } catch (_) {
       if (!mounted) {
         return;
@@ -830,13 +754,9 @@ class _ProjectGraphWorkspaceState
                       final item = graph.milestones[index];
 
                       return ListTile(
-                        leading: const Icon(
-                          Icons.flag_outlined,
-                        ),
+                        leading: const Icon(Icons.flag_outlined),
                         title: Text(item.title),
-                        subtitle: Text(
-                          graphLabel(item.status),
-                        ),
+                        subtitle: Text(graphLabel(item.status)),
                       );
                     },
                   ),
@@ -869,11 +789,10 @@ class _ProjectGraphWorkspaceState
               [
                 minutes == null
                     ? strings.chinese
-                        ? strings.criticalUnavailable
-                        : graph.criticalPathMessage
+                          ? strings.criticalUnavailable
+                          : graph.criticalPathMessage
                     : strings.criticalDuration(minutes),
-                if (graph.criticalPathsTruncated)
-                  strings.truncated,
+                if (graph.criticalPathsTruncated) strings.truncated,
               ].join('\n\n'),
             ),
           ),
@@ -886,9 +805,7 @@ class _ProjectGraphWorkspaceState
                   _toggleCritical();
                 },
                 child: Text(
-                  _criticalOnly
-                      ? strings.allTasks
-                      : strings.criticalOnly,
+                  _criticalOnly ? strings.allTasks : strings.criticalOnly,
                 ),
               ),
 
@@ -904,10 +821,7 @@ class _ProjectGraphWorkspaceState
     );
   }
 
-  Future<void> _editTask(
-    String id, {
-    bool rename = false,
-  }) async {
+  Future<void> _editTask(String id, {bool rename = false}) async {
     if (_busy) {
       return;
     }
@@ -919,9 +833,7 @@ class _ProjectGraphWorkspaceState
     });
 
     try {
-      final repository = ref.read(
-        workspaceRepositoryProvider,
-      );
+      final repository = ref.read(workspaceRepositoryProvider);
 
       if (!repository.supports('task.get') ||
           !repository.supports('task.update')) {
@@ -930,10 +842,7 @@ class _ProjectGraphWorkspaceState
         return;
       }
 
-      final record = await repository.get(
-        WorkspaceKind.task,
-        id,
-      );
+      final record = await repository.get(WorkspaceKind.task, id);
 
       if (!mounted) {
         return;
@@ -944,9 +853,7 @@ class _ProjectGraphWorkspaceState
           record.value('project_id') != graph.projectId) {
         _message(strings.changed);
 
-        ref.invalidate(
-          projectGraphProvider(graph.projectId),
-        );
+        ref.invalidate(projectGraphProvider(graph.projectId));
 
         return;
       }
@@ -960,17 +867,13 @@ class _ProjectGraphWorkspaceState
       final saved = await workspaceOverlay<bool>(
         context,
         WorkspaceForm(
-          title: rename
-              ? strings.rename
-              : strings.edit,
+          title: rename ? strings.rename : strings.edit,
           repository: repository,
           fields: rename
               ? const [titleField]
               : fieldsFor(
                   WorkspaceKind.task,
-                ).where(
-                  (field) => !field.createOnly,
-                ).toList(),
+                ).where((field) => !field.createOnly).toList(),
           initial: rename
               ? {'title': record.title}
               : initialFields(location, record),
@@ -980,26 +883,18 @@ class _ProjectGraphWorkspaceState
               record,
               rename
                   ? {'title': values['title']}
-                  : buildWorkspacePayload(
-                      location,
-                      record,
-                      values,
-                    ),
+                  : buildWorkspacePayload(location, record, values),
             );
 
             if (mounted) {
-              ref
-                  .read(workspaceChangesProvider.notifier)
-                  .changed();
+              ref.read(workspaceChangesProvider.notifier).changed();
             }
           },
         ),
       );
 
       if (mounted && saved == true) {
-        _message(
-          rename ? strings.renamed : strings.updated,
-        );
+        _message(rename ? strings.renamed : strings.updated);
       }
     } catch (error) {
       _message(workspaceErrorMessage(error));
@@ -1024,14 +919,9 @@ class _ProjectGraphWorkspaceState
     });
 
     try {
-      final repository = ref.read(
-        workspaceRepositoryProvider,
-      );
+      final repository = ref.read(workspaceRepositoryProvider);
 
-      final record = await repository.get(
-        WorkspaceKind.task,
-        task.id,
-      );
+      final record = await repository.get(WorkspaceKind.task, task.id);
 
       if (!mounted) {
         return;
@@ -1050,9 +940,7 @@ class _ProjectGraphWorkspaceState
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => Scaffold(
-            appBar: AppBar(
-              title: Text(strings.details),
-            ),
+            appBar: AppBar(title: Text(strings.details)),
             body: SafeArea(
               child: WorkspaceScreen(
                 tasksOnly: true,
@@ -1094,9 +982,7 @@ class _ProjectGraphWorkspaceState
     });
 
     try {
-      final controller = ref.read(
-        focusControllerProvider,
-      );
+      final controller = ref.read(focusControllerProvider);
 
       if (!controller.repository.supports('focus.start') ||
           !controller.repository.supports('focus.list')) {
@@ -1126,14 +1012,9 @@ class _ProjectGraphWorkspaceState
         return;
       }
 
-      final repository = ref.read(
-        workspaceRepositoryProvider,
-      );
+      final repository = ref.read(workspaceRepositoryProvider);
 
-      final record = await repository.get(
-        WorkspaceKind.task,
-        task.id,
-      );
+      final record = await repository.get(WorkspaceKind.task, task.id);
 
       if (!mounted) {
         return;
@@ -1143,13 +1024,10 @@ class _ProjectGraphWorkspaceState
           record.id != task.id ||
           record.revision != task.revision ||
           record.value('project_id') != projectId ||
-          (record.status != 'ready' &&
-              record.status != 'in_progress')) {
+          (record.status != 'ready' && record.status != 'in_progress')) {
         _message(strings.changed);
 
-        ref.invalidate(
-          projectGraphProvider(projectId),
-        );
+        ref.invalidate(projectGraphProvider(projectId));
 
         return;
       }
@@ -1180,10 +1058,7 @@ class _ProjectGraphWorkspaceState
           !_canFocus(currentTask) ||
           graph.projectId != projectId ||
           widget.refreshing ||
-          !identical(
-            controller,
-            ref.read(focusControllerProvider),
-          )) {
+          !identical(controller, ref.read(focusControllerProvider))) {
         _message(strings.changed);
 
         return;
@@ -1239,9 +1114,7 @@ class _ProjectGraphWorkspaceState
         onTaskSelected: (id) {
           act(() => _select(id, center: true));
         },
-        onMove: graph.layoutAvailable
-            ? () => act(_beginMove)
-            : null,
+        onMove: graph.layoutAvailable ? () => act(_beginMove) : null,
         onUnpin: () {
           act(
             () => _savePosition(
@@ -1252,12 +1125,7 @@ class _ProjectGraphWorkspaceState
           );
         },
         onRename: () {
-          act(
-            () => _editTask(
-              task.id,
-              rename: true,
-            ),
-          );
+          act(() => _editTask(task.id, rename: true));
         },
         onEdit: () {
           act(() => _editTask(task.id));
@@ -1317,12 +1185,8 @@ class _ProjectGraphWorkspaceState
       message: strings.changeProject,
       child: MapGlass(
         key: const ValueKey('map-project-selector'),
-        onTap: _busy
-            ? null
-            : widget.onChooseProject,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 15,
-        ),
+        onTap: _busy ? null : widget.onChooseProject,
+        padding: const EdgeInsets.symmetric(horizontal: 15),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: MapGeometry.controlHeight(context),
@@ -1370,9 +1234,7 @@ class _ProjectGraphWorkspaceState
           MapIconControl(
             icon: Icons.search_rounded,
             label: strings.findTask,
-            onPressed: _busy || graph.nodes.isEmpty
-                ? null
-                : _findTask,
+            onPressed: _busy || graph.nodes.isEmpty ? null : _findTask,
           ),
 
           const MapSeparator(),
@@ -1405,9 +1267,7 @@ class _ProjectGraphWorkspaceState
                   value: _MapCommand.filter,
                   enabled: graph.hasCriticalPath,
                   child: Text(
-                    _criticalOnly
-                        ? strings.allTasks
-                        : strings.criticalOnly,
+                    _criticalOnly ? strings.allTasks : strings.criticalOnly,
                   ),
                 ),
 
@@ -1448,10 +1308,9 @@ class _ProjectGraphWorkspaceState
   Widget _toolbar() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final narrow = constraints.maxWidth < 370 ||
-            MediaQuery.textScalerOf(context)
-                    .scale(14) >
-                20;
+        final narrow =
+            constraints.maxWidth < 370 ||
+            MediaQuery.textScalerOf(context).scale(14) > 20;
 
         if (narrow) {
           return Column(
@@ -1459,18 +1318,13 @@ class _ProjectGraphWorkspaceState
             mainAxisSize: MainAxisSize.min,
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth,
-                ),
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
                 child: _projectSelector(),
               ),
 
               const SizedBox(height: 6),
 
-              Align(
-                alignment: Alignment.centerRight,
-                child: _options(),
-              ),
+              Align(alignment: Alignment.centerRight, child: _options()),
             ],
           );
         }
@@ -1482,8 +1336,7 @@ class _ProjectGraphWorkspaceState
                 alignment: Alignment.centerLeft,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth:
-                        MapGeometry.projectSelectorWidth,
+                    maxWidth: MapGeometry.projectSelectorWidth,
                   ),
                   child: _projectSelector(),
                 ),
@@ -1499,22 +1352,381 @@ class _ProjectGraphWorkspaceState
     );
   }
 
-  Widget _taskDock(
+  final _via = <String, String>{};
+
+  String _tr(String en, String zh) => MapStrings.of(context).chinese ? zh : en;
+
+  String _taskStatus(String value) => switch (value) {
+    'ready' => _tr('Ready', '待开始'),
+    'in_progress' => _tr('In progress', '进行中'),
+    'completed' => _tr('Completed', '已完成'),
+    'on_hold' => _tr('On hold', '已暂停'),
+    'cancelled' => _tr('Cancelled', '已取消'),
+    _ => MapStrings.of(context).unavailable,
+  };
+
+  Future<bool> _ask(String title, String body, String action) async {
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: Text(MapStrings.of(dialog).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return answer == true;
+  }
+
+  Future<void> _runMapAction(
+    Future<bool> Function(WorkspaceRepository repository) action,
+  ) async {
+    if (_busy || _moving) return;
+    setState(() => _editing = true);
+    try {
+      final repository = ref.read(workspaceRepositoryProvider);
+      final saved = await action(repository);
+      if (saved && mounted) {
+        ref.read(workspaceChangesProvider.notifier).changed();
+        _message(MapStrings.of(context).updated);
+      }
+    } catch (error) {
+      if (mounted) {
+        _message(workspaceErrorMessage(error));
+        ref.invalidate(projectGraphProvider(graph.projectId));
+      }
+    } finally {
+      if (mounted) setState(() => _editing = false);
+    }
+  }
+
+  Future<void> _changeNodeStatus(GraphTask task, String next) async {
+    await _runMapAction((repository) async {
+      final record = await repository.get(WorkspaceKind.task, task.id);
+      if (!mounted) return false;
+      if (record.id != task.id ||
+          record.archived ||
+          record.revision != task.revision ||
+          record.value('project_id') != graph.projectId ||
+          record.status != task.status) {
+        _message(MapStrings.of(context).changed);
+        widget.onRefresh();
+        return false;
+      }
+      if (next == 'completed') {
+        return await workspaceOverlay<bool>(
+              context,
+              OverviewCompletion(repository: repository, task: record),
+            ) ==
+            true;
+      }
+      final confirmed = await _ask(
+        record.title,
+        '${_taskStatus(task.status)} → ${_taskStatus(next)}',
+        _tr('Change status', '更改状态'),
+      );
+      if (!mounted || !confirmed) return false;
+      await repository.changeStatus(record, next);
+      return true;
+    });
+  }
+
+  String _relation(String type) => switch (type) {
+    'start_to_start' => _tr('Start → Start', '开始 → 开始'),
+    'finish_to_finish' => _tr('Finish → Finish', '完成 → 完成'),
+    'start_to_finish' => _tr('Start → Finish', '开始 → 完成'),
+    _ => _tr('Finish → Start', '完成 → 开始'),
+  };
+
+  String _linkName(GraphDependency edge) =>
+      '${graph.tasksById[edge.from]!.title} → ${graph.tasksById[edge.to]!.title}';
+
+  Future<void> _editLink(
     GraphTask task, {
-    required bool desktop,
-  }) {
+    GraphDependency? edge,
+    bool successor = false,
+    bool remove = false,
+  }) async {
+    await _runMapAction((repository) async {
+      final action = remove
+          ? 'dependency.remove'
+          : edge == null
+          ? 'dependency.add'
+          : 'dependency.update';
+      if (!repository.supports(action)) {
+        _message(MapStrings.of(context).editUnavailable);
+        return false;
+      }
+      final snapshot = graph;
+      String from;
+      String to;
+      if (edge == null) {
+        final other = await showDialog<String>(
+          context: context,
+          builder: (_) => _GraphTaskPicker(graph: snapshot),
+        );
+        if (!mounted || other == null) return false;
+        if (graph != snapshot) {
+          _message(MapStrings.of(context).changed);
+          return false;
+        }
+        from = successor ? task.id : other;
+        to = successor ? other : task.id;
+        final reason = MapTrace.invalidLink(snapshot, from, to);
+        if (reason != null) {
+          _message(switch (reason) {
+            'duplicate' => _tr('These tasks are already linked.', '这两个任务已连接。'),
+            'cycle' => _tr(
+              'This would create a dependency cycle.',
+              '此连接将形成循环依赖。',
+            ),
+            _ => _tr('Choose a different task.', '请选择其他任务。'),
+          });
+          return false;
+        }
+      } else {
+        from = edge.from;
+        to = edge.to;
+      }
+      Future<bool> currentLink() async {
+        if (!mounted) return false;
+        final fresh = await ref
+            .read(projectMapGatewayProvider)
+            .load(snapshot.projectId);
+        if (!mounted) return false;
+        final matches = fresh.edges.where((e) => e.from == from && e.to == to);
+        final sameLink = edge == null
+            ? matches.isEmpty
+            : matches.any(
+                (e) => e.type == edge.type && e.lagMinutes == edge.lagMinutes,
+              );
+        if (graph != snapshot ||
+            !sameLink ||
+            fresh.tasksById[from]?.revision !=
+                snapshot.tasksById[from]?.revision ||
+            fresh.tasksById[to]?.revision != snapshot.tasksById[to]?.revision) {
+          _message(MapStrings.of(context).changed);
+          widget.onRefresh();
+          return false;
+        }
+        return true;
+      }
+
+      final pair = <String, Object?>{
+        'predecessor_task_id': from,
+        'successor_task_id': to,
+      };
+      final names =
+          '${snapshot.tasksById[from]!.title} → ${snapshot.tasksById[to]!.title}';
+      if (remove) {
+        final ok = await _ask(
+          _tr('Disconnect tasks?', '断开任务连接？'),
+          '$names\n\n${_tr('Both tasks will remain. This removes the dependency and may change readiness.', '保留两个任务。移除此依赖可能会改变任务的可开始状态。')}',
+          _tr('Disconnect', '断开连接'),
+        );
+        if (!mounted || !ok) return false;
+        if (graph != snapshot) {
+          _message(MapStrings.of(context).changed);
+          return false;
+        }
+        if (!await currentLink()) return false;
+        final response = jsonObject(await repository.api.call(action, pair));
+        if (response['removed'] != true) {
+          throw StateError('Dependency removal was not acknowledged.');
+        }
+        if (_via[to] == from) _via.remove(to);
+        return true;
+      }
+      if (!mounted) return false;
+      final settings = await showDialog<({String type, int lag})>(
+        context: context,
+        builder: (_) =>
+            _LinkDialog(names: names, existing: edge, label: _relation),
+      );
+      if (!mounted || settings == null) return false;
+      if (graph != snapshot) {
+        _message(MapStrings.of(context).changed);
+        return false;
+      }
+      if (!await currentLink()) return false;
+      final response = jsonObject(
+        await repository.api.call(action, {
+          ...pair,
+          'type': settings.type,
+          'lag_minutes': settings.lag,
+        }),
+      );
+      if (response['predecessor_task_id'] != from ||
+          response['successor_task_id'] != to) {
+        throw StateError('Unexpected dependency identity.');
+      }
+      return true;
+    });
+  }
+
+  Widget _nodeActions(GraphTask task) {
+    final labels = MapStrings.of(context);
+    final enabled = !_busy && !_moving;
+    final touching = graph.edges
+        .where((edge) => edge.from == task.id || edge.to == task.id)
+        .toList();
+    final incoming = touching.where(
+      (edge) => edge.to == task.id && (!_criticalOnly || edge.critical),
+    );
+    final states = switch (task.status) {
+      'completed' || 'cancelled' => ['ready', 'in_progress'],
+      _ => ['ready', 'in_progress', 'on_hold', 'completed', 'cancelled'],
+    };
+    final tint = MapPalette.of(context);
+    final menuTitle = _tr('Change status', '更改状态');
+    final statusLabel =
+        task.state == GraphNodeState.blocked ||
+            task.state == GraphNodeState.uncertain
+        ? labels.state(task)
+        : _taskStatus(task.status);
+    return MapGlass(
+      key: const ValueKey('map-node-actions'),
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: PopupMenuButton<String>(
+              key: const ValueKey('map-node-status'),
+              enabled: enabled,
+              tooltip: menuTitle,
+              onSelected: (next) => _changeNodeStatus(task, next),
+              itemBuilder: (_) => [
+                for (final state in states)
+                  if (state != task.status)
+                    PopupMenuItem(
+                      value: state,
+                      child: Text(_taskStatus(state)),
+                    ),
+              ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 10,
+                      color: task.state == GraphNodeState.completed
+                          ? tint.completed
+                          : graphNodeColor(task, AppColors.of(context)),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const Icon(Icons.expand_more_rounded, size: 17),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const MapSeparator(),
+          PopupMenuButton<String>(
+            key: const ValueKey('map-choose-path'),
+            enabled: enabled,
+            tooltip: _tr('Highlight path', '高亮路径'),
+            icon: const Icon(Icons.route_outlined, size: 20),
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: '',
+                checked: !_via.containsKey(task.id),
+                child: Text(_tr('Automatic route', '自动选择路径')),
+              ),
+              for (final edge in incoming)
+                CheckedPopupMenuItem(
+                  value: edge.from,
+                  checked: _via[task.id] == edge.from,
+                  child: Text(
+                    _tr('Via ', '经过 ') + graph.tasksById[edge.from]!.title,
+                  ),
+                ),
+            ],
+            onSelected: (via) {
+              setState(() {
+                if (via.isEmpty) {
+                  _via.remove(task.id);
+                } else {
+                  _via[task.id] = via;
+                }
+                _layout = MapTrace.layoutFor(graph, _via);
+              });
+            },
+          ),
+          PopupMenuButton<String>(
+            key: const ValueKey('map-connect'),
+            enabled: enabled,
+            tooltip: _tr('Connect or edit links', '连接或编辑依赖'),
+            icon: const Icon(Icons.add_link_rounded, size: 21),
+            onSelected: (choice) {
+              if (choice == 'before' || choice == 'after') {
+                _editLink(task, successor: choice == 'after');
+              } else {
+                _editLink(task, edge: touching[int.parse(choice)]);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'before',
+                child: Text(_tr('Add prerequisite', '添加前置任务')),
+              ),
+              PopupMenuItem(
+                value: 'after',
+                child: Text(_tr('Add successor', '添加后续任务')),
+              ),
+              if (touching.isNotEmpty) const PopupMenuDivider(),
+              for (var i = 0; i < touching.length; i++)
+                PopupMenuItem(
+                  value: '$i',
+                  child: Text('${labels.edit} · ${_linkName(touching[i])}'),
+                ),
+            ],
+          ),
+          PopupMenuButton<GraphDependency>(
+            key: const ValueKey('map-disconnect'),
+            enabled: enabled && touching.isNotEmpty,
+            tooltip: _tr('Disconnect tasks', '断开任务连接'),
+            icon: const Icon(Icons.link_off_rounded, size: 20),
+            onSelected: (edge) => _editLink(task, edge: edge, remove: true),
+            itemBuilder: (_) => [
+              for (final edge in touching)
+                PopupMenuItem(value: edge, child: Text(_linkName(edge))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _taskDock(GraphTask task, {required bool desktop}) {
     final strings = MapStrings.of(context);
 
     final canFocus = _canFocus(task);
 
     final minutes = task.estimateMinutes;
 
-    final status = task.state == GraphNodeState.ready ||
-            task.state == GraphNodeState.active
-        ? minutes == null
-            ? '—'
-            : strings.minutes(minutes)
-        : strings.state(task);
+    final status = minutes == null ? '—' : strings.minutes(minutes);
 
     final title = Text(
       task.title,
@@ -1533,23 +1745,15 @@ class _ProjectGraphWorkspaceState
     if (!desktop) {
       return MapGlass(
         key: const ValueKey('map-task-dock'),
-        onTap: _busy
-            ? null
-            : () => _showInspector(task),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 5,
-        ),
+        onTap: _busy ? null : () => _showInspector(task),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: MapGeometry.controlHeight(context),
           ),
           child: Row(
             children: [
-              Expanded(
-                flex: 5,
-                child: title,
-              ),
+              Expanded(flex: 5, child: title),
 
               const SizedBox(width: 10),
 
@@ -1557,16 +1761,11 @@ class _ProjectGraphWorkspaceState
 
               const SizedBox(width: 10),
 
-              Flexible(
-                flex: 3,
-                child: information,
-              ),
+              Flexible(flex: 3, child: information),
 
               const SizedBox(width: 8),
 
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-              ),
+              const Icon(Icons.keyboard_arrow_down_rounded),
             ],
           ),
         ),
@@ -1575,12 +1774,7 @@ class _ProjectGraphWorkspaceState
 
     return MapGlass(
       key: const ValueKey('map-task-dock'),
-      padding: const EdgeInsets.fromLTRB(
-        15,
-        5,
-        5,
-        5,
-      ),
+      padding: const EdgeInsets.fromLTRB(15, 5, 5, 5),
       child: Row(
         children: [
           Expanded(
@@ -1588,14 +1782,10 @@ class _ProjectGraphWorkspaceState
             child: Tooltip(
               message: strings.details,
               child: InkWell(
-                onTap: _busy
-                    ? null
-                    : () => _showInspector(task),
+                onTap: _busy ? null : () => _showInspector(task),
                 borderRadius: MapGeometry.labelBorder,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   child: title,
                 ),
               ),
@@ -1608,10 +1798,7 @@ class _ProjectGraphWorkspaceState
 
           const SizedBox(width: 12),
 
-          Flexible(
-            flex: 3,
-            child: information,
-          ),
+          Flexible(flex: 3, child: information),
 
           const SizedBox(width: 8),
 
@@ -1620,12 +1807,7 @@ class _ProjectGraphWorkspaceState
           MapIconControl(
             icon: Icons.edit_outlined,
             label: strings.rename,
-            onPressed: _busy
-                ? null
-                : () => _editTask(
-                    task.id,
-                    rename: true,
-                  ),
+            onPressed: _busy ? null : () => _editTask(task.id, rename: true),
           ),
 
           const SizedBox(width: 4),
@@ -1633,9 +1815,7 @@ class _ProjectGraphWorkspaceState
           Flexible(
             flex: 4,
             child: MapTextControl(
-              label: canFocus
-                  ? strings.startFocus
-                  : strings.details,
+              label: canFocus ? strings.startFocus : strings.details,
               emphasized: true,
               onPressed: _busy
                   ? null
@@ -1663,10 +1843,7 @@ class _ProjectGraphWorkspaceState
         spacing: 8,
         runSpacing: 6,
         children: [
-          Text(
-            strings.moveHint,
-            style: MapGeometry.bodyStyle(context),
-          ),
+          Text(strings.moveHint, style: MapGeometry.bodyStyle(context)),
 
           TextButton(
             onPressed: _saving ? null : _cancelMove,
@@ -1697,17 +1874,17 @@ class _ProjectGraphWorkspaceState
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final desktop = constraints.maxWidth >=
-            MapGeometry.desktopBreakpoint;
+        final desktop = constraints.maxWidth >= MapGeometry.desktopBreakpoint;
 
         final short = constraints.maxHeight < 280;
 
-        final mobileDock = !desktop &&
-            !short &&
-            selected != null;
+        final mobileDock = !desktop && !short && selected != null;
 
-        final bottomInset = mobileDock
-            ? 66.0
+        final bottomInset =
+            short && selected != null && !_moving && constraints.maxWidth < 465
+            ? 56.0
+            : mobileDock
+            ? (constraints.maxWidth < 465 && !_moving ? 122.0 : 66.0)
             : 0.0;
 
         return ColoredBox(
@@ -1718,12 +1895,7 @@ class _ProjectGraphWorkspaceState
               if (graph.nodes.isEmpty)
                 Center(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(
-                      18,
-                      120,
-                      18,
-                      20,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(18, 120, 18, 20),
                     child: AppNotice(
                       title: strings.noTasks,
                       message: strings.noTasksDescription,
@@ -1735,9 +1907,7 @@ class _ProjectGraphWorkspaceState
                 )
               else
                 GraphCanvas(
-                  key: const ValueKey(
-                    'project-graph-canvas',
-                  ),
+                  key: const ValueKey('project-graph-canvas'),
                   layout: _layout,
                   selectedId: _selectedId,
                   criticalOnly: _criticalOnly,
@@ -1745,34 +1915,36 @@ class _ProjectGraphWorkspaceState
                   onSelected: _select,
                   onEditRequested: _busy
                       ? null
-                      : (id) => _editTask(
-                          id,
-                          rename: true,
-                        ),
-                  onPositionSelected: _moving
-                      ? _choosePosition
-                      : null,
+                      : (id) => _editTask(id, rename: true),
+                  onPositionSelected: _moving ? _choosePosition : null,
                   previewPosition: _previewPosition,
                   bottomInset: bottomInset,
                 ),
 
-              Positioned(
-                top: 8,
-                left: 8,
-                right: 8,
-                child: _toolbar(),
-              ),
+              Positioned(top: 8, left: 8, right: 8, child: _toolbar()),
 
               if (widget.refreshing)
                 const Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: LinearProgressIndicator(
-                    minHeight: 2,
-                  ),
+                  child: LinearProgressIndicator(minHeight: 2),
                 ),
 
+              if (selected != null && !_moving && constraints.maxHeight >= 176)
+                Positioned(
+                  right: 8,
+                  bottom: short ? 6 : (desktop ? 78 : 72),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: math.max(
+                        0.0,
+                        math.min(335.0, constraints.maxWidth - 16),
+                      ),
+                    ),
+                    child: _nodeActions(selected),
+                  ),
+                ),
               if (selected != null && !short)
                 Positioned(
                   left: desktop ? null : 8,
@@ -1786,10 +1958,7 @@ class _ProjectGraphWorkspaceState
                       : null,
                   child: _moving
                       ? _moveControls(selected)
-                      : _taskDock(
-                          selected,
-                          desktop: desktop,
-                        ),
+                      : _taskDock(selected, desktop: desktop),
                 ),
 
               if (short && _moving && selected != null)
@@ -1819,9 +1988,7 @@ enum _MapCommand {
 }
 
 class _GraphTaskPicker extends StatefulWidget {
-  const _GraphTaskPicker({
-    required this.graph,
-  });
+  const _GraphTaskPicker({required this.graph});
 
   final ProjectGraph graph;
 
@@ -1831,8 +1998,7 @@ class _GraphTaskPicker extends StatefulWidget {
   }
 }
 
-class _GraphTaskPickerState
-    extends State<_GraphTaskPicker> {
+class _GraphTaskPickerState extends State<_GraphTaskPicker> {
   String _query = '';
 
   @override
@@ -1843,14 +2009,12 @@ class _GraphTaskPickerState
 
     final tasks = query.isEmpty
         ? widget.graph.nodes
-        : widget.graph.nodes.where(
-            (task) {
-              return task.title
-                      .toLowerCase()
-                      .contains(query) ||
-                  task.id.toLowerCase().contains(query);
-            },
-          ).toList(growable: false);
+        : widget.graph.nodes
+              .where((task) {
+                return task.title.toLowerCase().contains(query) ||
+                    task.id.toLowerCase().contains(query);
+              })
+              .toList(growable: false);
 
     return AlertDialog(
       title: Text(strings.findTask),
@@ -1864,9 +2028,7 @@ class _GraphTaskPickerState
               autofocus: true,
               decoration: InputDecoration(
                 hintText: strings.searchHint,
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                ),
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (value) {
                 setState(() {
@@ -1883,31 +2045,22 @@ class _GraphTaskPickerState
                 MediaQuery.sizeOf(context).height * .36,
               ),
               child: tasks.isEmpty
-                  ? Center(
-                      child: Text(strings.noResults),
-                    )
+                  ? Center(child: Text(strings.noResults))
                   : ListView.builder(
                       itemCount: tasks.length,
                       itemBuilder: (context, index) {
                         final task = tasks[index];
 
                         return ListTile(
-                          leading: Icon(
-                            graphNodeIcon(task),
-                          ),
+                          leading: Icon(graphNodeIcon(task)),
                           title: Text(
                             task.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          subtitle: Text(
-                            strings.state(task),
-                          ),
+                          subtitle: Text(strings.state(task)),
                           onTap: () {
-                            Navigator.pop(
-                              context,
-                              task.id,
-                            );
+                            Navigator.pop(context, task.id);
                           },
                         );
                       },
@@ -1922,6 +2075,100 @@ class _GraphTaskPickerState
             Navigator.pop(context);
           },
           child: Text(strings.close),
+        ),
+      ],
+    );
+  }
+}
+
+class _LinkDialog extends StatefulWidget {
+  const _LinkDialog({
+    required this.names,
+    required this.existing,
+    required this.label,
+  });
+  final String names;
+  final GraphDependency? existing;
+  final String Function(String) label;
+
+  @override
+  State<_LinkDialog> createState() => _LinkDialogState();
+}
+
+class _LinkDialogState extends State<_LinkDialog> {
+  late String _type = widget.existing?.type ?? 'finish_to_start';
+  late final _lag = TextEditingController(
+    text: '${widget.existing?.lagMinutes ?? 0}',
+  );
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _lag.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = MapStrings.of(context);
+    final zh = strings.chinese;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(
+        widget.existing == null
+            ? (zh ? '连接任务' : 'Connect tasks')
+            : (zh ? '编辑依赖' : 'Edit dependency'),
+      ),
+      content: SizedBox(
+        width: 390,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.names),
+            const SizedBox(height: 14),
+            DropdownButton<String>(
+              isExpanded: true,
+              value: _type,
+              items: [
+                for (final type in dependencyTypes)
+                  DropdownMenuItem(
+                    value: type,
+                    child: Text(widget.label(type)),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _type = value);
+              },
+            ),
+            TextField(
+              controller: _lag,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: zh ? '延迟时间（分钟）' : 'Lag in minutes',
+                errorText: _invalid
+                    ? (zh ? '请输入非负整数' : 'Enter zero or a positive whole number')
+                    : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            final lag = int.tryParse(_lag.text.trim(), radix: 10);
+            if (lag == null || lag < 0) {
+              setState(() => _invalid = true);
+              return;
+            }
+            Navigator.pop(context, (type: _type, lag: lag));
+          },
+          child: Text(zh ? '保存' : 'Save'),
         ),
       ],
     );

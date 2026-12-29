@@ -10,6 +10,7 @@ import '../../../design_system/tokens/typography.dart';
 import '../domain/project_graph.dart';
 import '../layout/graph_layout.dart';
 import 'graph_text_cache.dart';
+import 'map_trace.dart';
 
 Color graphNodeColor(
   GraphTask task,
@@ -101,7 +102,8 @@ abstract final class GraphFlowPolicy {
 
     final seen = <String>{};
 
-    for (final edge in layout.graph.edges) {
+    final trace = MapTrace.of(layout, selectedId, criticalOnly);
+    for (final edge in trace.route) {
       if (!eligible(
         graph: layout.graph,
         edge: edge,
@@ -192,7 +194,31 @@ class GraphConnectionPainter extends CustomPainter {
 
     canvas.clipRect(bounds);
 
+    final trace = MapTrace.of(layout, selectedId, criticalOnly);
     final ordinary = Path();
+    final hierarchy = Path();
+    for (final pair in trace.children.entries) {
+      final a = _position(pair.key);
+      final b = _position(pair.value);
+      if (a == null || b == null ||
+          !visible.overlaps(Rect.fromPoints(a, b).inflate(1))) {
+        continue;
+      }
+      final from = camera.toScreen(a);
+      final to = camera.toScreen(b);
+      final length = (to - from).distance;
+      if (length < 1) continue;
+      final steps = math.min(160, (length / 8).ceil());
+      for (var i = 0; i < steps; i++) {
+        final p = Offset.lerp(from, to, i / steps)!;
+        final q = Offset.lerp(from, to, (i + .55) / steps)!;
+        hierarchy..moveTo(p.dx, p.dy)..lineTo(q.dx, q.dy);
+      }
+    }
+    canvas.drawPath(hierarchy, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = palette.completed.withValues(alpha: .75));
 
     final highlighted = <GraphDependency>[];
 
@@ -227,11 +253,10 @@ class GraphConnectionPainter extends CustomPainter {
         continue;
       }
 
-      final relevant = edge.from == selectedId ||
-          edge.to == selectedId;
+      final relevant = trace.route.contains(edge) ||
+          trace.finished.contains(edge) || trace.contributors.contains(edge);
 
-      if (relevant ||
-          (criticalOnly && edge.critical)) {
+      if (relevant) {
         highlighted.add(edge);
 
         continue;
@@ -256,6 +281,7 @@ class GraphConnectionPainter extends CustomPainter {
         canvas,
         edge,
         glow,
+        trace,
       );
     }
 
@@ -266,6 +292,7 @@ class GraphConnectionPainter extends CustomPainter {
     Canvas canvas,
     GraphDependency edge,
     bool glow,
+    MapTrace trace,
   ) {
     final from = _position(edge.from);
 
@@ -285,22 +312,13 @@ class GraphConnectionPainter extends CustomPainter {
       return;
     }
 
-    final incoming = edge.to == selectedId;
-
-    final outgoing = edge.from == selectedId;
-
-    final source = layout.graph.tasksById[edge.from];
-
-    final completed =
-        source?.state == GraphNodeState.completed;
-
-    final startColor = completed || incoming
-        ? palette.completed
-        : palette.selected;
-
-    final endColor = outgoing
-        ? palette.downstream
-        : palette.selected;
+    final onRoute = trace.route.contains(edge);
+    final done = trace.finished.contains(edge);
+    final sourceDone = layout.graph.tasksById[edge.from]?.state ==
+        GraphNodeState.completed;
+    final pathColor = palette.selected.withValues(alpha: onRoute ? 1 : .46);
+    final startColor = done || sourceDone ? palette.completed : pathColor;
+    final endColor = done ? palette.completed : pathColor;
 
     final shader = ui.Gradient.linear(
       start,
@@ -311,7 +329,7 @@ class GraphConnectionPainter extends CustomPainter {
       ],
     );
 
-    if (glow) {
+    if (glow && (onRoute || done)) {
       final glowPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -334,7 +352,7 @@ class GraphConnectionPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = MapGeometry.highlightedWidth
+      ..strokeWidth = onRoute ? MapGeometry.highlightedWidth : (done ? 2.1 : 1.35)
       ..shader = shader;
 
     canvas.drawLine(
@@ -817,8 +835,6 @@ class ProjectGraphPainter extends CustomPainter {
         canvas,
         task,
         camera.toScreen(position),
-        incoming: incoming.contains(task.id),
-        outgoing: outgoing.contains(task.id),
         selected: false,
         glow: glow,
       );
@@ -832,8 +848,6 @@ class ProjectGraphPainter extends CustomPainter {
           canvas,
           selected,
           camera.toScreen(position),
-          incoming: false,
-          outgoing: false,
           selected: true,
           glow: glow,
         );
@@ -858,8 +872,6 @@ class ProjectGraphPainter extends CustomPainter {
     Canvas canvas,
     GraphTask task,
     Offset center, {
-    required bool incoming,
-    required bool outgoing,
     required bool selected,
     required bool glow,
   }) {
@@ -872,18 +884,15 @@ class ProjectGraphPainter extends CustomPainter {
     final completed =
         task.state == GraphNodeState.completed;
 
-    final active =
-        task.state == GraphNodeState.active;
+    final active = task.state == GraphNodeState.active;
 
     final held =
         task.state == GraphNodeState.held;
 
     final accent = selected
         ? palette.selected
-        : completed || incoming
+        : completed
         ? palette.completed
-        : outgoing
-        ? palette.downstream
         : active
         ? palette.selected
         : held
@@ -892,8 +901,6 @@ class ProjectGraphPainter extends CustomPainter {
 
     final highlighted = selected ||
         completed ||
-        incoming ||
-        outgoing ||
         active ||
         held;
 
@@ -1075,6 +1082,30 @@ class ProjectGraphPainter extends CustomPainter {
     Set<String> incoming,
     Set<String> outgoing,
   ) {
+    final trace = MapTrace.of(layout, selectedId, criticalOnly);
+    final protectedLines = <(Offset, Offset)>[];
+    for (final edge in {...trace.route, ...trace.finished}) {
+      final a = camera.toScreen(_position(edge.from)!);
+      final b = camera.toScreen(_position(edge.to)!);
+      if (Rect.fromPoints(a, b).inflate(2).overlaps(Offset.zero & size)) {
+        protectedLines.add((a, b));
+      }
+    }
+    bool crosses(Rect box) {
+      for (final (a, b) in protectedLines) {
+        if (!Rect.fromPoints(a, b).inflate(1).overlaps(box)) continue;
+        final delta = b - a;
+        final relative = box.center - a;
+        final perpendicular =
+            (delta.dx * relative.dy - delta.dy * relative.dx).abs();
+        if (perpendicular <=
+            (delta.dx.abs() * box.height + delta.dy.abs() * box.width) / 2) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     final occupied = <Rect>[];
 
     final obstacles = <Rect>[];
@@ -1246,6 +1277,7 @@ class ProjectGraphPainter extends CustomPainter {
             : [below, above, right, left];
 
         Rect? placement;
+        Rect? fallback;
 
         for (final candidate in candidates) {
           final rect = Rect.fromCenter(
@@ -1273,11 +1305,16 @@ class ProjectGraphPainter extends CustomPainter {
             continue;
           }
 
+          if (crosses(rect.inflate(2))) {
+            fallback ??= rect;
+            continue;
+          }
           placement = rect;
 
           break;
         }
 
+        placement ??= fallback;
         if (placement == null) {
           continue;
         }

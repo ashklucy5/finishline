@@ -32,21 +32,13 @@ class GraphCanvas extends StatefulWidget {
   });
 
   final GraphLayout layout;
-
   final String? selectedId;
-
   final bool criticalOnly;
-
   final ValueChanged<String> onSelected;
-
   final int centerRequest;
-
   final ValueChanged<String>? onEditRequested;
-
   final ValueChanged<Offset>? onPositionSelected;
-
   final Offset? previewPosition;
-
   final double bottomInset;
 
   @override
@@ -64,26 +56,28 @@ class _GraphCanvasState extends State<GraphCanvas>
   final FocusNode _focusNode = FocusNode();
 
   GraphCamera? _camera;
-
   GraphCamera? _cameraFrom;
-
   GraphCamera? _cameraTo;
-
   GraphCamera? _gestureStart;
 
   Offset _gestureAnchor = Offset.zero;
-
   Offset _editPoint = Offset.zero;
 
   Size _viewport = Size.zero;
 
   bool _animate = false;
-
   bool _entered = false;
+  bool _userAdjustedCamera = false;
+  bool _overviewMode = false;
 
   bool get _conservative {
     return widget.layout.graph.nodes.length >
         GraphMetrics.denseGraphThreshold;
+  }
+
+  bool _desktop(Size size) {
+    return size.width >=
+        MapGeometry.desktopBreakpoint;
   }
 
   @override
@@ -104,7 +98,6 @@ class _GraphCanvasState extends State<GraphCanvas>
 
   void _cameraTick() {
     final from = _cameraFrom;
-
     final to = _cameraTo;
 
     if (!mounted || from == null || to == null) {
@@ -166,19 +159,29 @@ class _GraphCanvasState extends State<GraphCanvas>
       _camera = null;
 
       _gestureStart = null;
+
+      _userAdjustedCamera = false;
+
+      _overviewMode = false;
     } else if (oldWidget.layout != widget.layout &&
         selected != null &&
         oldWidget.selectedId == selected &&
         _camera != null) {
-      _cancelCameraMotion();
-
       final previous =
           oldWidget.layout.positions[selected];
 
       final current =
           widget.layout.positions[selected];
 
-      if (previous != null && current != null) {
+      if (_overviewMode && !_viewport.isEmpty) {
+        _cancelCameraMotion();
+
+        _camera = _overviewCamera(_viewport);
+      } else if (previous != null &&
+          current != null &&
+          previous != current) {
+        _cancelCameraMotion();
+
         _camera = _camera!.pan(
           (previous - current) * _camera!.scale,
         );
@@ -189,18 +192,16 @@ class _GraphCanvasState extends State<GraphCanvas>
             oldWidget.centerRequest &&
         selected != null &&
         !_viewport.isEmpty) {
-      final position = widget.layout.positions[selected];
+      final position =
+          widget.layout.positions[selected];
 
       if (position != null) {
-        final current = _camera ??
-            GraphCamera.initial(
-              widget.layout,
-              _viewport,
-              selected,
-            );
+        _overviewMode = false;
+
+        _userAdjustedCamera = true;
 
         _animateCamera(
-          current.centerOn(
+          _readableCamera(
             position,
             _viewport,
           ),
@@ -209,7 +210,8 @@ class _GraphCanvasState extends State<GraphCanvas>
     }
 
     if (oldWidget.selectedId != widget.selectedId ||
-        oldWidget.criticalOnly != widget.criticalOnly ||
+        oldWidget.criticalOnly !=
+            widget.criticalOnly ||
         oldWidget.layout != widget.layout) {
       if (_animate && !_conservative) {
         _selectionAnimation.forward(from: 0);
@@ -249,6 +251,117 @@ class _GraphCanvasState extends State<GraphCanvas>
     _cameraAnimation.forward(from: 0);
   }
 
+  Rect _availableArea(Size size) {
+    if (_desktop(size)) {
+      return Offset.zero & size;
+    }
+
+    final horizontal =
+        size.width < 360 ? 10.0 : 14.0;
+
+    final top = math.min(
+      120.0,
+      size.height * .24,
+    );
+
+    final bottom = math.min(
+      math.max(
+        widget.bottomInset + 12,
+        widget.selectedId == null
+            ? 16.0
+            : 126.0,
+      ),
+      size.height * .32,
+    );
+
+    final area = Rect.fromLTRB(
+      horizontal,
+      top,
+      size.width - horizontal,
+      size.height - bottom,
+    );
+
+    if (area.width < 80 ||
+        area.height < 60) {
+      return Offset.zero & size;
+    }
+
+    return area;
+  }
+
+  double _openingScale(Size size) {
+    final area = _availableArea(size);
+
+    final requiredWidth =
+        GraphMetrics.columnSpacing * 2 +
+            MapGeometry.nodeRadius * 2 +
+            12;
+
+    final widthScale =
+        area.width / requiredWidth;
+
+    final requiredHeight =
+        GraphMetrics.rowSpacing +
+            MapGeometry.selectedRadius * 2 +
+            64;
+
+    final heightScale =
+        area.height / requiredHeight;
+
+    final minimum = size.width >= 380 &&
+            area.height >= requiredHeight
+        ? GraphMetrics.initialDetailZoom
+        : .78;
+
+    return math
+        .min(
+          widthScale,
+          heightScale,
+        )
+        .clamp(
+          minimum,
+          GraphMetrics.readableZoom,
+        )
+        .toDouble();
+  }
+
+  GraphCamera _overviewCamera(Size size) {
+    final area = _availableArea(size);
+
+    final fit = GraphCamera.fit(
+      widget.layout.bounds,
+      area.size,
+    );
+
+    return GraphCamera(
+      scale: fit.scale,
+      offset: fit.offset + area.topLeft,
+    );
+  }
+
+  GraphCamera _readableCamera(
+    Offset position,
+    Size size,
+  ) {
+    final area = _availableArea(size);
+
+    final currentScale = _camera?.scale ??
+        GraphMetrics.readableZoom;
+
+    final scale = math.max(
+      GraphMetrics.readableZoom,
+      currentScale,
+    ).clamp(
+      GraphMetrics.minimumZoom,
+      GraphMetrics.maximumZoom,
+    ).toDouble();
+
+    return GraphCamera(
+      scale: scale,
+      offset: area.center - position * scale,
+    );
+  }
+
   GraphCamera _initialCamera(Size size) {
     final layout = widget.layout;
 
@@ -259,6 +372,24 @@ class _GraphCanvasState extends State<GraphCanvas>
 
     if (layout.positions.isEmpty) {
       return fit;
+    }
+
+    if (!_desktop(size)) {
+      final selected =
+          layout.positions[widget.selectedId];
+
+      if (selected == null) {
+        return _overviewCamera(size);
+      }
+
+      final scale = _openingScale(size);
+
+      final area = _availableArea(size);
+
+      return GraphCamera(
+        scale: scale,
+        offset: area.center - selected * scale,
+      );
     }
 
     if (fit.scale < .72 ||
@@ -307,11 +438,12 @@ class _GraphCanvasState extends State<GraphCanvas>
       return;
     }
 
+    _overviewMode = true;
+
+    _userAdjustedCamera = true;
+
     _animateCamera(
-      GraphCamera.fit(
-        widget.layout.bounds,
-        _viewport,
-      ),
+      _overviewCamera(_viewport),
     );
   }
 
@@ -323,15 +455,15 @@ class _GraphCanvasState extends State<GraphCanvas>
       return;
     }
 
-    final current = _camera ??
-        GraphCamera.initial(
-          widget.layout,
-          _viewport,
-          widget.selectedId,
-        );
+    _overviewMode = false;
+
+    _userAdjustedCamera = true;
 
     _animateCamera(
-      current.centerOn(position, _viewport),
+      _readableCamera(
+        position,
+        _viewport,
+      ),
     );
   }
 
@@ -342,10 +474,14 @@ class _GraphCanvasState extends State<GraphCanvas>
       return;
     }
 
+    _overviewMode = false;
+
+    _userAdjustedCamera = true;
+
     _animateCamera(
       camera.zoomAt(
         1,
-        _viewport.center(Offset.zero),
+        _availableArea(_viewport).center,
       ),
     );
   }
@@ -357,10 +493,14 @@ class _GraphCanvasState extends State<GraphCanvas>
       return;
     }
 
+    _overviewMode = false;
+
+    _userAdjustedCamera = true;
+
     _animateCamera(
       camera.zoomAt(
         camera.scale * factor,
-        _viewport.center(Offset.zero),
+        _availableArea(_viewport).center,
       ),
     );
   }
@@ -373,6 +513,10 @@ class _GraphCanvasState extends State<GraphCanvas>
     }
 
     _cancelCameraMotion();
+
+    _overviewMode = false;
+
+    _userAdjustedCamera = true;
 
     setState(() {
       _camera = camera.pan(delta);
@@ -409,15 +553,39 @@ class _GraphCanvasState extends State<GraphCanvas>
       return;
     }
 
-    widget.onSelected(id);
-
     final position = widget.layout.positions[id];
 
-    if (position != null &&
-        camera.scale < GraphMetrics.initialDetailZoom &&
-        !_viewport.isEmpty) {
+    final wasOverview = _overviewMode ||
+        camera.scale <
+            GraphMetrics.initialDetailZoom;
+
+    widget.onSelected(id);
+
+    if (position == null ||
+        _viewport.isEmpty) {
+      return;
+    }
+
+    final area = _availableArea(_viewport);
+
+    final screenPosition =
+        camera.toScreen(position);
+
+    final nearEdge = !_desktop(_viewport) &&
+        !area.deflate(38).contains(
+              screenPosition,
+            );
+
+    if (wasOverview || nearEdge) {
+      _overviewMode = false;
+
+      _userAdjustedCamera = true;
+
       _animateCamera(
-        camera.centerOn(position, _viewport),
+        _readableCamera(
+          position,
+          _viewport,
+        ),
       );
     }
   }
@@ -445,7 +613,9 @@ class _GraphCanvasState extends State<GraphCanvas>
     }
   }
 
-  void _scaleStart(ScaleStartDetails details) {
+  void _scaleStart(
+    ScaleStartDetails details,
+  ) {
     final camera = _camera;
 
     if (camera == null) {
@@ -461,7 +631,9 @@ class _GraphCanvasState extends State<GraphCanvas>
     );
   }
 
-  void _scaleUpdate(ScaleUpdateDetails details) {
+  void _scaleUpdate(
+    ScaleUpdateDetails details,
+  ) {
     final start = _gestureStart;
 
     if (start == null) {
@@ -475,6 +647,10 @@ class _GraphCanvasState extends State<GraphCanvas>
         )
         .toDouble();
 
+    _overviewMode = false;
+
+    _userAdjustedCamera = true;
+
     setState(() {
       _camera = GraphCamera(
         scale: scale,
@@ -484,12 +660,15 @@ class _GraphCanvasState extends State<GraphCanvas>
     });
   }
 
-  void _pointerSignal(PointerSignalEvent event) {
+  void _pointerSignal(
+    PointerSignalEvent event,
+  ) {
     if (event is! PointerScrollEvent) {
       return;
     }
 
-    GestureBinding.instance.pointerSignalResolver.register(
+    GestureBinding.instance.pointerSignalResolver
+        .register(
       event,
       (_) {
         if (!mounted) {
@@ -503,6 +682,10 @@ class _GraphCanvasState extends State<GraphCanvas>
         }
 
         _cancelCameraMotion();
+
+        _overviewMode = false;
+
+        _userAdjustedCamera = true;
 
         final factor = math.exp(
           -event.scrollDelta.dy *
@@ -519,41 +702,83 @@ class _GraphCanvasState extends State<GraphCanvas>
     );
   }
 
-  Widget _cameraControls(
+  Widget _gestureLayer() {
+    final editingEnabled =
+        widget.onEditRequested != null &&
+            widget.onPositionSelected == null;
+
+    return Listener(
+      onPointerSignal: _pointerSignal,
+      child: MouseRegion(
+        cursor: widget.onPositionSelected != null
+            ? SystemMouseCursors.precise
+            : SystemMouseCursors.grab,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: _tap,
+          onDoubleTapDown: editingEnabled
+              ? (details) {
+                  _editPoint =
+                      details.localPosition;
+                }
+              : null,
+          onDoubleTap: editingEnabled
+              ? () => _editAt(_editPoint)
+              : null,
+          onLongPressStart: editingEnabled
+              ? (details) {
+                  _editAt(details.localPosition);
+                }
+              : null,
+          onScaleStart: _scaleStart,
+          onScaleUpdate: _scaleUpdate,
+          onScaleEnd: (_) {
+            _gestureStart = null;
+          },
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileCameraControls(
     BuildContext context,
-    bool desktop,
+  ) {
+    final strings = MapStrings.of(context);
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MapIconControl(
+          key: const ValueKey('map-fit-mobile'),
+          icon: Icons.fit_screen_outlined,
+          label: strings.fit,
+          size: 44,
+          onPressed: _fit,
+        ),
+
+        const MapSeparator(),
+
+        MapIconControl(
+          key: const ValueKey('map-center-mobile'),
+          icon: Icons.my_location_rounded,
+          label: strings.center,
+          size: 44,
+          onPressed: widget.selectedId == null
+              ? null
+              : _centerSelected,
+        ),
+      ],
+    );
+  }
+
+  Widget _desktopCameraControls(
+    BuildContext context,
   ) {
     final strings = MapStrings.of(context);
 
     final percentage =
         ((_camera?.scale ?? 1) * 100).round();
-
-    if (!desktop) {
-      return MapGlass(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MapIconControl(
-              icon: Icons.fit_screen_outlined,
-              label: strings.fit,
-              size: 38,
-              onPressed: _fit,
-            ),
-
-            const MapSeparator(),
-
-            MapIconControl(
-              icon: Icons.my_location_rounded,
-              label: strings.center,
-              size: 38,
-              onPressed: widget.selectedId == null
-                  ? null
-                  : _centerSelected,
-            ),
-          ],
-        ),
-      );
-    }
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -576,7 +801,9 @@ class _GraphCanvasState extends State<GraphCanvas>
                 icon: Icons.remove_rounded,
                 label: strings.zoomOut,
                 onPressed: () {
-                  _zoom(1 / GraphMetrics.zoomStep);
+                  _zoom(
+                    1 / GraphMetrics.zoomStep,
+                  );
                 },
               ),
 
@@ -584,7 +811,8 @@ class _GraphCanvasState extends State<GraphCanvas>
                 message: strings.resetZoom,
                 child: InkWell(
                   onTap: _resetZoom,
-                  borderRadius: MapGeometry.pillBorder,
+                  borderRadius:
+                      MapGeometry.pillBorder,
                   child: SizedBox(
                     width: 64,
                     height: 42,
@@ -592,8 +820,12 @@ class _GraphCanvasState extends State<GraphCanvas>
                       child: Text(
                         '$percentage%',
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: MapGeometry.bodyStyle(context),
+                        overflow:
+                            TextOverflow.ellipsis,
+                        style:
+                            MapGeometry.bodyStyle(
+                          context,
+                        ),
                       ),
                     ),
                   ),
@@ -613,9 +845,10 @@ class _GraphCanvasState extends State<GraphCanvas>
               MapIconControl(
                 icon: Icons.my_location_rounded,
                 label: strings.center,
-                onPressed: widget.selectedId == null
-                    ? null
-                    : _centerSelected,
+                onPressed:
+                    widget.selectedId == null
+                        ? null
+                        : _centerSelected,
               ),
             ],
           ),
@@ -645,11 +878,8 @@ class _GraphCanvasState extends State<GraphCanvas>
         AppearanceScope.settingsOf(context)
             .reduceTransparency;
 
-    final scaler = MediaQuery.textScalerOf(context);
-
-    final editingEnabled =
-        widget.onEditRequested != null &&
-        widget.onPositionSelected == null;
+    final scaler =
+        MediaQuery.textScalerOf(context);
 
     return CallbackShortcuts(
       bindings: {
@@ -667,40 +897,51 @@ class _GraphCanvasState extends State<GraphCanvas>
 
         const SingleActivator(
           LogicalKeyboardKey.minus,
-        ): () => _zoom(1 / GraphMetrics.zoomStep),
+        ): () => _zoom(
+          1 / GraphMetrics.zoomStep,
+        ),
 
         const SingleActivator(
           LogicalKeyboardKey.arrowLeft,
         ): () => _pan(
-          const Offset(GraphMetrics.keyboardPan, 0),
+          const Offset(
+            GraphMetrics.keyboardPan,
+            0,
+          ),
         ),
 
         const SingleActivator(
           LogicalKeyboardKey.arrowRight,
         ): () => _pan(
-          const Offset(-GraphMetrics.keyboardPan, 0),
+          const Offset(
+            -GraphMetrics.keyboardPan,
+            0,
+          ),
         ),
 
         const SingleActivator(
           LogicalKeyboardKey.arrowUp,
         ): () => _pan(
-          const Offset(0, GraphMetrics.keyboardPan),
+          const Offset(
+            0,
+            GraphMetrics.keyboardPan,
+          ),
         ),
 
         const SingleActivator(
           LogicalKeyboardKey.arrowDown,
         ): () => _pan(
-          const Offset(0, -GraphMetrics.keyboardPan),
+          const Offset(
+            0,
+            -GraphMetrics.keyboardPan,
+          ),
         ),
       },
       child: Focus(
         focusNode: _focusNode,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final size = Size(
-              constraints.maxWidth,
-              constraints.maxHeight,
-            );
+            final size = constraints.biggest;
 
             if (size.isEmpty ||
                 !size.width.isFinite ||
@@ -708,8 +949,7 @@ class _GraphCanvasState extends State<GraphCanvas>
               return const SizedBox.shrink();
             }
 
-            final desktop =
-                size.width >= MapGeometry.desktopBreakpoint;
+            final desktop = _desktop(size);
 
             if (_camera == null) {
               _camera = _initialCamera(size);
@@ -717,15 +957,31 @@ class _GraphCanvasState extends State<GraphCanvas>
                 size != _viewport) {
               _cancelCameraMotion();
 
-              final center = _camera!.toScene(
-                _viewport.center(Offset.zero),
-              );
+              final changedPlatform =
+                  desktop != _desktop(_viewport);
 
-              _camera = GraphCamera(
-                scale: _camera!.scale,
-                offset: size.center(Offset.zero) -
-                    center * _camera!.scale,
-              );
+              if (_overviewMode) {
+                _camera = _overviewCamera(size);
+              } else if (!_userAdjustedCamera ||
+                  changedPlatform) {
+                _camera = _initialCamera(size);
+              } else {
+                final previousArea =
+                    _availableArea(_viewport);
+
+                final currentArea =
+                    _availableArea(size);
+
+                final center = _camera!.toScene(
+                  previousArea.center,
+                );
+
+                _camera = GraphCamera(
+                  scale: _camera!.scale,
+                  offset: currentArea.center -
+                      center * _camera!.scale,
+                );
+              }
             }
 
             _viewport = size;
@@ -735,66 +991,39 @@ class _GraphCanvasState extends State<GraphCanvas>
               children: [
                 Semantics(
                   label: strings.graphSemantics,
-                  child: Listener(
-                    onPointerSignal: _pointerSignal,
-                    child: MouseRegion(
-                      cursor: widget.onPositionSelected != null
-                          ? SystemMouseCursors.precise
-                          : SystemMouseCursors.grab,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapUp: _tap,
-                        onDoubleTapDown: editingEnabled
-                            ? (details) {
-                                _editPoint =
-                                    details.localPosition;
-                              }
-                            : null,
-                        onDoubleTap: editingEnabled
-                            ? () => _editAt(_editPoint)
-                            : null,
-                        onLongPressStart: editingEnabled
-                            ? (details) {
-                                _editAt(
-                                  details.localPosition,
-                                );
-                              }
-                            : null,
-                        onScaleStart: _scaleStart,
-                        onScaleUpdate: _scaleUpdate,
-                        onScaleEnd: (_) {
-                          _gestureStart = null;
-                        },
-                        child: GraphPaintSurface(
-                          layout: widget.layout,
-                          camera: _camera!,
-                          colors: colors,
-                          scaler: scaler,
-                          selectedId: widget.selectedId,
-                          criticalOnly: widget.criticalOnly,
-                          conservative: _conservative,
-                          reduceTransparency:
-                              reduceTransparency,
-                          animation: _selectionAnimation,
-                          previewPosition:
-                              widget.previewPosition,
-                        ),
-                      ),
-                    ),
+                  child: GraphPaintSurface(
+                    layout: widget.layout,
+                    camera: _camera!,
+                    colors: colors,
+                    scaler: scaler,
+                    selectedId: widget.selectedId,
+                    criticalOnly:
+                        widget.criticalOnly,
+                    conservative: _conservative,
+                    reduceTransparency:
+                        reduceTransparency,
+                    animation:
+                        _selectionAnimation,
+                    previewPosition:
+                        widget.previewPosition,
+                    gestureLayer: _gestureLayer(),
+                    mobileControls: desktop
+                        ? null
+                        : _mobileCameraControls(
+                            context,
+                          ),
                   ),
                 ),
 
-                if (size.height >
+                if (desktop &&
+                    size.height >
                         widget.bottomInset + 64 &&
                     size.width >= 110)
                   Positioned(
-                    left: desktop ? 12 : 8,
-                    bottom: desktop
-                        ? 12
-                        : widget.bottomInset + 8,
-                    child: _cameraControls(
+                    left: 12,
+                    bottom: 12,
+                    child: _desktopCameraControls(
                       context,
-                      desktop,
                     ),
                   ),
               ],
