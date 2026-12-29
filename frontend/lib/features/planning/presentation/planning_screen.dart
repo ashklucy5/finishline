@@ -1,26 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../design_system/components/controls.dart';
-import '../../../design_system/components/feedback.dart';
-import '../../../design_system/components/section_navigation.dart';
-import '../../../design_system/layout/adaptive_layout.dart';
-import '../../../design_system/motion/motion_policy.dart';
-import '../../../design_system/surfaces/ambient_backdrop.dart';
-import '../../../design_system/surfaces/glass_surface.dart';
-import '../../../design_system/tokens/geometry.dart';
-import '../../workspace/presentation/workspace_screen.dart'
-    show workspaceChangesProvider;
-import '../application/planning_defaults.dart';
+import '../../../core/configuration/time_zone_preferences.dart';
+import '../../../core/time/calendar_time.dart';
+import '../../../design_system/localization/localization_extension.dart';
+
+import '../../today/presentation/overview_completion.dart';
+
+import '../../workspace/application/workspace_changes.dart';
+import '../../workspace/application/workspace_repository.dart';
+import '../../workspace/presentation/workspace_form.dart';
+
+import '../application/plan_calendar_data.dart';
 import '../application/planning_repository.dart';
 import '../domain/planning_data.dart';
-import '../../../core/configuration/time_zone_preferences.dart';
-import 'planning_components.dart';
+
+import 'plan_calendar_grid.dart';
 import 'planning_dialog.dart';
+import 'planning_tools.dart' as tools;
 
-enum PlanningSection { calendar, schedule, history }
+export 'planning_tools.dart' show PlanningSection;
 
-class PlanningScreen extends ConsumerStatefulWidget {
+class PlanningScreen extends StatelessWidget {
   const PlanningScreen({
     super.key,
     this.initialProjectId,
@@ -28,1662 +29,1618 @@ class PlanningScreen extends ConsumerStatefulWidget {
   });
 
   final String? initialProjectId;
-
   final bool embedded;
 
   @override
-  ConsumerState<PlanningScreen> createState() => _PlanningScreenState();
+  Widget build(BuildContext context) {
+    if (!embedded || initialProjectId != null) {
+      return tools.PlanningScreen(
+        initialProjectId: initialProjectId,
+        embedded: embedded,
+      );
+    }
+
+    return const _PlanWorkspace(
+      key: ValueKey('plan-calendar-workspace'),
+    );
+  }
 }
 
-class _PlanningScreenState extends ConsumerState<PlanningScreen> {
-  PlanningSection _section = PlanningSection.calendar;
+enum _PlanMenu {
+  today,
+  date,
+  previous,
+  next,
+  add,
+  zone,
+  tools,
+  refresh,
+}
 
-  PlanningMap? _calendar;
-  PlanningMap? _history;
-  PlanningMap? _version;
-  PlanningMap? _comparison;
-  PlanningMap? _proposal;
-
-  String? _strategy;
-  String? _projectTitle;
-  String? _error;
-  String? _notice;
-
-  String _zone = 'UTC';
-  String _date = '';
-
-  int _days = 1;
-  int _selectedDay = 0;
-
-  bool _busy = false;
-
-  PlanningPreferences _preferences = const PlanningPreferences();
-
-  String? get _projectId => widget.initialProjectId;
-
-  List<PlanningMap> get _calendarDays => _calendar?.rows('days') ?? const [];
-
-  PlanningMap? get _day {
-    final days = _calendarDays;
-
-    if (_selectedDay >= days.length) {
-      return null;
-    }
-
-    return days[_selectedDay];
-  }
-
-  String get _planDate => _day?.text('date') ?? _date;
-
-  PlanningMap get _scope => {
-    'project_id': _projectId,
-    'date': _planDate,
-    'timezone': _zone,
-  };
-
-  PlanningMap? get _candidate {
-    final proposal = _proposal;
-    final strategy = _strategy;
-
-    if (proposal == null || strategy == null) {
-      return null;
-    }
-
-    for (final item in proposal.rows('candidates')) {
-      if (item.text('strategy') == strategy) {
-        return item;
-      }
-    }
-
-    return null;
-  }
+class _PlanWorkspace extends ConsumerStatefulWidget {
+  const _PlanWorkspace({super.key});
 
   @override
-  void initState() {
-    super.initState();
+  ConsumerState<_PlanWorkspace> createState() {
+    return _PlanWorkspaceState();
+  }
+}
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _initialize();
-      }
-    });
+class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
+  DateTime? _selected;
+  String? _customZone;
+
+  bool _week = true;
+  bool _collapsed = false;
+  bool _saving = false;
+
+  String get _zone {
+    return _customZone ?? TimeZoneScope.defaultOf(context);
   }
 
-  Future<void> _run(
-    Future<void> Function(PlanningRepository repository) operation,
-  ) async {
-    if (!mounted || _busy) {
+  DateTime get _day {
+    return _selected ?? ref.read(planTodayProvider(_zone));
+  }
+
+  PlanRequest get _request {
+    return (
+      monday: calendarDateText(planMonday(_day)),
+      zone: _zone,
+    );
+  }
+
+  void _message(String message) {
+    if (!mounted) {
       return;
     }
 
-    final repository = ref.read(planningRepositoryProvider);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+
+    messenger?.hideCurrentSnackBar();
+
+    messenger?.showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  void _select(DateTime date) {
+    setState(() {
+      _selected = planDate(date);
+    });
+  }
+
+  void _move(int days) {
+    _select(_day.add(Duration(days: days)));
+  }
+
+  void _refresh() {
+    ref.invalidate(planCalendarProvider(_request));
+  }
+
+  void _changed() {
+    ref.read(workspaceChangesProvider.notifier).changed();
+  }
+
+  Future<void> _pickDate() async {
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: _day,
+      currentDate: calendarToday(_zone),
+      firstDate: DateTime(1),
+      lastDate: DateTime(9999, 12, 31),
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    );
+
+    if (!mounted || selected == null) {
+      return;
+    }
+
+    _select(selected);
+  }
+
+  Future<void> _changeZone() async {
+    final l10n = context.l10n;
+
+    final result = await showPlanningDialog(
+      context,
+      title: l10n.timeZone,
+      message: l10n.planTimeZoneDescription,
+      confirmLabel: l10n.planApply,
+      timeZone: _zone,
+      fields: [
+        PlanningField(
+          key: 'timezone',
+          label: l10n.timeZone,
+          initial: _zone,
+        ),
+      ],
+    );
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    final zone = result['timezone'];
+
+    if (supportedTimeZone(zone) == null) {
+      return;
+    }
 
     setState(() {
-      _busy = true;
-      _error = null;
+      _customZone = zone;
+      _selected = null;
+    });
+  }
+
+  Future<void> _openTools() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const tools.PlanningScreen(),
+      ),
+    );
+
+    if (mounted) {
+      _refresh();
+    }
+  }
+
+  Future<void> _write(
+    String action,
+    PlanningMap parameters,
+    String success,
+  ) async {
+    if (_saving || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _saving = true;
     });
 
     try {
-      await operation(repository);
-    } catch (error) {
+      final repository = ref.read(
+        planningRepositoryProvider,
+      );
+
+      await repository.request(
+        action,
+        parameters,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      _changed();
+      _message(success);
+    } catch (_) {
       if (mounted) {
-        setState(() {
-          _error =
-              'Native operation could not be completed or verified. '
-              'Refresh before retrying. $error';
-        });
+        _message(context.l10n.planSaveFailed);
       }
     } finally {
       if (mounted) {
         setState(() {
-          _busy = false;
+          _saving = false;
         });
       }
     }
   }
 
-  Future<void> _initialize() async {
-    final defaultZone = TimeZoneScope.defaultOf(context);
-
-    await _run((repository) async {
-      final projectId = _projectId;
-
-      _zone = defaultZone;
-
-      try {
-        final defaults = await ref.read(planningDefaultsStoreProvider).load();
-
-        if (!mounted) return;
-
-        _preferences = defaults;
-      } catch (_) {
-        if (!mounted) return;
-
-        _preferences = const PlanningPreferences();
-      }
-
-      if (projectId != null) {
-        final project = await repository.request('project.get', {
-          'id': projectId,
-        });
-
-        if (!mounted) return;
-
-        final timezone = project.optionalText('timezone');
-
-        if (supportedTimeZone(timezone) == null) {
-          throw const FormatException(
-            'The project time zone is invalid. '
-            'Select a valid time zone in the project settings.',
-          );
-        }
-
-        setState(() {
-          _projectTitle = project.text('title');
-
-          // Preserve the project's exact saved identifier.
-          _zone = timezone!;
-        });
-      }
-
-      await _refreshData(repository);
-    });
-  }
-
-  Future<void> _refreshHistory(
-    PlanningRepository repository, {
-    int before = 0,
+  Future<void> _editBlock(
+    DateTime date, {
+    PlanEntry? entry,
+    int? minute,
   }) async {
-    if (_projectId == null || _planDate.isEmpty) {
+    if (_saving) {
       return;
     }
 
-    final data = await repository.request('planning.history', {
-      ..._scope,
-      'before_version': before,
-    });
+    final l10n = context.l10n;
 
-    if (!mounted) {
-      return;
-    }
+    final zone = _zone;
+    final raw = entry?.raw;
 
-    setState(() {
-      _history = data;
-    });
-  }
+    final startMinute = minute ?? planCurrentMinute(zone);
 
-  Future<void> _refreshData(PlanningRepository repository) async {
-    final data = await repository.request('planning.calendar', {
-      'date': _date,
-      'timezone': _zone,
-      'days': _days,
-    });
-
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      _calendar = data;
-      _date = data.text('date');
-
-      if (_selectedDay >= data.rows('days').length) {
-        _selectedDay = 0;
-      }
-    });
-
-    await _refreshHistory(repository);
-  }
-
-  void _clearReview() {
-    _version = null;
-    _comparison = null;
-    _proposal = null;
-    _strategy = null;
-    _history = null;
-  }
-
-  Future<void> _changePeriod({String? date, String? zone, int? days}) async {
-    if (_busy) {
-      return;
-    }
-
-    setState(() {
-      _date = date ?? _date;
-      _zone = zone ?? _zone;
-      _days = days ?? _days;
-      _selectedDay = 0;
-      _calendar = null;
-      _notice = null;
-      _clearReview();
-    });
-
-    await _run(_refreshData);
-  }
-
-  Future<void> _selectDay(int index) async {
-    if (_busy || index == _selectedDay) {
-      return;
-    }
-
-    setState(() {
-      _selectedDay = index;
-      _clearReview();
-    });
-
-    await _run(_refreshHistory);
-  }
-
-  Future<void> _selectDate() async {
-    final nativeToday = _calendar?.optionalText('today');
-
-    final initialDate =
-        DateTime.tryParse(_date.isEmpty ? nativeToday ?? '' : _date) ??
-        DateTime.now();
-
-    final result = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100, 12, 31),
-    );
-
-    if (result == null || !mounted) {
-      return;
-    }
-
-    await _changePeriod(date: result.toIso8601String().substring(0, 10));
-  }
-
-  Future<void> _moveDate(int direction) async {
-    final current = DateTime.tryParse(_date);
-
-    if (current == null) {
-      return;
-    }
-
-    final next = DateTime.utc(
-      current.year,
-      current.month,
-      current.day + direction * _days,
-    );
-
-    await _changePeriod(date: next.toIso8601String().substring(0, 10));
-  }
-
-  Future<void> _changeZone() async {
-    final values = await showPlanningDialog(
-      context,
-      title: 'Planning time zone',
-      message:
-          'Use an explicit IANA time zone. Calendar boundaries and '
-          'availability will be calculated in the Go runtime.',
-      confirmLabel: 'Change time zone',
-      fields: [
-        PlanningField(
-          key: 'timezone',
-          label: 'Time zone',
-          initial: _zone,
-          hint: 'Asia/Tokyo',
-        ),
-      ],
-    );
-
-    if (values == null || !mounted) {
-      return;
-    }
-
-    await _changePeriod(zone: values['timezone']);
-  }
-
-  void _markChanged(String message) {
-    if (!mounted) {
-      return;
-    }
-
-    ref.read(workspaceChangesProvider.notifier).changed();
-
-    setState(() {
-      _notice = message;
-    });
-  }
-
-  Future<void> _mutate(
-    String action,
-    PlanningMap parameters,
-    String message,
-  ) async {
-    await _run((repository) async {
-      await repository.request(action, parameters);
-
-      if (!mounted) {
-        return;
-      }
-
-      _markChanged(message);
-
-      await _refreshData(repository);
-    });
-  }
-
-  Future<void> _editRule([PlanningMap? rule]) async {
-    final value = await showPlanningDialog(
-      context,
-      title: rule == null ? 'Add working hours' : 'Edit working hours',
-      message:
-          'This recurring rule affects native planning capacity. '
-          'Existing commitments will not be moved.',
-      confirmLabel: 'Save working hours',
-      fields: [
-        PlanningField(
-          key: 'weekday',
-          label: 'Weekday',
-          initial: rule == null
-              ? '${DateTime.parse(_planDate).weekday % 7}'
-              : '${rule.number('weekday')}',
-          options: {
-            for (var index = 0; index < planningWeekdays.length; index++)
-              '$index': planningWeekdays[index],
-          },
-        ),
-        PlanningField(
-          key: 'start_time',
-          label: 'Start time',
-          initial: rule?.text('start_time') ?? '09:00',
-          hint: 'HH:mm',
-        ),
-        PlanningField(
-          key: 'end_time',
-          label: 'End time',
-          initial: rule?.text('end_time') ?? '17:00',
-          hint: 'HH:mm',
-        ),
-        PlanningField(
-          key: 'timezone',
-          label: 'Time zone',
-          initial: rule?.text('timezone') ?? _zone,
-        ),
-        PlanningField(
-          key: 'effective_from',
-          label: 'Effective from',
-          initial: rule?.text('effective_from') ?? _planDate,
-          hint: 'YYYY-MM-DD',
-        ),
-        PlanningField(
-          key: 'effective_until',
-          label: 'Effective until',
-          initial: rule?.optionalText('effective_until') ?? '',
-          hint: 'YYYY-MM-DD or empty',
-          required: false,
-        ),
-      ],
-    );
-
-    if (value == null || !mounted) {
-      return;
-    }
-
-    await _mutate('planning.availability.write', {
-      'operation': 'save',
-      'id': rule?.text('id') ?? '',
-      'revision': rule?.number('revision') ?? 0,
-      'weekday': int.parse(value['weekday']!),
-      'start_time': value['start_time'],
-      'end_time': value['end_time'],
-      'timezone': value['timezone'],
-      'effective_from': value['effective_from'],
-      'effective_until': value['effective_until']!.isEmpty
-          ? null
-          : value['effective_until'],
-      'confirmed': true,
-    }, 'Working hours saved.');
-  }
-
-  Future<void> _archiveRule(PlanningMap rule) async {
     final result = await showPlanningDialog(
       context,
-      title: 'Archive working hours?',
-      message:
-          'This rule will no longer contribute to future planning '
-          'capacity. Existing commitments remain unchanged.',
-      fields: const [],
-      confirmLabel: 'Archive rule',
-    );
-
-    if (result == null || !mounted) {
-      return;
-    }
-
-    await _mutate('planning.availability.write', {
-      'operation': 'archive',
-      'id': rule.text('id'),
-      'revision': rule.number('revision'),
-      'confirmed': true,
-    }, 'Working hours archived.');
-  }
-
-  Future<void> _editBlock([PlanningMap? block]) async {
-    final value = await showPlanningDialog(
-      context,
-      title: block == null ? 'Add calendar block' : 'Edit calendar block',
-      message:
-          'Times use the displayed time zone. Enter YYYY-MM-DD HH:mm, '
-          'or RFC3339 with an explicit offset. Existing commitments '
-          'will not automatically move.',
-      confirmLabel: 'Save calendar block',
+      timeZone: zone,
+      title: entry == null
+          ? l10n.planAddAppointment
+          : l10n.planEditAppointment,
+      message: l10n.planTimesShownIn(zone),
+      confirmLabel: l10n.save,
       fields: [
         PlanningField(
           key: 'title',
-          label: 'Title',
-          initial: block?.text('title') ?? '',
+          label: l10n.planTitle,
+          initial: entry?.title ?? '',
         ),
         PlanningField(
           key: 'description',
-          label: 'Description',
-          initial: block?.optionalText('description') ?? '',
+          label: l10n.planNotes,
+          initial: raw?.optionalText('description') ?? '',
           required: false,
         ),
         PlanningField(
           key: 'kind',
-          label: 'Type',
-          initial: block?.text('kind') ?? 'external_commitment',
-          options: planningBlockKinds,
-        ),
-        PlanningField(
-          key: 'start',
-          label: 'Start',
-          initial: block?.text('start_edit') ?? '$_planDate 09:00',
-        ),
-        PlanningField(
-          key: 'end',
-          label: 'End',
-          initial: block?.text('end_edit') ?? '$_planDate 10:00',
-        ),
-      ],
-    );
-
-    if (value == null || !mounted) {
-      return;
-    }
-
-    await _mutate('planning.calendar.write', {
-      ...value,
-      'operation': 'save',
-      'id': block?.text('id') ?? '',
-      'revision': block?.number('revision') ?? 0,
-      'timezone': _zone,
-      'confirmed': true,
-    }, 'Calendar block saved.');
-  }
-
-  Future<void> _archiveBlock(PlanningMap block) async {
-    final result = await showPlanningDialog(
-      context,
-      title: 'Archive calendar block?',
-      message:
-          '"${block.text('title')}" will be removed from the active '
-          'calendar. Existing task commitments will not change.',
-      fields: const [],
-      confirmLabel: 'Archive block',
-    );
-
-    if (result == null || !mounted) {
-      return;
-    }
-
-    await _mutate('planning.calendar.write', {
-      'operation': 'archive',
-      'id': block.text('id'),
-      'revision': block.number('revision'),
-      'timezone': _zone,
-      'confirmed': true,
-    }, 'Calendar block archived.');
-  }
-
-  Future<void> _resolveCommitment(PlanningMap entry) async {
-    final result = await showPlanningDialog(
-      context,
-      title: 'Resolve commitment',
-      message:
-          '${entry.text('title')}\n'
-          '${planningIntervalLabel(entry.object('interval'))}\n\n'
-          'This changes the commitment record, not the task completion status.',
-      confirmLabel: 'Confirm resolution',
-      fields: const [
-        PlanningField(
-          key: 'status',
-          label: 'Outcome',
-          initial: 'cancelled',
+          label: l10n.planType,
+          initial: entry?.kind ?? 'external_commitment',
           options: {
-            'cancelled': 'Cancelled',
-            'missed': 'Missed',
-            'fulfilled': 'Fulfilled',
+            'external_commitment': l10n.planAppointment,
+            'protected_time': l10n.planProtectedTime,
+            'break': l10n.planBreak,
+            'unavailable': l10n.planUnavailable,
           },
         ),
-        PlanningField(key: 'reason', label: 'Reason'),
-      ],
-    );
-
-    if (result == null || !mounted) {
-      return;
-    }
-
-    await _mutate('commitment.resolve', {
-      'id': entry.text('id'),
-      'revision': entry.number('revision'),
-      'status': result['status'],
-      'reason': result['reason'],
-      'confirmed': true,
-    }, 'Commitment resolution recorded.');
-  }
-
-  Future<void> _postponeCommitment(PlanningMap entry) async {
-    final result = await showPlanningDialog(
-      context,
-      title: 'Postpone commitment',
-      message:
-          'Current reservation:\n'
-          '${planningIntervalLabel(entry.object('interval'))}\n\n'
-          'Enter the explicitly selected new time using RFC3339 '
-          'with its UTC offset. This is a manual scheduling decision, '
-          'not an automatically generated plan.',
-      confirmLabel: 'Confirm postponement',
-      fields: [
         PlanningField(
           key: 'start',
-          label: 'New start',
-          initial: entry.text('start_edit'),
+          label: l10n.planStart,
+          initial: raw?.text('start_edit') ??
+              planDateTimeText(date, startMinute),
         ),
         PlanningField(
           key: 'end',
-          label: 'New end',
-          initial: entry.text('end_edit'),
+          label: l10n.planEnd,
+          initial: raw?.text('end_edit') ??
+              planDateTimeText(date, startMinute + 60),
         ),
-        const PlanningField(key: 'reason', label: 'Reason for postponement'),
       ],
     );
 
-    if (result == null || !mounted) {
+    if (!mounted || result == null) {
       return;
     }
 
-    final offsetPattern = RegExp(r'(Z|[+-]\d{2}:\d{2})$');
-
-    final start = result['start']!;
-    final end = result['end']!;
-
-    if (DateTime.tryParse(start) == null ||
-        DateTime.tryParse(end) == null ||
-        !offsetPattern.hasMatch(start) ||
-        !offsetPattern.hasMatch(end)) {
-      setState(() {
-        _error = 'Enter valid RFC3339 timestamps with explicit offsets.';
-      });
-
-      return;
-    }
-
-    await _mutate(
-      'commitment.postpone',
+    await _write(
+      'planning.calendar.write',
       {
         ...result,
-        'id': entry.text('id'),
-        'revision': entry.number('revision'),
-        'task_revision': entry.number('task_revision'),
-        'timezone': _zone,
+        'operation': 'save',
+        'id': entry?.id ?? '',
+        'revision': raw?.number('revision') ?? 0,
+        'timezone': zone,
         'confirmed': true,
       },
-      'Commitment postponed. Previous reservation preserved in history.',
+      l10n.planAppointmentSaved,
     );
   }
 
-  List<PlanningField> _preferenceFields() {
-    return [
-      PlanningField(
-        key: 'start',
-        label: 'Earliest start',
-        initial: _preferences.start,
-        hint: 'YYYY-MM-DD HH:mm or empty',
-        required: false,
-      ),
-      PlanningField(
-        key: 'max_focus_minutes',
-        label: 'Maximum focus minutes',
-        initial: '${_preferences.maxFocusMinutes}',
-      ),
-      PlanningField(
-        key: 'buffer_before_minutes',
-        label: 'Preparation minutes',
-        initial: '${_preferences.bufferBeforeMinutes}',
-      ),
-      PlanningField(
-        key: 'break_after_minutes',
-        label: 'Recovery minutes',
-        initial: '${_preferences.breakAfterMinutes}',
-      ),
-    ];
-  }
+  Future<void> _archiveBlock(PlanEntry entry) async {
+    final l10n = context.l10n;
+    final zone = _zone;
 
-  Future<void> _generate() async {
-    final values = await showPlanningDialog(
+    final confirmed = await showPlanningDialog(
       context,
-      title: 'Generate schedule preview',
-      message:
-          'Zero disables each focus preference. An empty start uses '
-          'the selected day or approximately 15 minutes from now. '
-          'This saves a historical preview only; it does not create '
-          'commitments.',
-      confirmLabel: 'Generate and save preview',
-      fields: _preferenceFields(),
-    );
-
-    if (values == null || !mounted) {
-      return;
-    }
-
-    await _run((repository) async {
-      final preferences = PlanningPreferences.fromFields(values);
-
-      final result = await repository.request('planning.version.create', {
-        ..._scope,
-        ...preferences.toJson(),
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _preferences = preferences;
-        _version = result;
-        _comparison = null;
-        _proposal = null;
-        _strategy = null;
-        _section = PlanningSection.schedule;
-        _notice = 'Schedule preview saved. No commitments changed.';
-      });
-
-      await _refreshHistory(repository);
-    });
-  }
-
-  Future<void> _openVersion(int version) async {
-    await _run((repository) async {
-      final result = await repository.request('planning.version.get', {
-        ..._scope,
-        'version': version,
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _version = result;
-        _proposal = null;
-        _comparison = null;
-        _section = PlanningSection.schedule;
-      });
-    });
-  }
-
-  Future<void> _commitDecision(PlanningMap decision) async {
-    final version = _version;
-    final block = decision.optionalObject('block');
-
-    if (version == null || block == null) {
-      return;
-    }
-
-    final result = await showPlanningDialog(
-      context,
-      title: 'Confirm task commitment',
-      message:
-          '${decision.text('title')}\n'
-          '${planningIntervalLabel(block)}\n\n'
-          'Reserve this work interval from schedule version '
-          '${version.number('version')}. Preparation and recovery '
-          'intervals remain planning guidance, not separate bookings. '
-          'The native engine will revalidate the saved slot.',
+      timeZone: zone,
+      title: l10n.planRemoveAppointment,
+      message: '${entry.title}\n${entry.timeLabel}',
       fields: const [],
-      confirmLabel: 'Confirm commitment',
+      confirmLabel: l10n.planRemove,
     );
 
-    if (result == null || !mounted) {
+    if (!mounted || confirmed == null) {
       return;
     }
 
-    await _mutate('commitment.create', {
-      'task_id': decision.text('task_id'),
-      'task_revision': decision.number('task_revision'),
-      'timezone': version.text('timezone'),
-      'start': block.text('start'),
-      'end': block.text('end'),
-      'plan': {
-        'project_id': version.text('project_id'),
-        'date': version.text('date'),
-        'timezone': version.text('timezone'),
-        'version': version.number('version'),
+    await _write(
+      'planning.calendar.write',
+      {
+        'operation': 'archive',
+        'id': entry.id,
+        'revision': entry.raw.number('revision'),
+        'timezone': zone,
+        'confirmed': true,
       },
-      'confirmed': true,
-    }, 'Task commitment confirmed.');
-  }
-
-  Future<void> _reviewMissed(PlanningMap decision) async {
-    final version = _version;
-
-    if (version == null) {
-      return;
-    }
-
-    final values = await showPlanningDialog(
-      context,
-      title: 'Review missed work',
-      message:
-          '${decision.text('title')}\n\n'
-          'Confirm that the historical allocation has ended and '
-          'unfinished work remains. Enter the remaining effort yourself. '
-          'The system will not infer it from elapsed time.',
-      confirmLabel: 'Generate alternatives',
-      fields: [
-        const PlanningField(
-          key: 'remaining_minutes',
-          label: 'Confirmed remaining minutes',
-        ),
-        ..._preferenceFields(),
-      ],
+      l10n.planAppointmentRemoved,
     );
-
-    if (values == null || !mounted) {
-      return;
-    }
-
-    await _run((repository) async {
-      final preferences = PlanningPreferences.fromFields(values);
-
-      final remaining = int.tryParse(values['remaining_minutes'] ?? '');
-
-      if (remaining == null || remaining < 1) {
-        throw const FormatException('A positive remaining effort is required.');
-      }
-
-      final proposal = await repository.request('planning.proposal.create', {
-        ..._scope,
-        ...preferences.toJson(),
-        'baseline': version.number('version'),
-        'task_id': decision.text('task_id'),
-        'remaining_minutes': remaining,
-        'confirmed': true,
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _proposal = proposal;
-        _strategy = null;
-        _preferences = preferences;
-        _section = PlanningSection.schedule;
-        _notice = 'Alternatives saved for review. No work moved.';
-      });
-
-      await _refreshHistory(repository);
-    });
   }
 
-  Future<void> _openProposal(String id) async {
-    await _run((repository) async {
-      final proposal = await repository.request('planning.proposal.get', {
-        'id': id,
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _proposal = proposal;
-        _version = null;
-        _comparison = null;
-        _strategy = null;
-        _section = PlanningSection.schedule;
-      });
-    });
-  }
-
-  Future<void> _approve() async {
-    final proposal = _proposal;
-    final candidate = _candidate;
-
-    if (proposal == null || candidate == null) {
+  Future<void> _scheduleTask(PlanTask task) async {
+    if (_saving) {
       return;
     }
 
-    final incomplete = candidate.flag('incomplete');
+    final l10n = context.l10n;
+    final date = _day;
+    final zone = _zone;
 
-    final values = await showPlanningDialog(
-      context,
-      title: 'Approve alternative schedule',
-      message:
-          'Strategy: ${planningReason(candidate.text('strategy'))}\n'
-          'Baseline: ${proposal.number('baseline')}\n\n'
-          '${incomplete ? 'Some work remains unscheduled. Explicit acknowledgement is required.\n\n' : ''}'
-          'Approval creates an accepted schedule version. Existing '
-          'calendar appointments and task commitments are not moved.',
-      confirmLabel: 'Approve reviewed alternative',
-      fields: [
-        const PlanningField(
-          key: 'reason',
-          label: 'Reason for selecting this alternative',
-        ),
-
-        if (incomplete)
-          const PlanningField(
-            key: 'accept_incomplete',
-            label: 'Accept incomplete schedule',
-            initial: 'no',
-            options: {'no': 'No', 'yes': 'Yes, acknowledge unscheduled work'},
-          ),
-      ],
-    );
-
-    if (values == null || !mounted) {
-      return;
-    }
-
-    if (incomplete && values['accept_incomplete'] != 'yes') {
-      setState(() {
-        _error = 'Incomplete work must be explicitly acknowledged.';
-      });
-
-      return;
-    }
-
-    await _run((repository) async {
-      final approved = await repository.request('planning.proposal.approve', {
-        'id': proposal.text('id'),
-        'digest': proposal.text('digest'),
-        'strategy': candidate.text('strategy'),
-        'reason': values['reason'],
-        'accept_incomplete': incomplete,
-        'confirmed': true,
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      final approvedVersion = approved.number('version');
-
-      _markChanged(
-        'Schedule version $approvedVersion approved. '
-        'No existing commitments were moved.',
-      );
-
-      setState(() {
-        _proposal = null;
-        _strategy = null;
-        _version = null;
-      });
-
-      final version = await repository.request('planning.version.get', {
-        'project_id': approved.text('project_id'),
-        'date': approved.text('date'),
-        'timezone': approved.text('timezone'),
-        'version': approvedVersion,
-      });
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        _version = version;
-      });
-
-      await _refreshHistory(repository);
-    });
-  }
-
-  Future<void> _compareVersions() async {
-    final versions = _history?.rows('versions') ?? const <PlanningMap>[];
-
-    if (versions.length < 2) {
-      return;
-    }
-
-    final options = {
-      for (final version in versions)
-        '${version.number('version')}': 'Version ${version.number('version')}',
-    };
+    final duration = task.minutes ?? 30;
+    final minute = planCurrentMinute(zone);
 
     final result = await showPlanningDialog(
       context,
-      title: 'Compare schedule versions',
-      message:
-          'Compare exact historical allocations without changing '
-          'the current schedule.',
-      confirmLabel: 'Compare',
+      timeZone: zone,
+      title: l10n.planScheduleTask,
+      message: '${task.title}\n$zone\n\n'
+          '${l10n.planScheduleDescription}',
+      confirmLabel: l10n.planAddToCalendar,
       fields: [
         PlanningField(
-          key: 'baseline',
-          label: 'Baseline',
-          initial: '${versions[1].number('version')}',
-          options: options,
+          key: 'start',
+          label: l10n.planStart,
+          initial: planDateTimeText(date, minute),
         ),
         PlanningField(
-          key: 'target',
-          label: 'Target',
-          initial: '${versions[0].number('version')}',
-          options: options,
+          key: 'end',
+          label: l10n.planEnd,
+          initial: planDateTimeText(
+            date,
+            minute + duration,
+          ),
         ),
       ],
     );
 
-    if (result == null || !mounted) {
+    if (!mounted || result == null) {
       return;
     }
 
-    await _run((repository) async {
-      final value = await repository.request('planning.compare', {
-        ..._scope,
-        'baseline': int.parse(result['baseline']!),
-        'target': int.parse(result['target']!),
-      });
+    try {
+      final start = parseProjectTimestamp(
+        result['start']!,
+        timeZone: zone,
+        allowDateOnly: false,
+      );
 
-      if (!mounted) {
+      final end = parseProjectTimestamp(
+        result['end']!,
+        timeZone: zone,
+        allowDateOnly: false,
+      );
+
+      if (!DateTime.parse(end).isAfter(DateTime.parse(start))) {
+        _message(l10n.planEndAfterStart);
         return;
       }
 
-      setState(() {
-        _comparison = value;
-      });
-    });
+      await _write(
+        'commitment.create',
+        {
+          'task_id': task.id,
+          'task_revision': task.record.revision,
+          'timezone': zone,
+          'start': start,
+          'end': end,
+          'confirmed': true,
+        },
+        l10n.planTaskAdded,
+      );
+    } on FormatException {
+      _message(l10n.planInvalidTime);
+    }
   }
 
-  Widget _calendarView() {
-    final calendar = _calendar;
-    final day = _day;
-
-    if (calendar == null || day == null) {
-      return const AppNotice(
-        title: 'Calendar unavailable',
-        message: 'Refresh to load the native calendar.',
-        icon: Icons.calendar_month_outlined,
-      );
+  Future<void> _completeTask(PlanTask task) async {
+    if (_saving) {
+      return;
     }
 
-    final entries = day.rows('entries');
-    final rules = calendar.rows('rules');
+    final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_days == 7) ...[
-          PlanningDaySelector(
-            days: _calendarDays,
-            selected: _selectedDay,
-            onSelected: _busy ? null : _selectDay,
-          ),
-          const SizedBox(height: AppSpace.md),
-        ],
+    final repository = ref.read(
+      workspaceRepositoryProvider,
+    );
 
-        AdaptiveInspectorLayout(
-          workspace: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PlanningPanel(
-                title: day.text('date'),
-                action: AppButton(
-                  label: 'Add block',
-                  icon: Icons.add,
-                  onPressed: _busy ? null : () => _editBlock(),
-                ),
-                children: [
-                  if (entries.isEmpty)
-                    const AppNotice(
-                      title: 'No active reservations',
-                      message:
-                          'No calendar blocks or active task commitments '
-                          'were found for this date.',
-                      icon: Icons.event_available_outlined,
-                    )
-                  else
-                    PlanningPagedList(
-                      key: ValueKey(day.text('date')),
-                      count: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
+    if (!repository.supports('task.complete') ||
+        !repository.supports('task.completion_review')) {
+      _message(l10n.planCompletionUnavailable);
+      return;
+    }
 
-                        return PlanningEntryTile(
-                          entry: entry,
-                          onEdit: _busy ? null : () => _editBlock(entry),
-                          onArchive: _busy ? null : () => _archiveBlock(entry),
-                          onResolve: _busy
-                              ? null
-                              : () => _resolveCommitment(entry),
-                          onPostpone: _busy
-                              ? null
-                              : () => _postponeCommitment(entry),
-                        );
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
+    final result = await workspaceOverlay<bool>(
+      context,
+      OverviewCompletion(
+        repository: repository,
+        task: task.record,
+      ),
+    );
 
-          inspector: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PlanningCapacity(
-                day: day,
-                configured: calendar.flag('configured'),
-              ),
+    if (mounted && result == true) {
+      _changed();
+      _message(l10n.planTaskCompleted);
+    }
+  }
 
-              const SizedBox(height: AppSpace.md),
+  Future<void> _moveCommitment(PlanEntry entry) async {
+    final l10n = context.l10n;
+    final zone = _zone;
 
-              PlanningPanel(
-                title: 'Availability',
-                action: AppIconButton(
-                  icon: Icons.add,
-                  label: 'Add working hours',
-                  onPressed: _busy ? null : () => _editRule(),
-                ),
-                children: [
-                  if (rules.isEmpty)
-                    const Text('No recurring working hours configured.')
-                  else
-                    PlanningPagedList(
-                      count: rules.length,
-                      itemBuilder: (context, index) {
-                        final rule = rules[index];
-
-                        return PlanningRuleTile(
-                          rule: rule,
-                          onEdit: _busy ? null : () => _editRule(rule),
-                          onArchive: _busy ? null : () => _archiveRule(rule),
-                        );
-                      },
-                    ),
-
-                  AppButton(
-                    label: 'Add working hours',
-                    variant: AppButtonVariant.secondary,
-                    onPressed: _busy ? null : () => _editRule(),
-                  ),
-                ],
-              ),
-            ],
-          ),
+    final result = await showPlanningDialog(
+      context,
+      timeZone: zone,
+      title: l10n.planMoveTask,
+      message: '${entry.title}\n$zone\n\n'
+          '${l10n.planMoveDescription}',
+      confirmLabel: l10n.planMoveTask,
+      fields: [
+        PlanningField(
+          key: 'start',
+          label: l10n.planStart,
+          initial: entry.raw.text('start_edit'),
+        ),
+        PlanningField(
+          key: 'end',
+          label: l10n.planEnd,
+          initial: entry.raw.text('end_edit'),
+        ),
+        PlanningField(
+          key: 'reason',
+          label: l10n.planReason,
         ),
       ],
     );
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    try {
+      final start = parseProjectTimestamp(
+        result['start']!,
+        timeZone: zone,
+        allowDateOnly: false,
+      );
+
+      final end = parseProjectTimestamp(
+        result['end']!,
+        timeZone: zone,
+        allowDateOnly: false,
+      );
+
+      if (!DateTime.parse(end).isAfter(DateTime.parse(start))) {
+        _message(l10n.planEndAfterStart);
+        return;
+      }
+
+      await _write(
+        'commitment.postpone',
+        {
+          'id': entry.id,
+          'revision': entry.raw.number('revision'),
+          'task_revision': entry.raw.number('task_revision'),
+          'timezone': zone,
+          'start': start,
+          'end': end,
+          'reason': result['reason'],
+          'confirmed': true,
+        },
+        l10n.planTaskMoved,
+      );
+    } on FormatException {
+      _message(l10n.planInvalidTime);
+    }
   }
 
-  Widget _proposalView(PlanningMap proposal) {
-    final impact = proposal.object('impact');
-    final candidates = proposal.rows('candidates');
-    final candidate = _candidate;
+  Future<void> _removeCommitment(PlanEntry entry) async {
+    final l10n = context.l10n;
 
-    final alreadyApproved =
-        _history
-            ?.rows('proposals')
-            .any(
-              (item) =>
-                  item.text('id') == proposal.text('id') &&
-                  item['approved_version'] != null,
-            ) ??
-        false;
+    final result = await showPlanningDialog(
+      context,
+      timeZone: _zone,
+      title: l10n.planRemoveFromCalendar,
+      message: l10n.planKeepTask,
+      confirmLabel: l10n.planRemove,
+      fields: [
+        PlanningField(
+          key: 'reason',
+          label: l10n.planReason,
+        ),
+      ],
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PlanningPanel(
-          title: 'Rescheduling review',
-          children: [
-            AppStatus(
-              label: alreadyApproved ? 'Previously approved' : 'Saved proposal',
-              tone: alreadyApproved ? StatusTone.success : StatusTone.warning,
-            ),
+    if (!mounted || result == null) {
+      return;
+    }
 
-            PlanningMetrics(
-              values: {
-                'Baseline': '${proposal.number('baseline')}',
-                'Remaining work': planningDuration(
-                  impact.number('remaining_ms'),
-                ),
-                'Affected tasks': '${impact.number('affected_tasks')}',
-              },
-            ),
+    await _write(
+      'commitment.resolve',
+      {
+        'id': entry.id,
+        'revision': entry.raw.number('revision'),
+        'status': 'cancelled',
+        'reason': result['reason'],
+        'confirmed': true,
+      },
+      l10n.planRemovedFromCalendar,
+    );
+  }
 
+  Future<void> _openEntry(
+    PlanDay day,
+    PlanEntry entry,
+  ) async {
+    if (_saving) {
+      return;
+    }
+
+    final l10n = context.l10n;
+
+    _select(day.date);
+
+    final description =
+        (entry.raw['description'] ?? '').toString().trim();
+
+    final date = planFormattedDate(
+      context,
+      day.date,
+      l10n.planDatePattern,
+    );
+
+    final result = await workspaceOverlay<String>(
+      context,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            entry.title,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 12),
+          Text('$date  ·  ${entry.timeLabel}'),
+          const SizedBox(height: 5),
+          Text(_zone),
+          if (entry.overlap) ...[
+            const SizedBox(height: 12),
             Text(
-              'Missed allocation: '
-              '${planningIntervalLabel(impact.object('missed_block'))}',
-            ),
-
-            if (impact.flag('graph_revision_changed'))
-              const Text(
-                'The dependency graph has changed since the baseline.',
+              l10n.planOverlap,
+              style: const TextStyle(
+                color: Color(0xFFC38935),
               ),
-
-            if (impact.flag('deadline_impossible'))
-              const AppStatus(
-                label: 'Historical deadline cannot be met',
-                tone: StatusTone.error,
-              ),
-
-            if (impact.flag('remaining_exceeds_historical_capacity'))
-              const AppStatus(
-                label: 'Remaining work exceeds historical capacity',
-                tone: StatusTone.warning,
-              ),
-
-            if (!proposal.flag('risk_available'))
-              Text(
-                'Deadline risk is incomplete. '
-                '${proposal.number('missing_risk_estimates')} '
-                'remaining estimates are missing.',
-              ),
-
-            for (final risk in proposal.rows('risks'))
-              Text(
-                '${risk.text('title')}: '
-                '${planningReason(risk.text('status'))}'
-                '${risk['slack_ms'] is int ? ' · ${planningDuration(risk.number('slack_ms'))} slack' : ''}',
-              ),
-
-            Text(
-              'Dependency-only deadline margins are optimistic scenarios, '
-              'not calendar completion guarantees.',
-              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-        ),
-
-        const SizedBox(height: AppSpace.md),
-
-        PlanningPanel(
-          title: 'Compare alternatives',
-          children: [
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: [
-                for (final item in candidates)
-                  ChoiceChip(
-                    selected: _strategy == item.text('strategy'),
-                    label: Text(planningReason(item.text('strategy'))),
-                    onSelected: _busy
-                        ? null
-                        : (_) => setState(() {
-                            _strategy = item.text('strategy');
-                          }),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(description),
+          ],
+          const SizedBox(height: 18),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (entry.commitment || entry.editable)
+                FilledButton(
+                  onPressed: () {
+                    Navigator.of(context).pop('edit');
+                  },
+                  child: Text(
+                    entry.commitment ? l10n.planMove : l10n.edit,
                   ),
-              ],
-            ),
-
-            if (candidate == null)
-              const Text('Select an alternative to inspect its changes.')
-            else ...[
-              PlanningMetrics(
-                values: {
-                  'Known remaining': planningDuration(
-                    candidate.number('known_remaining_ms'),
-                  ),
-                  'Unallocated work': planningDuration(
-                    candidate.number('known_unscheduled_ms'),
-                  ),
-                  'Unknown estimates':
-                      '${candidate.number('unknown_remaining_tasks')}',
+                ),
+              if (entry.commitment || entry.editable)
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop('remove');
+                  },
+                  child: Text(l10n.planRemove),
+                ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
                 },
-              ),
-
-              if (candidate.flag('incomplete'))
-                const AppStatus(
-                  label: 'Incomplete alternative',
-                  tone: StatusTone.warning,
-                ),
-
-              for (final review in candidate.rows('reviews'))
-                Text(planningReason(review.text('kind'))),
-
-              PlanningComparisonView(
-                comparison: candidate.object('comparison'),
-              ),
-
-              PlanningSnapshotView(snapshot: candidate.object('snapshot')),
-
-              if (!alreadyApproved)
-                AppButton(
-                  label: 'Approve alternative',
-                  icon: Icons.check_outlined,
-                  onPressed: _busy ? null : _approve,
-                ),
-            ],
-
-            AppButton(
-              label: 'Close review without approval',
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _proposal = null;
-                      _strategy = null;
-                      _notice =
-                          'Review closed. No approval or commitment change.';
-                    }),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _scheduleView() {
-    if (_projectId == null) {
-      return const AppNotice(
-        title: 'Select a project',
-        message:
-            'Choose a project in the Project Map, then open Planning '
-            'to generate its schedule.',
-        icon: Icons.account_tree_outlined,
-      );
-    }
-
-    final proposal = _proposal;
-    final version = _version;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PlanningPanel(
-          title: _projectTitle ?? 'Project planning',
-          children: [
-            Text('$_planDate · $_zone'),
-
-            const Text(
-              'Proposals do not reserve time. Confirm individual work '
-              'allocations after reviewing the native feasibility report.',
-            ),
-
-            AppButton(
-              label: 'Generate schedule',
-              icon: Icons.auto_awesome_outlined,
-              onPressed: _busy || _day == null ? null : _generate,
-            ),
-          ],
-        ),
-
-        const SizedBox(height: AppSpace.md),
-
-        if (proposal != null)
-          AppContentTransition(
-            child: KeyedSubtree(
-              key: ValueKey('${proposal.text('id')}-$_strategy'),
-              child: _proposalView(proposal),
-            ),
-          )
-        else if (version != null) ...[
-          PlanningPanel(
-            title: 'Schedule version ${version.number('version')}',
-            children: [
-              const Text(
-                'Historical allocation snapshot. Any new commitment '
-                'requires native validation against current constraints.',
+                child: Text(l10n.close),
               ),
             ],
           ),
-
-          const SizedBox(height: AppSpace.md),
-
-          PlanningSnapshotView(
-            key: ValueKey(version.number('version')),
-            snapshot: version.object('snapshot'),
-            onCommit: _busy ? null : _commitDecision,
-            onMissed: _busy ? null : _reviewMissed,
-          ),
-        ] else
-          const AppNotice(
-            title: 'No schedule selected',
-            message:
-                'Generate a new preview or open a saved version from History.',
-            icon: Icons.view_timeline_outlined,
-          ),
-      ],
+        ],
+      ),
     );
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    if (result == 'edit') {
+      if (entry.commitment) {
+        await _moveCommitment(entry);
+      } else if (entry.editable) {
+        await _editBlock(day.date, entry: entry);
+      }
+    } else if (result == 'remove') {
+      if (entry.commitment) {
+        await _removeCommitment(entry);
+      } else if (entry.editable) {
+        await _archiveBlock(entry);
+      }
+    }
   }
 
-  Widget _historyView() {
-    final history = _history;
+  Future<void> _menu(_PlanMenu value) async {
+    switch (value) {
+      case _PlanMenu.today:
+        ref.invalidate(planTodayProvider(_zone));
+        _select(ref.read(planTodayProvider(_zone)));
 
-    if (_projectId == null || history == null) {
-      return const AppNotice(
-        title: 'No project history selected',
-        message: 'Choose a project and planning date.',
-        icon: Icons.history,
+      case _PlanMenu.date:
+        await _pickDate();
+
+      case _PlanMenu.previous:
+        _move(-7);
+
+      case _PlanMenu.next:
+        _move(7);
+
+      case _PlanMenu.add:
+        await _editBlock(_day);
+
+      case _PlanMenu.zone:
+        await _changeZone();
+
+      case _PlanMenu.tools:
+        await _openTools();
+
+      case _PlanMenu.refresh:
+        _refresh();
+    }
+  }
+
+  String _dateTitle(
+    List<PlanDay> days, {
+    required bool mobile,
+  }) {
+    final l10n = context.l10n;
+
+    if (mobile || !_week) {
+      return planFormattedDate(
+        context,
+        _day,
+        l10n.planDayPattern,
       );
     }
 
-    final versions = history.rows('versions');
-    final proposals = history.rows('proposals');
-    final next = history.number('next_before');
+    final first = days.first.date;
+    final last = days.last.date;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PlanningPanel(
-          title: 'Schedule versions',
-          action: AppButton(
-            label: 'Compare',
-            variant: AppButtonVariant.secondary,
-            onPressed: _busy || versions.length < 2 ? null : _compareVersions,
+    final start = planFormattedDate(
+      context,
+      first,
+      first.year == last.year
+          ? l10n.planWeekStartPattern
+          : l10n.planDatePattern,
+    );
+
+    final end = planFormattedDate(
+      context,
+      last,
+      l10n.planWeekEndPattern,
+    );
+
+    return l10n.planDateRange(start, end);
+  }
+
+  Widget _dateMenu(
+    String title, {
+    required bool mobile,
+  }) {
+    final l10n = context.l10n;
+
+    return PopupMenuButton<_PlanMenu>(
+      key: const ValueKey('plan-date-menu'),
+      enabled: !_saving,
+      tooltip: l10n.planCalendarOptions,
+      onSelected: _menu,
+      itemBuilder: (context) {
+        return [
+          PopupMenuItem(
+            value: _PlanMenu.today,
+            child: Text(l10n.today),
           ),
+          PopupMenuItem(
+            value: _PlanMenu.date,
+            child: Text(l10n.planChooseDate),
+          ),
+          if (mobile) ...[
+            PopupMenuItem(
+              value: _PlanMenu.previous,
+              child: Text(l10n.planPreviousWeek),
+            ),
+            PopupMenuItem(
+              value: _PlanMenu.next,
+              child: Text(l10n.planNextWeek),
+            ),
+            PopupMenuItem(
+              value: _PlanMenu.add,
+              child: Text(l10n.planAddAppointment),
+            ),
+          ],
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: _PlanMenu.zone,
+            child: Text('${l10n.timeZone} · $_zone'),
+          ),
+          PopupMenuItem(
+            value: _PlanMenu.tools,
+            child: Text(l10n.planTools),
+          ),
+          PopupMenuItem(
+            value: _PlanMenu.refresh,
+            child: Text(l10n.refresh),
+          ),
+        ];
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            if (versions.isEmpty)
-              const Text('No saved schedule versions for this date.'),
-
-            for (final version in versions)
-              GlassSurface(
-                role: GlassRole.elevated,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Version ${version.number('version')}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-
-                    AppStatus(
-                      label: version.flag('approved')
-                          ? 'Approved rescheduling'
-                          : 'Saved version',
-                      tone: version.flag('approved')
-                          ? StatusTone.success
-                          : StatusTone.neutral,
-                    ),
-
-                    const SizedBox(height: AppSpace.xs),
-
-                    Text(
-                      '${version.number('scheduled')} scheduled · '
-                      '${version.number('unscheduled')} unscheduled',
-                    ),
-
-                    if (version.optionalText('approval_reason')
-                        case final reason?)
-                      Text(reason),
-
-                    const SizedBox(height: AppSpace.sm),
-
-                    AppButton(
-                      label: 'Open version',
-                      variant: AppButtonVariant.secondary,
-                      onPressed: _busy
-                          ? null
-                          : () => _openVersion(version.number('version')),
-                    ),
-                  ],
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: PlanStyle.text(context),
+                  fontSize: mobile ? 15 : 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 17,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-            Wrap(
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
+  Widget _roundButton(
+    IconData icon,
+    String tooltip,
+    VoidCallback onPressed,
+  ) {
+    return SizedBox.square(
+      dimension: 32,
+      child: DecoratedBox(
+        decoration: PlanStyle.glass(
+          context,
+          radius: 16,
+        ),
+        child: IconButton(
+          tooltip: tooltip,
+          onPressed: _saving ? null : onPressed,
+          padding: EdgeInsets.zero,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(32, 32),
+            maximumSize: const Size(32, 32),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: Icon(icon, size: 17),
+        ),
+      ),
+    );
+  }
+
+  Widget _viewChoice(
+    String label,
+    bool week,
+  ) {
+    final selected = _week == week;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey(
+          week ? 'plan-week-view' : 'plan-day-view',
+        ),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () {
+          setState(() {
+            _week = week;
+          });
+        },
+        child: Container(
+          width: 58,
+          height: 30,
+          alignment: Alignment.center,
+          decoration: selected
+              ? PlanStyle.glass(
+                  context,
+                  radius: 16,
+                  selected: PlanStyle.dark(context),
+                )
+              : null,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: PlanStyle.text(context),
+              fontWeight: selected
+                  ? FontWeight.w600
+                  : FontWeight.w400,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _desktopToolbar(List<PlanDay> days) {
+    final l10n = context.l10n;
+
+    return SizedBox(
+      key: const ValueKey('plan-desktop-toolbar'),
+      height: 46,
+      child: Row(
+        children: [
+          _roundButton(
+            Icons.chevron_left_rounded,
+            l10n.planPrevious,
+            () => _move(_week ? -7 : -1),
+          ),
+          const SizedBox(width: 7),
+          _roundButton(
+            Icons.chevron_right_rounded,
+            l10n.planNext,
+            () => _move(_week ? 7 : 1),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: _dateMenu(
+                _dateTitle(days, mobile: false),
+                mobile: false,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: PlanStyle.glass(
+              context,
+              radius: 18,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                AppButton(
-                  label: 'Latest versions',
-                  variant: AppButtonVariant.secondary,
-                  onPressed: _busy ? null : () => _run(_refreshHistory),
-                ),
-
-                if (next > 0)
-                  AppButton(
-                    label: 'Older versions',
-                    variant: AppButtonVariant.secondary,
-                    onPressed: _busy
-                        ? null
-                        : () => _run(
-                            (repository) =>
-                                _refreshHistory(repository, before: next),
-                          ),
-                  ),
+                _viewChoice(l10n.day, false),
+                _viewChoice(l10n.week, true),
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 10),
+          _roundButton(
+            Icons.add_rounded,
+            l10n.planAddAppointment,
+            () => _editBlock(_day),
+          ),
+        ],
+      ),
+    );
+  }
 
-        const SizedBox(height: AppSpace.md),
-
-        PlanningPanel(
-          title: 'Rescheduling proposals',
-          children: [
-            if (history.flag('history_incomplete'))
-              const AppNotice(
-                title: 'Partial approval history',
-                message:
-                    'The native history scan is bounded. '
-                    'Additional historical events may exist.',
-                icon: Icons.info_outline,
+  Widget _mobileDays(List<PlanDay> days) {
+    return SizedBox(
+      height: 46,
+      child: Row(
+        children: [
+          for (final day in days)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 2,
+                ),
+                child: _mobileDay(day),
               ),
+            ),
+        ],
+      ),
+    );
+  }
 
-            if (proposals.isEmpty)
-              const Text('No proposals in the returned history.'),
+  Widget _mobileDay(PlanDay day) {
+    final selected = DateUtils.isSameDay(day.date, _day);
 
-            PlanningPagedList(
-              count: proposals.length,
-              itemBuilder: (context, index) {
-                final item = proposals[index];
+    final weekday = planFormattedDate(
+      context,
+      day.date,
+      context.l10n.planWeekdayPattern,
+    );
 
-                return GlassSurface(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: ValueKey(
+          'plan-day-${calendarDateText(day.date)}',
+        ),
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _select(day.date),
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 3,
+            vertical: 3,
+          ),
+          decoration: selected
+              ? PlanStyle.glass(
+                  context,
+                  radius: 12,
+                  selected: true,
+                )
+              : null,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  weekday,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: selected
+                        ? FontWeight.w600
+                        : FontWeight.w500,
+                    color: selected
+                        ? PlanStyle.green(context)
+                        : PlanStyle.muted(context),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${day.date.day}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: PlanStyle.text(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _taskCard(
+    PlanTask task, {
+    BuildContext? sheetContext,
+  }) {
+    final l10n = context.l10n;
+    final dark = PlanStyle.dark(context);
+
+    final mobile = sheetContext != null;
+
+    final dot = task.priority >= 4
+        ? dark
+            ? const Color(0xFFF2D157)
+            : const Color(0xFFE7BB73)
+        : dark
+            ? const Color(0xFF9DEA62)
+            : const Color(0xFFA6C497);
+
+    Future<void> schedule() async {
+      if (sheetContext != null) {
+        Navigator.of(sheetContext).pop();
+      }
+
+      await _scheduleTask(task);
+    }
+
+    Future<void> complete() async {
+      if (sheetContext != null) {
+        Navigator.of(sheetContext).pop();
+      }
+
+      await _completeTask(task);
+    }
+
+    return Container(
+      key: ValueKey('plan-task-${task.id}'),
+      margin: const EdgeInsets.only(bottom: 5),
+      decoration: PlanStyle.glass(
+        context,
+        radius: 13,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _saving ? null : schedule,
+          borderRadius: BorderRadius.circular(13),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              3,
+              mobile ? 6 : 5,
+              10,
+              mobile ? 6 : 5,
+            ),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: mobile ? 40 : 32,
+                  child: IconButton(
+                    tooltip: l10n.overviewCompleteTask,
+                    padding: EdgeInsets.zero,
+                    style: IconButton.styleFrom(
+                      tapTargetSize:
+                          MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: Size.square(
+                        mobile ? 40 : 32,
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.check_box_outline_blank,
+                      size: 17,
+                    ),
+                    onPressed: _saving ? null : complete,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
-                      Text('Baseline version ${item.number('baseline')}'),
-
-                      if (item['approved_version'] case final int approved)
-                        Text('Approved as version $approved')
-                      else
-                        const Text('Saved proposal'),
-
-                      const SizedBox(height: AppSpace.sm),
-
-                      AppButton(
-                        label: 'Open review',
-                        variant: AppButtonVariant.secondary,
-                        onPressed: _busy
-                            ? null
-                            : () => _openProposal(item.text('id')),
+                      Tooltip(
+                        message: task.title,
+                        child: Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                            color: PlanStyle.text(context),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        planDuration(
+                          task.minutes,
+                          localizations: l10n,
+                        ),
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.15,
+                          color: PlanStyle.muted(context),
+                        ),
                       ),
                     ],
                   ),
-                );
-              },
-            ),
-          ],
-        ),
-
-        if (_comparison case final comparison?) ...[
-          const SizedBox(height: AppSpace.md),
-
-          AppContentTransition(
-            child: PlanningComparisonView(
-              key: ObjectKey(comparison),
-              comparison: comparison,
+                ),
+                const SizedBox(width: 7),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dot,
+                    shape: BoxShape.circle,
+                    boxShadow: dark
+                        ? [
+                            BoxShadow(
+                              color: dot.withValues(alpha: .2),
+                              blurRadius: 4,
+                            ),
+                          ]
+                        : null,
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ],
+        ),
+      ),
+    );
+  }
+
+  String _taskCount(PlanCalendarData data) {
+    final l10n = context.l10n;
+
+    if (data.taskListUnavailable) {
+      return l10n.planUnavailable;
+    }
+
+    if (data.taskListIncomplete) {
+      return l10n.planMoreTasks(data.tasks.length);
+    }
+
+    return l10n.planTaskCount(data.tasks.length);
+  }
+
+  Widget _taskList(
+    PlanCalendarData data, {
+    BuildContext? sheetContext,
+  }) {
+    final l10n = context.l10n;
+
+    if (data.taskListUnavailable) {
+      return Center(
+        child: TextButton(
+          onPressed: () {
+            if (sheetContext != null) {
+              Navigator.of(sheetContext).pop();
+            }
+
+            _refresh();
+          },
+          child: Text(l10n.planTasksUnavailable),
+        ),
+      );
+    }
+
+    if (data.tasks.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Text(
+            l10n.planNoUnscheduled,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      key: const ValueKey('plan-unscheduled-list'),
+      primary: false,
+      padding: const EdgeInsets.fromLTRB(2, 3, 2, 14),
+      itemCount: data.tasks.length,
+      itemBuilder: (context, index) {
+        return _taskCard(
+          data.tasks[index],
+          sheetContext: sheetContext,
+        );
+      },
+    );
+  }
+
+  Widget _sidePanel(PlanCalendarData data) {
+    final l10n = context.l10n;
+
+    return Container(
+      key: const ValueKey('plan-unscheduled-panel'),
+      decoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(
+            color: PlanStyle.line(context),
+            width: .8,
+          ),
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        _collapsed ? 3 : 12,
+        8,
+        0,
+        0,
+      ),
+      child: _collapsed
+          ? Align(
+              alignment: Alignment.topCenter,
+              child: IconButton(
+                tooltip: l10n.planShowUnscheduled,
+                padding: EdgeInsets.zero,
+                onPressed: () {
+                  setState(() {
+                    _collapsed = false;
+                  });
+                },
+                icon: const Icon(
+                  Icons.chevron_left_rounded,
+                  size: 19,
+                ),
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                InkWell(
+                  key: const ValueKey('plan-collapse-tasks'),
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () {
+                    setState(() {
+                      _collapsed = true;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 4,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.planUnscheduled,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: PlanStyle.text(context),
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  _taskCount(data),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: PlanStyle.muted(context),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: _taskList(data),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Future<void> _openTaskSheet(
+    PlanCalendarData data,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(24),
+        ),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          top: false,
+          child: SizedBox(
+            height: MediaQuery.sizeOf(sheetContext).height * .68,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                14,
+                0,
+                14,
+                10,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          sheetContext.l10n.planUnscheduled,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: sheetContext.l10n.close,
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    _taskCount(data),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: PlanStyle.muted(sheetContext),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: _taskList(
+                      data,
+                      sheetContext: sheetContext,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _mobileTaskBar(PlanCalendarData data) {
+    final l10n = context.l10n;
+
+    final count = data.taskListUnavailable
+        ? l10n.overviewUnavailableValue
+        : '${data.tasks.length}'
+            '${data.taskListIncomplete ? '+' : ''}';
+
+    final summary = data.summary(
+      localizations: l10n,
+    );
+
+    return Container(
+      decoration: PlanStyle.glass(context, radius: 18),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('plan-unscheduled-bar'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => _openTaskSheet(data),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 8,
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.layers_outlined,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.planUnscheduledCount(count),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (summary.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          summary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: PlanStyle.muted(context),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.keyboard_arrow_up_rounded,
+                  size: 20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<PlanDay> _visibleDays(PlanCalendarData data) {
+    if (_day.weekday <= DateTime.friday) {
+      return data.days.take(5).toList();
+    }
+
+    return data.days.skip(2).take(5).toList();
+  }
+
+  Widget _calendar(
+    PlanCalendarData data, {
+    required bool mobile,
+  }) {
+    final visible = _visibleDays(data);
+
+    final selectedDay = data.dayFor(_day);
+
+    final grid = PlanCalendarGrid(
+      days: mobile || !_week ? [selectedDay] : visible,
+      selected: _day,
+      mobile: mobile,
+      onDaySelected: _select,
+      onEntry: _openEntry,
+      onEmptyTime: (date, minute) {
+        _select(date);
+
+        _editBlock(
+          date,
+          minute: minute,
+        );
+      },
+    );
+
+    if (mobile) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          5,
+          0,
+          5,
+          5,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _dateMenu(
+                _dateTitle(visible, mobile: true),
+                mobile: true,
+              ),
+            ),
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragEnd: (details) {
+                final velocity = details.primaryVelocity ?? 0;
+
+                if (velocity.abs() > 140) {
+                  _move(velocity < 0 ? 7 : -7);
+                }
+              },
+              child: _mobileDays(visible),
+            ),
+            const SizedBox(height: 4),
+            Expanded(child: grid),
+            const SizedBox(height: 5),
+            _mobileTaskBar(data),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        8,
+        0,
+        6,
+        8,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final panelWidth = _collapsed
+              ? 40.0
+              : (constraints.maxWidth * .19)
+                  .clamp(210.0, 270.0)
+                  .toDouble();
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    _desktopToolbar(visible),
+                    const SizedBox(height: 4),
+                    Expanded(child: grid),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: panelWidth,
+                child: _sidePanel(data),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final body = switch (_section) {
-      PlanningSection.calendar => _calendarView(),
-      PlanningSection.schedule => _scheduleView(),
-      PlanningSection.history => _historyView(),
-    };
+    final l10n = context.l10n;
 
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: AppSpace.md,
-          runSpacing: AppSpace.sm,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (!widget.embedded)
-              AppIconButton(
-                icon: Icons.arrow_back,
-                label: 'Back to workspace',
-                onPressed: _busy
-                    ? null
-                    : () => Navigator.of(context).maybePop(),
-              ),
+    final zone = _zone;
 
-            Text(
-              widget.embedded ? 'Plan' : 'Planning',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-
-            AppIconButton(
-              icon: Icons.refresh,
-              label: 'Refresh planning',
-              onPressed: _busy ? null : () => _run(_refreshData),
-            ),
-          ],
-        ),
-
-        AppSectionTabs<PlanningSection>(
-          options: const {
-            PlanningSection.calendar: 'Calendar',
-            PlanningSection.schedule: 'Schedule',
-            PlanningSection.history: 'History',
-          },
-          selected: _section,
-          onSelected: _busy
-              ? null
-              : (section) {
-                  setState(() => _section = section);
-                },
-        ),
-
-        const Divider(),
-
-        Expanded(
-          child: SingleChildScrollView(
-            key: PageStorageKey('planning-scroll-${_section.name}'),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(
-                  spacing: AppSpace.sm,
-                  runSpacing: AppSpace.sm,
-                  children: [
-                    AppIconButton(
-                      icon: Icons.chevron_left,
-                      label: 'Previous period',
-                      onPressed: _busy ? null : () => _moveDate(-1),
-                    ),
-
-                    AppButton(
-                      label: _date.isEmpty ? 'Select date' : _date,
-                      icon: Icons.calendar_today_outlined,
-                      variant: AppButtonVariant.secondary,
-                      onPressed: _busy ? null : _selectDate,
-                    ),
-
-                    AppIconButton(
-                      icon: Icons.chevron_right,
-                      label: 'Next period',
-                      onPressed: _busy ? null : () => _moveDate(1),
-                    ),
-
-                    AppButton(
-                      label: 'Today',
-                      variant: AppButtonVariant.secondary,
-                      onPressed: _busy ? null : () => _changePeriod(date: ''),
-                    ),
-
-                    AppButton(
-                      label: _zone,
-                      icon: Icons.public,
-                      variant: AppButtonVariant.secondary,
-                      onPressed: _busy ? null : _changeZone,
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpace.md),
-
-                Wrap(
-                  spacing: AppSpace.sm,
-                  runSpacing: AppSpace.sm,
-                  children: [
-                    ChoiceChip(
-                      selected: _days == 1,
-                      label: const Text('Day'),
-                      onSelected: _busy ? null : (_) => _changePeriod(days: 1),
-                    ),
-
-                    ChoiceChip(
-                      selected: _days == 7,
-                      label: const Text('7 days'),
-                      onSelected: _busy ? null : (_) => _changePeriod(days: 7),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpace.md),
-
-                if (_busy) ...[
-                  const AppLoading(label: 'Updating planning workspace'),
-                  const SizedBox(height: AppSpace.md),
-                ],
-
-                if (_error case final error?) ...[
-                  AppNotice(
-                    title: 'Planning needs attention',
-                    message: error,
-                    icon: Icons.error_outline,
-                    actionLabel: 'Refresh',
-                    onAction: _busy ? null : () => _run(_refreshData),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                ],
-
-                if (_notice case final notice?) ...[
-                  AppNotice(
-                    title: 'Planning updated',
-                    message: notice,
-                    icon: Icons.check_circle_outline,
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                ],
-
-                AppContentTransition(
-                  child: KeyedSubtree(key: ValueKey(_section), child: body),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    final today = ref.watch(
+      planTodayProvider(zone),
     );
 
-    if (widget.embedded) {
-      return content;
-    }
+    final selected = _selected ?? today;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: AmbientBackdrop(
-        focused: false,
-        child: AppSafeContent(child: content),
-      ),
+    final request = (
+      monday: calendarDateText(planMonday(selected)),
+      zone: zone,
+    );
+
+    final result = ref.watch(
+      planCalendarProvider(request),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final mobile = constraints.maxWidth < 900;
+
+        if (constraints.maxHeight < 210 ||
+            constraints.maxWidth < 220) {
+          return Center(
+            child: TextButton(
+              onPressed: _openTools,
+              child: Text(l10n.planOpenTools),
+            ),
+          );
+        }
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            result.when(
+              skipLoadingOnRefresh: true,
+              skipLoadingOnReload: false,
+              data: (data) {
+                return _calendar(
+                  data,
+                  mobile: mobile,
+                );
+              },
+              loading: () {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              },
+              error: (error, stack) {
+                return Center(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_month_outlined,
+                            size: 34,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(l10n.planCalendarUnavailable),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton(
+                                onPressed: _refresh,
+                                child: Text(l10n.retry),
+                              ),
+                              TextButton(
+                                onPressed: _openTools,
+                                child: Text(l10n.planTools),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            if (_saving || result.isRefreshing)
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: LinearProgressIndicator(
+                  minHeight: 2,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

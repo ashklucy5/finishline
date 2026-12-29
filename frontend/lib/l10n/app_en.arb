@@ -1,4 +1,129 @@
 {
+      "planUnscheduled": "Unscheduled",
+  "planUnscheduledCount": "Unscheduled ({count})",
+  "@planUnscheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "planTaskCount": "{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}",
+  "@planTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planMoreTasks": "{count}+ tasks",
+  "@planMoreTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planWithoutEstimate": "{count} without estimates",
+  "@planWithoutEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planNoUnscheduled": "No unscheduled tasks this week.",
+  "planTasksUnavailable": "Could not load tasks. Try again.",
+  "planCalendarUnavailable": "Could not load your calendar.",
+  "planUnavailable": "Unavailable",
+  "planCalendarOptions": "Calendar options",
+  "planChooseDate": "Choose date",
+  "planChooseTime": "Choose time",
+  "planPreviousWeek": "Previous week",
+  "planNextWeek": "Next week",
+  "planPrevious": "Previous",
+  "planNext": "Next",
+  "planAddAppointment": "Add appointment",
+  "planEditAppointment": "Edit appointment",
+  "planRemoveAppointment": "Remove appointment?",
+  "planAppointmentSaved": "Appointment saved.",
+  "planAppointmentRemoved": "Appointment removed.",
+  "planAppointment": "Appointment",
+  "planProtectedTime": "Protected time",
+  "planBreak": "Break",
+  "planTitle": "Title",
+  "planNotes": "Notes",
+  "planType": "Type",
+  "planStart": "Start",
+  "planEnd": "End",
+  "planDate": "Date",
+  "planTime": "Time",
+  "planRemove": "Remove",
+  "planClear": "Clear",
+  "planApply": "Apply",
+  "planReason": "Reason",
+  "planTimeZoneDescription": "Show appointments in this time zone.",
+  "planTimesShownIn": "Times are shown in {zone}.",
+  "@planTimesShownIn": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "planScheduleTask": "Schedule task",
+  "planScheduleDescription": "Choose when you want to work on this task.",
+  "planAddToCalendar": "Add to calendar",
+  "planTaskAdded": "Task added to your calendar.",
+  "planTaskCompleted": "Task completed.",
+  "planCompletionUnavailable": "Task completion is unavailable.",
+  "planMove": "Move",
+  "planMoveTask": "Move task",
+  "planMoveDescription": "Choose a new time and explain the change.",
+  "planTaskMoved": "Task moved.",
+  "planRemoveFromCalendar": "Remove from calendar?",
+  "planKeepTask": "The task will remain in Tasks.",
+  "planRemovedFromCalendar": "Removed from your calendar.",
+  "planOverlap": "Another appointment overlaps this time.",
+  "planTools": "Planning tools",
+  "planOpenTools": "Open planning tools",
+  "planShowUnscheduled": "Show unscheduled tasks",
+  "planRequired": "Please fill this in.",
+  "planChooseBoth": "Choose both a date and a time.",
+  "planInvalidTimeZone": "Choose a supported time zone.",
+  "planInvalidTime": "Choose a valid date and time.",
+  "planEndAfterStart": "Choose an end time after the start time.",
+  "planEndDateAfterStart": "Choose an end date on or after the start date.",
+  "planSaveFailed": "Your changes could not be saved. Please try again.",
+  "planDatePattern": "MMM d, yyyy",
+  "planDayPattern": "EEE, MMM d, yyyy",
+  "planWeekdayPattern": "EEE",
+  "planMonthPattern": "MMM",
+  "planWeekHeaderPattern": "EEE d",
+  "planWeekEndPattern": "MMM d, yyyy",
+  "planWeekStartPattern": "MMM d",
+  "planDateRange": "{start} – {end}",
+  "@planDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "planDurationGroup": "{count} × {duration}",
+  "@planDurationGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "@@locale": "en",
     "overviewDueSoon": "Due soon",
   "overviewFocusTime": "Focus time",

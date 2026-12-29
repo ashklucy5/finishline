@@ -98,6 +98,426 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @planUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled'**
+  String get planUnscheduled;
+
+  /// No description provided for @planUnscheduledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled ({count})'**
+  String planUnscheduledCount(String count);
+
+  /// No description provided for @planTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}'**
+  String planTaskCount(int count);
+
+  /// No description provided for @planMoreTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}+ tasks'**
+  String planMoreTasks(int count);
+
+  /// No description provided for @planWithoutEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} without estimates'**
+  String planWithoutEstimate(int count);
+
+  /// No description provided for @planNoUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No unscheduled tasks this week.'**
+  String get planNoUnscheduled;
+
+  /// No description provided for @planTasksUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tasks. Try again.'**
+  String get planTasksUnavailable;
+
+  /// No description provided for @planCalendarUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your calendar.'**
+  String get planCalendarUnavailable;
+
+  /// No description provided for @planUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get planUnavailable;
+
+  /// No description provided for @planCalendarOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar options'**
+  String get planCalendarOptions;
+
+  /// No description provided for @planChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get planChooseDate;
+
+  /// No description provided for @planChooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose time'**
+  String get planChooseTime;
+
+  /// No description provided for @planPreviousWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous week'**
+  String get planPreviousWeek;
+
+  /// No description provided for @planNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get planNextWeek;
+
+  /// No description provided for @planPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get planPrevious;
+
+  /// No description provided for @planNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get planNext;
+
+  /// No description provided for @planAddAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appointment'**
+  String get planAddAppointment;
+
+  /// No description provided for @planEditAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appointment'**
+  String get planEditAppointment;
+
+  /// No description provided for @planRemoveAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove appointment?'**
+  String get planRemoveAppointment;
+
+  /// No description provided for @planAppointmentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment saved.'**
+  String get planAppointmentSaved;
+
+  /// No description provided for @planAppointmentRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment removed.'**
+  String get planAppointmentRemoved;
+
+  /// No description provided for @planAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get planAppointment;
+
+  /// No description provided for @planProtectedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected time'**
+  String get planProtectedTime;
+
+  /// No description provided for @planBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get planBreak;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get planTitle;
+
+  /// No description provided for @planNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get planNotes;
+
+  /// No description provided for @planType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get planType;
+
+  /// No description provided for @planStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get planStart;
+
+  /// No description provided for @planEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get planEnd;
+
+  /// No description provided for @planDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get planDate;
+
+  /// No description provided for @planTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get planTime;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planRemove;
+
+  /// No description provided for @planClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get planClear;
+
+  /// No description provided for @planApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get planApply;
+
+  /// No description provided for @planReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get planReason;
+
+  /// No description provided for @planTimeZoneDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show appointments in this time zone.'**
+  String get planTimeZoneDescription;
+
+  /// No description provided for @planTimesShownIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are shown in {zone}.'**
+  String planTimesShownIn(String zone);
+
+  /// No description provided for @planScheduleTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule task'**
+  String get planScheduleTask;
+
+  /// No description provided for @planScheduleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when you want to work on this task.'**
+  String get planScheduleDescription;
+
+  /// No description provided for @planAddToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get planAddToCalendar;
+
+  /// No description provided for @planTaskAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Task added to your calendar.'**
+  String get planTaskAdded;
+
+  /// No description provided for @planTaskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed.'**
+  String get planTaskCompleted;
+
+  /// No description provided for @planCompletionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completion is unavailable.'**
+  String get planCompletionUnavailable;
+
+  /// No description provided for @planMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get planMove;
+
+  /// No description provided for @planMoveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Move task'**
+  String get planMoveTask;
+
+  /// No description provided for @planMoveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new time and explain the change.'**
+  String get planMoveDescription;
+
+  /// No description provided for @planTaskMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Task moved.'**
+  String get planTaskMoved;
+
+  /// No description provided for @planRemoveFromCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from calendar?'**
+  String get planRemoveFromCalendar;
+
+  /// No description provided for @planKeepTask.
+  ///
+  /// In en, this message translates to:
+  /// **'The task will remain in Tasks.'**
+  String get planKeepTask;
+
+  /// No description provided for @planRemovedFromCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from your calendar.'**
+  String get planRemovedFromCalendar;
+
+  /// No description provided for @planOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Another appointment overlaps this time.'**
+  String get planOverlap;
+
+  /// No description provided for @planTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning tools'**
+  String get planTools;
+
+  /// No description provided for @planOpenTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Open planning tools'**
+  String get planOpenTools;
+
+  /// No description provided for @planShowUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Show unscheduled tasks'**
+  String get planShowUnscheduled;
+
+  /// No description provided for @planRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill this in.'**
+  String get planRequired;
+
+  /// No description provided for @planChooseBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose both a date and a time.'**
+  String get planChooseBoth;
+
+  /// No description provided for @planInvalidTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a supported time zone.'**
+  String get planInvalidTimeZone;
+
+  /// No description provided for @planInvalidTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid date and time.'**
+  String get planInvalidTime;
+
+  /// No description provided for @planEndAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an end time after the start time.'**
+  String get planEndAfterStart;
+
+  /// No description provided for @planEndDateAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an end date on or after the start date.'**
+  String get planEndDateAfterStart;
+
+  /// No description provided for @planSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes could not be saved. Please try again.'**
+  String get planSaveFailed;
+
+  /// No description provided for @planDatePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM d, yyyy'**
+  String get planDatePattern;
+
+  /// No description provided for @planDayPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE, MMM d, yyyy'**
+  String get planDayPattern;
+
+  /// No description provided for @planWeekdayPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE'**
+  String get planWeekdayPattern;
+
+  /// No description provided for @planMonthPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM'**
+  String get planMonthPattern;
+
+  /// No description provided for @planWeekHeaderPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'EEE d'**
+  String get planWeekHeaderPattern;
+
+  /// No description provided for @planWeekEndPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM d, yyyy'**
+  String get planWeekEndPattern;
+
+  /// No description provided for @planWeekStartPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM d'**
+  String get planWeekStartPattern;
+
+  /// No description provided for @planDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String planDateRange(String start, String end);
+
+  /// No description provided for @planDurationGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {duration}'**
+  String planDurationGroup(int count, String duration);
+
   /// No description provided for @overviewDueSoon.
   ///
   /// In en, this message translates to:

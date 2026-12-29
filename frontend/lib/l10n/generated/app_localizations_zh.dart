@@ -9,6 +9,236 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get planUnscheduled => '待安排';
+
+  @override
+  String planUnscheduledCount(String count) {
+    return '待安排（$count）';
+  }
+
+  @override
+  String planTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个任务',
+      zero: '暂无任务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMoreTasks(int count) {
+    return '$count+ 个任务';
+  }
+
+  @override
+  String planWithoutEstimate(int count) {
+    return '$count 个未估时';
+  }
+
+  @override
+  String get planNoUnscheduled => '本周没有待安排的任务。';
+
+  @override
+  String get planTasksUnavailable => '无法加载任务，请重试。';
+
+  @override
+  String get planCalendarUnavailable => '无法加载日历。';
+
+  @override
+  String get planUnavailable => '暂不可用';
+
+  @override
+  String get planCalendarOptions => '日历选项';
+
+  @override
+  String get planChooseDate => '选择日期';
+
+  @override
+  String get planChooseTime => '选择时间';
+
+  @override
+  String get planPreviousWeek => '上周';
+
+  @override
+  String get planNextWeek => '下周';
+
+  @override
+  String get planPrevious => '上一页';
+
+  @override
+  String get planNext => '下一页';
+
+  @override
+  String get planAddAppointment => '添加日程';
+
+  @override
+  String get planEditAppointment => '编辑日程';
+
+  @override
+  String get planRemoveAppointment => '移除日程？';
+
+  @override
+  String get planAppointmentSaved => '日程已保存。';
+
+  @override
+  String get planAppointmentRemoved => '日程已移除。';
+
+  @override
+  String get planAppointment => '预约';
+
+  @override
+  String get planProtectedTime => '专注时间';
+
+  @override
+  String get planBreak => '休息';
+
+  @override
+  String get planTitle => '标题';
+
+  @override
+  String get planNotes => '备注';
+
+  @override
+  String get planType => '类型';
+
+  @override
+  String get planStart => '开始';
+
+  @override
+  String get planEnd => '结束';
+
+  @override
+  String get planDate => '日期';
+
+  @override
+  String get planTime => '时间';
+
+  @override
+  String get planRemove => '移除';
+
+  @override
+  String get planClear => '清除';
+
+  @override
+  String get planApply => '应用';
+
+  @override
+  String get planReason => '原因';
+
+  @override
+  String get planTimeZoneDescription => '在此时区显示日程。';
+
+  @override
+  String planTimesShownIn(String zone) {
+    return '当前时区为 $zone。';
+  }
+
+  @override
+  String get planScheduleTask => '安排任务';
+
+  @override
+  String get planScheduleDescription => '请选择处理此任务的时间。';
+
+  @override
+  String get planAddToCalendar => '添加到日历';
+
+  @override
+  String get planTaskAdded => '任务已添加到日历。';
+
+  @override
+  String get planTaskCompleted => '任务已完成。';
+
+  @override
+  String get planCompletionUnavailable => '暂时无法完成任务。';
+
+  @override
+  String get planMove => '调整时间';
+
+  @override
+  String get planMoveTask => '调整任务时间';
+
+  @override
+  String get planMoveDescription => '请选择新时间并说明原因。';
+
+  @override
+  String get planTaskMoved => '任务时间已调整。';
+
+  @override
+  String get planRemoveFromCalendar => '从日历中移除？';
+
+  @override
+  String get planKeepTask => '任务仍会保留在任务列表中。';
+
+  @override
+  String get planRemovedFromCalendar => '已从日历中移除。';
+
+  @override
+  String get planOverlap => '此时间与其他日程重叠。';
+
+  @override
+  String get planTools => '计划工具';
+
+  @override
+  String get planOpenTools => '打开计划工具';
+
+  @override
+  String get planShowUnscheduled => '显示待安排任务';
+
+  @override
+  String get planRequired => '请填写此项。';
+
+  @override
+  String get planChooseBoth => '请选择日期和时间。';
+
+  @override
+  String get planInvalidTimeZone => '请选择有效的时区。';
+
+  @override
+  String get planInvalidTime => '请选择有效的日期和时间。';
+
+  @override
+  String get planEndAfterStart => '结束时间必须晚于开始时间。';
+
+  @override
+  String get planEndDateAfterStart => '结束日期不能早于开始日期。';
+
+  @override
+  String get planSaveFailed => '无法保存更改，请重试。';
+
+  @override
+  String get planDatePattern => 'yyyy年M月d日';
+
+  @override
+  String get planDayPattern => 'yyyy年M月d日 EEE';
+
+  @override
+  String get planWeekdayPattern => 'EEE';
+
+  @override
+  String get planMonthPattern => 'M月';
+
+  @override
+  String get planWeekHeaderPattern => 'EEE d日';
+
+  @override
+  String get planWeekEndPattern => 'yyyy年M月d日';
+
+  @override
+  String get planWeekStartPattern => 'M月d日';
+
+  @override
+  String planDateRange(String start, String end) {
+    return '$start 至 $end';
+  }
+
+  @override
+  String planDurationGroup(int count, String duration) {
+    return '$count × $duration';
+  }
+
+  @override
   String get overviewDueSoon => '即将到期';
 
   @override

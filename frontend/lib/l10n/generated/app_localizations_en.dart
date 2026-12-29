@@ -9,6 +9,240 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get planUnscheduled => 'Unscheduled';
+
+  @override
+  String planUnscheduledCount(String count) {
+    return 'Unscheduled ($count)';
+  }
+
+  @override
+  String planTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+      zero: 'No tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMoreTasks(int count) {
+    return '$count+ tasks';
+  }
+
+  @override
+  String planWithoutEstimate(int count) {
+    return '$count without estimates';
+  }
+
+  @override
+  String get planNoUnscheduled => 'No unscheduled tasks this week.';
+
+  @override
+  String get planTasksUnavailable => 'Could not load tasks. Try again.';
+
+  @override
+  String get planCalendarUnavailable => 'Could not load your calendar.';
+
+  @override
+  String get planUnavailable => 'Unavailable';
+
+  @override
+  String get planCalendarOptions => 'Calendar options';
+
+  @override
+  String get planChooseDate => 'Choose date';
+
+  @override
+  String get planChooseTime => 'Choose time';
+
+  @override
+  String get planPreviousWeek => 'Previous week';
+
+  @override
+  String get planNextWeek => 'Next week';
+
+  @override
+  String get planPrevious => 'Previous';
+
+  @override
+  String get planNext => 'Next';
+
+  @override
+  String get planAddAppointment => 'Add appointment';
+
+  @override
+  String get planEditAppointment => 'Edit appointment';
+
+  @override
+  String get planRemoveAppointment => 'Remove appointment?';
+
+  @override
+  String get planAppointmentSaved => 'Appointment saved.';
+
+  @override
+  String get planAppointmentRemoved => 'Appointment removed.';
+
+  @override
+  String get planAppointment => 'Appointment';
+
+  @override
+  String get planProtectedTime => 'Protected time';
+
+  @override
+  String get planBreak => 'Break';
+
+  @override
+  String get planTitle => 'Title';
+
+  @override
+  String get planNotes => 'Notes';
+
+  @override
+  String get planType => 'Type';
+
+  @override
+  String get planStart => 'Start';
+
+  @override
+  String get planEnd => 'End';
+
+  @override
+  String get planDate => 'Date';
+
+  @override
+  String get planTime => 'Time';
+
+  @override
+  String get planRemove => 'Remove';
+
+  @override
+  String get planClear => 'Clear';
+
+  @override
+  String get planApply => 'Apply';
+
+  @override
+  String get planReason => 'Reason';
+
+  @override
+  String get planTimeZoneDescription => 'Show appointments in this time zone.';
+
+  @override
+  String planTimesShownIn(String zone) {
+    return 'Times are shown in $zone.';
+  }
+
+  @override
+  String get planScheduleTask => 'Schedule task';
+
+  @override
+  String get planScheduleDescription =>
+      'Choose when you want to work on this task.';
+
+  @override
+  String get planAddToCalendar => 'Add to calendar';
+
+  @override
+  String get planTaskAdded => 'Task added to your calendar.';
+
+  @override
+  String get planTaskCompleted => 'Task completed.';
+
+  @override
+  String get planCompletionUnavailable => 'Task completion is unavailable.';
+
+  @override
+  String get planMove => 'Move';
+
+  @override
+  String get planMoveTask => 'Move task';
+
+  @override
+  String get planMoveDescription => 'Choose a new time and explain the change.';
+
+  @override
+  String get planTaskMoved => 'Task moved.';
+
+  @override
+  String get planRemoveFromCalendar => 'Remove from calendar?';
+
+  @override
+  String get planKeepTask => 'The task will remain in Tasks.';
+
+  @override
+  String get planRemovedFromCalendar => 'Removed from your calendar.';
+
+  @override
+  String get planOverlap => 'Another appointment overlaps this time.';
+
+  @override
+  String get planTools => 'Planning tools';
+
+  @override
+  String get planOpenTools => 'Open planning tools';
+
+  @override
+  String get planShowUnscheduled => 'Show unscheduled tasks';
+
+  @override
+  String get planRequired => 'Please fill this in.';
+
+  @override
+  String get planChooseBoth => 'Choose both a date and a time.';
+
+  @override
+  String get planInvalidTimeZone => 'Choose a supported time zone.';
+
+  @override
+  String get planInvalidTime => 'Choose a valid date and time.';
+
+  @override
+  String get planEndAfterStart => 'Choose an end time after the start time.';
+
+  @override
+  String get planEndDateAfterStart =>
+      'Choose an end date on or after the start date.';
+
+  @override
+  String get planSaveFailed =>
+      'Your changes could not be saved. Please try again.';
+
+  @override
+  String get planDatePattern => 'MMM d, yyyy';
+
+  @override
+  String get planDayPattern => 'EEE, MMM d, yyyy';
+
+  @override
+  String get planWeekdayPattern => 'EEE';
+
+  @override
+  String get planMonthPattern => 'MMM';
+
+  @override
+  String get planWeekHeaderPattern => 'EEE d';
+
+  @override
+  String get planWeekEndPattern => 'MMM d, yyyy';
+
+  @override
+  String get planWeekStartPattern => 'MMM d';
+
+  @override
+  String planDateRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String planDurationGroup(int count, String duration) {
+    return '$count × $duration';
+  }
+
+  @override
   String get overviewDueSoon => 'Due soon';
 
   @override

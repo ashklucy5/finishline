@@ -31,7 +31,9 @@ type pageInput struct {
 	IncludeArchived bool `json:"include_archived"`
 }
 
-func NewApplication(application *app.Application) (*Dispatcher, error) {
+func NewApplication(
+	application *app.Application,
+) (*Dispatcher, error) {
 	if application == nil {
 		return nil, errors.New("application is required")
 	}
@@ -64,6 +66,10 @@ func NewApplication(application *app.Application) (*Dispatcher, error) {
 	registerManagement(handlers, application)
 	registerPortableBackup(handlers, application)
 	registerObjectiveFollowup(handlers, application)
+
+	// Install manual calendar scheduling after the standard
+	// execution handlers have been registered.
+	registerManualCalendar(handlers, application)
 
 	return newWithComputations(
 		handlers,
@@ -121,7 +127,9 @@ func stringID(value *id.UUID) *string {
 	return &result
 }
 
-func validateRevision(input revisionInput) (id.UUID, error) {
+func validateRevision(
+	input revisionInput,
+) (id.UUID, error) {
 	if input.Revision < 1 {
 		return id.UUID{}, errInvalidArgument
 	}
@@ -151,7 +159,10 @@ func entityHandler[Entity any, Output any](
 	convert func(*Entity) Output,
 ) Handler {
 	return typed(
-		func(ctx context.Context, input identityInput) (Output, error) {
+		func(
+			ctx context.Context,
+			input identityInput,
+		) (Output, error) {
 			var zero Output
 
 			key, err := parseID(input.ID)
@@ -165,7 +176,9 @@ func entityHandler[Entity any, Output any](
 			}
 
 			if entity == nil {
-				return zero, errors.New("missing application result")
+				return zero, errors.New(
+					"missing application result",
+				)
 			}
 
 			return convert(entity), nil
@@ -174,11 +187,18 @@ func entityHandler[Entity any, Output any](
 }
 
 func revisionHandler[Entity any, Output any](
-	execute func(context.Context, id.UUID, int64) (*Entity, error),
+	execute func(
+		context.Context,
+		id.UUID,
+		int64,
+	) (*Entity, error),
 	convert func(*Entity) Output,
 ) Handler {
 	return typed(
-		func(ctx context.Context, input revisionInput) (Output, error) {
+		func(
+			ctx context.Context,
+			input revisionInput,
+		) (Output, error) {
 			var zero Output
 
 			key, err := validateRevision(input)
@@ -186,13 +206,19 @@ func revisionHandler[Entity any, Output any](
 				return zero, err
 			}
 
-			entity, err := execute(ctx, key, input.Revision)
+			entity, err := execute(
+				ctx,
+				key,
+				input.Revision,
+			)
 			if err != nil {
 				return zero, err
 			}
 
 			if entity == nil {
-				return zero, errors.New("missing application result")
+				return zero, errors.New(
+					"missing application result",
+				)
 			}
 
 			return convert(entity), nil
