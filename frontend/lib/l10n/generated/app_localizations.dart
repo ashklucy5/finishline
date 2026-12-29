@@ -98,6 +98,234 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @overviewDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get overviewDueSoon;
+
+  /// No description provided for @overviewFocusTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus time'**
+  String get overviewFocusTime;
+
+  /// No description provided for @overviewCompletedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'completed'**
+  String get overviewCompletedLabel;
+
+  /// No description provided for @overviewDueSoonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'due soon'**
+  String get overviewDueSoonLabel;
+
+  /// No description provided for @overviewFocusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'focus'**
+  String get overviewFocusLabel;
+
+  /// No description provided for @overviewNoPriorities.
+  ///
+  /// In en, this message translates to:
+  /// **'No open priorities'**
+  String get overviewNoPriorities;
+
+  /// No description provided for @overviewNoProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No active projects'**
+  String get overviewNoProjects;
+
+  /// No description provided for @overviewNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing scheduled for today'**
+  String get overviewNoSchedule;
+
+  /// No description provided for @overviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard unavailable'**
+  String get overviewUnavailable;
+
+  /// No description provided for @overviewLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workspace data could not be loaded.'**
+  String get overviewLoadFailed;
+
+  /// No description provided for @overviewPreviousEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing previous evidence'**
+  String get overviewPreviousEvidence;
+
+  /// No description provided for @overviewRefreshRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh before acting on older recommendations.'**
+  String get overviewRefreshRequired;
+
+  /// No description provided for @overviewNoRecommendation.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified next action'**
+  String get overviewNoRecommendation;
+
+  /// No description provided for @overviewNoRecommendationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your tasks or project dependencies to find available work.'**
+  String get overviewNoRecommendationDescription;
+
+  /// No description provided for @overviewReviewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Review task'**
+  String get overviewReviewTask;
+
+  /// No description provided for @overviewOpenFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Open focus'**
+  String get overviewOpenFocus;
+
+  /// No description provided for @overviewOpenEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence and diagnostics'**
+  String get overviewOpenEvidence;
+
+  /// No description provided for @overviewTaskChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This task changed. Refresh and review it again.'**
+  String get overviewTaskChanged;
+
+  /// No description provided for @overviewFocusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus could not start. Review the current session in Focus.'**
+  String get overviewFocusFailed;
+
+  /// No description provided for @overviewActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation could not be completed. Please retry.'**
+  String get overviewActionFailed;
+
+  /// No description provided for @overviewPartialTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Some task information is unavailable.'**
+  String get overviewPartialTasks;
+
+  /// No description provided for @overviewPartialSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Some schedule information is unavailable.'**
+  String get overviewPartialSchedule;
+
+  /// No description provided for @overviewCompleteTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete task'**
+  String get overviewCompleteTask;
+
+  /// No description provided for @overviewConfirmCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm completion'**
+  String get overviewConfirmCompletion;
+
+  /// No description provided for @overviewCompleteWithExceptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with exceptions'**
+  String get overviewCompleteWithExceptions;
+
+  /// No description provided for @overviewExceptionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the completion exception'**
+  String get overviewExceptionReason;
+
+  /// No description provided for @overviewExceptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An explanation is required.'**
+  String get overviewExceptionRequired;
+
+  /// No description provided for @overviewCompletionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion requirements have not been satisfied.'**
+  String get overviewCompletionUnavailable;
+
+  /// No description provided for @overviewUnavailableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get overviewUnavailableValue;
+
+  /// No description provided for @overviewDatePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'EEEE, MMM d'**
+  String get overviewDatePattern;
+
+  /// No description provided for @overviewShortDatePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'MMM d'**
+  String get overviewShortDatePattern;
+
+  /// No description provided for @overviewProjectEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks'**
+  String get overviewProjectEmpty;
+
+  /// No description provided for @overviewScheduledTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled task'**
+  String get overviewScheduledTask;
+
+  /// No description provided for @overviewCompletionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total}'**
+  String overviewCompletionCount(int done, int total);
+
+  /// No description provided for @overviewCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} required criteria completed.'**
+  String overviewCriteria(int done, int total);
+
+  /// No description provided for @overviewCompactDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String overviewCompactDuration(int hours, int minutes);
+
+  /// No description provided for @overviewCompactMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String overviewCompactMinutes(int minutes);
+
+  /// No description provided for @overviewCompactHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String overviewCompactHours(int hours);
+
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:

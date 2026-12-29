@@ -8,7 +8,7 @@ import 'package:finishline/features/project_map/layout/graph_layout.dart';
 import 'package:finishline/features/project_map/presentation/graph_paint_surface.dart';
 import 'package:finishline/features/runtime/runtime_controller.dart';
 import 'package:finishline/features/today/application/today_repository.dart';
-import 'package:finishline/features/today/presentation/today_screen.dart';
+import 'package:finishline/features/today/presentation/overview_screen.dart';
 import 'package:finishline/features/workspace/application/workspace_changes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,7 +117,7 @@ void main() {
 
           await tester.pumpAndSettle();
 
-          expect(find.byType(TodayScreen), findsOneWidget);
+          expect(find.byType(OverviewScreen), findsOneWidget);
 
           expect(find.text('Next suggested action'), findsOneWidget);
 

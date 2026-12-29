@@ -1,5 +1,87 @@
 {
   "@@locale": "en",
+    "overviewDueSoon": "Due soon",
+  "overviewFocusTime": "Focus time",
+  "overviewCompletedLabel": "completed",
+  "overviewDueSoonLabel": "due soon",
+  "overviewFocusLabel": "focus",
+  "overviewNoPriorities": "No open priorities",
+  "overviewNoProjects": "No active projects",
+  "overviewNoSchedule": "Nothing scheduled for today",
+  "overviewUnavailable": "Dashboard unavailable",
+  "overviewLoadFailed": "Your workspace data could not be loaded.",
+  "overviewPreviousEvidence": "Showing previous evidence",
+  "overviewRefreshRequired": "Refresh before acting on older recommendations.",
+  "overviewNoRecommendation": "No verified next action",
+  "overviewNoRecommendationDescription": "Review your tasks or project dependencies to find available work.",
+  "overviewReviewTask": "Review task",
+  "overviewOpenFocus": "Open focus",
+  "overviewOpenEvidence": "Evidence and diagnostics",
+  "overviewTaskChanged": "This task changed. Refresh and review it again.",
+  "overviewFocusFailed": "Focus could not start. Review the current session in Focus.",
+  "overviewActionFailed": "The operation could not be completed. Please retry.",
+  "overviewPartialTasks": "Some task information is unavailable.",
+  "overviewPartialSchedule": "Some schedule information is unavailable.",
+  "overviewCompleteTask": "Complete task",
+  "overviewConfirmCompletion": "Confirm completion",
+  "overviewCompleteWithExceptions": "Confirm with exceptions",
+  "overviewExceptionReason": "Explain the completion exception",
+  "overviewExceptionRequired": "An explanation is required.",
+  "overviewCompletionUnavailable": "Completion requirements have not been satisfied.",
+  "overviewUnavailableValue": "—",
+  "overviewDatePattern": "EEEE, MMM d",
+  "overviewShortDatePattern": "MMM d",
+  "overviewProjectEmpty": "No tasks",
+  "overviewScheduledTask": "Scheduled task",
+  "overviewCompletionCount": "{done}/{total}",
+  "@overviewCompletionCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewCriteria": "{done} of {total} required criteria completed.",
+  "@overviewCriteria": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewCompactDuration": "{hours}h {minutes}m",
+  "@overviewCompactDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewCompactMinutes": "{minutes}m",
+  "@overviewCompactMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewCompactHours": "{hours}h",
+  "@overviewCompactHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
 
   "appName": "FINISHLINE",
 

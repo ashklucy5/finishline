@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../adaptive/adaptive_design.dart';
 import '../motion/motion_policy.dart';
 import '../theme/appearance.dart';
 import '../tokens/colors.dart';
@@ -37,10 +38,13 @@ class GlassNavigationItem extends StatefulWidget {
   final bool showLabel;
 
   @override
-  State<GlassNavigationItem> createState() => _GlassNavigationItemState();
+  State<GlassNavigationItem> createState() {
+    return _GlassNavigationItemState();
+  }
 }
 
-class _GlassNavigationItemState extends State<GlassNavigationItem> {
+class _GlassNavigationItemState
+    extends State<GlassNavigationItem> {
   bool _hovered = false;
 
   bool _pressed = false;
@@ -73,6 +77,8 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
 
   @override
   Widget build(BuildContext context) {
+    final design = AdaptiveDesign.of(context);
+
     final colors = AppColors.of(context);
 
     final palette = WorkspaceColors.of(context);
@@ -85,9 +91,13 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
 
     final selected = widget.selected;
 
-    final foreground = selected ? colors.text : colors.muted;
+    final foreground = selected
+        ? colors.text
+        : colors.muted;
 
-    final iconColor = selected ? widget.accent : colors.muted;
+    final iconColor = selected
+        ? widget.accent
+        : colors.muted;
 
     final radius = widget.mobile
         ? WorkspaceGeometry.selectionBorder
@@ -95,21 +105,27 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
 
     final background = selected
         ? Color.alphaBlend(
-            widget.accent.withValues(alpha: WorkspaceGeometry.accentOpacity),
+            widget.accent.withValues(
+              alpha: WorkspaceGeometry.accentOpacity,
+            ),
             palette.navigationSelected,
           )
         : _hovered || _focused
-        ? Color.alphaBlend(
-            widget.accent.withValues(alpha: WorkspaceGeometry.hoverOpacity),
-            palette.navigation,
-          )
-        : Colors.transparent;
+            ? Color.alphaBlend(
+                widget.accent.withValues(
+                  alpha: WorkspaceGeometry.hoverOpacity,
+                ),
+                palette.navigation,
+              )
+            : Colors.transparent;
 
     final edge = _focused
         ? colors.focus
         : selected
-        ? widget.accent.withValues(alpha: WorkspaceGeometry.selectedEdgeOpacity)
-        : Colors.transparent;
+            ? widget.accent.withValues(
+                alpha: WorkspaceGeometry.selectedEdgeOpacity,
+              )
+            : Colors.transparent;
 
     final labelStyle = widget.mobile
         ? Theme.of(context).textTheme.labelSmall
@@ -118,9 +134,7 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
     final icon = Icon(
       selected ? widget.selectedIcon : widget.icon,
       color: iconColor,
-      size: widget.mobile
-          ? WorkspaceGeometry.mobileNavigationIcon
-          : WorkspaceGeometry.navigationIcon,
+      size: design.icons.navigation,
     );
 
     final label = Text(
@@ -130,7 +144,9 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
       overflow: TextOverflow.ellipsis,
       style: labelStyle?.copyWith(
         color: foreground,
-        fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+        fontWeight: selected
+            ? FontWeight.w600
+            : FontWeight.w400,
       ),
     );
 
@@ -141,7 +157,9 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
             children: [
               icon,
               if (widget.showLabel) ...[
-                const SizedBox(height: WorkspaceGeometry.mobileLabelGap),
+                SizedBox(
+                  height: design.space(3, 4),
+                ),
                 label,
               ],
             ],
@@ -152,7 +170,9 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
             children: [
               icon,
               if (widget.showLabel) ...[
-                const SizedBox(width: AppSpace.xs),
+                SizedBox(
+                  width: design.spacing.xs,
+                ),
                 label,
               ],
             ],
@@ -181,27 +201,36 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
               scale: _pressed && motion.transitions
                   ? WorkspaceGeometry.pressedScale
                   : 1,
-              duration: motion.duration(WorkspaceMotion.feedback),
+              duration: motion.duration(
+                WorkspaceMotion.feedback,
+              ),
               curve: WorkspaceMotion.feedbackCurve,
               child: AnimatedContainer(
-                duration: motion.duration(WorkspaceMotion.selection),
+                duration: motion.duration(
+                  WorkspaceMotion.selection,
+                ),
                 curve: WorkspaceMotion.selectionCurve,
                 alignment: Alignment.center,
                 constraints: BoxConstraints(
                   minHeight: widget.mobile
-                      ? WorkspaceGeometry.mobileNavigationHeight
-                      : WorkspaceGeometry.desktopNavigationHeight,
+                      ? design.geometry.mobileNavigationHeight
+                      : design.geometry.desktopNavigationHeight,
                   minWidth: AppSize.minimumTouchTarget,
                 ),
                 padding: widget.mobile
                     ? WorkspaceGeometry.mobileItemPadding
-                    : WorkspaceGeometry.desktopItemPadding,
+                    : EdgeInsets.symmetric(
+                        horizontal: design.spacing.sm,
+                        vertical: design.spacing.xs,
+                      ),
                 decoration: BoxDecoration(
                   color: background,
                   borderRadius: radius,
                   border: Border.all(
                     color: edge,
-                    width: _focused ? AppStroke.focus : AppStroke.hairline,
+                    width: _focused
+                        ? AppStroke.focus
+                        : AppStroke.hairline,
                   ),
                   gradient: selected && !reduced
                       ? LinearGradient(
@@ -209,21 +238,31 @@ class _GlassNavigationItemState extends State<GlassNavigationItem> {
                           end: Alignment.bottomRight,
                           colors: [
                             palette.reflection.withValues(
-                              alpha: WorkspaceGeometry.reflectionOpacity,
+                              alpha: WorkspaceGeometry
+                                  .reflectionOpacity,
                             ),
                             Colors.transparent,
                             widget.accent.withValues(
-                              alpha: WorkspaceGeometry.inactiveEdgeOpacity,
+                              alpha: WorkspaceGeometry
+                                  .inactiveEdgeOpacity,
                             ),
                             palette.reflection.withValues(
-                              alpha: WorkspaceGeometry.inactiveEdgeOpacity,
+                              alpha: WorkspaceGeometry
+                                  .inactiveEdgeOpacity,
                             ),
                           ],
-                          stops: const [0, 0.40, 0.84, 1],
+                          stops: const [
+                            0,
+                            .40,
+                            .84,
+                            1,
+                          ],
                         )
                       : null,
                 ),
-                child: ExcludeSemantics(child: content),
+                child: ExcludeSemantics(
+                  child: content,
+                ),
               ),
             ),
           ),

@@ -9,6 +9,130 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get overviewDueSoon => '即将到期';
+
+  @override
+  String get overviewFocusTime => '专注时长';
+
+  @override
+  String get overviewCompletedLabel => '已完成';
+
+  @override
+  String get overviewDueSoonLabel => '即将到期';
+
+  @override
+  String get overviewFocusLabel => '专注';
+
+  @override
+  String get overviewNoPriorities => '暂无待处理的优先事项';
+
+  @override
+  String get overviewNoProjects => '暂无进行中的项目';
+
+  @override
+  String get overviewNoSchedule => '今日暂无日程';
+
+  @override
+  String get overviewUnavailable => '概览暂不可用';
+
+  @override
+  String get overviewLoadFailed => '无法加载工作区数据。';
+
+  @override
+  String get overviewPreviousEvidence => '正在显示上次的数据';
+
+  @override
+  String get overviewRefreshRequired => '请先刷新，再使用之前的建议。';
+
+  @override
+  String get overviewNoRecommendation => '暂无已确认的下一步行动';
+
+  @override
+  String get overviewNoRecommendationDescription => '检查任务或项目依赖关系，了解当前可以执行的工作。';
+
+  @override
+  String get overviewReviewTask => '查看任务';
+
+  @override
+  String get overviewOpenFocus => '进入专注';
+
+  @override
+  String get overviewOpenEvidence => '依据与诊断';
+
+  @override
+  String get overviewTaskChanged => '任务已发生变化，请刷新后重新查看。';
+
+  @override
+  String get overviewFocusFailed => '无法开始专注，请前往专注页面查看当前会话。';
+
+  @override
+  String get overviewActionFailed => '操作未完成，请重试。';
+
+  @override
+  String get overviewPartialTasks => '部分任务信息暂不可用。';
+
+  @override
+  String get overviewPartialSchedule => '部分日程信息暂不可用。';
+
+  @override
+  String get overviewCompleteTask => '完成任务';
+
+  @override
+  String get overviewConfirmCompletion => '确认完成';
+
+  @override
+  String get overviewCompleteWithExceptions => '确认例外完成';
+
+  @override
+  String get overviewExceptionReason => '请说明例外完成的原因';
+
+  @override
+  String get overviewExceptionRequired => '必须填写原因。';
+
+  @override
+  String get overviewCompletionUnavailable => '尚未满足任务完成条件。';
+
+  @override
+  String get overviewUnavailableValue => '—';
+
+  @override
+  String get overviewDatePattern => 'M月d日 EEEE';
+
+  @override
+  String get overviewShortDatePattern => 'M月d日';
+
+  @override
+  String get overviewProjectEmpty => '暂无任务';
+
+  @override
+  String get overviewScheduledTask => '已安排的任务';
+
+  @override
+  String overviewCompletionCount(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String overviewCriteria(int done, int total) {
+    return '已完成 $done/$total 项必要条件。';
+  }
+
+  @override
+  String overviewCompactDuration(int hours, int minutes) {
+    return '$hours小时$minutes分钟';
+  }
+
+  @override
+  String overviewCompactMinutes(int minutes) {
+    return '$minutes分钟';
+  }
+
+  @override
+  String overviewCompactHours(int hours) {
+    return '$hours小时';
+  }
+
+  @override
   String get appName => 'FINISHLINE';
 
   @override

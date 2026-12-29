@@ -18,7 +18,7 @@ import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
 import '../../features/runtime/runtime_screen.dart';
 import '../../features/settings/appearance_screen.dart';
-import '../../features/today/presentation/today_screen.dart';
+import '../../features/today/presentation/overview_screen.dart';
 import '../../features/workspace/domain/workspace_record.dart';
 import '../../features/workspace/presentation/workspace_screen.dart';
 import '../navigation/workspace_navigation.dart';
@@ -307,7 +307,7 @@ class _WorkspaceDestinationView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (destination) {
-      WorkspaceDestination.today => const TodayScreen(),
+      WorkspaceDestination.today => OverviewScreen(onFocus: onFocus),
 
       WorkspaceDestination.map => ProjectMapScreen(
         key: const ValueKey('project-map-workspace'),

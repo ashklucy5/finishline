@@ -9,6 +9,137 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get overviewDueSoon => 'Due soon';
+
+  @override
+  String get overviewFocusTime => 'Focus time';
+
+  @override
+  String get overviewCompletedLabel => 'completed';
+
+  @override
+  String get overviewDueSoonLabel => 'due soon';
+
+  @override
+  String get overviewFocusLabel => 'focus';
+
+  @override
+  String get overviewNoPriorities => 'No open priorities';
+
+  @override
+  String get overviewNoProjects => 'No active projects';
+
+  @override
+  String get overviewNoSchedule => 'Nothing scheduled for today';
+
+  @override
+  String get overviewUnavailable => 'Dashboard unavailable';
+
+  @override
+  String get overviewLoadFailed => 'Your workspace data could not be loaded.';
+
+  @override
+  String get overviewPreviousEvidence => 'Showing previous evidence';
+
+  @override
+  String get overviewRefreshRequired =>
+      'Refresh before acting on older recommendations.';
+
+  @override
+  String get overviewNoRecommendation => 'No verified next action';
+
+  @override
+  String get overviewNoRecommendationDescription =>
+      'Review your tasks or project dependencies to find available work.';
+
+  @override
+  String get overviewReviewTask => 'Review task';
+
+  @override
+  String get overviewOpenFocus => 'Open focus';
+
+  @override
+  String get overviewOpenEvidence => 'Evidence and diagnostics';
+
+  @override
+  String get overviewTaskChanged =>
+      'This task changed. Refresh and review it again.';
+
+  @override
+  String get overviewFocusFailed =>
+      'Focus could not start. Review the current session in Focus.';
+
+  @override
+  String get overviewActionFailed =>
+      'The operation could not be completed. Please retry.';
+
+  @override
+  String get overviewPartialTasks => 'Some task information is unavailable.';
+
+  @override
+  String get overviewPartialSchedule =>
+      'Some schedule information is unavailable.';
+
+  @override
+  String get overviewCompleteTask => 'Complete task';
+
+  @override
+  String get overviewConfirmCompletion => 'Confirm completion';
+
+  @override
+  String get overviewCompleteWithExceptions => 'Confirm with exceptions';
+
+  @override
+  String get overviewExceptionReason => 'Explain the completion exception';
+
+  @override
+  String get overviewExceptionRequired => 'An explanation is required.';
+
+  @override
+  String get overviewCompletionUnavailable =>
+      'Completion requirements have not been satisfied.';
+
+  @override
+  String get overviewUnavailableValue => '—';
+
+  @override
+  String get overviewDatePattern => 'EEEE, MMM d';
+
+  @override
+  String get overviewShortDatePattern => 'MMM d';
+
+  @override
+  String get overviewProjectEmpty => 'No tasks';
+
+  @override
+  String get overviewScheduledTask => 'Scheduled task';
+
+  @override
+  String overviewCompletionCount(int done, int total) {
+    return '$done/$total';
+  }
+
+  @override
+  String overviewCriteria(int done, int total) {
+    return '$done of $total required criteria completed.';
+  }
+
+  @override
+  String overviewCompactDuration(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String overviewCompactMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String overviewCompactHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
   String get appName => 'FINISHLINE';
 
   @override
