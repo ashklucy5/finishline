@@ -1,28 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/configuration/appearance_store.dart';
-import '../../design_system/components/feedback.dart';
+
 import '../../design_system/layout/route_keyboard_viewport.dart';
 import '../../design_system/layout/workspace_width_guard.dart';
-import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/motion/motion_policy.dart';
 import '../../design_system/surfaces/ambient_backdrop.dart';
-import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/workspace_geometry.dart';
+
 import '../../features/execution/application/focus_controller.dart';
 import '../../features/execution/presentation/focus_screen.dart';
 import '../../features/planning/presentation/planning_screen.dart';
 import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
 import '../../features/runtime/runtime_screen.dart';
+import '../../features/search/search_strings.dart';
+import '../../features/search/workspace_search.dart';
 import '../../features/settings/appearance_screen.dart';
 import '../../features/today/presentation/overview_screen.dart';
 import '../../features/workspace/domain/workspace_record.dart';
 import '../../features/workspace/presentation/workspace_screen.dart';
+
 import '../navigation/workspace_navigation.dart';
+
 import 'workspace_deck.dart';
 import 'workspace_navigation_bar.dart';
 
@@ -59,6 +64,8 @@ class _WorkspaceShellState
 
   bool _animateNavigation = false;
 
+  bool _searchOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -85,8 +92,7 @@ class _WorkspaceShellState
     _destinations = {
       for (final destination
           in WorkspaceDestination.values)
-        if (destination !=
-            WorkspaceDestination.settings)
+        if (destination != WorkspaceDestination.settings)
           destination: _WorkspaceDestinationView(
             key: ValueKey(
               'workspace-${destination.name}',
@@ -101,37 +107,30 @@ class _WorkspaceShellState
         LogicalKeyboardKey.digit1,
         control: true,
       ): () => _open(WorkspaceDestination.today),
-
       const SingleActivator(
         LogicalKeyboardKey.digit2,
         control: true,
       ): () => _open(WorkspaceDestination.map),
-
       const SingleActivator(
         LogicalKeyboardKey.digit3,
         control: true,
       ): () => _open(WorkspaceDestination.tasks),
-
       const SingleActivator(
         LogicalKeyboardKey.digit4,
         control: true,
       ): () => _open(WorkspaceDestination.focus),
-
       const SingleActivator(
         LogicalKeyboardKey.digit5,
         control: true,
       ): () => _open(WorkspaceDestination.plan),
-
       const SingleActivator(
         LogicalKeyboardKey.keyK,
         control: true,
       ): () => _open(WorkspaceDestination.search),
-
       const SingleActivator(
         LogicalKeyboardKey.comma,
         control: true,
       ): () => _open(WorkspaceDestination.settings),
-
       const SingleActivator(
         LogicalKeyboardKey.arrowLeft,
         alt: true,
@@ -158,8 +157,7 @@ class _WorkspaceShellState
 
     final motion = MotionPolicy.of(context);
 
-    _animateNavigation =
-        motion.transitions &&
+    _animateNavigation = motion.transitions &&
         Theme.of(context).platform !=
             TargetPlatform.windows;
 
@@ -196,7 +194,65 @@ class _WorkspaceShellState
     _open(WorkspaceDestination.focus);
   }
 
-  void _open(WorkspaceDestination destination) {
+  Future<void> _openSearch() async {
+    if (_searchOpen || !mounted) {
+      return;
+    }
+
+    final ready = ref.read(
+      runtimeControllerProvider,
+    ).ready;
+
+    if (!ready) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              SearchStrings.of(context).unavailable,
+            ),
+          ),
+        );
+
+      return;
+    }
+
+    _searchOpen = true;
+
+    try {
+      FocusManager.instance.primaryFocus?.unfocus();
+
+      final result = await showWorkspaceSearch(
+        context,
+      );
+
+      if (!mounted || result == null) {
+        return;
+      }
+
+      if (!ref.read(runtimeControllerProvider).ready) {
+        return;
+      }
+
+      await openWorkspaceSearchSelection(
+        context,
+        ref,
+        result,
+      );
+    } finally {
+      _searchOpen = false;
+    }
+  }
+
+  void _open(
+    WorkspaceDestination destination,
+  ) {
+    if (destination == WorkspaceDestination.search) {
+      unawaited(_openSearch());
+
+      return;
+    }
+
     if (_navigation.current == destination) {
       return;
     }
@@ -218,7 +274,9 @@ class _WorkspaceShellState
 
   @override
   void dispose() {
-    _navigation.removeListener(_navigationChanged);
+    _navigation.removeListener(
+      _navigationChanged,
+    );
 
     _navigation.dispose();
 
@@ -292,13 +350,12 @@ class _WorkspaceShellState
 
                             final showBottomNavigation =
                                 !desktop &&
-                                !keyboardVisible &&
-                                !shortViewport;
+                                    !keyboardVisible &&
+                                    !shortViewport;
 
                             return Column(
                               crossAxisAlignment:
-                                  CrossAxisAlignment
-                                      .stretch,
+                                  CrossAxisAlignment.stretch,
                               children: [
                                 if (!shortViewport)
                                   WorkspaceHeader(
@@ -306,7 +363,6 @@ class _WorkspaceShellState
                                     selected: selected,
                                     onSelected: _open,
                                   ),
-
                                 Expanded(
                                   key: const ValueKey(
                                     'workspace-content',
@@ -323,7 +379,6 @@ class _WorkspaceShellState
                                     ),
                                   ),
                                 ),
-
                                 if (showBottomNavigation)
                                   WorkspaceBottomNavigation(
                                     selected: selected,
@@ -383,7 +438,9 @@ class _RuntimeGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      key: const PageStorageKey('runtime-gate'),
+      key: const PageStorageKey(
+        'runtime-gate',
+      ),
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -400,7 +457,8 @@ class _RuntimeGate extends StatelessWidget {
   }
 }
 
-class _WorkspaceDestinationView extends StatelessWidget {
+class _WorkspaceDestinationView
+    extends StatelessWidget {
   const _WorkspaceDestinationView({
     super.key,
     required this.destination,
@@ -417,71 +475,30 @@ class _WorkspaceDestinationView extends StatelessWidget {
       WorkspaceDestination.today => OverviewScreen(
           onFocus: onFocus,
         ),
-
       WorkspaceDestination.map => ProjectMapScreen(
           key: const ValueKey(
             'project-map-workspace',
           ),
           onFocus: onFocus,
         ),
-
       WorkspaceDestination.tasks =>
         const WorkspaceScreen(
           initialKind: WorkspaceKind.task,
           tasksOnly: true,
         ),
-
       WorkspaceDestination.plan =>
         const PlanningScreen(
           key: ValueKey('planning-workspace'),
           embedded: true,
         ),
-
       WorkspaceDestination.focus =>
         const FocusScreen(
           key: ValueKey('focus-workspace'),
         ),
-
       WorkspaceDestination.search =>
-        const _WorkspaceSearchPlaceholder(),
-
+        const SizedBox.shrink(),
       WorkspaceDestination.settings =>
         const SizedBox.shrink(),
     };
-  }
-}
-
-class _WorkspaceSearchPlaceholder
-    extends StatelessWidget {
-  const _WorkspaceSearchPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.l10n;
-
-    return SingleChildScrollView(
-      key: const PageStorageKey(
-        'workspace-scroll-search',
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            strings.search,
-            style: Theme.of(context)
-                .textTheme
-                .headlineMedium,
-          ),
-          const SizedBox(height: AppSpace.md),
-          GlassSurface(
-            child: AppNotice(
-              title: strings.searchWorkspace,
-              message: strings.searchUnavailable,
-              icon: WorkspaceDestination.search.icon,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

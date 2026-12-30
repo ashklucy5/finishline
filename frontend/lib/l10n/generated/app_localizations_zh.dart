@@ -9,6 +9,110 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get globalSearchHint => '搜索任务、项目和笔记';
+
+  @override
+  String get globalSearchTitle => '搜索工作区';
+
+  @override
+  String get globalSearchDescription => '查找任务、项目、笔记和决策。';
+
+  @override
+  String get globalSearchNotes => '笔记';
+
+  @override
+  String get globalSearchDecisions => '决策';
+
+  @override
+  String get globalSearchAction => '操作';
+
+  @override
+  String get globalSearchClear => '清除搜索';
+
+  @override
+  String get globalSearchClose => '关闭搜索';
+
+  @override
+  String get globalSearchNoResults => '没有匹配的结果';
+
+  @override
+  String get globalSearchNoResultsDescription => '请尝试其他关键词或创建新任务。';
+
+  @override
+  String get globalSearchUnavailable => '搜索功能暂时不可用。';
+
+  @override
+  String get globalSearchFailed => '无法搜索工作区。';
+
+  @override
+  String get globalSearchOpenFailed => '无法打开此结果。';
+
+  @override
+  String get globalSearchShowMore => '显示更多结果';
+
+  @override
+  String get globalSearchEnter => '回车';
+
+  @override
+  String get globalSearchShortcut => 'Ctrl K';
+
+  @override
+  String get globalSearchSearching => '正在搜索';
+
+  @override
+  String get globalSearchNoProject => '无项目';
+
+  @override
+  String get globalSearchDue => '截止';
+
+  @override
+  String get globalSearchActive => '进行中';
+
+  @override
+  String get globalSearchPreview => '预览';
+
+  @override
+  String get globalSearchInvalidQuery => '请至少输入一个字母、汉字或数字。';
+
+  @override
+  String get globalSearchQueryTooLong => '搜索内容最多支持200个字符。';
+
+  @override
+  String get globalSearchTaskCreated => '任务已创建';
+
+  @override
+  String globalSearchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个结果',
+      zero: '暂无结果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String globalSearchTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个任务',
+      zero: '暂无任务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String globalSearchCreateTask(String title) {
+    return '创建任务“$title”';
+  }
+
+  @override
+  String globalSearchDueLabel(String date) {
+    return '截止 $date';
+  }
+
+  @override
   String get planUnscheduled => '待安排';
 
   @override

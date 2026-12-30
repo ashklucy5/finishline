@@ -9,6 +9,115 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get globalSearchHint => 'Search tasks, projects and notes';
+
+  @override
+  String get globalSearchTitle => 'Search your workspace';
+
+  @override
+  String get globalSearchDescription =>
+      'Find tasks, projects, notes and decisions.';
+
+  @override
+  String get globalSearchNotes => 'Notes';
+
+  @override
+  String get globalSearchDecisions => 'Decisions';
+
+  @override
+  String get globalSearchAction => 'Action';
+
+  @override
+  String get globalSearchClear => 'Clear search';
+
+  @override
+  String get globalSearchClose => 'Close search';
+
+  @override
+  String get globalSearchNoResults => 'No matching results';
+
+  @override
+  String get globalSearchNoResultsDescription =>
+      'Try another word or create a new task.';
+
+  @override
+  String get globalSearchUnavailable => 'Search is currently unavailable.';
+
+  @override
+  String get globalSearchFailed => 'Could not search your workspace.';
+
+  @override
+  String get globalSearchOpenFailed => 'This result could not be opened.';
+
+  @override
+  String get globalSearchShowMore => 'Show more results';
+
+  @override
+  String get globalSearchEnter => 'Enter';
+
+  @override
+  String get globalSearchShortcut => 'Ctrl K';
+
+  @override
+  String get globalSearchSearching => 'Searching';
+
+  @override
+  String get globalSearchNoProject => 'No project';
+
+  @override
+  String get globalSearchDue => 'Due';
+
+  @override
+  String get globalSearchActive => 'Active';
+
+  @override
+  String get globalSearchPreview => 'Preview';
+
+  @override
+  String get globalSearchInvalidQuery => 'Enter at least one letter or number.';
+
+  @override
+  String get globalSearchQueryTooLong =>
+      'Search supports up to 200 characters.';
+
+  @override
+  String get globalSearchTaskCreated => 'Task created';
+
+  @override
+  String globalSearchResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String globalSearchTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+      zero: 'No tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String globalSearchCreateTask(String title) {
+    return 'Create task “$title”';
+  }
+
+  @override
+  String globalSearchDueLabel(String date) {
+    return 'Due $date';
+  }
+
+  @override
   String get planUnscheduled => 'Unscheduled';
 
   @override

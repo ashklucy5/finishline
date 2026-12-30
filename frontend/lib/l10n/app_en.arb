@@ -1,4 +1,60 @@
 {
+      "globalSearchHint": "Search tasks, projects and notes",
+  "globalSearchTitle": "Search your workspace",
+  "globalSearchDescription": "Find tasks, projects, notes and decisions.",
+  "globalSearchNotes": "Notes",
+  "globalSearchDecisions": "Decisions",
+  "globalSearchAction": "Action",
+  "globalSearchClear": "Clear search",
+  "globalSearchClose": "Close search",
+  "globalSearchNoResults": "No matching results",
+  "globalSearchNoResultsDescription": "Try another word or create a new task.",
+  "globalSearchUnavailable": "Search is currently unavailable.",
+  "globalSearchFailed": "Could not search your workspace.",
+  "globalSearchOpenFailed": "This result could not be opened.",
+  "globalSearchShowMore": "Show more results",
+  "globalSearchEnter": "Enter",
+  "globalSearchShortcut": "Ctrl K",
+  "globalSearchSearching": "Searching",
+  "globalSearchNoProject": "No project",
+  "globalSearchDue": "Due",
+  "globalSearchActive": "Active",
+  "globalSearchPreview": "Preview",
+  "globalSearchInvalidQuery": "Enter at least one letter or number.",
+  "globalSearchQueryTooLong": "Search supports up to 200 characters.",
+  "globalSearchTaskCreated": "Task created",
+  "globalSearchResults": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@globalSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchTaskCount": "{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}",
+  "@globalSearchTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchCreateTask": "Create task “{title}”",
+  "@globalSearchCreateTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchDueLabel": "Due {date}",
+  "@globalSearchDueLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
       "planUnscheduled": "Unscheduled",
   "planUnscheduledCount": "Unscheduled ({count})",
   "@planUnscheduledCount": {

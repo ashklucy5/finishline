@@ -98,6 +98,174 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @globalSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks, projects and notes'**
+  String get globalSearchHint;
+
+  /// No description provided for @globalSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your workspace'**
+  String get globalSearchTitle;
+
+  /// No description provided for @globalSearchDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find tasks, projects, notes and decisions.'**
+  String get globalSearchDescription;
+
+  /// No description provided for @globalSearchNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get globalSearchNotes;
+
+  /// No description provided for @globalSearchDecisions.
+  ///
+  /// In en, this message translates to:
+  /// **'Decisions'**
+  String get globalSearchDecisions;
+
+  /// No description provided for @globalSearchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get globalSearchAction;
+
+  /// No description provided for @globalSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get globalSearchClear;
+
+  /// No description provided for @globalSearchClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get globalSearchClose;
+
+  /// No description provided for @globalSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching results'**
+  String get globalSearchNoResults;
+
+  /// No description provided for @globalSearchNoResultsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or create a new task.'**
+  String get globalSearchNoResultsDescription;
+
+  /// No description provided for @globalSearchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is currently unavailable.'**
+  String get globalSearchUnavailable;
+
+  /// No description provided for @globalSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search your workspace.'**
+  String get globalSearchFailed;
+
+  /// No description provided for @globalSearchOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This result could not be opened.'**
+  String get globalSearchOpenFailed;
+
+  /// No description provided for @globalSearchShowMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more results'**
+  String get globalSearchShowMore;
+
+  /// No description provided for @globalSearchEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get globalSearchEnter;
+
+  /// No description provided for @globalSearchShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl K'**
+  String get globalSearchShortcut;
+
+  /// No description provided for @globalSearchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching'**
+  String get globalSearchSearching;
+
+  /// No description provided for @globalSearchNoProject.
+  ///
+  /// In en, this message translates to:
+  /// **'No project'**
+  String get globalSearchNoProject;
+
+  /// No description provided for @globalSearchDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get globalSearchDue;
+
+  /// No description provided for @globalSearchActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get globalSearchActive;
+
+  /// No description provided for @globalSearchPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get globalSearchPreview;
+
+  /// No description provided for @globalSearchInvalidQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one letter or number.'**
+  String get globalSearchInvalidQuery;
+
+  /// No description provided for @globalSearchQueryTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Search supports up to 200 characters.'**
+  String get globalSearchQueryTooLong;
+
+  /// No description provided for @globalSearchTaskCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task created'**
+  String get globalSearchTaskCreated;
+
+  /// No description provided for @globalSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String globalSearchResults(int count);
+
+  /// No description provided for @globalSearchTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}'**
+  String globalSearchTaskCount(int count);
+
+  /// No description provided for @globalSearchCreateTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task “{title}”'**
+  String globalSearchCreateTask(String title);
+
+  /// No description provided for @globalSearchDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String globalSearchDueLabel(String date);
+
   /// No description provided for @planUnscheduled.
   ///
   /// In en, this message translates to:
