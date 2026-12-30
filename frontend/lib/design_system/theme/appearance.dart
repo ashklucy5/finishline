@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../tokens/colors.dart';
 
-enum MotionPreference { system, reduced, off }
+enum MotionPreference {
+  system,
+  reduced,
+  off,
+}
 
 @immutable
 class AppearanceSettings {
@@ -12,13 +16,39 @@ class AppearanceSettings {
     this.motion = MotionPreference.system,
     this.ambientMotion = false,
     this.reduceTransparency = false,
-  });
+    this.compactDensity = false,
+    this.fontPercent = 100,
+  }) : assert(
+          fontPercent == 90 ||
+              fontPercent == 100 ||
+              fontPercent == 110 ||
+              fontPercent == 125 ||
+              fontPercent == 150,
+        );
+
+  static const List<int> supportedFontPercentages = [
+    90,
+    100,
+    110,
+    125,
+    150,
+  ];
 
   final ThemeFamily family;
   final ThemeMode mode;
   final MotionPreference motion;
+
   final bool ambientMotion;
   final bool reduceTransparency;
+  final bool compactDensity;
+
+  final int fontPercent;
+
+  double get fontMultiplier => fontPercent / 100;
+
+  bool get glassEnabled => !reduceTransparency;
+
+  bool get motionEnabled => motion != MotionPreference.off;
 
   AppearanceSettings copyWith({
     ThemeFamily? family,
@@ -26,13 +56,18 @@ class AppearanceSettings {
     MotionPreference? motion,
     bool? ambientMotion,
     bool? reduceTransparency,
+    bool? compactDensity,
+    int? fontPercent,
   }) {
     return AppearanceSettings(
       family: family ?? this.family,
       mode: mode ?? this.mode,
       motion: motion ?? this.motion,
       ambientMotion: ambientMotion ?? this.ambientMotion,
-      reduceTransparency: reduceTransparency ?? this.reduceTransparency,
+      reduceTransparency:
+          reduceTransparency ?? this.reduceTransparency,
+      compactDensity: compactDensity ?? this.compactDensity,
+      fontPercent: fontPercent ?? this.fontPercent,
     );
   }
 
@@ -43,15 +78,25 @@ class AppearanceSettings {
         mode == other.mode &&
         motion == other.motion &&
         ambientMotion == other.ambientMotion &&
-        reduceTransparency == other.reduceTransparency;
+        reduceTransparency == other.reduceTransparency &&
+        compactDensity == other.compactDensity &&
+        fontPercent == other.fontPercent;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(family, mode, motion, ambientMotion, reduceTransparency);
+  int get hashCode => Object.hash(
+        family,
+        mode,
+        motion,
+        ambientMotion,
+        reduceTransparency,
+        compactDensity,
+        fontPercent,
+      );
 }
 
-class AppearanceController extends ValueNotifier<AppearanceSettings> {
+class AppearanceController
+    extends ValueNotifier<AppearanceSettings> {
   AppearanceController({
     AppearanceSettings initial = const AppearanceSettings(),
   }) : super(initial);
@@ -68,23 +113,67 @@ class AppearanceController extends ValueNotifier<AppearanceSettings> {
     value = value.copyWith(motion: preference);
   }
 
+  void setMotionEnabled(bool enabled) {
+    if (enabled == value.motionEnabled) {
+      return;
+    }
+
+    setMotion(
+      enabled
+          ? MotionPreference.system
+          : MotionPreference.off,
+    );
+  }
+
   void setAmbientMotion(bool enabled) {
     value = value.copyWith(ambientMotion: enabled);
   }
 
   void setReducedTransparency(bool enabled) {
-    value = value.copyWith(reduceTransparency: enabled);
+    value = value.copyWith(
+      reduceTransparency: enabled,
+    );
+  }
+
+  void setGlassEnabled(bool enabled) {
+    setReducedTransparency(!enabled);
+  }
+
+  void setCompactDensity(bool enabled) {
+    value = value.copyWith(
+      compactDensity: enabled,
+    );
+  }
+
+  void setFontPercent(int percent) {
+    if (!AppearanceSettings.supportedFontPercentages
+        .contains(percent)) {
+      throw ArgumentError.value(
+        percent,
+        'percent',
+        'Unsupported font percentage.',
+      );
+    }
+
+    value = value.copyWith(fontPercent: percent);
+  }
+
+  void restoreDefaults() {
+    value = const AppearanceSettings();
   }
 }
 
-class AppearanceScope extends InheritedNotifier<AppearanceController> {
+class AppearanceScope
+    extends InheritedNotifier<AppearanceController> {
   const AppearanceScope({
     super.key,
     required AppearanceController controller,
     required super.child,
   }) : super(notifier: controller);
 
-  static AppearanceController? maybeOf(BuildContext context) {
+  static AppearanceController? maybeOf(
+    BuildContext context,
+  ) {
     return context
         .dependOnInheritedWidgetOfExactType<AppearanceScope>()
         ?.notifier;
@@ -94,19 +183,26 @@ class AppearanceScope extends InheritedNotifier<AppearanceController> {
     final controller = maybeOf(context);
 
     if (controller == null) {
-      throw FlutterError('AppearanceScope was not found above this widget.');
+      throw FlutterError(
+        'AppearanceScope was not found above this widget.',
+      );
     }
 
     return controller;
   }
 
-  static AppearanceSettings settingsOf(BuildContext context) {
-    return maybeOf(context)?.value ?? const AppearanceSettings();
+  static AppearanceSettings settingsOf(
+    BuildContext context,
+  ) {
+    return maybeOf(context)?.value ??
+        const AppearanceSettings();
   }
 }
 
-typedef AppearanceBuilder =
-    Widget Function(BuildContext context, AppearanceSettings settings);
+typedef AppearanceBuilder = Widget Function(
+  BuildContext context,
+  AppearanceSettings settings,
+);
 
 class AppearanceHost extends StatefulWidget {
   const AppearanceHost({
@@ -119,7 +215,8 @@ class AppearanceHost extends StatefulWidget {
   final AppearanceSettings initial;
 
   @override
-  State<AppearanceHost> createState() => _AppearanceHostState();
+  State<AppearanceHost> createState() =>
+      _AppearanceHostState();
 }
 
 class _AppearanceHostState extends State<AppearanceHost> {
@@ -129,7 +226,9 @@ class _AppearanceHostState extends State<AppearanceHost> {
   void initState() {
     super.initState();
 
-    _controller = AppearanceController(initial: widget.initial);
+    _controller = AppearanceController(
+      initial: widget.initial,
+    );
   }
 
   @override

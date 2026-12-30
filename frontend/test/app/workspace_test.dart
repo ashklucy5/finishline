@@ -404,31 +404,22 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        final family = find.descendant(
-          of: find.byKey(const ValueKey('appearance-family')),
-          matching: find.byWidgetPredicate(
-            (widget) => widget is DropdownButton<ThemeFamily>,
-          ),
-        );
+        expect(find.byKey(const ValueKey('appearance-family')), findsNothing);
 
-        await tester.ensureVisible(family);
-        await tester.tap(family);
+        final light = find.byKey(const ValueKey('settings-theme-light'));
+        await tester.ensureVisible(light);
+        await tester.tap(light);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Sunrise Coral').last);
-
-        await tester.pumpAndSettle();
-
-        expect(store.current?.family, ThemeFamily.sunriseCoral);
+        expect(store.current?.mode, ThemeMode.light);
+        expect(store.current?.family, ThemeFamily.champagneGold);
 
         final application = tester.widget<MaterialApp>(
           find.byType(MaterialApp),
         );
 
-        expect(
-          application.darkTheme?.extension<AppColors>()?.canvas,
-          AppPalettes.coralDark.canvas,
-        );
+        expect(application.themeMode, ThemeMode.light);
+        expect(Theme.of(tester.element(light)).brightness, Brightness.light);
 
         expect(runtime.openCalls, 1);
 
@@ -562,3 +553,4 @@ void _setViewport(WidgetTester tester, Size size) {
 
   addTearDown(tester.view.resetDevicePixelRatio);
 }
+

@@ -98,6 +98,102 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @settingsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize how FINISHLINE looks and feels on this device.'**
+  String get settingsIntro;
+
+  /// No description provided for @settingsSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings sections'**
+  String get settingsSections;
+
+  /// No description provided for @settingsGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass transparency'**
+  String get settingsGlass;
+
+  /// No description provided for @settingsGlassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use clear, fluid surfaces for key controls and navigation.'**
+  String get settingsGlassHint;
+
+  /// No description provided for @settingsMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use subtle, purposeful motion across the interface.'**
+  String get settingsMotionHint;
+
+  /// No description provided for @settingsCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact density'**
+  String get settingsCompact;
+
+  /// No description provided for @settingsCompactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more in less space with a tighter layout.'**
+  String get settingsCompactHint;
+
+  /// No description provided for @settingsScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Font scale'**
+  String get settingsScale;
+
+  /// No description provided for @settingsScaleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust text size relative to your device settings.'**
+  String get settingsScaleHint;
+
+  /// No description provided for @settingsPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String settingsPercent(int value);
+
+  /// No description provided for @settingsPalette.
+  ///
+  /// In en, this message translates to:
+  /// **'Color palette'**
+  String get settingsPalette;
+
+  /// No description provided for @settingsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More appearance options'**
+  String get settingsMore;
+
+  /// No description provided for @settingsHelpSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I search my workspace?'**
+  String get settingsHelpSearch;
+
+  /// No description provided for @settingsHelpSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the search icon in the header. On Windows, you can also press Ctrl+K.'**
+  String get settingsHelpSearchHint;
+
+  /// No description provided for @settingsHelpBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Where can I manage backups?'**
+  String get settingsHelpBackup;
+
+  /// No description provided for @settingsHelpBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Backup in Settings to review recovery options.'**
+  String get settingsHelpBackupHint;
+
   /// No description provided for @globalSearchHint.
   ///
   /// In en, this message translates to:

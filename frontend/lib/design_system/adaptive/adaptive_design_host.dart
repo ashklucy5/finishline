@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/appearance.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
 import 'adaptive_design.dart';
@@ -16,9 +17,12 @@ class AdaptiveDesignHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final window = MediaQuery.sizeOf(context);
+    final media = MediaQuery.of(context);
 
-    final padding = MediaQuery.viewPaddingOf(context);
+    final window = media.size;
+    final padding = media.viewPadding;
+
+    final appearance = AppearanceScope.settingsOf(context);
 
     final design = AdaptiveDesign.resolve(
       Size(
@@ -34,13 +38,10 @@ class AdaptiveDesignHost extends StatelessWidget {
     );
 
     final base = Theme.of(context);
-
     final colors = AppColors.of(context);
 
     final typography = design.typography;
-
     final spacing = design.spacing;
-
     final geometry = design.geometry;
 
     final original = base.textTheme;
@@ -152,6 +153,9 @@ class AdaptiveDesignHost extends StatelessWidget {
     }
 
     final adaptiveTheme = base.copyWith(
+      visualDensity: appearance.compactDensity
+          ? VisualDensity.compact
+          : base.visualDensity,
       textTheme: text,
       iconTheme: base.iconTheme.copyWith(
         size: design.icons.normal,
@@ -175,10 +179,9 @@ class AdaptiveDesignHost extends StatelessWidget {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: (
-          base.iconButtonTheme.style ??
-              const ButtonStyle()
-        ).copyWith(
+        style: (base.iconButtonTheme.style ??
+                const ButtonStyle())
+            .copyWith(
           minimumSize: const WidgetStatePropertyAll(
             Size.square(AppSize.minimumTouchTarget),
           ),
@@ -198,12 +201,54 @@ class AdaptiveDesignHost extends StatelessWidget {
       ),
     );
 
-    return AdaptiveDesignScope(
-      design: design,
-      child: Theme(
-        data: adaptiveTheme,
-        child: child,
+    final scaler = appearance.fontPercent == 100
+        ? media.textScaler
+        : _AppearanceTextScaler(
+            system: media.textScaler,
+            multiplier: appearance.fontMultiplier,
+          );
+
+    return MediaQuery(
+      data: media.copyWith(textScaler: scaler),
+      child: AdaptiveDesignScope(
+        design: design,
+        child: Theme(
+          data: adaptiveTheme,
+          child: child,
+        ),
       ),
     );
   }
+}
+
+@immutable
+final class _AppearanceTextScaler extends TextScaler {
+  const _AppearanceTextScaler({
+    required this.system,
+    required this.multiplier,
+  });
+
+  final TextScaler system;
+  final double multiplier;
+
+  @override
+  double scale(double fontSize) {
+    return system.scale(fontSize) * multiplier;
+  }
+
+  @override
+  double get textScaleFactor => scale(1);
+
+  @override
+  bool operator ==(Object other) {
+    return other is _AppearanceTextScaler &&
+        other.system == system &&
+        other.multiplier == multiplier;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        system,
+        multiplier,
+      );
 }

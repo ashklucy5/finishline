@@ -227,6 +227,18 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    final preferences = find.byKey(const ValueKey('settings-nav-preferences'));
+
+    expect(preferences, findsOneWidget);
+
+    await tester.ensureVisible(preferences);
+
+    await tester.tap(preferences);
+
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('language-selector')), findsOneWidget);
+
     final navigator = tester.state<NavigatorState>(
       find.byType(Navigator).first,
     );

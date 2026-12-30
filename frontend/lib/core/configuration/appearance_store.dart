@@ -23,6 +23,8 @@ abstract final class AppearanceCodec {
       'motion': settings.motion.name,
       'ambientMotion': settings.ambientMotion,
       'reduceTransparency': settings.reduceTransparency,
+      'compactDensity': settings.compactDensity,
+      'fontPercent': settings.fontPercent,
     });
   }
 
@@ -33,10 +35,15 @@ abstract final class AppearanceCodec {
         decoded['version'] != version ||
         decoded['ambientMotion'] is! bool ||
         decoded['reduceTransparency'] is! bool) {
-      throw const FormatException('Invalid appearance preferences.');
+      throw const FormatException(
+        'Invalid appearance preferences.',
+      );
     }
 
-    T readEnum<T extends Enum>(List<T> values, String key) {
+    T readEnum<T extends Enum>(
+      List<T> values,
+      String key,
+    ) {
       final value = decoded[key];
 
       for (final entry in values) {
@@ -45,7 +52,31 @@ abstract final class AppearanceCodec {
         }
       }
 
-      throw FormatException('Unsupported appearance preference: $key');
+      throw FormatException(
+        'Unsupported appearance preference: $key',
+      );
+    }
+
+    final compact = decoded.containsKey('compactDensity')
+        ? decoded['compactDensity']
+        : false;
+
+    final percent = decoded.containsKey('fontPercent')
+        ? decoded['fontPercent']
+        : 100;
+
+    if (compact is! bool) {
+      throw const FormatException(
+        'Invalid compact density preference.',
+      );
+    }
+
+    if (percent is! int ||
+        !AppearanceSettings.supportedFontPercentages
+            .contains(percent)) {
+      throw const FormatException(
+        'Invalid font percentage.',
+      );
     }
 
     return AppearanceSettings(
@@ -53,12 +84,16 @@ abstract final class AppearanceCodec {
       mode: readEnum(ThemeMode.values, 'mode'),
       motion: readEnum(MotionPreference.values, 'motion'),
       ambientMotion: decoded['ambientMotion'] as bool,
-      reduceTransparency: decoded['reduceTransparency'] as bool,
+      reduceTransparency:
+          decoded['reduceTransparency'] as bool,
+      compactDensity: compact,
+      fontPercent: percent,
     );
   }
 }
 
-final class DeviceAppearanceStore implements AppearanceStore {
+final class DeviceAppearanceStore
+    implements AppearanceStore {
   DeviceAppearanceStore(this._preferences);
 
   static const _key = 'finishline.appearance.v1';
@@ -74,7 +109,10 @@ final class DeviceAppearanceStore implements AppearanceStore {
 
   @override
   Future<void> write(AppearanceSettings settings) {
-    return _preferences.setString(_key, AppearanceCodec.encode(settings));
+    return _preferences.setString(
+      _key,
+      AppearanceCodec.encode(settings),
+    );
   }
 }
 
@@ -89,28 +127,39 @@ class AppearanceLoad {
   final bool failed;
 }
 
-Future<AppearanceLoad> loadAppearance(AppearanceStore store) async {
+Future<AppearanceLoad> loadAppearance(
+  AppearanceStore store,
+) async {
   try {
     final settings = await store.read();
 
-    return AppearanceLoad(settings: settings ?? const AppearanceSettings());
+    return AppearanceLoad(
+      settings: settings ?? const AppearanceSettings(),
+    );
   } catch (_) {
     return const AppearanceLoad(failed: true);
   }
 }
 
-enum AppearanceSaveStatus { idle, saving, saved, readFailed, writeFailed }
+enum AppearanceSaveStatus {
+  idle,
+  saving,
+  saved,
+  readFailed,
+  writeFailed,
+}
 
-final class AppearancePersistence extends ValueNotifier<AppearanceSaveStatus> {
+final class AppearancePersistence
+    extends ValueNotifier<AppearanceSaveStatus> {
   AppearancePersistence({
     required AppearanceStore store,
     bool initialReadFailed = false,
-  }) : _store = store,
-       super(
-         initialReadFailed
-             ? AppearanceSaveStatus.readFailed
-             : AppearanceSaveStatus.idle,
-       );
+  })  : _store = store,
+        super(
+          initialReadFailed
+              ? AppearanceSaveStatus.readFailed
+              : AppearanceSaveStatus.idle,
+        );
 
   final AppearanceStore _store;
 
@@ -152,7 +201,6 @@ final class AppearancePersistence extends ValueNotifier<AppearanceSaveStatus> {
   @override
   void dispose() {
     _disposed = true;
-
     super.dispose();
   }
 }

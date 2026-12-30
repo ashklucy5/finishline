@@ -9,6 +9,63 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get settingsIntro =>
+      'Personalize how FINISHLINE looks and feels on this device.';
+
+  @override
+  String get settingsSections => 'Settings sections';
+
+  @override
+  String get settingsGlass => 'Glass transparency';
+
+  @override
+  String get settingsGlassHint =>
+      'Use clear, fluid surfaces for key controls and navigation.';
+
+  @override
+  String get settingsMotionHint =>
+      'Use subtle, purposeful motion across the interface.';
+
+  @override
+  String get settingsCompact => 'Compact density';
+
+  @override
+  String get settingsCompactHint =>
+      'Show more in less space with a tighter layout.';
+
+  @override
+  String get settingsScale => 'Font scale';
+
+  @override
+  String get settingsScaleHint =>
+      'Adjust text size relative to your device settings.';
+
+  @override
+  String settingsPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get settingsPalette => 'Color palette';
+
+  @override
+  String get settingsMore => 'More appearance options';
+
+  @override
+  String get settingsHelpSearch => 'How do I search my workspace?';
+
+  @override
+  String get settingsHelpSearchHint =>
+      'Use the search icon in the header. On Windows, you can also press Ctrl+K.';
+
+  @override
+  String get settingsHelpBackup => 'Where can I manage backups?';
+
+  @override
+  String get settingsHelpBackupHint =>
+      'Open Backup in Settings to review recovery options.';
+
+  @override
   String get globalSearchHint => 'Search tasks, projects and notes';
 
   @override

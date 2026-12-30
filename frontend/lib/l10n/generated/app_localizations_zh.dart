@@ -9,6 +9,56 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get settingsIntro => '自定义此设备上 FINISHLINE 的外观和使用体验。';
+
+  @override
+  String get settingsSections => '设置分类';
+
+  @override
+  String get settingsGlass => '玻璃透明效果';
+
+  @override
+  String get settingsGlassHint => '为主要控件和导航启用通透的玻璃效果。';
+
+  @override
+  String get settingsMotionHint => '在界面中使用轻柔的过渡动画。';
+
+  @override
+  String get settingsCompact => '紧凑布局';
+
+  @override
+  String get settingsCompactHint => '缩小间距，在同一屏幕内显示更多内容。';
+
+  @override
+  String get settingsScale => '字体缩放';
+
+  @override
+  String get settingsScaleHint => '在设备字体大小的基础上调整文字大小。';
+
+  @override
+  String settingsPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get settingsPalette => '配色方案';
+
+  @override
+  String get settingsMore => '更多外观选项';
+
+  @override
+  String get settingsHelpSearch => '如何搜索工作区？';
+
+  @override
+  String get settingsHelpSearchHint => '点击顶部的搜索图标。在 Windows 上也可以按 Ctrl+K。';
+
+  @override
+  String get settingsHelpBackup => '在哪里管理备份？';
+
+  @override
+  String get settingsHelpBackupHint => '在设置中打开“备份”，查看恢复选项。';
+
+  @override
   String get globalSearchHint => '搜索任务、项目和笔记';
 
   @override
