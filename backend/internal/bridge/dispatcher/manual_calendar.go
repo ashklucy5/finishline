@@ -45,27 +45,27 @@ func registerManualCalendar(
 				)
 			}
 
-			key, err := parseID(input.TaskID)
+			taskID, err := parseID(input.TaskID)
 			if err != nil || input.TaskRevision < 1 {
 				return nil, errInvalidArgument
 			}
 
 			cmd := execution.CommitCommand{
-				TaskID:       key,
+				TaskID:       taskID,
 				TaskRevision: input.TaskRevision,
 				Zone:         input.TimeZone,
 				Start:        input.Start,
 				End:          input.End,
 			}
 
-			var value execution.Commitment
+			create := calendar.CreateCalendarCommitment
 
 			if input.Plan != nil {
-				projectID, err := parseID(
+				projectID, parseErr := parseID(
 					input.Plan.ProjectID,
 				)
-				if err != nil {
-					return nil, err
+				if parseErr != nil {
+					return nil, parseErr
 				}
 
 				cmd.Plan = &execution.PlanRef{
@@ -75,19 +75,12 @@ func registerManualCalendar(
 					Version:   input.Plan.Version,
 				}
 
-				value, err = repo.CreateCommitment(
-					ctx,
-					cmd,
-				)
-			} else {
-				value, err = calendar.CreateCalendarCommitment(
-					ctx,
-					cmd,
-				)
+				create = repo.CreateCommitment
 			}
 
-			if err != nil {
-				return nil, err
+			value, createErr := create(ctx, cmd)
+			if createErr != nil {
+				return nil, createErr
 			}
 
 			return commitmentOutput(value), nil
@@ -112,22 +105,22 @@ func registerManualCalendar(
 				return nil, errInvalidArgument
 			}
 
-			value, err := calendar.PostponeCalendarCommitment(
-				ctx,
-				execution.PostponeCommand{
-					ID:               key,
-					Revision:         input.Revision,
-					TaskRevision:     input.TaskRevision,
-					Zone:             input.TimeZone,
-					Start:            input.Start,
-					End:              input.End,
-					Reason:           input.Reason,
-					RemainingMinutes: input.RemainingMinutes,
-				},
-			)
+			cmd := execution.PostponeCommand{
+				ID:               key,
+				Revision:         input.Revision,
+				TaskRevision:     input.TaskRevision,
+				Zone:             input.TimeZone,
+				Start:            input.Start,
+				End:              input.End,
+				Reason:           input.Reason,
+				RemainingMinutes: input.RemainingMinutes,
+			}
 
-			if err != nil {
-				return nil, err
+			value, postponeErr := calendar.
+				PostponeCalendarCommitment(ctx, cmd)
+
+			if postponeErr != nil {
+				return nil, postponeErr
 			}
 
 			return commitmentOutput(value), nil

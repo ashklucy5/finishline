@@ -17,6 +17,7 @@ import '../domain/planning_data.dart';
 import '../../../core/configuration/time_zone_preferences.dart';
 import 'planning_components.dart';
 import 'planning_dialog.dart';
+import 'plan_date_picker.dart';
 
 enum PlanningSection { calendar, schedule, history }
 
@@ -275,25 +276,34 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   }
 
   Future<void> _selectDate() async {
-    final nativeToday = _calendar?.optionalText('today');
+  final nativeToday = _calendar?.optionalText('today');
 
-    final initialDate =
-        DateTime.tryParse(_date.isEmpty ? nativeToday ?? '' : _date) ??
-        DateTime.now();
+  final today = DateTime.tryParse(
+        nativeToday ?? '',
+      ) ??
+      DateTime.now();
 
-    final result = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100, 12, 31),
-    );
+  final initialDate = DateTime.tryParse(
+        _date.isEmpty ? nativeToday ?? '' : _date,
+      ) ??
+      today;
 
-    if (result == null || !mounted) {
-      return;
-    }
+  final result = await showPlanDatePicker(
+    context: context,
+    initialDate: initialDate,
+    currentDate: today,
+    firstDate: DateTime.utc(2000),
+    lastDate: DateTime.utc(2100, 12, 31),
+  );
 
-    await _changePeriod(date: result.toIso8601String().substring(0, 10));
+  if (result == null || !mounted) {
+    return;
   }
+
+  await _changePeriod(
+    date: result.toIso8601String().substring(0, 10),
+  );
+}
 
   Future<void> _moveDate(int direction) async {
     final current = DateTime.tryParse(_date);

@@ -18,6 +18,7 @@ import '../domain/planning_data.dart';
 import 'plan_calendar_grid.dart';
 import 'planning_dialog.dart';
 import 'planning_tools.dart' as tools;
+import 'plan_date_picker.dart';
 
 export 'planning_tools.dart' show PlanningSection;
 
@@ -40,22 +41,11 @@ class PlanningScreen extends StatelessWidget {
       );
     }
 
-    return const _PlanWorkspace(
-      key: ValueKey('plan-calendar-workspace'),
-    );
+    return const _PlanWorkspace(key: ValueKey('plan-calendar-workspace'));
   }
 }
 
-enum _PlanMenu {
-  today,
-  date,
-  previous,
-  next,
-  add,
-  zone,
-  tools,
-  refresh,
-}
+enum _PlanMenu { today, date, previous, next, add, zone, tools, refresh }
 
 class _PlanWorkspace extends ConsumerStatefulWidget {
   const _PlanWorkspace({super.key});
@@ -83,10 +73,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
   }
 
   PlanRequest get _request {
-    return (
-      monday: calendarDateText(planMonday(_day)),
-      zone: _zone,
-    );
+    return (monday: calendarDateText(planMonday(_day)), zone: _zone);
   }
 
   void _message(String message) {
@@ -98,9 +85,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     messenger?.hideCurrentSnackBar();
 
-    messenger?.showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _select(DateTime date) {
@@ -122,13 +107,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
   }
 
   Future<void> _pickDate() async {
-    final selected = await showDatePicker(
+    final selected = await showPlanDatePicker(
       context: context,
       initialDate: _day,
       currentDate: calendarToday(_zone),
-      firstDate: DateTime(1),
-      lastDate: DateTime(9999, 12, 31),
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      firstDate: DateTime.utc(1),
+      lastDate: DateTime.utc(9999, 12, 31),
+      helpText: context.l10n.planChooseDate,
     );
 
     if (!mounted || selected == null) {
@@ -148,11 +133,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       confirmLabel: l10n.planApply,
       timeZone: _zone,
       fields: [
-        PlanningField(
-          key: 'timezone',
-          label: l10n.timeZone,
-          initial: _zone,
-        ),
+        PlanningField(key: 'timezone', label: l10n.timeZone, initial: _zone),
       ],
     );
 
@@ -174,9 +155,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
   Future<void> _openTools() async {
     await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => const tools.PlanningScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const tools.PlanningScreen()),
     );
 
     if (mounted) {
@@ -198,14 +177,9 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     });
 
     try {
-      final repository = ref.read(
-        planningRepositoryProvider,
-      );
+      final repository = ref.read(planningRepositoryProvider);
 
-      await repository.request(
-        action,
-        parameters,
-      );
+      await repository.request(action, parameters);
 
       if (!mounted) {
         return;
@@ -245,9 +219,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     final result = await showPlanningDialog(
       context,
       timeZone: zone,
-      title: entry == null
-          ? l10n.planAddAppointment
-          : l10n.planEditAppointment,
+      title: entry == null ? l10n.planAddAppointment : l10n.planEditAppointment,
       message: l10n.planTimesShownIn(zone),
       confirmLabel: l10n.save,
       fields: [
@@ -276,14 +248,14 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         PlanningField(
           key: 'start',
           label: l10n.planStart,
-          initial: raw?.text('start_edit') ??
-              planDateTimeText(date, startMinute),
+          initial:
+              raw?.text('start_edit') ?? planDateTimeText(date, startMinute),
         ),
         PlanningField(
           key: 'end',
           label: l10n.planEnd,
-          initial: raw?.text('end_edit') ??
-              planDateTimeText(date, startMinute + 60),
+          initial:
+              raw?.text('end_edit') ?? planDateTimeText(date, startMinute + 60),
         ),
       ],
     );
@@ -292,18 +264,14 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       return;
     }
 
-    await _write(
-      'planning.calendar.write',
-      {
-        ...result,
-        'operation': 'save',
-        'id': entry?.id ?? '',
-        'revision': raw?.number('revision') ?? 0,
-        'timezone': zone,
-        'confirmed': true,
-      },
-      l10n.planAppointmentSaved,
-    );
+    await _write('planning.calendar.write', {
+      ...result,
+      'operation': 'save',
+      'id': entry?.id ?? '',
+      'revision': raw?.number('revision') ?? 0,
+      'timezone': zone,
+      'confirmed': true,
+    }, l10n.planAppointmentSaved);
   }
 
   Future<void> _archiveBlock(PlanEntry entry) async {
@@ -323,17 +291,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       return;
     }
 
-    await _write(
-      'planning.calendar.write',
-      {
-        'operation': 'archive',
-        'id': entry.id,
-        'revision': entry.raw.number('revision'),
-        'timezone': zone,
-        'confirmed': true,
-      },
-      l10n.planAppointmentRemoved,
-    );
+    await _write('planning.calendar.write', {
+      'operation': 'archive',
+      'id': entry.id,
+      'revision': entry.raw.number('revision'),
+      'timezone': zone,
+      'confirmed': true,
+    }, l10n.planAppointmentRemoved);
   }
 
   Future<void> _scheduleTask(PlanTask task) async {
@@ -352,7 +316,8 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       context,
       timeZone: zone,
       title: l10n.planScheduleTask,
-      message: '${task.title}\n$zone\n\n'
+      message:
+          '${task.title}\n$zone\n\n'
           '${l10n.planScheduleDescription}',
       confirmLabel: l10n.planAddToCalendar,
       fields: [
@@ -364,10 +329,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         PlanningField(
           key: 'end',
           label: l10n.planEnd,
-          initial: planDateTimeText(
-            date,
-            minute + duration,
-          ),
+          initial: planDateTimeText(date, minute + duration),
         ),
       ],
     );
@@ -394,18 +356,14 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         return;
       }
 
-      await _write(
-        'commitment.create',
-        {
-          'task_id': task.id,
-          'task_revision': task.record.revision,
-          'timezone': zone,
-          'start': start,
-          'end': end,
-          'confirmed': true,
-        },
-        l10n.planTaskAdded,
-      );
+      await _write('commitment.create', {
+        'task_id': task.id,
+        'task_revision': task.record.revision,
+        'timezone': zone,
+        'start': start,
+        'end': end,
+        'confirmed': true,
+      }, l10n.planTaskAdded);
     } on FormatException {
       _message(l10n.planInvalidTime);
     }
@@ -418,9 +376,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     final l10n = context.l10n;
 
-    final repository = ref.read(
-      workspaceRepositoryProvider,
-    );
+    final repository = ref.read(workspaceRepositoryProvider);
 
     if (!repository.supports('task.complete') ||
         !repository.supports('task.completion_review')) {
@@ -430,10 +386,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     final result = await workspaceOverlay<bool>(
       context,
-      OverviewCompletion(
-        repository: repository,
-        task: task.record,
-      ),
+      OverviewCompletion(repository: repository, task: task.record),
     );
 
     if (mounted && result == true) {
@@ -450,7 +403,8 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       context,
       timeZone: zone,
       title: l10n.planMoveTask,
-      message: '${entry.title}\n$zone\n\n'
+      message:
+          '${entry.title}\n$zone\n\n'
           '${l10n.planMoveDescription}',
       confirmLabel: l10n.planMoveTask,
       fields: [
@@ -464,10 +418,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
           label: l10n.planEnd,
           initial: entry.raw.text('end_edit'),
         ),
-        PlanningField(
-          key: 'reason',
-          label: l10n.planReason,
-        ),
+        PlanningField(key: 'reason', label: l10n.planReason),
       ],
     );
 
@@ -493,20 +444,16 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         return;
       }
 
-      await _write(
-        'commitment.postpone',
-        {
-          'id': entry.id,
-          'revision': entry.raw.number('revision'),
-          'task_revision': entry.raw.number('task_revision'),
-          'timezone': zone,
-          'start': start,
-          'end': end,
-          'reason': result['reason'],
-          'confirmed': true,
-        },
-        l10n.planTaskMoved,
-      );
+      await _write('commitment.postpone', {
+        'id': entry.id,
+        'revision': entry.raw.number('revision'),
+        'task_revision': entry.raw.number('task_revision'),
+        'timezone': zone,
+        'start': start,
+        'end': end,
+        'reason': result['reason'],
+        'confirmed': true,
+      }, l10n.planTaskMoved);
     } on FormatException {
       _message(l10n.planInvalidTime);
     }
@@ -521,35 +468,23 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       title: l10n.planRemoveFromCalendar,
       message: l10n.planKeepTask,
       confirmLabel: l10n.planRemove,
-      fields: [
-        PlanningField(
-          key: 'reason',
-          label: l10n.planReason,
-        ),
-      ],
+      fields: [PlanningField(key: 'reason', label: l10n.planReason)],
     );
 
     if (!mounted || result == null) {
       return;
     }
 
-    await _write(
-      'commitment.resolve',
-      {
-        'id': entry.id,
-        'revision': entry.raw.number('revision'),
-        'status': 'cancelled',
-        'reason': result['reason'],
-        'confirmed': true,
-      },
-      l10n.planRemovedFromCalendar,
-    );
+    await _write('commitment.resolve', {
+      'id': entry.id,
+      'revision': entry.raw.number('revision'),
+      'status': 'cancelled',
+      'reason': result['reason'],
+      'confirmed': true,
+    }, l10n.planRemovedFromCalendar);
   }
 
-  Future<void> _openEntry(
-    PlanDay day,
-    PlanEntry entry,
-  ) async {
+  Future<void> _openEntry(PlanDay day, PlanEntry entry) async {
     if (_saving) {
       return;
     }
@@ -558,14 +493,9 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     _select(day.date);
 
-    final description =
-        (entry.raw['description'] ?? '').toString().trim();
+    final description = (entry.raw['description'] ?? '').toString().trim();
 
-    final date = planFormattedDate(
-      context,
-      day.date,
-      l10n.planDatePattern,
-    );
+    final date = planFormattedDate(context, day.date, l10n.planDatePattern);
 
     final result = await workspaceOverlay<String>(
       context,
@@ -573,10 +503,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            entry.title,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text(entry.title, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
           Text('$date  ·  ${entry.timeLabel}'),
           const SizedBox(height: 5),
@@ -585,9 +512,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
             const SizedBox(height: 12),
             Text(
               l10n.planOverlap,
-              style: const TextStyle(
-                color: Color(0xFFC38935),
-              ),
+              style: const TextStyle(color: Color(0xFFC38935)),
             ),
           ],
           if (description.isNotEmpty) ...[
@@ -604,9 +529,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                   onPressed: () {
                     Navigator.of(context).pop('edit');
                   },
-                  child: Text(
-                    entry.commitment ? l10n.planMove : l10n.edit,
-                  ),
+                  child: Text(entry.commitment ? l10n.planMove : l10n.edit),
                 ),
               if (entry.commitment || entry.editable)
                 OutlinedButton(
@@ -675,18 +598,11 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     }
   }
 
-  String _dateTitle(
-    List<PlanDay> days, {
-    required bool mobile,
-  }) {
+  String _dateTitle(List<PlanDay> days, {required bool mobile}) {
     final l10n = context.l10n;
 
     if (mobile || !_week) {
-      return planFormattedDate(
-        context,
-        _day,
-        l10n.planDayPattern,
-      );
+      return planFormattedDate(context, _day, l10n.planDayPattern);
     }
 
     final first = days.first.date;
@@ -700,19 +616,12 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
           : l10n.planDatePattern,
     );
 
-    final end = planFormattedDate(
-      context,
-      last,
-      l10n.planWeekEndPattern,
-    );
+    final end = planFormattedDate(context, last, l10n.planWeekEndPattern);
 
     return l10n.planDateRange(start, end);
   }
 
-  Widget _dateMenu(
-    String title, {
-    required bool mobile,
-  }) {
+  Widget _dateMenu(String title, {required bool mobile}) {
     final l10n = context.l10n;
 
     return PopupMenuButton<_PlanMenu>(
@@ -722,10 +631,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       onSelected: _menu,
       itemBuilder: (context) {
         return [
-          PopupMenuItem(
-            value: _PlanMenu.today,
-            child: Text(l10n.today),
-          ),
+          PopupMenuItem(value: _PlanMenu.today, child: Text(l10n.today)),
           PopupMenuItem(
             value: _PlanMenu.date,
             child: Text(l10n.planChooseDate),
@@ -749,14 +655,8 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
             value: _PlanMenu.zone,
             child: Text('${l10n.timeZone} · $_zone'),
           ),
-          PopupMenuItem(
-            value: _PlanMenu.tools,
-            child: Text(l10n.planTools),
-          ),
-          PopupMenuItem(
-            value: _PlanMenu.refresh,
-            child: Text(l10n.refresh),
-          ),
+          PopupMenuItem(value: _PlanMenu.tools, child: Text(l10n.planTools)),
+          PopupMenuItem(value: _PlanMenu.refresh, child: Text(l10n.refresh)),
         ];
       },
       child: Padding(
@@ -777,28 +677,18 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 17,
-            ),
+            const Icon(Icons.keyboard_arrow_down_rounded, size: 17),
           ],
         ),
       ),
     );
   }
 
-  Widget _roundButton(
-    IconData icon,
-    String tooltip,
-    VoidCallback onPressed,
-  ) {
+  Widget _roundButton(IconData icon, String tooltip, VoidCallback onPressed) {
     return SizedBox.square(
       dimension: 32,
       child: DecoratedBox(
-        decoration: PlanStyle.glass(
-          context,
-          radius: 16,
-        ),
+        decoration: PlanStyle.glass(context, radius: 16),
         child: IconButton(
           tooltip: tooltip,
           onPressed: _saving ? null : onPressed,
@@ -814,18 +704,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     );
   }
 
-  Widget _viewChoice(
-    String label,
-    bool week,
-  ) {
+  Widget _viewChoice(String label, bool week) {
     final selected = _week == week;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        key: ValueKey(
-          week ? 'plan-week-view' : 'plan-day-view',
-        ),
+        key: ValueKey(week ? 'plan-week-view' : 'plan-day-view'),
         borderRadius: BorderRadius.circular(16),
         onTap: () {
           setState(() {
@@ -850,9 +735,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
             style: TextStyle(
               fontSize: 12.5,
               color: PlanStyle.text(context),
-              fontWeight: selected
-                  ? FontWeight.w600
-                  : FontWeight.w400,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
         ),
@@ -883,19 +766,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: _dateMenu(
-                _dateTitle(days, mobile: false),
-                mobile: false,
-              ),
+              child: _dateMenu(_dateTitle(days, mobile: false), mobile: false),
             ),
           ),
           const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.all(2),
-            decoration: PlanStyle.glass(
-              context,
-              radius: 18,
-            ),
+            decoration: PlanStyle.glass(context, radius: 18),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -916,21 +793,29 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
   }
 
   Widget _mobileDays(List<PlanDay> days) {
-    return SizedBox(
-      height: 46,
-      child: Row(
-        children: [
-          for (final day in days)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 2,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 360;
+
+        return SizedBox(
+          key: const ValueKey('plan-seven-day-strip'),
+          height: compact ? 44 : 48,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final day in days)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? .5 : 1.5,
+                    ),
+                    child: _mobileDay(day),
+                  ),
                 ),
-                child: _mobileDay(day),
-              ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -943,54 +828,58 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       context.l10n.planWeekdayPattern,
     );
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey(
-          'plan-day-${calendarDateText(day.date)}',
-        ),
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _select(day.date),
-        child: Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 3,
-            vertical: 3,
-          ),
-          decoration: selected
-              ? PlanStyle.glass(
-                  context,
-                  radius: 12,
-                  selected: true,
-                )
-              : null,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  weekday,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: selected
-                        ? FontWeight.w600
-                        : FontWeight.w500,
-                    color: selected
-                        ? PlanStyle.green(context)
-                        : PlanStyle.muted(context),
+    final fullDate = planFormattedDate(
+      context,
+      day.date,
+      context.l10n.planDayPattern,
+    );
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: fullDate,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: ValueKey('plan-day-${calendarDateText(day.date)}'),
+          borderRadius: BorderRadius.circular(11),
+          onTap: () => _select(day.date),
+          child: Container(
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+            decoration: selected
+                ? PlanStyle.glass(context, radius: 11, selected: true)
+                : null,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    weekday,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: selected
+                          ? PlanStyle.green(context)
+                          : PlanStyle.muted(context),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${day.date.day}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: PlanStyle.text(context),
-                    fontWeight: FontWeight.w600,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${day.date.day}',
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1,
+                      color: PlanStyle.text(context),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -998,10 +887,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     );
   }
 
-  Widget _taskCard(
-    PlanTask task, {
-    BuildContext? sheetContext,
-  }) {
+  Widget _taskCard(PlanTask task, {BuildContext? sheetContext}) {
     final l10n = context.l10n;
     final dark = PlanStyle.dark(context);
 
@@ -1009,11 +895,11 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     final dot = task.priority >= 4
         ? dark
-            ? const Color(0xFFF2D157)
-            : const Color(0xFFE7BB73)
+              ? const Color(0xFFF2D157)
+              : const Color(0xFFE7BB73)
         : dark
-            ? const Color(0xFF9DEA62)
-            : const Color(0xFFA6C497);
+        ? const Color(0xFF9DEA62)
+        : const Color(0xFFA6C497);
 
     Future<void> schedule() async {
       if (sheetContext != null) {
@@ -1034,22 +920,14 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     return Container(
       key: ValueKey('plan-task-${task.id}'),
       margin: const EdgeInsets.only(bottom: 5),
-      decoration: PlanStyle.glass(
-        context,
-        radius: 13,
-      ),
+      decoration: PlanStyle.glass(context, radius: 13),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: _saving ? null : schedule,
           borderRadius: BorderRadius.circular(13),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              3,
-              mobile ? 6 : 5,
-              10,
-              mobile ? 6 : 5,
-            ),
+            padding: EdgeInsets.fromLTRB(3, mobile ? 6 : 5, 10, mobile ? 6 : 5),
             child: Row(
               children: [
                 SizedBox.square(
@@ -1058,16 +936,10 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                     tooltip: l10n.overviewCompleteTask,
                     padding: EdgeInsets.zero,
                     style: IconButton.styleFrom(
-                      tapTargetSize:
-                          MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: Size.square(
-                        mobile ? 40 : 32,
-                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      minimumSize: Size.square(mobile ? 40 : 32),
                     ),
-                    icon: const Icon(
-                      Icons.check_box_outline_blank,
-                      size: 17,
-                    ),
+                    icon: const Icon(Icons.check_box_outline_blank, size: 17),
                     onPressed: _saving ? null : complete,
                   ),
                 ),
@@ -1075,8 +947,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Tooltip(
                         message: task.title,
@@ -1094,10 +965,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        planDuration(
-                          task.minutes,
-                          localizations: l10n,
-                        ),
+                        planDuration(task.minutes, localizations: l10n),
                         maxLines: 1,
                         style: TextStyle(
                           fontSize: 11.5,
@@ -1147,10 +1015,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     return l10n.planTaskCount(data.tasks.length);
   }
 
-  Widget _taskList(
-    PlanCalendarData data, {
-    BuildContext? sheetContext,
-  }) {
+  Widget _taskList(PlanCalendarData data, {BuildContext? sheetContext}) {
     final l10n = context.l10n;
 
     if (data.taskListUnavailable) {
@@ -1172,10 +1037,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Text(
-            l10n.planNoUnscheduled,
-            textAlign: TextAlign.center,
-          ),
+          child: Text(l10n.planNoUnscheduled, textAlign: TextAlign.center),
         ),
       );
     }
@@ -1186,10 +1048,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       padding: const EdgeInsets.fromLTRB(2, 3, 2, 14),
       itemCount: data.tasks.length,
       itemBuilder: (context, index) {
-        return _taskCard(
-          data.tasks[index],
-          sheetContext: sheetContext,
-        );
+        return _taskCard(data.tasks[index], sheetContext: sheetContext);
       },
     );
   }
@@ -1201,18 +1060,10 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       key: const ValueKey('plan-unscheduled-panel'),
       decoration: BoxDecoration(
         border: Border(
-          left: BorderSide(
-            color: PlanStyle.line(context),
-            width: .8,
-          ),
+          left: BorderSide(color: PlanStyle.line(context), width: .8),
         ),
       ),
-      padding: EdgeInsets.fromLTRB(
-        _collapsed ? 3 : 12,
-        8,
-        0,
-        0,
-      ),
+      padding: EdgeInsets.fromLTRB(_collapsed ? 3 : 12, 8, 0, 0),
       child: _collapsed
           ? Align(
               alignment: Alignment.topCenter,
@@ -1224,10 +1075,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                     _collapsed = false;
                   });
                 },
-                icon: const Icon(
-                  Icons.chevron_left_rounded,
-                  size: 19,
-                ),
+                icon: const Icon(Icons.chevron_left_rounded, size: 19),
               ),
             )
           : Column(
@@ -1242,9 +1090,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                     });
                   },
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 4,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
                         Expanded(
@@ -1259,10 +1105,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                             ),
                           ),
                         ),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 18,
-                        ),
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
                       ],
                     ),
                   ),
@@ -1276,17 +1119,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Expanded(
-                  child: _taskList(data),
-                ),
+                Expanded(child: _taskList(data)),
               ],
             ),
     );
   }
 
-  Future<void> _openTaskSheet(
-    PlanCalendarData data,
-  ) async {
+  Future<void> _openTaskSheet(PlanCalendarData data) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1294,9 +1133,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       showDragHandle: true,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -1304,12 +1141,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
           child: SizedBox(
             height: MediaQuery.sizeOf(sheetContext).height * .68,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                14,
-                0,
-                14,
-                10,
-              ),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1329,10 +1161,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                         onPressed: () {
                           Navigator.of(sheetContext).pop();
                         },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                        ),
+                        icon: const Icon(Icons.close_rounded, size: 20),
                       ),
                     ],
                   ),
@@ -1344,12 +1173,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Expanded(
-                    child: _taskList(
-                      data,
-                      sheetContext: sheetContext,
-                    ),
-                  ),
+                  Expanded(child: _taskList(data, sheetContext: sheetContext)),
                 ],
               ),
             ),
@@ -1365,11 +1189,9 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     final count = data.taskListUnavailable
         ? l10n.overviewUnavailableValue
         : '${data.tasks.length}'
-            '${data.taskListIncomplete ? '+' : ''}';
+              '${data.taskListIncomplete ? '+' : ''}';
 
-    final summary = data.summary(
-      localizations: l10n,
-    );
+    final summary = data.summary(localizations: l10n);
 
     return Container(
       decoration: PlanStyle.glass(context, radius: 18),
@@ -1380,16 +1202,10 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
           borderRadius: BorderRadius.circular(18),
           onTap: () => _openTaskSheet(data),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
             child: Row(
               children: [
-                const Icon(
-                  Icons.layers_outlined,
-                  size: 20,
-                ),
+                const Icon(Icons.layers_outlined, size: 20),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1420,10 +1236,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.keyboard_arrow_up_rounded,
-                  size: 20,
-                ),
+                const Icon(Icons.keyboard_arrow_up_rounded, size: 20),
               ],
             ),
           ),
@@ -1433,17 +1246,10 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
   }
 
   List<PlanDay> _visibleDays(PlanCalendarData data) {
-    if (_day.weekday <= DateTime.friday) {
-      return data.days.take(5).toList();
-    }
-
-    return data.days.skip(2).take(5).toList();
+    return data.days;
   }
 
-  Widget _calendar(
-    PlanCalendarData data, {
-    required bool mobile,
-  }) {
+  Widget _calendar(PlanCalendarData data, {required bool mobile}) {
     final visible = _visibleDays(data);
 
     final selectedDay = data.dayFor(_day);
@@ -1457,30 +1263,19 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       onEmptyTime: (date, minute) {
         _select(date);
 
-        _editBlock(
-          date,
-          minute: minute,
-        );
+        _editBlock(date, minute: minute);
       },
     );
 
     if (mobile) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          5,
-          0,
-          5,
-          5,
-        ),
+        padding: const EdgeInsets.fromLTRB(5, 0, 5, 5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: _dateMenu(
-                _dateTitle(visible, mobile: true),
-                mobile: true,
-              ),
+              child: _dateMenu(_dateTitle(visible, mobile: true), mobile: true),
             ),
             GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -1503,19 +1298,12 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        8,
-        0,
-        6,
-        8,
-      ),
+      padding: const EdgeInsets.fromLTRB(8, 0, 6, 8),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final panelWidth = _collapsed
               ? 40.0
-              : (constraints.maxWidth * .19)
-                  .clamp(210.0, 270.0)
-                  .toDouble();
+              : (constraints.maxWidth * .19).clamp(210.0, 270.0).toDouble();
 
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1530,10 +1318,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                 ),
               ),
               const SizedBox(width: 12),
-              SizedBox(
-                width: panelWidth,
-                child: _sidePanel(data),
-              ),
+              SizedBox(width: panelWidth, child: _sidePanel(data)),
             ],
           );
         },
@@ -1547,9 +1332,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
 
     final zone = _zone;
 
-    final today = ref.watch(
-      planTodayProvider(zone),
-    );
+    final today = ref.watch(planTodayProvider(zone));
 
     final selected = _selected ?? today;
 
@@ -1558,16 +1341,13 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
       zone: zone,
     );
 
-    final result = ref.watch(
-      planCalendarProvider(request),
-    );
+    final result = ref.watch(planCalendarProvider(request));
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final mobile = constraints.maxWidth < 900;
 
-        if (constraints.maxHeight < 210 ||
-            constraints.maxWidth < 220) {
+        if (constraints.maxHeight < 210 || constraints.maxWidth < 220) {
           return Center(
             child: TextButton(
               onPressed: _openTools,
@@ -1583,15 +1363,10 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
               skipLoadingOnRefresh: true,
               skipLoadingOnReload: false,
               data: (data) {
-                return _calendar(
-                  data,
-                  mobile: mobile,
-                );
+                return _calendar(data, mobile: mobile);
               },
               loading: () {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               },
               error: (error, stack) {
                 return Center(
@@ -1601,10 +1376,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.calendar_month_outlined,
-                            size: 34,
-                          ),
+                          const Icon(Icons.calendar_month_outlined, size: 34),
                           const SizedBox(height: 12),
                           Text(l10n.planCalendarUnavailable),
                           const SizedBox(height: 12),
@@ -1634,9 +1406,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
                 top: 0,
                 left: 0,
                 right: 0,
-                child: LinearProgressIndicator(
-                  minHeight: 2,
-                ),
+                child: LinearProgressIndicator(minHeight: 2),
               ),
           ],
         );

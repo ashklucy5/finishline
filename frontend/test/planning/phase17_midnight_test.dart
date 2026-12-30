@@ -4,6 +4,7 @@ import 'package:finishline/features/planning/application/plan_calendar_data.dart
 import 'package:finishline/features/planning/presentation/plan_calendar_grid.dart';
 import 'package:finishline/features/planning/presentation/planning_dialog.dart';
 import 'package:finishline/l10n/generated/app_localizations.dart';
+import 'package:finishline/features/planning/presentation/plan_date_picker.dart';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -377,7 +378,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            find.byType(DatePickerDialog),
+            find.byType(PlanDatePicker),
             findsOneWidget,
           );
 
@@ -668,10 +669,10 @@ Future<void> _openCalendar(
   final mobile = size.width < 900;
 
   final days = customDay != null
-      ? [customDay]
-      : mobile
-          ? data.days.take(1).toList()
-          : data.days.take(5).toList();
+    ? [customDay]
+    : mobile
+        ? data.days.take(1).toList()
+        : data.days;
 
   await tester.pumpWidget(
     _testApp(

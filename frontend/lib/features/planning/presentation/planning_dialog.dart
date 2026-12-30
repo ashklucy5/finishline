@@ -6,6 +6,7 @@ import '../../../design_system/components/controls.dart';
 import '../../../design_system/components/date_input.dart';
 import '../../../design_system/localization/localization_extension.dart';
 import '../../../design_system/tokens/geometry.dart';
+import 'plan_date_picker.dart';
 
 class PlanningField {
   const PlanningField({
@@ -319,56 +320,55 @@ class _PlanningDialogState extends State<_PlanningDialog> {
   }
 
   Future<void> _pickDate(PlanningField field) async {
-    FocusScope.of(context).unfocus();
+  FocusScope.of(context).unfocus();
 
-    final today = calendarToday(_zone);
+  final today = calendarToday(_zone);
 
-    final current = _dates[field.key] ??
-        _dates['start'] ??
-        today;
+  final current = _dates[field.key] ??
+      _dates['start'] ??
+      today;
 
-    final result = await showDatePicker(
-      context: context,
-      initialDate: DateTime(
-        current.year,
-        current.month,
-        current.day,
-      ),
-      currentDate: DateTime(
-        today.year,
-        today.month,
-        today.day,
-      ),
-      firstDate: DateTime(1),
-      lastDate: DateTime(9999, 12, 31),
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-      helpText: field.label,
+  final result = await showPlanDatePicker(
+    context: context,
+    initialDate: DateTime.utc(
+      current.year,
+      current.month,
+      current.day,
+    ),
+    currentDate: DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ),
+    firstDate: DateTime.utc(1),
+    lastDate: DateTime.utc(9999, 12, 31),
+    helpText: field.label,
+  );
+
+  if (!mounted || result == null) {
+    return;
+  }
+
+  final previousStart = _wallTime('start');
+  final previousEnd = _wallTime('end');
+
+  setState(() {
+    _dates[field.key] = DateTime.utc(
+      result.year,
+      result.month,
+      result.day,
     );
 
-    if (!mounted || result == null) {
-      return;
-    }
+    _changed.add(field.key);
+    _errors.remove(field.key);
 
-    final previousStart = _wallTime('start');
-    final previousEnd = _wallTime('end');
-
-    setState(() {
-      _dates[field.key] = DateTime.utc(
-        result.year,
-        result.month,
-        result.day,
-      );
-
-      _changed.add(field.key);
-      _errors.remove(field.key);
-
-      _preserveDuration(
-        field.key,
-        previousStart,
-        previousEnd,
-      );
-    });
-  }
+    _preserveDuration(
+      field.key,
+      previousStart,
+      previousEnd,
+    );
+  });
+}
 
   Future<void> _pickTime(PlanningField field) async {
     FocusScope.of(context).unfocus();

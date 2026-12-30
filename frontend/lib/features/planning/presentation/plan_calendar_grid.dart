@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../design_system/localization/localization_extension.dart';
-
 import '../application/plan_calendar_data.dart';
 
 abstract final class PlanStyle {
@@ -115,6 +114,126 @@ String planFormattedDate(
   ).format(date);
 }
 
+/// Reads calendar wall-clock values without converting them into the
+/// device's local time zone.
+DateTime? planWallDateTime(Object? value) {
+  if (value is! String) {
+    return null;
+  }
+
+  final match = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})[T ]'
+    r'(\d{2}):(\d{2})',
+  ).firstMatch(value);
+
+  if (match == null) {
+    return null;
+  }
+
+  final year = int.parse(match.group(1)!);
+  final month = int.parse(match.group(2)!);
+  final day = int.parse(match.group(3)!);
+  final hour = int.parse(match.group(4)!);
+  final minute = int.parse(match.group(5)!);
+
+  final result = DateTime.utc(
+    year,
+    month,
+    day,
+    hour,
+    minute,
+  );
+
+  if (result.year != year ||
+      result.month != month ||
+      result.day != day ||
+      result.hour != hour ||
+      result.minute != minute) {
+    return null;
+  }
+
+  return result;
+}
+
+/// Long task commitments use the compact calendar section.
+/// Short overnight sessions remain on the hourly timeline.
+bool planIsLongCommitment(PlanEntry entry) {
+  if (!entry.commitment) {
+    return false;
+  }
+
+  final start = planWallDateTime(entry.raw['start_edit']);
+  final end = planWallDateTime(entry.raw['end_edit']);
+
+  if (start == null ||
+      end == null ||
+      !end.isAfter(start)) {
+    return false;
+  }
+
+  return end.difference(start).inMinutes >= 1440;
+}
+
+String planEntryRange(
+  BuildContext context,
+  PlanEntry entry,
+) {
+  final start = planWallDateTime(entry.raw['start_edit']);
+  final end = planWallDateTime(entry.raw['end_edit']);
+
+  if (start == null ||
+      end == null ||
+      !end.isAfter(start) ||
+      DateUtils.isSameDay(start, end)) {
+    return entry.timeLabel;
+  }
+
+  final l10n = context.l10n;
+
+  String format(DateTime value) {
+    final date = planFormattedDate(
+      context,
+      value,
+      l10n.planDatePattern,
+    );
+
+    final time = planClock(
+      value.hour * 60 + value.minute,
+    );
+
+    return '$date $time';
+  }
+
+  return l10n.planDateRange(
+    format(start),
+    format(end),
+  );
+}
+
+/// Carries the complete date range to the existing appointment dialog
+/// while preserving the original identity, revision and raw fields.
+class _RangeEntry extends PlanEntry {
+  _RangeEntry(
+    PlanEntry source,
+    this.label,
+  ) : super(
+          id: source.id,
+          title: source.title,
+          start: source.start,
+          end: source.end,
+          kind: source.kind,
+          commitment: source.commitment,
+          overlap: source.overlap,
+          taskId: source.taskId,
+          raw: source.raw,
+        );
+
+  final String label;
+
+  @override
+  String get timeLabel => label;
+}
+
 class PlanCalendarGrid extends StatefulWidget {
   const PlanCalendarGrid({
     super.key,
@@ -156,6 +275,7 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
   late int _page;
 
   bool _moving = false;
+  bool _expanded = false;
 
   @override
   void initState() {
@@ -167,6 +287,21 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
       initialPage: _page,
       keepPage: false,
     );
+  }
+
+  @override
+  void didUpdateWidget(
+    covariant PlanCalendarGrid oldWidget,
+  ) {
+    super.didUpdateWidget(oldWidget);
+
+    if (!DateUtils.isSameDay(
+          oldWidget.selected,
+          widget.selected,
+        ) ||
+        oldWidget.days.length != widget.days.length) {
+      _expanded = false;
+    }
   }
 
   @override
@@ -194,7 +329,7 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
       } else {
         await _controller.animateToPage(
           target,
-          duration: const Duration(milliseconds: 280),
+          duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
         );
       }
@@ -217,18 +352,73 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
 
     GestureBinding.instance.pointerSignalResolver.register(
       event,
-      (resolvedEvent) {
+      (_) {
         if (!mounted || _moving) {
           return;
         }
 
-        if (delta.dy > 0) {
-          _goTo(1);
-        } else {
-          _goTo(0);
-        }
+        _goTo(delta.dy > 0 ? 1 : 0);
       },
     );
+  }
+
+  void _open(
+    PlanDay day,
+    PlanEntry entry,
+  ) {
+    final range = planEntryRange(context, entry);
+
+    if (range == entry.timeLabel) {
+      widget.onEntry(day, entry);
+      return;
+    }
+
+    widget.onEntry(
+      day,
+      _RangeEntry(entry, range),
+    );
+  }
+
+  List<({PlanDay day, PlanEntry entry})> _longEntries() {
+    final result = <String, ({PlanDay day, PlanEntry entry})>{};
+
+    for (final day in widget.days) {
+      for (final entry in day.entries) {
+        if (!planIsLongCommitment(entry)) {
+          continue;
+        }
+
+        if (!result.containsKey(entry.id) ||
+            DateUtils.isSameDay(day.date, widget.selected)) {
+          result[entry.id] = (
+            day: day,
+            entry: entry,
+          );
+        }
+      }
+    }
+
+    final items = result.values.toList();
+
+    items.sort((a, b) {
+      final first = planWallDateTime(
+        a.entry.raw['start_edit'],
+      );
+
+      final second = planWallDateTime(
+        b.entry.raw['start_edit'],
+      );
+
+      final order = first?.compareTo(second ?? first) ?? 0;
+
+      if (order != 0) {
+        return order;
+      }
+
+      return a.entry.id.compareTo(b.entry.id);
+    });
+
+    return items;
   }
 
   Widget _pageControls() {
@@ -264,7 +454,7 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
                   size: 18,
                 ),
               ),
-              for (int index = 0; index < 2; index++)
+              for (var i = 0; i < 2; i++)
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: 3,
@@ -274,10 +464,10 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
                       milliseconds: 180,
                     ),
                     width: 5,
-                    height: _page == index ? 12 : 5,
+                    height: _page == i ? 12 : 5,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
-                      color: _page == index
+                      color: _page == i
                           ? PlanStyle.green(context)
                           : PlanStyle.muted(context)
                               .withValues(alpha: .35),
@@ -333,6 +523,37 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
     );
   }
 
+  Widget _mobileIndicator() {
+    return SizedBox(
+      height: 14,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < 2; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 3,
+              ),
+              child: AnimatedContainer(
+                duration: const Duration(
+                  milliseconds: 180,
+                ),
+                width: _page == i ? 16 : 5,
+                height: 4,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(5),
+                  color: _page == i
+                      ? PlanStyle.green(context)
+                      : PlanStyle.muted(context)
+                          .withValues(alpha: .3),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.days.isEmpty) {
@@ -340,110 +561,341 @@ class _PlanCalendarGridState extends State<PlanCalendarGrid> {
     }
 
     final mobile = widget.mobile;
-
     final showHeader = !mobile && widget.days.length > 1;
-
     final rulerWidth = mobile ? 43.0 : 53.0;
-
     final controlsWidth = mobile ? 0.0 : 34.0;
 
-    return Column(
-      key: const ValueKey('plan-24-hour-calendar'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (showHeader) ...[
-          _weekHeader(
-            rulerWidth,
-            controlsWidth,
-          ),
-          const SizedBox(height: 4),
-        ],
-        Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    scrollbars: false,
-                    dragDevices: {
-                      PointerDeviceKind.touch,
-                      PointerDeviceKind.mouse,
-                      PointerDeviceKind.trackpad,
-                      PointerDeviceKind.stylus,
-                      PointerDeviceKind.invertedStylus,
-                    },
-                  ),
-                  child: PageView.builder(
-                    key: const ValueKey('plan-half-pages'),
-                    controller: _controller,
-                    scrollDirection: Axis.vertical,
-                    pageSnapping: true,
-                    physics: const PageScrollPhysics(),
-                    itemCount: 2,
-                    onPageChanged: (page) {
-                      if (_page != page) {
-                        setState(() {
-                          _page = page;
-                        });
-                      }
-                    },
-                    itemBuilder: (context, page) {
-                      return Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerSignal: _handlePointerSignal,
-                        child: _CalendarHalf(
-                          key: ValueKey('plan-half-$page'),
-                          page: page,
-                          days: widget.days,
-                          selected: widget.selected,
-                          mobile: mobile,
-                          rulerWidth: rulerWidth,
-                          onEntry: widget.onEntry,
-                          onEmptyTime: widget.onEmptyTime,
-                        ),
-                      );
-                    },
-                  ),
+    final longEntries = _longEntries();
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final canExpand = constraints.maxHeight >= 280;
+
+        return Column(
+          key: const ValueKey('plan-24-hour-calendar'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showHeader) ...[
+              _weekHeader(rulerWidth, controlsWidth),
+              const SizedBox(height: 4),
+            ],
+            if (longEntries.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  right: controlsWidth,
+                  bottom: 4,
+                ),
+                child: _LongCommitmentSection(
+                  items: longEntries,
+                  mobile: mobile,
+                  expanded: _expanded && canExpand,
+                  canExpand: canExpand,
+                  onToggle: () {
+                    setState(() {
+                      _expanded = !_expanded;
+                    });
+                  },
+                  onEntry: _open,
                 ),
               ),
-              if (!mobile) ...[
-                const SizedBox(width: 6),
-                _pageControls(),
-              ],
-            ],
-          ),
-        ),
-        if (mobile)
-          SizedBox(
-            height: 14,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (int index = 0; index < 2; index++)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 3,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(
-                        milliseconds: 180,
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(context)
+                          .copyWith(
+                        scrollbars: false,
+                        dragDevices: {
+                          PointerDeviceKind.touch,
+                          PointerDeviceKind.mouse,
+                          PointerDeviceKind.trackpad,
+                          PointerDeviceKind.stylus,
+                          PointerDeviceKind.invertedStylus,
+                        },
                       ),
-                      width: _page == index ? 16 : 5,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: _page == index
-                            ? PlanStyle.green(context)
-                            : PlanStyle.muted(context)
-                                .withValues(alpha: .3),
+                      child: PageView.builder(
+                        key: const ValueKey('plan-half-pages'),
+                        controller: _controller,
+                        scrollDirection: Axis.vertical,
+                        pageSnapping: true,
+                        physics: const PageScrollPhysics(),
+                        itemCount: 2,
+                        onPageChanged: (page) {
+                          if (_page != page) {
+                            setState(() {
+                              _page = page;
+                            });
+                          }
+                        },
+                        itemBuilder: (context, page) {
+                          return Listener(
+                            behavior: HitTestBehavior.opaque,
+                            onPointerSignal: _handlePointerSignal,
+                            child: _CalendarHalf(
+                              key: ValueKey('plan-half-$page'),
+                              page: page,
+                              days: widget.days,
+                              selected: widget.selected,
+                              mobile: mobile,
+                              rulerWidth: rulerWidth,
+                              onEntry: _open,
+                              onEmptyTime: widget.onEmptyTime,
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ),
+                  if (!mobile) ...[
+                    const SizedBox(width: 6),
+                    _pageControls(),
+                  ],
+                ],
+              ),
+            ),
+            if (mobile) _mobileIndicator(),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _LongCommitmentSection extends StatelessWidget {
+  const _LongCommitmentSection({
+    required this.items,
+    required this.mobile,
+    required this.expanded,
+    required this.canExpand,
+    required this.onToggle,
+    required this.onEntry,
+  });
+
+  final List<({PlanDay day, PlanEntry entry})> items;
+  final bool mobile;
+  final bool expanded;
+  final bool canExpand;
+  final VoidCallback onToggle;
+  final void Function(PlanDay, PlanEntry) onEntry;
+
+  Future<void> _showAll(BuildContext context) async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      backgroundColor: PlanStyle.panel(context),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: ListView.builder(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(
+              12,
+              0,
+              12,
+              16,
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final item = items[index];
+
+              return ListTile(
+                key: ValueKey(
+                  'plan-long-list-${item.entry.id}',
+                ),
+                leading: Icon(
+                  Icons.date_range_rounded,
+                  color: PlanStyle.green(context),
+                  size: 20,
+                ),
+                title: Text(item.entry.title),
+                subtitle: Text(
+                  planEntryRange(context, item.entry),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop(index);
+                },
+              );
+            },
+          ),
+        );
+      },
+    );
+
+    if (selected != null && context.mounted) {
+      final item = items[selected];
+      onEntry(item.day, item.entry);
+    }
+  }
+
+  Widget _item(
+    BuildContext context,
+    int index,
+  ) {
+    final item = items[index];
+    final entry = item.entry;
+    final range = planEntryRange(context, entry);
+
+    return Semantics(
+      button: true,
+      label: '${entry.title}, $range',
+      excludeSemantics: true,
+      onTap: () => onEntry(item.day, entry),
+      child: Tooltip(
+        message: '${entry.title}\n$range',
+        child: Material(
+          key: ValueKey('plan-long-${entry.id}'),
+          color: PlanStyle.selected(context),
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onEntry(item.day, entry),
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  color: PlanStyle.green(context),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    entry.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: mobile ? 12 : 13,
+                      fontWeight: FontWeight.w600,
+                      color: PlanStyle.text(context),
+                    ),
+                  ),
+                ),
+                if (!mobile)
+                  Flexible(
+                    child: Text(
+                      range,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: PlanStyle.muted(context),
+                      ),
+                    ),
+                  ),
+                const SizedBox(width: 8),
               ],
             ),
           ),
-      ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final count = items.length;
+
+    final label = context.l10n.planTaskCount(count);
+
+    return Container(
+      key: const ValueKey('plan-long-section'),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: PlanStyle.panel(context),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(
+          color: PlanStyle.line(context),
+          width: .8,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Tooltip(
+            message: label,
+            child: SizedBox(
+              height: 30,
+              width: 33,
+              child: IconButton(
+                key: const ValueKey('plan-long-list'),
+                padding: EdgeInsets.zero,
+                tooltip: label,
+                icon: Icon(
+                  Icons.date_range_rounded,
+                  size: 17,
+                  color: PlanStyle.green(context),
+                ),
+                onPressed: () => _showAll(context),
+              ),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Expanded(
+            child: expanded && count > 1
+                ? SizedBox(
+                    height: math.min(
+                      98.0,
+                      count * 34.0 - 4,
+                    ),
+                    child: ListView.separated(
+                      key: const ValueKey(
+                        'plan-long-expanded',
+                      ),
+                      primary: false,
+                      padding: EdgeInsets.zero,
+                      itemCount: count,
+                      separatorBuilder: (_, _) {
+                        return const SizedBox(height: 4);
+                      },
+                      itemBuilder: (context, index) {
+                        return SizedBox(
+                          height: 30,
+                          child: _item(context, index),
+                        );
+                      },
+                    ),
+                  )
+                : SizedBox(
+                    height: 30,
+                    child: _item(context, 0),
+                  ),
+          ),
+          if (count > 1)
+            SizedBox(
+              height: 30,
+              child: TextButton(
+                key: const ValueKey('plan-long-toggle'),
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                  ),
+                  tapTargetSize:
+                      MaterialTapTargetSize.shrinkWrap,
+                  foregroundColor: PlanStyle.green(context),
+                ),
+                onPressed: canExpand
+                    ? onToggle
+                    : () => _showAll(context),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      expanded ? '$count' : '+${count - 1}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Icon(
+                      expanded
+                          ? Icons.expand_less_rounded
+                          : Icons.expand_more_rounded,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -524,15 +976,8 @@ class _CalendarHalf extends StatelessWidget {
   final bool mobile;
   final double rulerWidth;
 
-  final void Function(
-    PlanDay day,
-    PlanEntry entry,
-  ) onEntry;
-
-  final void Function(
-    DateTime date,
-    int minute,
-  ) onEmptyTime;
+  final void Function(PlanDay, PlanEntry) onEntry;
+  final void Function(DateTime, int) onEmptyTime;
 
   @override
   Widget build(BuildContext context) {
@@ -547,8 +992,6 @@ class _CalendarHalf extends StatelessWidget {
         }
 
         final timelineHeight = height - edge * 2;
-
-        final firstMinute = page * 720;
 
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -569,17 +1012,18 @@ class _CalendarHalf extends StatelessWidget {
                     vertical: edge,
                   ),
                   child: _DayColumn(
+                    key: ValueKey(
+                      'plan-column-$page-'
+                      '${day.date.toIso8601String()}',
+                    ),
                     day: day,
                     page: page,
                     mobile: mobile,
-                    firstMinute: firstMinute,
                     selected: DateUtils.isSameDay(
                       selected,
                       day.date,
                     ),
-                    onEntry: (entry) {
-                      onEntry(day, entry);
-                    },
+                    onEntry: (entry) => onEntry(day, entry),
                     onEmptyTime: (minute) {
                       onEmptyTime(day.date, minute);
                     },
@@ -615,7 +1059,7 @@ class _TimeRuler extends StatelessWidget {
 
     return Stack(
       children: [
-        for (int index = 0; index <= 12; index++)
+        for (var index = 0; index <= 12; index++)
           Positioned(
             top: edge +
                 index * hourHeight -
@@ -628,12 +1072,8 @@ class _TimeRuler extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  planClock(
-                    (page * 12 + index) * 60,
-                  ),
-                  key: ValueKey(
-                    'plan-hour-$page-$index',
-                  ),
+                  planClock((page * 12 + index) * 60),
+                  key: ValueKey('plan-hour-$page-$index'),
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: mobile ? 11 : 12,
@@ -654,12 +1094,12 @@ class _TimeRuler extends StatelessWidget {
   }
 }
 
-class _DayColumn extends StatelessWidget {
+class _DayColumn extends StatefulWidget {
   const _DayColumn({
+    super.key,
     required this.day,
     required this.page,
     required this.mobile,
-    required this.firstMinute,
     required this.selected,
     required this.onEntry,
     required this.onEmptyTime,
@@ -668,60 +1108,149 @@ class _DayColumn extends StatelessWidget {
   final PlanDay day;
   final int page;
   final bool mobile;
-  final int firstMinute;
   final bool selected;
 
   final ValueChanged<PlanEntry> onEntry;
   final ValueChanged<int> onEmptyTime;
 
-  List<PlanEntry> _visibleEntries() {
-    final lastMinute = firstMinute + 720;
+  @override
+  State<_DayColumn> createState() => _DayColumnState();
+}
 
-    return day.entries.where((entry) {
-      return entry.start < lastMinute &&
+class _DayColumnState extends State<_DayColumn> {
+  final ScrollController _horizontal = ScrollController();
+
+  int get firstMinute => widget.page * 720;
+
+  int get lastMinute => firstMinute + 720;
+
+  @override
+  void dispose() {
+    _horizontal.dispose();
+
+    super.dispose();
+  }
+
+  List<PlanEntry> _visible() {
+    return widget.day.entries.where((entry) {
+      return !planIsLongCommitment(entry) &&
+          entry.start < lastMinute &&
           entry.end > firstMinute;
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final entries = _visibleEntries();
-
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = constraints.maxHeight;
-        final width = constraints.maxWidth;
+        final viewportWidth = constraints.maxWidth;
 
-        if (height <= 0 || width <= 0) {
+        if (height <= 0 || viewportWidth <= 0) {
           return const SizedBox.shrink();
         }
 
-        final placements = planPlacements(entries);
+        final entries = _visible();
 
-        return ClipRect(
+        final minimumMinutes = math.min(
+          720,
+          (720 * 22 / height).ceil(),
+        );
+
+        final original = <PlanEntry, PlanEntry>{};
+
+        final visible = <PlanEntry>[];
+
+        for (final entry in entries) {
+          final clippedStart = math.max(
+            firstMinute,
+            entry.start,
+          );
+
+          final clippedEnd = math.min(
+            lastMinute,
+            entry.end,
+          );
+
+          final visualStart = math.min(
+            clippedStart,
+            lastMinute - minimumMinutes,
+          );
+
+          final visualEnd = math.min(
+            lastMinute,
+            math.max(
+              clippedEnd,
+              visualStart + minimumMinutes,
+            ),
+          );
+
+          final visual = PlanEntry(
+            id: entry.id,
+            title: entry.title,
+            start: visualStart,
+            end: visualEnd,
+            kind: entry.kind,
+            commitment: entry.commitment,
+            overlap: entry.overlap,
+            taskId: entry.taskId,
+            raw: entry.raw,
+          );
+
+          original[visual] = entry;
+          visible.add(visual);
+        }
+
+        final placements = planPlacements(visible);
+
+        var maxColumns = 1;
+
+        for (final placement in placements) {
+          maxColumns = math.max(
+            maxColumns,
+            placement.columns,
+          );
+        }
+
+        final minimumColumnWidth = widget.mobile
+            ? 94.0
+            : 92.0;
+
+        final contentWidth = maxColumns == 1
+            ? viewportWidth
+            : math.max(
+                viewportWidth,
+                maxColumns * minimumColumnWidth,
+              );
+
+        final scrollable = contentWidth > viewportWidth + .5;
+
+        final timeline = SizedBox(
+          width: contentWidth,
+          height: height,
           child: Stack(
             fit: StackFit.expand,
             children: [
               GestureDetector(
                 key: ValueKey(
-                  'plan-timeline-$page-'
-                  '${day.date.toIso8601String()}',
+                  'plan-timeline-${widget.page}-'
+                  '${widget.day.date.toIso8601String()}',
                 ),
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (details) {
-                  final raw =
+                  final relative =
                       details.localPosition.dy / height * 720;
 
-                  final relative = ((raw / 15).floor() * 15)
+                  final minute = ((relative / 15).floor() * 15)
                       .clamp(0, 705)
                       .toInt();
 
-                  onEmptyTime(firstMinute + relative);
+                  widget.onEmptyTime(firstMinute + minute);
                 },
                 child: CustomPaint(
                   painter: _CalendarLines(
                     lineColor: PlanStyle.line(context),
-                    selectedColor: selected
+                    selectedColor: widget.selected
                         ? PlanStyle.green(context).withValues(
                             alpha: PlanStyle.dark(context)
                                 ? .025
@@ -734,10 +1263,36 @@ class _DayColumn extends StatelessWidget {
               for (final placement in placements)
                 _positionEntry(
                   placement,
-                  width,
+                  original[placement.entry]!,
+                  contentWidth,
                   height,
                 ),
             ],
+          ),
+        );
+
+        if (!scrollable) {
+          return ClipRect(child: timeline);
+        }
+
+        return ClipRect(
+          child: Scrollbar(
+            controller: _horizontal,
+            thumbVisibility: true,
+            interactive: true,
+            thickness: 4,
+            radius: const Radius.circular(4),
+            scrollbarOrientation: ScrollbarOrientation.bottom,
+            child: SingleChildScrollView(
+              key: ValueKey(
+                'plan-overlap-scroll-${widget.page}-'
+                '${widget.day.date.toIso8601String()}',
+              ),
+              controller: _horizontal,
+              scrollDirection: Axis.horizontal,
+              physics: const ClampingScrollPhysics(),
+              child: timeline,
+            ),
           ),
         );
       },
@@ -746,34 +1301,19 @@ class _DayColumn extends StatelessWidget {
 
   Widget _positionEntry(
     PlanPlacement placement,
+    PlanEntry entry,
     double width,
     double height,
   ) {
-    final entry = placement.entry;
+    final visual = placement.entry;
 
-    final start = math.max(
-      entry.start,
-      firstMinute,
-    );
+    final columnWidth = width / placement.columns;
 
-    final end = math.min(
-      entry.end,
-      firstMinute + 720,
-    );
+    final top = (visual.start - firstMinute) / 720 * height;
 
-    final columnWidth = width / math.max(
-      1,
-      placement.columns,
-    );
+    final actualHeight = visual.duration / 720 * height;
 
-    final top = (start - firstMinute) / 720 * height;
-
-    final actualHeight = (end - start) / 720 * height;
-
-    final gap = math.min(
-      2.0,
-      actualHeight * .08,
-    );
+    final gap = math.min(2.0, actualHeight * .08);
 
     final cardHeight = math.max(
       .5,
@@ -784,8 +1324,8 @@ class _DayColumn extends StatelessWidget {
     );
 
     final inset = math.min(
-      mobile ? 4.0 : 3.0,
-      columnWidth * .06,
+      widget.mobile ? 3.5 : 3.0,
+      columnWidth * .05,
     );
 
     return Positioned(
@@ -798,12 +1338,12 @@ class _DayColumn extends StatelessWidget {
       height: cardHeight,
       child: _PlanEntryCard(
         key: ValueKey(
-          'plan-entry-$page-${entry.id}',
+          'plan-entry-${widget.page}-${entry.id}',
         ),
         entry: entry,
         continuesBefore: entry.start < firstMinute,
-        continuesAfter: entry.end > firstMinute + 720,
-        onTap: () => onEntry(entry),
+        continuesAfter: entry.end > lastMinute,
+        onTap: () => widget.onEntry(entry),
       ),
     );
   }
@@ -835,7 +1375,7 @@ class _CalendarLines extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = .8;
 
-    for (int hour = 0; hour <= 12; hour++) {
+    for (var hour = 0; hour <= 12; hour++) {
       final y = size.height * hour / 12;
 
       horizontal.color = hour % 6 == 0
@@ -908,23 +1448,25 @@ class _PlanEntryCard extends StatelessWidget {
     final dark = PlanStyle.dark(context);
     final accent = _accent(dark);
 
-    final base = dark
-        ? const Color(0xFF1C1F21)
-        : Colors.white;
-
     final background = Color.alphaBlend(
-      accent.withValues(
-        alpha: dark ? .14 : .15,
-      ),
-      base,
+      accent.withValues(alpha: dark ? .14 : .15),
+      dark ? const Color(0xFF1C1F21) : Colors.white,
     );
+
+    final range = planEntryRange(context, entry);
+
+    final semantics = [
+      entry.title,
+      range,
+      if (entry.overlap) context.l10n.planOverlap,
+    ].join(', ');
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
 
-        final compact = height < 35 || width < 110;
+        final compact = height < 35 || width < 88;
 
         final radius = Radius.circular(
           math.min(9.0, height / 4),
@@ -935,18 +1477,13 @@ class _PlanEntryCard extends StatelessWidget {
           bottom: continuesAfter ? Radius.zero : radius,
         );
 
-        final titleStyle = TextStyle(
-          fontSize: compact ? 11.5 : 13,
-          fontWeight: FontWeight.w600,
-          height: 1.05,
-          color: PlanStyle.text(context),
-        );
-
         return Semantics(
           button: true,
-          label: '${entry.title}, ${entry.timeLabel}',
+          label: semantics,
+          excludeSemantics: true,
+          onTap: onTap,
           child: Tooltip(
-            message: '${entry.title}\n${entry.timeLabel}',
+            message: '${entry.title}\n$range',
             child: Material(
               color: background,
               borderRadius: borderRadius,
@@ -969,58 +1506,46 @@ class _PlanEntryCard extends StatelessWidget {
                           left: 8,
                           right: 5,
                         ),
-                        child: compact
-                            ? Align(
+                        child: Column(
+                          mainAxisAlignment:
+                              MainAxisAlignment.center,
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              child: Align(
                                 alignment: Alignment.centerLeft,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: SizedBox(
-                                    width: math.max(
-                                      1.0,
-                                      width - 14,
-                                    ),
-                                    child: Text(
-                                      entry.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: titleStyle,
-                                    ),
+                                heightFactor: 1,
+                                child: Text(
+                                  entry.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: compact ? 11.5 : 13,
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.05,
+                                    color: PlanStyle.text(context),
                                   ),
                                 ),
-                              )
-                            : Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.center,
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      entry.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: titleStyle,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Flexible(
-                                    child: Text(
-                                      entry.timeLabel,
-                                      maxLines: 1,
-                                      overflow:
-                                          TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        height: 1.1,
-                                        color: PlanStyle.muted(
-                                          context,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
                               ),
+                            ),
+                            if (!compact) ...[
+                              const SizedBox(height: 2),
+                              Flexible(
+                                child: Text(
+                                  entry.timeLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    height: 1.1,
+                                    color: PlanStyle.muted(context),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                   ],
                 ),
