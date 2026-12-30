@@ -1,55 +1,68 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/native/workspace_api.dart';
-import '../../../design_system/components/controls.dart';
-import '../../../design_system/components/feedback.dart';
-import '../../../design_system/components/section_navigation.dart';
-import '../../../design_system/motion/motion_policy.dart';
-import '../../../design_system/tokens/geometry.dart';
-import '../../../design_system/tokens/icons.dart';
+import '../../../core/configuration/time_zone_preferences.dart';
+import '../../../design_system/localization/localization_extension.dart';
+import '../../../design_system/tokens/workspace_colors.dart';
+
 import '../../planning/presentation/planning_dialog.dart';
-import '../../workspace/presentation/workspace_screen.dart'
-    show workspaceChangesProvider;
+import '../../tasks/application/task_workspace_data.dart';
+import '../../workspace/application/workspace_changes.dart';
+import '../../workspace/domain/workspace_record.dart';
+
 import '../application/execution_repository.dart';
 import '../application/focus_controller.dart';
 import '../domain/execution_data.dart';
-import 'execution_components.dart';
-import 'execution_insights.dart';
-import 'execution_reminders.dart';
-import 'execution_review.dart';
 
-enum ExecutionSection {
-  focus('Focus'),
-  history('History'),
-  commitments('Commitments'),
-  reminders('Reminders'),
-  insights('Insights');
+import 'execution_tools.dart' as tools;
+import 'focus_controls.dart';
+import 'focus_review_dialog.dart';
+import 'focus_strings.dart';
+import 'focus_timer.dart';
 
-  const ExecutionSection(this.label);
+export 'execution_tools.dart' show ExecutionSection;
 
-  final String label;
+enum _FocusMenu {
+  task,
+  duration,
+  reset,
+  upcoming,
+  history,
+  tools,
+  refresh,
 }
 
 class FocusScreen extends ConsumerStatefulWidget {
   const FocusScreen({super.key});
 
   @override
-  ConsumerState<FocusScreen> createState() => _FocusScreenState();
+  ConsumerState<FocusScreen> createState() {
+    return _FocusScreenState();
+  }
 }
 
 class _FocusScreenState extends ConsumerState<FocusScreen> {
-  ExecutionSection _section = ExecutionSection.focus;
+  String? _selectedTaskId;
+  String? _upcomingTaskId;
 
-  bool _visible = false;
+  int? _customMinutes;
+
+  bool _customDuration = false;
   bool _busy = false;
+  bool _visible = false;
 
-  Object? _error;
+  static const int _defaultMinutes = 25;
 
-  String _taskStatus = 'ready';
-  String? _observedActiveSession;
+  FocusController get _controller {
+    return ref.read(focusControllerProvider);
+  }
 
-  int _page = 0;
+  ExecutionRepository get _repository {
+    return ref.read(executionRepositoryProvider);
+  }
 
   @override
   void didChangeDependencies() {
@@ -63,10 +76,15 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           return;
         }
 
-        final controller = ref.read(focusControllerProvider);
+        final controller = _controller;
 
-        if (!controller.busy) {
-          controller.refresh();
+        if (!_repository.supports('focus.list')) {
+          return;
+        }
+
+        if (!controller.busy &&
+            !controller.ownsLease) {
+          unawaited(controller.refresh());
         }
       });
     }
@@ -74,31 +92,58 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     _visible = visible;
   }
 
-  Future<void> _run(
-    Future<bool> Function(ExecutionRepository repository) operation,
-  ) async {
-    if (_busy) {
+  void _message(String message) {
+    if (!mounted) {
       return;
     }
 
+    final messenger = ScaffoldMessenger.maybeOf(context);
+
+    messenger?.hideCurrentSnackBar();
+
+    messenger?.showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _refresh() async {
+    if (_busy || _controller.busy) {
+      return;
+    }
+
+    ref.invalidate(taskWorkspaceProvider);
+
+    if (!_controller.ownsLease) {
+      await _controller.refresh();
+    }
+
+    if (!mounted) {
+      return;
+    }
+
+    if (_controller.error != null) {
+      _message(FocusStrings.of(context).loadingFailed);
+    }
+  }
+
+  Future<void> _guard(
+    Future<void> Function() operation,
+  ) async {
+    if (_busy || !mounted) {
+      return;
+    }
+
+    final failure = FocusStrings.of(context).updateFailed;
+
     setState(() {
       _busy = true;
-      _error = null;
     });
 
     try {
-      final changed = await operation(ref.read(executionRepositoryProvider));
-
-      if (changed && mounted) {
-        ref.read(workspaceChangesProvider.notifier).changed();
-
-        await ref.read(focusControllerProvider).refresh();
-      }
-    } catch (error) {
+      await operation();
+    } catch (_) {
       if (mounted) {
-        setState(() {
-          _error = error;
-        });
+        _message(failure);
       }
     } finally {
       if (mounted) {
@@ -109,621 +154,1114 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
   }
 
-  Future<void> _start(ExecutionMap task, {String? commitmentId}) async {
-    final estimate = task.optionalObject('estimate');
+  List<WorkspaceRecord> _eligible(
+    TaskWorkspaceData? data,
+  ) {
+    if (data == null) {
+      return const [];
+    }
 
-    final values = await showPlanningDialog(
+    final result = data.tasks.where((task) {
+      return !task.archived &&
+          task.revision != null &&
+          (task.status == 'ready' ||
+              task.status == 'in_progress');
+    }).toList();
+
+    result.sort((a, b) {
+      final activeA = a.status == 'in_progress' ? 0 : 1;
+      final activeB = b.status == 'in_progress' ? 0 : 1;
+
+      final status = activeA.compareTo(activeB);
+
+      if (status != 0) {
+        return status;
+      }
+
+      final priority = taskPriority(b).compareTo(
+        taskPriority(a),
+      );
+
+      if (priority != 0) {
+        return priority;
+      }
+
+      final title = a.title.toLowerCase().compareTo(
+        b.title.toLowerCase(),
+      );
+
+      return title != 0
+          ? title
+          : a.id.compareTo(b.id);
+    });
+
+    return result;
+  }
+
+  WorkspaceRecord? _find(
+    Iterable<WorkspaceRecord> tasks,
+    String? id,
+  ) {
+    if (id == null) {
+      return null;
+    }
+
+    for (final task in tasks) {
+      if (task.id == id) {
+        return task;
+      }
+    }
+
+    return null;
+  }
+
+  WorkspaceRecord? _current(
+    List<WorkspaceRecord> tasks,
+    FocusSession? session,
+  ) {
+    if (session != null) {
+      return _find(tasks, session.taskId);
+    }
+
+    return _find(tasks, _selectedTaskId) ??
+        (tasks.isEmpty ? null : tasks.first);
+  }
+
+  WorkspaceRecord? _upcoming(
+    List<WorkspaceRecord> tasks,
+    String? currentId,
+  ) {
+    final alternatives = tasks
+        .where((task) => task.id != currentId)
+        .toList();
+
+    return _find(alternatives, _upcomingTaskId) ??
+        (alternatives.isEmpty ? null : alternatives.first);
+  }
+
+  int? _duration(WorkspaceRecord? task) {
+    if (_customDuration) {
+      return _customMinutes;
+    }
+
+    if (task == null) {
+      return _defaultMinutes;
+    }
+
+    final estimate = taskEffortMinutes(task);
+
+    if (estimate == null ||
+        estimate < 1 ||
+        estimate > ExecutionLimits.maximumMinutes) {
+      return _defaultMinutes;
+    }
+
+    return estimate;
+  }
+
+  void _resetDuration() {
+    setState(() {
+      _customDuration = false;
+      _customMinutes = null;
+    });
+  }
+
+  Future<void> _chooseTask(
+    TaskWorkspaceData data, {
+    required bool upcoming,
+  }) async {
+    if (_busy) {
+      return;
+    }
+
+    final controller = _controller;
+
+    if (!upcoming && controller.session != null) {
+      _message(
+        FocusStrings.of(context).switchAfterEnding,
+      );
+
+      return;
+    }
+
+    final tasks = _eligible(data);
+
+    final current = _current(
+      tasks,
+      controller.session,
+    );
+
+    final currentId = controller.session?.taskId ??
+        current?.id;
+
+    final candidates = tasks.where((task) {
+      return !upcoming || task.id != currentId;
+    }).toList();
+
+    if (candidates.isEmpty) {
+      _message(
+        upcoming
+            ? FocusStrings.of(context).noUpcoming
+            : FocusStrings.of(context).noTasks,
+      );
+
+      return;
+    }
+
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) {
+        final strings = FocusStrings.of(context);
+
+        return SafeArea(
+          child: FractionallySizedBox(
+            heightFactor: .76,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    0,
+                    12,
+                    8,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          upcoming
+                              ? strings.chooseNext
+                              : strings.chooseTask,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.close,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        icon: const Icon(
+                          Icons.close_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    key: const ValueKey('focus-task-list'),
+                    padding: const EdgeInsets.fromLTRB(
+                      12,
+                      0,
+                      12,
+                      20,
+                    ),
+                    itemCount: candidates.length,
+                    itemBuilder: (context, index) {
+                      final task = candidates[index];
+
+                      final project = data.projectName(task);
+
+                      final estimate = taskEffortMinutes(task);
+
+                      final subtitle = [
+                        project ?? strings.noProject,
+                        if (estimate != null)
+                          context.l10n.shortMinutes(estimate),
+                        task.status == 'in_progress'
+                            ? context.l10n.inProgress
+                            : context.l10n.ready,
+                      ].join('  ·  ');
+
+                      final selectedId = upcoming
+                          ? _upcomingTaskId
+                          : currentId;
+
+                      return ListTile(
+                        key: ValueKey(
+                          'focus-task-${task.id}',
+                        ),
+                        selected: task.id == selectedId,
+                        selectedTileColor:
+                            WorkspaceColors.of(context)
+                                .greenSoft,
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(13),
+                        ),
+                        title: Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        trailing: task.id == selectedId
+                            ? Icon(
+                                Icons.check_rounded,
+                                color: WorkspaceColors.of(
+                                  context,
+                                ).green,
+                              )
+                            : null,
+                        onTap: () {
+                          Navigator.of(context).pop(task.id);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (!mounted || selected == null) {
+      return;
+    }
+
+    if (!upcoming && _controller.session != null) {
+      return;
+    }
+
+    setState(() {
+      if (upcoming) {
+        _upcomingTaskId = selected;
+      } else {
+        _selectedTaskId = selected;
+
+        if (_upcomingTaskId == selected) {
+          _upcomingTaskId = null;
+        }
+
+        _customDuration = false;
+        _customMinutes = null;
+      }
+    });
+  }
+
+  Future<void> _chooseDuration(
+    WorkspaceRecord? task,
+  ) async {
+    if (_busy || _controller.session != null) {
+      return;
+    }
+
+    final strings = FocusStrings.of(context);
+    final l10n = context.l10n;
+
+    final current = _duration(task);
+
+    final result = await showPlanningDialog(
       context,
-      title: 'Start focus',
-      message:
-          'Focus on ${task.text('title')}.\n\n'
-          'Active effort is recorded by the local engine. '
-          'Ending this session does not automatically '
-          'complete the task.',
-      confirmLabel: 'Start focus',
+      title: strings.duration,
+      message: strings.durationHint,
+      confirmLabel: l10n.planApply,
       fields: [
         PlanningField(
           key: 'planned_minutes',
-          label: 'Planned focus minutes',
-          initial: estimate?.optionalNumber('likely_minutes')?.toString() ?? '',
+          label: strings.minutes,
+          initial: current?.toString() ?? '',
           required: false,
         ),
       ],
     );
 
-    if (values == null || !mounted) {
+    if (!mounted ||
+        result == null ||
+        _controller.session != null) {
       return;
     }
 
-    await _run((_) async {
+    try {
       final minutes = optionalExecutionMinutes(
-        values['planned_minutes'],
+        result['planned_minutes'],
         minimum: 1,
       );
 
-      return ref
-          .read(focusControllerProvider)
-          .start(
-            taskId: task.text('id'),
-            taskRevision: task.number('revision'),
-            commitmentId: commitmentId,
-            plannedMinutes: minutes,
-          );
-    });
-  }
-
-  Future<void> _startCommitment(ExecutionMap commitment) async {
-    await _run((repository) async {
-      final task = await repository.task(commitment.text('task_id'));
-
-      if (!mounted) {
-        return false;
-      }
-
-      // Starting focus opens its own explicit review.
-      // Release this UI operation before opening it.
       setState(() {
-        _busy = false;
+        _customDuration = true;
+        _customMinutes = minutes;
       });
-
-      await _start(task, commitmentId: commitment.text('id'));
-
-      return false;
-    });
+    } on FormatException {
+      _message(strings.invalidDuration);
+    }
   }
 
-  Future<void> _finishFocus(FocusController controller) async {
-    final result = await showPlanningDialog(
-      context,
-      title: 'End focus session?',
-      message:
-          'The native engine will close this session '
-          'and preserve recorded active effort. '
-          'Review the outcome afterward.',
-      confirmLabel: 'End session',
-      fields: const [],
-    );
+  Future<void> _start(WorkspaceRecord task) async {
+    final controller = _controller;
 
-    if (result == null || !mounted) {
+    if (_busy ||
+        controller.busy ||
+        !controller.loaded ||
+        !controller.foreground ||
+        controller.session != null) {
       return;
     }
 
-    final ended = await controller.change('end');
+    final l10n = context.l10n;
+    final minutes = _duration(task);
 
-    if (ended && mounted) {
+    await _guard(() async {
+      final current = await _repository.task(task.id);
+
+      if (!mounted) {
+        return;
+      }
+
+      final status = current.optionalText('status');
+
+      if (current.text('id') != task.id ||
+          current.number('revision') != task.revision ||
+          current['deleted_at'] != null ||
+          current['archived_at'] != null ||
+          (status != 'ready' &&
+              status != 'in_progress')) {
+        ref.invalidate(taskWorkspaceProvider);
+
+        _message(l10n.overviewTaskChanged);
+
+        return;
+      }
+
+      if (controller.session != null ||
+          !controller.foreground ||
+          !controller.loaded ||
+          controller.busy) {
+        return;
+      }
+
+      final started = await controller.start(
+        taskId: task.id,
+        taskRevision: task.revision!,
+        plannedMinutes: minutes,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (!started) {
+        _message(l10n.overviewFocusFailed);
+        return;
+      }
+
       setState(() {
-        _section = ExecutionSection.history;
+        _selectedTaskId = task.id;
       });
-    }
+    });
   }
 
-  Widget _activeSession(FocusController controller) {
-    final session = controller.session!;
+  Future<void> _transition(String action) async {
+    final controller = _controller;
 
-    return ExecutionPanel(
-      title: 'Current focus',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ExecutionTaskTitle(taskId: session.taskId, prominent: true),
-
-          const SizedBox(height: AppSpace.sm),
-
-          Align(
-            alignment: Alignment.centerLeft,
-            child: ExecutionStatus(status: session.status.name),
-          ),
-
-          const SizedBox(height: AppSpace.xxl),
-
-          FocusClock(controller: controller),
-
-          const SizedBox(height: AppSpace.xxl),
-
-          if (!controller.ownsLease)
-            const AppNotice(
-              title: 'Session ownership unavailable',
-              message:
-                  'This session is not controlled '
-                  'by the current runtime connection. '
-                  'Reload after native recovery.',
-              icon: Icons.lock_outline,
-            )
-          else
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpace.sm,
-              runSpacing: AppSpace.sm,
-              children: [
-                if (session.status == FocusSessionStatus.running)
-                  AppButton(
-                    label: 'Pause',
-                    icon: Icons.pause,
-                    onPressed: _busy || !controller.canControl
-                        ? null
-                        : () {
-                            controller.change('pause');
-                          },
-                  ),
-
-                if (session.status == FocusSessionStatus.paused)
-                  AppButton(
-                    label: 'Resume',
-                    icon: Icons.play_arrow,
-                    onPressed: _busy || !controller.canControl
-                        ? null
-                        : () {
-                            controller.change('resume');
-                          },
-                  ),
-
-                AppButton(
-                  label: 'End session',
-                  icon: Icons.stop_outlined,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: _busy || !controller.canControl
-                      ? null
-                      : () => _finishFocus(controller),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _taskTile(ExecutionMap task, FocusController controller) {
-    final estimate = task.optionalObject('estimate');
-
-    final minutes = estimate?.optionalNumber('likely_minutes');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          task.text('title'),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-
-        const SizedBox(height: AppSpace.xs),
-
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ExecutionStatus(status: task.text('status')),
-
-            Text(
-              minutes == null
-                  ? 'Estimate unavailable'
-                  : '$minutes min estimated',
-            ),
-          ],
-        ),
-
-        const SizedBox(height: AppSpace.sm),
-
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          children: [
-            AppButton(
-              label: 'Start focus',
-              emphasized: true,
-              icon: AppIcons.play,
-              onPressed:
-                  _busy ||
-                      controller.busy ||
-                      !controller.loaded ||
-                      !controller.foreground ||
-                      controller.session != null
-                  ? null
-                  : () => _start(task),
-            ),
-
-            AppButton(
-              label: 'Estimate',
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy
-                  ? null
-                  : () => _run((repository) async {
-                      await showExecutionEstimate(
-                        context,
-                        repository,
-                        task.text('id'),
-                      );
-
-                      return false;
-                    }),
-            ),
-
-            AppButton(
-              label: 'Remind',
-              variant: AppButtonVariant.secondary,
-              icon: Icons.notifications_outlined,
-              onPressed: _busy
-                  ? null
-                  : () => _run(
-                      (repository) => createExecutionReminder(
-                        context,
-                        repository,
-                        task.text('id'),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-
-        const Divider(),
-      ],
-    );
-  }
-
-  Widget _taskPicker(FocusController controller) {
-    final query = ExecutionTaskQuery(status: _taskStatus, page: _page);
-
-    final tasks = ref.watch(executionTasksProvider(query));
-
-    return ExecutionPanel(
-      title: 'Choose next task',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: AppSpace.xs,
-            runSpacing: AppSpace.xs,
-            children: [
-              for (final option in const {
-                'ready': 'Ready',
-                'in_progress': 'In progress',
-              }.entries)
-                ChoiceChip(
-                  label: Text(option.value),
-                  selected: _taskStatus == option.key,
-                  onSelected: _busy
-                      ? null
-                      : (_) {
-                          setState(() {
-                            _taskStatus = option.key;
-                            _page = 0;
-                          });
-                        },
-                ),
-            ],
-          ),
-
-          const SizedBox(height: AppSpace.md),
-
-          tasks.when(
-            data: (items) {
-              if (items.isEmpty && _page == 0) {
-                return const AppNotice(
-                  title: 'No tasks available',
-                  message:
-                      'Create or prepare executable work '
-                      'from the Tasks workspace.',
-                  icon: Icons.task_alt,
-                );
-              }
-
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final task in items) _taskTile(task, controller),
-
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpace.sm,
-                    runSpacing: AppSpace.xs,
-                    children: [
-                      AppIconButton(
-                        icon: Icons.chevron_left,
-                        label: 'Previous task page',
-                        onPressed: _page > 0 && !_busy
-                            ? () {
-                                setState(() {
-                                  _page--;
-                                });
-                              }
-                            : null,
-                      ),
-
-                      Text('Page ${_page + 1}'),
-
-                      AppIconButton(
-                        icon: Icons.chevron_right,
-                        label: 'Next task page',
-                        onPressed:
-                            items.length == ExecutionLimits.pageSize && !_busy
-                            ? () {
-                                setState(() {
-                                  _page++;
-                                });
-                              }
-                            : null,
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
-
-            loading: () => const AppLoading(label: 'Loading executable tasks…'),
-
-            error: (error, _) => ExecutionError(
-              error: error,
-              onRetry: () {
-                ref.invalidate(executionTasksProvider(query));
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _focus(FocusController controller) {
-    if (controller.session != null) {
-      return _activeSession(controller);
+    if (_busy || !controller.canControl) {
+      return;
     }
 
-    if (!controller.loaded) {
-      if (controller.error case final error?) {
-        return ExecutionError(error: error, onRetry: controller.refresh);
+    final failure = FocusStrings.of(context).updateFailed;
+
+    await _guard(() async {
+      final changed = await controller.change(action);
+
+      if (!changed && mounted) {
+        _message(failure);
+      }
+    });
+  }
+
+  Future<void> _end() async {
+    final controller = _controller;
+
+    final session = controller.session;
+
+    if (_busy ||
+        session == null ||
+        !controller.canControl) {
+      return;
+    }
+
+    final strings = FocusStrings.of(context);
+    final l10n = context.l10n;
+
+    final confirmation = await showPlanningDialog(
+      context,
+      title: strings.endTitle,
+      message: strings.endDescription,
+      confirmLabel: l10n.endFocus,
+      fields: const [],
+    );
+
+    if (!mounted ||
+        confirmation == null ||
+        controller.session?.id != session.id ||
+        !controller.canControl) {
+      return;
+    }
+
+    await _guard(() async {
+      final ended = await controller.change('end');
+
+      if (!mounted) {
+        return;
       }
 
-      return const AppLoading(label: 'Loading focus workspace…');
-    }
-
-    return _taskPicker(controller);
-  }
-
-  Widget _history(FocusController controller) {
-    if (!controller.loaded && controller.history.isEmpty) {
-      if (controller.error case final error?) {
-        return ExecutionError(error: error, onRetry: controller.refresh);
+      if (!ended) {
+        _message(strings.updateFailed);
+        return;
       }
 
-      return const AppLoading(label: 'Loading session history…');
+      FocusSession? closed;
+
+      for (final item in controller.history) {
+        if (item.id == session.id &&
+            !item.status.active) {
+          closed = item;
+          break;
+        }
+      }
+
+      setState(() {
+        _selectedTaskId = _upcomingTaskId ??
+            session.taskId;
+
+        _upcomingTaskId = null;
+        _customDuration = false;
+        _customMinutes = null;
+      });
+
+      if (closed != null &&
+          _repository.supports('focus.reviews') &&
+          _repository.supports('focus.review')) {
+        await _review(closed);
+      }
+    });
+  }
+
+  Future<void> _review(FocusSession session) async {
+    final strings = FocusStrings.of(context);
+
+    try {
+      final saved = await showFocusReviewDialog(
+        context,
+        _repository,
+        session,
+      );
+
+      if (!mounted || !saved) {
+        return;
+      }
+
+      ref.read(
+        workspaceChangesProvider.notifier,
+      ).changed();
+
+      _message(strings.reviewSaved);
+    } catch (_) {
+      if (mounted) {
+        _message(strings.reviewFailed);
+      }
     }
+  }
+
+  Future<void> _history(
+    TaskWorkspaceData? data,
+  ) async {
+    final controller = _controller;
 
     final history = controller.history
-        .where((session) => !session.status.active)
+        .where((entry) => !entry.status.active)
         .toList();
 
-    return ExecutionPanel(
-      title: 'Focus history',
-      child: history.isEmpty
-          ? const AppNotice(
-              title: 'No completed sessions',
-              message:
-                  'Your recorded focus sessions will '
-                  'appear here after they end.',
-              icon: Icons.history,
-            )
-          : Column(
+    final selected = await showModalBottomSheet<FocusSession>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) {
+        final strings = FocusStrings.of(context);
+
+        return SafeArea(
+          child: FractionallySizedBox(
+            heightFactor: .72,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final session in history) ...[
-                  ExecutionTaskTitle(taskId: session.taskId),
-
-                  const SizedBox(height: AppSpace.xs),
-
-                  Wrap(
-                    spacing: AppSpace.sm,
-                    runSpacing: AppSpace.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      ExecutionStatus(status: session.status.name),
-                      Text(executionDuration(session.activeMillis)),
-                      Text(executionTimestamp(session.startedAt)),
-                    ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    20,
+                    0,
+                    12,
+                    8,
                   ),
-
-                  const SizedBox(height: AppSpace.sm),
-
-                  Wrap(
-                    spacing: AppSpace.sm,
-                    runSpacing: AppSpace.xs,
+                  child: Row(
                     children: [
-                      AppButton(
-                        label: 'Review session',
-                        onPressed: _busy
-                            ? null
-                            : () => _run(
-                                (repository) => reviewFocusSession(
-                                  context,
-                                  repository,
-                                  session,
-                                ),
-                              ),
+                      Expanded(
+                        child: Text(
+                          strings.sessionHistory,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge,
+                        ),
                       ),
-
-                      AppButton(
-                        label: 'Review accountability',
-                        variant: AppButtonVariant.secondary,
-                        onPressed: _busy
-                            ? null
-                            : () => _run(
-                                (repository) => reviewExecutionAccountability(
-                                  context,
-                                  repository,
-                                  session.taskId,
-                                  commitmentId: session.commitmentId,
-                                ),
-                              ),
+                      IconButton(
+                        tooltip: context.l10n.close,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
                       ),
                     ],
                   ),
+                ),
+                Expanded(
+                  child: history.isEmpty
+                      ? Center(
+                          child: Text(strings.emptyHistory),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                          ),
+                          itemCount: history.length,
+                          itemBuilder: (context, index) {
+                            final session = history[index];
 
-                  const Divider(),
-                ],
+                            final task = _find(
+                              data?.tasks ?? const [],
+                              session.taskId,
+                            );
+
+                            final date =
+                                displayInstantInDefaultZone(
+                              context,
+                              session.startedAt
+                                  .toIso8601String(),
+                            );
+
+                            final duration = executionClock(
+                              session.recordedEffort,
+                            );
+
+                            final state = session.status ==
+                                    FocusSessionStatus.ended
+                                ? strings.ended
+                                : strings.interrupted;
+
+                            return ListTile(
+                              key: ValueKey(
+                                'focus-history-${session.id}',
+                              ),
+                              title: Text(
+                                task?.title ??
+                                    context.l10n.unknown,
+                                maxLines: 2,
+                                overflow:
+                                    TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                '$date\n$duration · $state',
+                              ),
+                              isThreeLine: true,
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                              ),
+                              onTap: () {
+                                Navigator.of(context)
+                                    .pop(session);
+                              },
+                            );
+                          },
+                        ),
+                ),
               ],
             ),
+          ),
+        );
+      },
     );
+
+    if (!mounted || selected == null) {
+      return;
+    }
+
+    await _guard(() => _review(selected));
   }
 
-  Widget _commitmentTile(ExecutionMap item, FocusController controller) {
-    final status = item.text('status');
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExecutionTaskTitle(taskId: item.text('task_id')),
-
-        const SizedBox(height: AppSpace.xs),
-
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ExecutionStatus(status: status),
-
-            Text(
-              '${executionTimestamp(item.instant('start'))}'
-              ' – '
-              '${executionTimestamp(item.instant('end'))}',
+  Future<void> _advancedTools() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                FocusStrings.of(context).advanced,
+              ),
             ),
-          ],
-        ),
-
-        if (item.optionalText('reason') case final reason?)
-          if (reason.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpace.xs),
-              child: Text(reason),
+            body: const SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: tools.FocusScreen(),
+              ),
             ),
+          );
+        },
+      ),
+    );
 
-        const SizedBox(height: AppSpace.sm),
+    if (mounted) {
+      await _refresh();
+    }
+  }
 
-        Wrap(
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          children: [
-            if (status == 'committed') ...[
-              AppButton(
-                label: 'Start focus',
-                emphasized: true,
-                icon: AppIcons.play,
-                onPressed:
-                    _busy ||
-                        controller.busy ||
-                        !controller.loaded ||
-                        controller.session != null
-                    ? null
-                    : () => _startCommitment(item),
+  Future<void> _more(
+    TaskWorkspaceData? data,
+    WorkspaceRecord? task,
+  ) async {
+    if (_busy) {
+      return;
+    }
+
+    final active = _controller.session != null;
+
+    final selected = await showModalBottomSheet<_FocusMenu>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        final strings = FocusStrings.of(context);
+
+        Widget item(
+          _FocusMenu value,
+          IconData icon,
+          String title, {
+          String? subtitle,
+        }) {
+          return ListTile(
+            key: ValueKey('focus-menu-${value.name}'),
+            leading: Icon(icon),
+            title: Text(title),
+            subtitle:
+                subtitle == null ? null : Text(subtitle),
+            onTap: () {
+              Navigator.of(context).pop(value);
+            },
+          );
+        }
+
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(
+              10,
+              0,
+              10,
+              12,
+            ),
+            children: [
+              if (!active && data != null)
+                item(
+                  _FocusMenu.task,
+                  Icons.task_alt_rounded,
+                  strings.chooseTask,
+                ),
+              if (!active)
+                item(
+                  _FocusMenu.duration,
+                  Icons.timer_outlined,
+                  strings.duration,
+                ),
+              if (!active && _customDuration)
+                item(
+                  _FocusMenu.reset,
+                  Icons.restart_alt_rounded,
+                  strings.resetDuration,
+                ),
+              if (data != null)
+                item(
+                  _FocusMenu.upcoming,
+                  Icons.playlist_play_rounded,
+                  strings.chooseNext,
+                ),
+              item(
+                _FocusMenu.history,
+                Icons.history_rounded,
+                strings.sessionHistory,
               ),
-
-              AppButton(
-                label: 'Resolve',
-                variant: AppButtonVariant.secondary,
-                onPressed: _busy
-                    ? null
-                    : () => _run(
-                        (repository) => resolveExecutionCommitment(
-                          context,
-                          repository,
-                          item,
-                        ),
-                      ),
+              item(
+                _FocusMenu.tools,
+                Icons.tune_rounded,
+                strings.advanced,
+                subtitle: strings.advancedDescription,
               ),
-
-              AppButton(
-                label: 'Postpone',
-                variant: AppButtonVariant.secondary,
-                onPressed: _busy
-                    ? null
-                    : () => _run(
-                        (repository) => postponeExecutionCommitment(
-                          context,
-                          repository,
-                          item,
-                        ),
-                      ),
-              ),
-
-              AppButton(
-                label: 'Remind',
-                variant: AppButtonVariant.secondary,
-                onPressed: _busy
-                    ? null
-                    : () => _run(
-                        (repository) => createExecutionReminder(
-                          context,
-                          repository,
-                          item.text('task_id'),
-                          commitmentId: item.text('id'),
-                        ),
-                      ),
+              item(
+                _FocusMenu.refresh,
+                Icons.refresh_rounded,
+                strings.refresh,
               ),
             ],
+          ),
+        );
+      },
+    );
 
-            if (status == 'missed' && item.optionalObject('plan') != null)
-              AppButton(
-                label: 'Plan recovery',
-                onPressed: _busy
-                    ? null
-                    : () => _run(
-                        (repository) =>
-                            proposeExecutionRecovery(context, repository, item),
-                      ),
+    if (!mounted || selected == null) {
+      return;
+    }
+
+    switch (selected) {
+      case _FocusMenu.task:
+        if (data != null) {
+          await _chooseTask(data, upcoming: false);
+        }
+
+      case _FocusMenu.duration:
+        await _chooseDuration(task);
+
+      case _FocusMenu.reset:
+        _resetDuration();
+
+      case _FocusMenu.upcoming:
+        if (data != null) {
+          await _chooseTask(data, upcoming: true);
+        }
+
+      case _FocusMenu.history:
+        await _history(data);
+
+      case _FocusMenu.tools:
+        await _advancedTools();
+
+      case _FocusMenu.refresh:
+        await _refresh();
+    }
+  }
+
+  Widget _notice({
+    required String title,
+    String? description,
+    bool retry = false,
+    bool toolsAvailable = false,
+  }) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.adjust_rounded,
+                size: 42,
+                color: WorkspaceColors.of(context).green,
               ),
-
-            AppButton(
-              label: 'Accountability',
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy
-                  ? null
-                  : () => _run(
-                      (repository) => reviewExecutionAccountability(
-                        context,
-                        repository,
-                        item.text('task_id'),
-                        commitmentId: item.text('id'),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (description != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  description,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                children: [
+                  if (retry)
+                    TextButton.icon(
+                      key: const ValueKey('focus-retry'),
+                      onPressed: _refresh,
+                      icon: const Icon(Icons.refresh_rounded),
+                      label: Text(context.l10n.retry),
+                    ),
+                  if (toolsAvailable)
+                    TextButton.icon(
+                      onPressed: () => _more(null, null),
+                      icon: const Icon(Icons.more_horiz_rounded),
+                      label: Text(
+                        FocusStrings.of(context).more,
                       ),
                     ),
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
-
-        const Divider(),
-      ],
+      ),
     );
   }
 
-  Widget _commitments(FocusController controller) {
-    final data = ref.watch(executionFeedProvider('commitment.list'));
+  Widget _workspace({
+    required FocusController controller,
+    required TaskWorkspaceData? data,
+    required WorkspaceRecord? task,
+    required WorkspaceRecord? upcoming,
+    required String title,
+  }) {
+    final l10n = context.l10n;
+    final strings = FocusStrings.of(context);
 
-    return ExecutionPanel(
-      title: 'Execution commitments',
-      child: data.when(
-        data: (items) => items.isEmpty
-            ? const AppNotice(
-                title: 'No commitments',
-                message:
-                    'Confirm scheduled work from '
-                    'the Planning workspace.',
-                icon: Icons.event_available,
-              )
-            : Column(
-                children: [
-                  for (final commitment in items)
-                    _commitmentTile(commitment, controller),
-                ],
+    final session = controller.session;
+    final active = session != null;
+
+    final paused =
+        session?.status == FocusSessionStatus.paused;
+
+    final project = task == null
+        ? l10n.currentFocus
+        : data?.projectName(task) ?? strings.noProject;
+
+    final canStart = !active &&
+        task != null &&
+        controller.loaded &&
+        controller.foreground &&
+        !controller.busy &&
+        !_busy &&
+        _repository.supports('focus.start');
+
+    final canControl = active &&
+        controller.canControl &&
+        !_busy;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+
+        if (width <= 0 || height <= 0) {
+          return const SizedBox.shrink();
+        }
+
+        final desktop = width >= 760;
+
+        final textScale = MediaQuery.textScalerOf(
+          context,
+        ).scale(16) / 16;
+
+        final scale = math.min(
+          1.45,
+          math.max(1.0, textScale),
+        );
+
+        final usableWidth = width * (desktop ? .86 : .94);
+
+        final heightBudget =
+            height / (1 + (scale - 1) * .68);
+
+        final targetDiameter = math.min(
+          usableWidth * (desktop ? .50 : .78),
+          heightBudget * (desktop ? .54 : .45),
+        );
+
+        final minimumDiameter = math.min(
+          usableWidth * .72,
+          168.0,
+        );
+
+        final diameter = targetDiameter
+            .clamp(
+              minimumDiameter,
+              math.max(
+                minimumDiameter,
+                usableWidth * .92,
               ),
+            )
+            .toDouble();
 
-        loading: () => const AppLoading(label: 'Loading commitments…'),
+        final titleSize = (diameter *
+                (desktop ? .105 : .109))
+            .clamp(19.0, 42.0)
+            .toDouble();
 
-        error: (error, _) => ExecutionError(
-          error: error,
-          onRetry: () {
-            ref.invalidate(executionFeedProvider('commitment.list'));
-          },
-        ),
-      ),
+        final projectSize = (diameter * .055)
+            .clamp(12.0, 18.0)
+            .toDouble();
+
+        final upcomingSize = (diameter * .057)
+            .clamp(13.0, 19.0)
+            .toDouble();
+
+        final smallGap = (height * .008)
+            .clamp(3.0, 10.0)
+            .toDouble();
+
+        final largeGap = (height * .032)
+            .clamp(12.0, 38.0)
+            .toDouble();
+
+        final contentWidth = math.min(
+          width,
+          math.max(
+            diameter * 2.1,
+            width * (desktop ? .52 : .95),
+          ),
+        );
+
+        return SingleChildScrollView(
+          key: const ValueKey('focus-scroll'),
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: height,
+            ),
+            child: Center(
+              child: SizedBox(
+                width: contentWidth,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: smallGap,
+                  ),
+                  child: Column(
+                    key: const ValueKey('focus-content'),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FocusProjectSelector(
+                        title: project,
+                        fontSize: projectSize,
+                        onPressed: data == null || _busy
+                            ? null
+                            : () => _chooseTask(
+                                  data,
+                                  upcoming: active,
+                                ),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        child: Text(
+                          title,
+                          key: const ValueKey(
+                            'focus-task-title',
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: titleSize,
+                            height: 1.14,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -titleSize * .025,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurface,
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: largeGap),
+
+                      FocusTimer(
+                        controller: controller,
+                        diameter: diameter,
+                        plannedMinutes: _duration(task),
+                        onConfigure: active || _busy
+                            ? null
+                            : () => _chooseDuration(task),
+                      ),
+
+                      SizedBox(
+                        height: math.max(
+                          smallGap,
+                          diameter * .055,
+                        ),
+                      ),
+
+                      FocusControls(
+                        timerDiameter: diameter,
+                        active: active,
+                        paused: paused,
+                        onPrimary: active
+                            ? canControl
+                                ? () => _transition(
+                                      paused
+                                          ? 'resume'
+                                          : 'pause',
+                                    )
+                                : null
+                            : canStart
+                                ? () => _start(task)
+                                : null,
+                        onStop: canControl
+                            ? _end
+                            : null,
+                        onMore: _busy
+                            ? null
+                            : () => _more(data, task),
+                        onDuration: active || _busy
+                            ? null
+                            : () => _chooseDuration(task),
+                      ),
+
+                      SizedBox(height: smallGap),
+
+                      if (active && !controller.ownsLease)
+                        Padding(
+                          key: const ValueKey(
+                            'focus-ownership-warning',
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 6,
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                strings.sessionUnavailable,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall,
+                              ),
+                              TextButton(
+                                onPressed: controller.busy
+                                    ? null
+                                    : _refresh,
+                                child: Text(l10n.refresh),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      FocusUpcoming(
+                        title: upcoming?.title,
+                        fontSize: upcomingSize,
+                        onPressed: upcoming == null ||
+                                data == null ||
+                                _busy
+                            ? null
+                            : () => _chooseTask(
+                                  data,
+                                  upcoming: true,
+                                ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -733,108 +1271,93 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       return const SizedBox.shrink();
     }
 
+    final strings = FocusStrings.of(context);
+
     final controller = ref.watch(focusControllerProvider);
 
-    final repository = ref.watch(executionRepositoryProvider);
+    final repository = ref.watch(
+      executionRepositoryProvider,
+    );
 
     if (!repository.supports('focus.list')) {
-      return const AppNotice(
-        title: 'Native execution unavailable',
-        message:
-            'Install an updated FINISHLINE native library '
-            'to use the Focus workspace.',
-        icon: Icons.extension_off_outlined,
+      return _notice(
+        title: strings.nativeUnavailable,
       );
     }
 
-    final activeId = controller.session?.id;
+    final workspace = ref.watch(taskWorkspaceProvider);
 
-    if (activeId != _observedActiveSession) {
-      _observedActiveSession = activeId;
+    final data = workspace.asData?.value;
 
-      if (activeId != null) {
-        _section = ExecutionSection.focus;
+    final session = controller.session;
+
+    if (!controller.loaded && session == null) {
+      if (controller.error != null) {
+        return _notice(
+          title: strings.loadingFailed,
+          retry: true,
+        );
       }
+
+      return Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: context.l10n.loading,
+        ),
+      );
     }
 
-    final body = switch (_section) {
-      ExecutionSection.focus => _focus(controller),
-      ExecutionSection.history => _history(controller),
-      ExecutionSection.commitments => _commitments(controller),
-      ExecutionSection.reminders => const ExecutionReminders(),
-      ExecutionSection.insights => const ExecutionInsights(),
-    };
+    if (session == null && data == null) {
+      if (workspace.hasError) {
+        return _notice(
+          title: strings.loadingFailed,
+          retry: true,
+          toolsAvailable: true,
+        );
+      }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.xs,
-          children: [
-            Text('Focus', style: Theme.of(context).textTheme.headlineMedium),
-
-            AppIconButton(
-              icon: Icons.refresh,
-              label: 'Refresh execution',
-              onPressed: _busy || controller.busy
-                  ? null
-                  : () {
-                      ref.read(workspaceChangesProvider.notifier).changed();
-
-                      controller.refresh();
-                    },
-            ),
-          ],
+      return Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: context.l10n.loading,
         ),
+      );
+    }
 
-        AppSectionTabs<ExecutionSection>(
-          options: {
-            for (final section in ExecutionSection.values)
-              section: section.label,
-          },
-          selected: _section,
-          onSelected: _busy
-              ? null
-              : (section) => setState(() => _section = section),
-        ),
+    final tasks = _eligible(data);
 
-        const SizedBox(height: AppSpace.sm),
+    final task = _current(tasks, session);
 
-        if (_error case final error?) ...[
-          AppNotice(
-            title: 'Execution operation unavailable',
-            message: workspaceErrorMessage(error),
-            icon: Icons.error_outline,
-          ),
+    if (task == null && session == null) {
+      return _notice(
+        title: strings.noTasks,
+        description: strings.noTasksDescription,
+        retry: true,
+        toolsAvailable: true,
+      );
+    }
 
-          const SizedBox(height: AppSpace.sm),
-        ],
+    final upcoming = _upcoming(
+      tasks,
+      session?.taskId ?? task?.id,
+    );
 
-        Expanded(
-          child: SingleChildScrollView(
-            key: PageStorageKey('execution-${_section.name}'),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: _section == ExecutionSection.focus
-                      ? AppSize.readingWidth
-                      : AppSize.workspaceWidth,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: AppContentTransition(
-                    child: KeyedSubtree(key: ValueKey(_section), child: body),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    String title = task?.title ?? context.l10n.currentFocus;
+
+    if (session != null && task == null) {
+      final activeTask = ref.watch(
+        executionTaskProvider(session.taskId),
+      );
+
+      title = activeTask.asData?.value
+              .optionalText('title') ??
+          context.l10n.currentFocus;
+    }
+
+    return _workspace(
+      controller: controller,
+      data: data,
+      task: task,
+      upcoming: upcoming,
+      title: title,
     );
   }
 }
