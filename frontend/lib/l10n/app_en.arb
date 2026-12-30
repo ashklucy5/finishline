@@ -1,4 +1,105 @@
 {
+      "workspacePickerEmptyCreateHint": "Use the button above to create a new record.",
+      "taskEditorDetails": "Task details",
+  "taskEditorSchedule": "Schedule",
+  "taskEditorEffort": "Effort",
+  "taskEditorAdvanced": "Advanced options",
+  "taskEditorAdvancedDescription": "Type, life area, milestone and parent task",
+  "taskEditorTitleHint": "What needs to be done?",
+  "taskEditorNotesHint": "Add notes, context or instructions",
+  "taskEditorType": "Task type",
+  "taskEditorStandard": "Task",
+  "taskEditorHabit": "Habit",
+  "taskEditorEvent": "Event",
+  "taskEditorPriority": "Priority",
+  "taskEditorPriorityLowest": "Lowest",
+  "taskEditorPriorityLow": "Low",
+  "taskEditorPriorityNormal": "Normal",
+  "taskEditorPriorityHigh": "High",
+  "taskEditorPriorityHighest": "Highest",
+  "taskEditorProjectHint": "Choose a project or keep this task standalone.",
+  "taskEditorLifeArea": "Life area",
+  "taskEditorMilestone": "Milestone",
+  "taskEditorParent": "Parent task",
+  "taskEditorMinimum": "Minimum effort",
+  "taskEditorLikely": "Likely effort",
+  "taskEditorMaximum": "Maximum effort",
+  "taskEditorEffortRange": "Add an effort range",
+  "taskEditorEffortHint": "Enter the likely effort alone or provide all three estimates.",
+  "taskEditorDeadlineType": "Deadline type",
+  "taskEditorHard": "Hard deadline",
+  "taskEditorFlexible": "Flexible deadline",
+  "taskEditorSpecificTime": "Set a specific time",
+  "taskEditorDueAt": "Due date and time",
+  "taskEditorFlexibleUntil": "Flexible until",
+  "taskEditorClearDeadline": "Clear deadline",
+  "taskEditorScheduledZone": "Time zone for scheduled times",
+  "taskEditorSaving": "Saving task…",
+  "taskEditorReview": "Review the task",
+  "taskEditorNoNotes": "No notes",
+  "taskEditorCriteria": "Definition of done",
+  "taskEditorMore": "More actions",
+  "taskEditorStatus": "Status",
+  "taskEditorReopen": "Reopen task",
+  "taskEditorCancelled": "Cancelled",
+  "taskEditorArchived": "Archived",
+  "taskEditorCompleteCriterion": "Complete criterion",
+  "taskEditorReopenCriterion": "Reopen criterion",
+  "taskEditorEvidence": "Completion evidence",
+  "taskEditorInvalidEffort": "Provide the likely effort alone or all three effort estimates.",
+  "taskEditorEffortOrder": "Minimum effort must not exceed likely effort, and likely effort must not exceed maximum effort.",
+  "taskEditorInvalidPriority": "Select a priority between 1 and 5.",
+  "taskEditorInvalidDeadline": "Set a valid deadline or clear the deadline fields.",
+  "taskEditorInvalidBoundary": "The flexible boundary cannot be earlier than the deadline.",
+  "taskEditorProjectRequired": "Select a project first.",
+  "taskEditorProjectChanged": "The project changed. Review the milestone and parent task.",
+  "taskEditorZoneLoading": "Loading project time zone…",
+  "taskEditorZoneInherited": "Inherited from project",
+  "taskEditorZoneDefault": "Uses the application default.",
+  "taskEditorZoneManual": "This form uses a selected time zone.",
+  "taskEditorZoneRetained": "Entered times keep their previous time zone.",
+  "taskEditorZoneUnavailable": "Select a time zone before saving scheduled times.",
+  "taskEditorUseProjectZone": "Use project time zone",
+  "taskEditorUseDefaultZone": "Use application default",
+  "taskEditorDiscardTitle": "Discard changes?",
+  "taskEditorDiscardMessage": "Your unsaved task changes will be lost.",
+  "taskEditorDiscard": "Discard changes",
+  "taskEditorKeepEditing": "Keep editing",
+  "taskEditorSelectRelation": "Select {name}",
+  "@taskEditorSelectRelation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskEditorChangeRelation": "Change {name}",
+  "@taskEditorChangeRelation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskEditorClearRelation": "Clear {name}",
+  "@taskEditorClearRelation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "taskEditorCriteriaProgress": "{done} of {total} completed",
+  "@taskEditorCriteriaProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
     "settingsIntro": "Personalize how FINISHLINE looks and feels on this device.",
   "settingsSections": "Settings sections",
   "settingsGlass": "Glass transparency",

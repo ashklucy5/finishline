@@ -9,6 +9,236 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get workspacePickerEmptyCreateHint =>
+      'Use the button above to create a new record.';
+
+  @override
+  String get taskEditorDetails => 'Task details';
+
+  @override
+  String get taskEditorSchedule => 'Schedule';
+
+  @override
+  String get taskEditorEffort => 'Effort';
+
+  @override
+  String get taskEditorAdvanced => 'Advanced options';
+
+  @override
+  String get taskEditorAdvancedDescription =>
+      'Type, life area, milestone and parent task';
+
+  @override
+  String get taskEditorTitleHint => 'What needs to be done?';
+
+  @override
+  String get taskEditorNotesHint => 'Add notes, context or instructions';
+
+  @override
+  String get taskEditorType => 'Task type';
+
+  @override
+  String get taskEditorStandard => 'Task';
+
+  @override
+  String get taskEditorHabit => 'Habit';
+
+  @override
+  String get taskEditorEvent => 'Event';
+
+  @override
+  String get taskEditorPriority => 'Priority';
+
+  @override
+  String get taskEditorPriorityLowest => 'Lowest';
+
+  @override
+  String get taskEditorPriorityLow => 'Low';
+
+  @override
+  String get taskEditorPriorityNormal => 'Normal';
+
+  @override
+  String get taskEditorPriorityHigh => 'High';
+
+  @override
+  String get taskEditorPriorityHighest => 'Highest';
+
+  @override
+  String get taskEditorProjectHint =>
+      'Choose a project or keep this task standalone.';
+
+  @override
+  String get taskEditorLifeArea => 'Life area';
+
+  @override
+  String get taskEditorMilestone => 'Milestone';
+
+  @override
+  String get taskEditorParent => 'Parent task';
+
+  @override
+  String get taskEditorMinimum => 'Minimum effort';
+
+  @override
+  String get taskEditorLikely => 'Likely effort';
+
+  @override
+  String get taskEditorMaximum => 'Maximum effort';
+
+  @override
+  String get taskEditorEffortRange => 'Add an effort range';
+
+  @override
+  String get taskEditorEffortHint =>
+      'Enter the likely effort alone or provide all three estimates.';
+
+  @override
+  String get taskEditorDeadlineType => 'Deadline type';
+
+  @override
+  String get taskEditorHard => 'Hard deadline';
+
+  @override
+  String get taskEditorFlexible => 'Flexible deadline';
+
+  @override
+  String get taskEditorSpecificTime => 'Set a specific time';
+
+  @override
+  String get taskEditorDueAt => 'Due date and time';
+
+  @override
+  String get taskEditorFlexibleUntil => 'Flexible until';
+
+  @override
+  String get taskEditorClearDeadline => 'Clear deadline';
+
+  @override
+  String get taskEditorScheduledZone => 'Time zone for scheduled times';
+
+  @override
+  String get taskEditorSaving => 'Saving task…';
+
+  @override
+  String get taskEditorReview => 'Review the task';
+
+  @override
+  String get taskEditorNoNotes => 'No notes';
+
+  @override
+  String get taskEditorCriteria => 'Definition of done';
+
+  @override
+  String get taskEditorMore => 'More actions';
+
+  @override
+  String get taskEditorStatus => 'Status';
+
+  @override
+  String get taskEditorReopen => 'Reopen task';
+
+  @override
+  String get taskEditorCancelled => 'Cancelled';
+
+  @override
+  String get taskEditorArchived => 'Archived';
+
+  @override
+  String get taskEditorCompleteCriterion => 'Complete criterion';
+
+  @override
+  String get taskEditorReopenCriterion => 'Reopen criterion';
+
+  @override
+  String get taskEditorEvidence => 'Completion evidence';
+
+  @override
+  String get taskEditorInvalidEffort =>
+      'Provide the likely effort alone or all three effort estimates.';
+
+  @override
+  String get taskEditorEffortOrder =>
+      'Minimum effort must not exceed likely effort, and likely effort must not exceed maximum effort.';
+
+  @override
+  String get taskEditorInvalidPriority => 'Select a priority between 1 and 5.';
+
+  @override
+  String get taskEditorInvalidDeadline =>
+      'Set a valid deadline or clear the deadline fields.';
+
+  @override
+  String get taskEditorInvalidBoundary =>
+      'The flexible boundary cannot be earlier than the deadline.';
+
+  @override
+  String get taskEditorProjectRequired => 'Select a project first.';
+
+  @override
+  String get taskEditorProjectChanged =>
+      'The project changed. Review the milestone and parent task.';
+
+  @override
+  String get taskEditorZoneLoading => 'Loading project time zone…';
+
+  @override
+  String get taskEditorZoneInherited => 'Inherited from project';
+
+  @override
+  String get taskEditorZoneDefault => 'Uses the application default.';
+
+  @override
+  String get taskEditorZoneManual => 'This form uses a selected time zone.';
+
+  @override
+  String get taskEditorZoneRetained =>
+      'Entered times keep their previous time zone.';
+
+  @override
+  String get taskEditorZoneUnavailable =>
+      'Select a time zone before saving scheduled times.';
+
+  @override
+  String get taskEditorUseProjectZone => 'Use project time zone';
+
+  @override
+  String get taskEditorUseDefaultZone => 'Use application default';
+
+  @override
+  String get taskEditorDiscardTitle => 'Discard changes?';
+
+  @override
+  String get taskEditorDiscardMessage =>
+      'Your unsaved task changes will be lost.';
+
+  @override
+  String get taskEditorDiscard => 'Discard changes';
+
+  @override
+  String get taskEditorKeepEditing => 'Keep editing';
+
+  @override
+  String taskEditorSelectRelation(String name) {
+    return 'Select $name';
+  }
+
+  @override
+  String taskEditorChangeRelation(String name) {
+    return 'Change $name';
+  }
+
+  @override
+  String taskEditorClearRelation(String name) {
+    return 'Clear $name';
+  }
+
+  @override
+  String taskEditorCriteriaProgress(int done, int total) {
+    return '$done of $total completed';
+  }
+
+  @override
   String get settingsIntro =>
       'Personalize how FINISHLINE looks and feels on this device.';
 

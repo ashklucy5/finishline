@@ -9,6 +9,224 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get workspacePickerEmptyCreateHint => '使用上方按钮创建新记录。';
+
+  @override
+  String get taskEditorDetails => '任务详情';
+
+  @override
+  String get taskEditorSchedule => '日程安排';
+
+  @override
+  String get taskEditorEffort => '预计用时';
+
+  @override
+  String get taskEditorAdvanced => '高级选项';
+
+  @override
+  String get taskEditorAdvancedDescription => '类型、生活领域、里程碑和父任务';
+
+  @override
+  String get taskEditorTitleHint => '需要完成什么？';
+
+  @override
+  String get taskEditorNotesHint => '添加备注、背景信息或说明';
+
+  @override
+  String get taskEditorType => '任务类型';
+
+  @override
+  String get taskEditorStandard => '任务';
+
+  @override
+  String get taskEditorHabit => '习惯';
+
+  @override
+  String get taskEditorEvent => '事件';
+
+  @override
+  String get taskEditorPriority => '优先级';
+
+  @override
+  String get taskEditorPriorityLowest => '最低';
+
+  @override
+  String get taskEditorPriorityLow => '低';
+
+  @override
+  String get taskEditorPriorityNormal => '普通';
+
+  @override
+  String get taskEditorPriorityHigh => '高';
+
+  @override
+  String get taskEditorPriorityHighest => '最高';
+
+  @override
+  String get taskEditorProjectHint => '选择所属项目，或将此任务保留为独立任务。';
+
+  @override
+  String get taskEditorLifeArea => '生活领域';
+
+  @override
+  String get taskEditorMilestone => '里程碑';
+
+  @override
+  String get taskEditorParent => '父任务';
+
+  @override
+  String get taskEditorMinimum => '最短用时';
+
+  @override
+  String get taskEditorLikely => '预计用时';
+
+  @override
+  String get taskEditorMaximum => '最长用时';
+
+  @override
+  String get taskEditorEffortRange => '添加用时范围';
+
+  @override
+  String get taskEditorEffortHint => '可仅填写预计用时，或填写全部三项时间估算。';
+
+  @override
+  String get taskEditorDeadlineType => '截止类型';
+
+  @override
+  String get taskEditorHard => '固定截止时间';
+
+  @override
+  String get taskEditorFlexible => '灵活截止时间';
+
+  @override
+  String get taskEditorSpecificTime => '设置具体时间';
+
+  @override
+  String get taskEditorDueAt => '截止日期和时间';
+
+  @override
+  String get taskEditorFlexibleUntil => '最晚调整时间';
+
+  @override
+  String get taskEditorClearDeadline => '清除截止时间';
+
+  @override
+  String get taskEditorScheduledZone => '日程使用的时区';
+
+  @override
+  String get taskEditorSaving => '正在保存任务…';
+
+  @override
+  String get taskEditorReview => '检查任务信息';
+
+  @override
+  String get taskEditorNoNotes => '暂无备注';
+
+  @override
+  String get taskEditorCriteria => '完成条件';
+
+  @override
+  String get taskEditorMore => '更多操作';
+
+  @override
+  String get taskEditorStatus => '状态';
+
+  @override
+  String get taskEditorReopen => '重新打开任务';
+
+  @override
+  String get taskEditorCancelled => '已取消';
+
+  @override
+  String get taskEditorArchived => '已归档';
+
+  @override
+  String get taskEditorCompleteCriterion => '完成此条件';
+
+  @override
+  String get taskEditorReopenCriterion => '重新打开此条件';
+
+  @override
+  String get taskEditorEvidence => '完成凭证';
+
+  @override
+  String get taskEditorInvalidEffort => '请仅填写预计用时，或填写全部三项时间估算。';
+
+  @override
+  String get taskEditorEffortOrder => '最短用时不能超过预计用时，预计用时不能超过最长用时。';
+
+  @override
+  String get taskEditorInvalidPriority => '请选择 1 到 5 之间的优先级。';
+
+  @override
+  String get taskEditorInvalidDeadline => '请设置有效的截止时间，或清除截止时间字段。';
+
+  @override
+  String get taskEditorInvalidBoundary => '最晚调整时间不能早于截止时间。';
+
+  @override
+  String get taskEditorProjectRequired => '请先选择项目。';
+
+  @override
+  String get taskEditorProjectChanged => '项目已更改，请检查里程碑和父任务。';
+
+  @override
+  String get taskEditorZoneLoading => '正在加载项目时区…';
+
+  @override
+  String get taskEditorZoneInherited => '继承自项目';
+
+  @override
+  String get taskEditorZoneDefault => '使用应用默认时区。';
+
+  @override
+  String get taskEditorZoneManual => '当前表单使用手动选择的时区。';
+
+  @override
+  String get taskEditorZoneRetained => '已输入的时间保留原来的时区。';
+
+  @override
+  String get taskEditorZoneUnavailable => '保存日程时间前，请先选择时区。';
+
+  @override
+  String get taskEditorUseProjectZone => '使用项目时区';
+
+  @override
+  String get taskEditorUseDefaultZone => '使用应用默认时区';
+
+  @override
+  String get taskEditorDiscardTitle => '放弃更改？';
+
+  @override
+  String get taskEditorDiscardMessage => '尚未保存的任务更改将会丢失。';
+
+  @override
+  String get taskEditorDiscard => '放弃更改';
+
+  @override
+  String get taskEditorKeepEditing => '继续编辑';
+
+  @override
+  String taskEditorSelectRelation(String name) {
+    return '选择$name';
+  }
+
+  @override
+  String taskEditorChangeRelation(String name) {
+    return '更改$name';
+  }
+
+  @override
+  String taskEditorClearRelation(String name) {
+    return '清除$name';
+  }
+
+  @override
+  String taskEditorCriteriaProgress(int done, int total) {
+    return '已完成 $done/$total 项';
+  }
+
+  @override
   String get settingsIntro => '自定义此设备上 FINISHLINE 的外观和使用体验。';
 
   @override

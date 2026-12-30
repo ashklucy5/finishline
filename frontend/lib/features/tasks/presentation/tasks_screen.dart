@@ -1,11 +1,17 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/native/workspace_api.dart';
+import '../../../design_system/adaptive/adaptive_design.dart';
+import '../../../design_system/localization/localization_extension.dart';
 import '../../../design_system/motion/motion_policy.dart';
+import '../../../design_system/surfaces/glass_surface.dart';
+import '../../../design_system/tokens/geometry.dart';
+import '../../../design_system/tokens/glass.dart';
+import '../../../design_system/tokens/motion.dart';
+
 import '../../today/presentation/overview_completion.dart';
+
 import '../../workspace/application/workspace_changes.dart';
 import '../../workspace/application/workspace_repository.dart';
 import '../../workspace/domain/workspace_record.dart';
@@ -13,8 +19,11 @@ import '../../workspace/presentation/workspace_browser.dart'
     as browser;
 import '../../workspace/presentation/workspace_fields.dart';
 import '../../workspace/presentation/workspace_form.dart';
+
 import '../application/task_workspace_data.dart';
+
 import 'task_components.dart';
+import 'task_details_panel.dart';
 import 'task_glass_board.dart';
 import 'task_strings.dart';
 
@@ -43,6 +52,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   String? _minimizedId;
 
   bool _inspectorOpen = false;
+
+  bool _editorOpen = false;
 
   final Set<String> _collapsed = {};
 
@@ -98,11 +109,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     setState(() {
       if (value == TaskView.board) {
-        _boardStatus = _statusForFilter(_filter);
-
-        if (_filter == TaskFilter.inbox) {
-          _boardStatus = 'ready';
-        }
+        _boardStatus = _filter == TaskFilter.inbox
+            ? 'ready'
+            : _statusForFilter(_filter);
 
         _filter = TaskFilter.all;
       } else {
@@ -110,8 +119,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       }
 
       _view = value;
+
       _selectedId = null;
       _minimizedId = null;
+
       _collapsed.clear();
     });
   }
@@ -120,15 +131,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     setState(() {
       if (_boardMode && value == TaskFilter.inbox) {
         _view = TaskView.list;
+
         _filter = TaskFilter.inbox;
       } else if (_boardMode) {
         _boardStatus = _statusForFilter(value);
+
         _filter = TaskFilter.all;
       } else {
         _filter = value;
       }
 
       _selectedId = null;
+      _minimizedId = null;
+
       _collapsed.clear();
     });
   }
@@ -136,8 +151,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   void _setProject(String? value) {
     setState(() {
       _project = value;
+
       _selectedId = null;
       _minimizedId = null;
+
       _collapsed.clear();
 
       if (_filter == TaskFilter.inbox) {
@@ -149,11 +166,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   void _reset() {
     setState(() {
       _filter = TaskFilter.active;
+
       _project = null;
+
       _selectedId = null;
       _minimizedId = null;
+
       _boardStatus = 'ready';
+
       _collapsed.clear();
+
       _view = TaskView.list;
     });
   }
@@ -175,9 +197,26 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 
   Future<void> _edit([WorkspaceRecord? task]) async {
+    if (!mounted || _editorOpen) {
+      return;
+    }
+
     final repository = _repository;
 
-    final strings = TaskStrings.of(context);
+    final action = task == null
+        ? 'task.create'
+        : 'task.update';
+
+    if (!repository.supports(action)) {
+      return;
+    }
+
+    if (task != null &&
+        (task.archived || _busy.contains(task.id))) {
+      return;
+    }
+
+    final strings = context.l10n;
 
     final project = _project;
 
@@ -191,95 +230,125 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       projectId: projectId,
     );
 
-    final fields = fieldsFor(WorkspaceKind.task)
-        .where(
-          (field) => task == null || !field.createOnly,
-        )
-        .toList(growable: false);
+    final fields = fieldsFor(
+      WorkspaceKind.task,
+    ).where(
+      (field) => task == null || !field.createOnly,
+    ).toList(growable: false);
 
     WorkspaceRecord? result;
 
-    final saved = await workspaceOverlay<bool>(
-      context,
-      WorkspaceForm(
-        title: task == null
-            ? strings.newTask
-            : strings.edit,
-        repository: repository,
-        fields: fields,
-        initial: initialFields(location, task),
-        submitLabel: strings.save,
-        projectId: task?.value('project_id') as String? ??
-            location.projectId,
-        onSave: (values) async {
-          final payload = buildWorkspacePayload(
-            location,
-            task,
-            values,
-          );
+    _editorOpen = true;
 
-          result = task == null
-              ? await repository.create(
-                  WorkspaceKind.task,
-                  payload,
-                )
-              : await repository.update(
-                  task,
-                  payload,
-                );
+    try {
+      final saved = await workspaceOverlay<bool>(
+        context,
+        WorkspaceForm(
+          title: task == null
+              ? strings.newTask
+              : strings.editTask,
+          repository: repository,
+          fields: fields,
+          initial: initialFields(location, task),
+          submitLabel: task == null
+              ? strings.createTask
+              : strings.save,
+          projectId: task == null
+              ? location.projectId
+              : task.value('project_id') as String?,
+          onSave: (values) async {
+            final payload = buildWorkspacePayload(
+              location,
+              task,
+              values,
+            );
 
-          _changed();
-        },
-      ),
-    );
+            final updated = task == null
+                ? await repository.create(
+                    WorkspaceKind.task,
+                    payload,
+                  )
+                : await repository.update(
+                    task,
+                    payload,
+                  );
 
-    final updated = result;
+            result = updated;
 
-    if (!mounted || saved != true || updated == null) {
-      return;
-    }
+            _changed();
+          },
+        ),
+      );
 
-    setState(() {
-      _selectedId = updated.id;
+      final updated = result;
 
-      if (task == null) {
-        _filter = _boardMode
-            ? TaskFilter.all
-            : TaskFilter.active;
+      if (!mounted ||
+          saved != true ||
+          updated == null) {
+        return;
+      }
 
-        _boardStatus = updated.status ?? 'ready';
+      setState(() {
+        _selectedId = updated.id;
 
-        _collapsed.clear();
-
-        final createdProject = updated.value('project_id');
+        final updatedProject = updated.value(
+          'project_id',
+        );
 
         if (_project != null &&
             (_project!.isEmpty ? null : _project) !=
-                createdProject) {
+                updatedProject) {
           _project = null;
         }
-      }
-    });
+
+        if (task == null) {
+          _filter = _boardMode
+              ? TaskFilter.all
+              : TaskFilter.active;
+
+          _boardStatus = updated.status ?? 'ready';
+
+          _collapsed.clear();
+        } else {
+          final status = updated.status;
+
+          if (status != null) {
+            _collapsed.remove(status);
+          }
+        }
+      });
+    } finally {
+      _editorOpen = false;
+    }
   }
 
-  Future<void> _complete(WorkspaceRecord task) async {
-    if (_busy.contains(task.id)) {
+  Future<void> _complete(
+    WorkspaceRecord task,
+  ) async {
+    if (!mounted ||
+        task.archived ||
+        _busy.contains(task.id)) {
       return;
     }
 
     if (task.status == 'completed') {
       await _status(task, 'ready');
+
       return;
     }
 
     final repository = _repository;
 
     if (!repository.supports('task.complete') ||
-        !repository.supports('task.completion_review')) {
+        !repository.supports(
+          'task.completion_review',
+        )) {
       return;
     }
 
-    setState(() => _busy.add(task.id));
+    setState(() {
+      _busy.add(task.id);
+    });
 
     try {
       final result = await workspaceOverlay<bool>(
@@ -297,7 +366,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       _message(error);
     } finally {
       if (mounted) {
-        setState(() => _busy.remove(task.id));
+        setState(() {
+          _busy.remove(task.id);
+        });
       }
     }
   }
@@ -306,13 +377,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     WorkspaceRecord task,
     String status,
   ) async {
-    if (task.status == status ||
+    if (!mounted ||
+        task.archived ||
+        task.status == status ||
         _busy.contains(task.id)) {
       return;
     }
 
     if (status == 'completed') {
       await _complete(task);
+
       return;
     }
 
@@ -320,37 +394,76 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final repository = _repository;
 
-    if (!repository.supports('task.change_status')) {
+    if (!repository.supports(
+      'task.change_status',
+    )) {
       return;
     }
 
-    setState(() => _busy.add(task.id));
+    setState(() {
+      _busy.add(task.id);
+    });
 
     try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(task.title),
-            content: Text(
-              strings.changeStatus(status),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext, false);
-                },
-                child: Text(strings.cancel),
-              ),
-              FilledButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext, true);
-                },
-                child: Text(strings.confirm),
-              ),
-            ],
-          );
-        },
+      final confirmed = await workspaceOverlay<bool>(
+        context,
+        Builder(
+          builder: (dialogContext) {
+            final design = AdaptiveDesign.of(
+              dialogContext,
+            );
+
+            final spacing = design.spacing;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment:
+                  CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  task.title,
+                  style: Theme.of(dialogContext)
+                      .textTheme
+                      .titleLarge,
+                ),
+                SizedBox(height: spacing.sm),
+                Text(
+                  strings.changeStatus(status),
+                ),
+                SizedBox(height: spacing.lg),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: spacing.sm,
+                  runSpacing: spacing.xs,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(
+                          dialogContext,
+                          false,
+                        );
+                      },
+                      child: Text(
+                        dialogContext.l10n.cancel,
+                      ),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        Navigator.pop(
+                          dialogContext,
+                          true,
+                        );
+                      },
+                      child: Text(
+                        dialogContext.l10n.confirm,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
       );
 
       if (!mounted || confirmed != true) {
@@ -367,7 +480,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       }
 
       if (_boardMode) {
-        setState(() => _boardStatus = status);
+        setState(() {
+          _boardStatus = status;
+        });
       }
 
       _changed();
@@ -375,7 +490,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       _message(error);
     } finally {
       if (mounted) {
-        setState(() => _busy.remove(task.id));
+        setState(() {
+          _busy.remove(task.id);
+        });
       }
     }
   }
@@ -423,17 +540,28 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       context,
       Builder(
         builder: (pickerContext) {
+          final design = AdaptiveDesign.of(
+            pickerContext,
+          );
+
           return Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
             children: [
               Text(
                 strings.project,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(pickerContext)
+                    .textTheme
+                    .titleLarge,
               ),
-              const SizedBox(height: 12),
+              SizedBox(
+                height: design.spacing.sm,
+              ),
               ListTile(
-                leading: const Icon(Icons.layers_outlined),
+                leading: const Icon(
+                  Icons.layers_outlined,
+                ),
                 title: Text(strings.projects),
                 selected: _project == null,
                 onTap: () {
@@ -444,16 +572,23 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.inbox_outlined),
+                leading: const Icon(
+                  Icons.inbox_outlined,
+                ),
                 title: Text(strings.standalone),
                 selected: _project == '',
                 onTap: () {
-                  Navigator.pop(pickerContext, '');
+                  Navigator.pop(
+                    pickerContext,
+                    '',
+                  );
                 },
               ),
               for (final project in data.projects)
                 ListTile(
-                  leading: const Icon(Icons.folder_outlined),
+                  leading: const Icon(
+                    Icons.folder_outlined,
+                  ),
                   title: Text(project.title),
                   selected: _project == project.id,
                   onTap: () {
@@ -505,15 +640,24 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       context,
       Builder(
         builder: (sheetContext) {
+          final design = AdaptiveDesign.of(
+            sheetContext,
+          );
+
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment:
+                CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 strings.filter,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(sheetContext)
+                    .textTheme
+                    .titleLarge,
               ),
-              const SizedBox(height: 12),
+              SizedBox(
+                height: design.spacing.sm,
+              ),
               for (final filter in const [
                 TaskFilter.inbox,
                 TaskFilter.all,
@@ -531,7 +675,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     '${data.count(filter, _project)}',
                   ),
                   selected: _boardMode
-                      ? _filterForStatus(_boardStatus) ==
+                      ? _filterForStatus(
+                            _boardStatus,
+                          ) ==
                           filter
                       : _filter == filter,
                   onTap: () {
@@ -541,22 +687,36 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     );
                   },
                 ),
+
               const Divider(),
+
               ListTile(
-                leading: const Icon(Icons.layers_outlined),
+                leading: const Icon(
+                  Icons.layers_outlined,
+                ),
                 title: Text(strings.project),
                 onTap: () {
-                  Navigator.pop(sheetContext, 'project');
+                  Navigator.pop(
+                    sheetContext,
+                    'project',
+                  );
                 },
               ),
+
               ListTile(
-                leading: const Icon(Icons.list_rounded),
+                leading: const Icon(
+                  Icons.list_rounded,
+                ),
                 title: Text(strings.list),
                 selected: !_boardMode,
                 onTap: () {
-                  Navigator.pop(sheetContext, 'list');
+                  Navigator.pop(
+                    sheetContext,
+                    'list',
+                  );
                 },
               ),
+
               ListTile(
                 leading: const Icon(
                   Icons.view_kanban_outlined,
@@ -564,30 +724,49 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 title: Text(strings.board),
                 selected: _boardMode,
                 onTap: () {
-                  Navigator.pop(sheetContext, 'board');
+                  Navigator.pop(
+                    sheetContext,
+                    'board',
+                  );
                 },
               ),
+
               ListTile(
-                leading: const Icon(Icons.tune_rounded),
+                leading: const Icon(
+                  Icons.tune_rounded,
+                ),
                 title: Text(strings.additional),
                 onTap: () {
-                  Navigator.pop(sheetContext, 'advanced');
+                  Navigator.pop(
+                    sheetContext,
+                    'advanced',
+                  );
                 },
               ),
+
               ListTile(
-                leading: const Icon(Icons.refresh_rounded),
+                leading: const Icon(
+                  Icons.refresh_rounded,
+                ),
                 title: Text(strings.refresh),
                 onTap: () {
-                  Navigator.pop(sheetContext, 'refresh');
+                  Navigator.pop(
+                    sheetContext,
+                    'refresh',
+                  );
                 },
               ),
+
               ListTile(
                 leading: const Icon(
                   Icons.filter_alt_off_outlined,
                 ),
                 title: Text(strings.reset),
                 onTap: () {
-                  Navigator.pop(sheetContext, 'reset');
+                  Navigator.pop(
+                    sheetContext,
+                    'reset',
+                  );
                 },
               ),
             ],
@@ -613,14 +792,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     switch (selection) {
       case 'project':
         await _projectPicker(data);
+
       case 'list':
         _setView(TaskView.list);
+
       case 'board':
         _setView(TaskView.board);
+
       case 'advanced':
         await _advanced();
+
       case 'refresh':
         _refresh();
+
       case 'reset':
         _reset();
     }
@@ -631,17 +815,23 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }) {
     final colors = TaskPalette.of(context);
 
+    final design = AdaptiveDesign.of(context);
+
+    final spacing = design.spacing;
+
     return TaskGlassButton(
       key: const ValueKey('tasks-create'),
-      tooltip: TaskStrings.of(context).newTask,
+      tooltip: context.l10n.newTask,
       onPressed: _repository.supports('task.create')
           ? () => _edit()
           : null,
-      radius: 15,
-      padding: EdgeInsets.all(compact ? 13 : 11),
+      radius: design.geometry.controlRadius,
+      padding: EdgeInsets.all(
+        compact ? spacing.sm : spacing.xs,
+      ),
       child: Icon(
         Icons.add_rounded,
-        size: compact ? 27 : 29,
+        size: design.icons.large,
         color: colors.dark
             ? colors.ready
             : colors.text,
@@ -657,17 +847,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final colors = TaskPalette.of(context);
 
+    final design = AdaptiveDesign.of(context);
+
+    final theme = Theme.of(context);
+
+    final spacing = design.spacing;
+
     final title = Text(
       strings.tasks,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(
+      style: theme.textTheme.displayLarge?.copyWith(
         color: colors.text,
-        fontSize: compact ? 28 : 36,
         fontWeight: colors.dark
             ? FontWeight.w700
             : FontWeight.w500,
-        letterSpacing: -.8,
       ),
     );
 
@@ -677,23 +871,22 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           Expanded(child: title)
         else
           Flexible(child: title),
+
         if (!compact) ...[
-          const SizedBox(width: 20),
+          SizedBox(width: spacing.lg),
           _addButton(compact: false),
         ],
+
         if (compact)
           TaskGlassButton(
             key: const ValueKey('tasks-filters'),
             tooltip: strings.filter,
             onPressed: () => _filters(data),
-            radius: 15,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 13,
-              vertical: 9,
-            ),
-            child: const Icon(
+            radius: design.geometry.controlRadius,
+            padding: spacing.control,
+            child: Icon(
               Icons.filter_alt_outlined,
-              size: 22,
+              size: design.icons.normal,
             ),
           ),
       ],
@@ -705,12 +898,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final colors = TaskPalette.of(context);
 
+    final design = AdaptiveDesign.of(context);
+
+    final spacing = design.spacing;
+
+    final theme = Theme.of(context);
+
     final projectName = _project == null
         ? strings.projects
         : _project!.isEmpty
-        ? strings.standalone
-        : data.projectsById[_project]?.title ??
-            strings.projects;
+            ? strings.standalone
+            : data.projectsById[_project]?.title ??
+                strings.projects;
 
     Widget filterButton(TaskFilter filter) {
       final selected = _boardMode
@@ -720,28 +919,33 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   filter == TaskFilter.ready);
 
       return TaskGlassButton(
-        key: ValueKey('tasks-filter-${filter.name}'),
+        key: ValueKey(
+          'tasks-filter-${filter.name}',
+        ),
         selected: selected,
         onPressed: () => _setFilter(filter),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_filterName(filter, strings)),
-            const SizedBox(width: 10),
+            Text(
+              _filterName(filter, strings),
+            ),
+            SizedBox(width: spacing.xs),
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 6,
-                vertical: 2,
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.xs,
+                vertical: spacing.xxs,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius:
+                    design.geometry.controlBorder,
                 color: colors.dark
-                    ? Colors.white.withValues(alpha: .08)
+                    ? theme.colorScheme.surfaceContainerHighest
                     : Colors.transparent,
               ),
               child: Text(
                 '${data.count(filter, _project)}',
-                style: const TextStyle(fontSize: 13),
+                style: theme.textTheme.bodySmall,
               ),
             ),
           ],
@@ -752,7 +956,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
+        padding: EdgeInsets.symmetric(
+          vertical: spacing.xxs,
+        ),
         child: Row(
           children: [
             for (final filter in [
@@ -760,14 +966,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               TaskFilter.all,
               TaskFilter.ready,
               TaskFilter.progress,
-              if (_boardMode) TaskFilter.suspended,
+              if (_boardMode)
+                TaskFilter.suspended,
               TaskFilter.completed,
-              if (_boardMode) TaskFilter.cancelled,
+              if (_boardMode)
+                TaskFilter.cancelled,
             ]) ...[
               filterButton(filter),
-              const SizedBox(width: 10),
+              SizedBox(width: spacing.xs),
             ],
-            const SizedBox(width: 10),
+
+            SizedBox(width: spacing.xs),
+
             TaskGlassButton(
               key: const ValueKey(
                 'tasks-project-selector',
@@ -776,53 +986,71 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.layers_outlined),
-                  const SizedBox(width: 9),
+                  const Icon(
+                    Icons.layers_outlined,
+                  ),
+                  SizedBox(width: spacing.xs),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
-                      maxWidth: 170,
+                      maxWidth: AppSize.preferenceWidth,
                     ),
                     child: Text(
                       projectName,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: spacing.xs),
                   const Icon(
                     Icons.keyboard_arrow_down_rounded,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 20),
+
+            SizedBox(width: spacing.lg),
+
             TaskGlassButton(
-              key: const ValueKey('tasks-view-list'),
+              key: const ValueKey(
+                'tasks-view-list',
+              ),
               selected: !_boardMode,
-              onPressed: () => _setView(TaskView.list),
+              onPressed: () {
+                _setView(TaskView.list);
+              },
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.list_rounded),
-                  const SizedBox(width: 7),
+                  SizedBox(width: spacing.xs),
                   Text(strings.list),
                 ],
               ),
             ),
-            const SizedBox(width: 5),
+
+            SizedBox(width: spacing.xxs),
+
             TaskGlassButton(
-              key: const ValueKey('tasks-view-board'),
+              key: const ValueKey(
+                'tasks-view-board',
+              ),
               selected: _boardMode,
-              onPressed: () => _setView(TaskView.board),
+              onPressed: () {
+                _setView(TaskView.board);
+              },
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.view_kanban_outlined),
-                  const SizedBox(width: 7),
+                  const Icon(
+                    Icons.view_kanban_outlined,
+                  ),
+                  SizedBox(width: spacing.xs),
                   Text(strings.board),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+
+            SizedBox(width: spacing.sm),
+
             TaskGlassButton(
               tooltip: strings.filter,
               onPressed: () => _filters(data),
@@ -855,7 +1083,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     WorkspaceRecord task,
     TaskWorkspaceData data,
   ) {
-    return _TaskInspector(
+    return TaskDetailsPanel(
+      key: ValueKey(
+        'phase21-inspector-${task.id}',
+      ),
       task: task,
       data: data,
       onEdit: _edit,
@@ -887,14 +1118,32 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               );
             }
 
-            return _inspector(task, workspace);
+            return _inspector(
+              task,
+              workspace,
+            );
           },
           loading: () => const Center(
             child: CircularProgressIndicator(),
           ),
           error: (error, stack) {
-            return Text(
-              workspaceErrorMessage(error),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  workspaceErrorMessage(error),
+                  textAlign: TextAlign.center,
+                ),
+                TextButton.icon(
+                  onPressed: _refresh,
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                  ),
+                  label: Text(
+                    context.l10n.retry,
+                  ),
+                ),
+              ],
             );
           },
         );
@@ -920,90 +1169,73 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final strings = TaskStrings.of(context);
 
-    final colors = TaskPalette.of(context);
+    final scheme = Theme.of(context).colorScheme;
 
     bool? dismissCompletely;
 
     try {
-      dismissCompletely = await showGeneralDialog<bool>(
+      dismissCompletely =
+          await showGeneralDialog<bool>(
         context: context,
         barrierDismissible: true,
-        barrierLabel: strings.text(
-          'Minimize task details',
-          '最小化任务详情',
+        barrierLabel: MaterialLocalizations.of(context)
+            .modalBarrierDismissLabel,
+        barrierColor: scheme.scrim.withValues(
+          alpha: AppGlass.scrimOpacity,
         ),
-        barrierColor: Colors.black.withValues(
-          alpha: colors.dark ? .42 : .20,
+        transitionDuration: motion.duration(
+          AppMotion.overlay,
         ),
-        transitionDuration: motion.transitions
-            ? const Duration(milliseconds: 240)
-            : Duration.zero,
-        pageBuilder: (dialogContext, animation, secondary) {
+        pageBuilder: (
+          dialogContext,
+          animation,
+          secondary,
+        ) {
+          final design = AdaptiveDesign.of(
+            dialogContext,
+          );
+
+          final spacing = design.spacing;
+
           return SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: spacing.content,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxWidth: 490,
-                    maxHeight: 680,
+                    maxWidth: AppSize.dialogWidth,
                   ),
-                  child: Material(
+                  child: GlassSurface(
                     key: const ValueKey(
                       'board-expanded-inspector',
                     ),
-                    clipBehavior: Clip.antiAlias,
-                    elevation: 16,
-                    shadowColor: Colors.black.withValues(
-                      alpha: .25,
-                    ),
-                    color: colors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(26),
-                      side: BorderSide(
-                        color: colors.edge,
-                      ),
-                    ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color.lerp(
-                              colors.surface,
-                              colors.highlight,
-                              .55,
-                            )!,
-                            colors.surface,
-                            colors.surface,
-                          ],
-                          stops: const [0, .27, 1],
-                        ),
-                      ),
+                    role: GlassRole.elevated,
+                    blur: true,
+                    padding: EdgeInsets.zero,
+                    child: Material(
+                      color: Colors.transparent,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              20,
-                              8,
-                              8,
-                              0,
+                            padding: EdgeInsetsDirectional.only(
+                              start: spacing.md,
+                              end: spacing.xs,
+                              top: spacing.xs,
                             ),
                             child: Row(
                               children: [
                                 Expanded(
                                   child: Text(
-                                    strings.task,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight:
-                                          FontWeight.w500,
-                                      color: colors.muted,
-                                    ),
+                                    dialogContext
+                                        .l10n
+                                        .taskDetails,
+                                    style: Theme.of(
+                                      dialogContext,
+                                    ).textTheme.labelLarge,
                                   ),
                                 ),
+
                                 IconButton(
                                   key: const ValueKey(
                                     'board-minimize-inspector',
@@ -1022,11 +1254,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                     Icons.remove_rounded,
                                   ),
                                 ),
+
                                 IconButton(
                                   key: const ValueKey(
                                     'board-close-inspector',
                                   ),
-                                  tooltip: strings.close,
+                                  tooltip: dialogContext
+                                      .l10n
+                                      .close,
                                   onPressed: () {
                                     Navigator.pop(
                                       dialogContext,
@@ -1040,15 +1275,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                               ],
                             ),
                           ),
+
                           Flexible(
                             child: SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(
-                                22,
-                                6,
-                                22,
-                                24,
+                              padding: spacing.content,
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior
+                                      .onDrag,
+                              child: _liveInspector(
+                                task.id,
                               ),
-                              child: _liveInspector(task.id),
                             ),
                           ),
                         ],
@@ -1070,21 +1306,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             return child;
           }
 
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-            reverseCurve: Curves.easeInCubic,
-          );
-
           return FadeTransition(
-            opacity: curved,
-            child: ScaleTransition(
-              scale: Tween<double>(
-                begin: .88,
-                end: 1,
-              ).animate(curved),
-              child: child,
-            ),
+            opacity: animation,
+            child: child,
           );
         },
       );
@@ -1108,6 +1332,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     WorkspaceRecord task,
     bool compact,
   ) async {
+    if (!mounted) {
+      return;
+    }
+
     if (task.kind == WorkspaceKind.capture) {
       await _advanced(
         record: task,
@@ -1119,22 +1347,37 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     if (_boardMode) {
       await _openBoardInspector(task);
+
       return;
     }
 
-    setState(() => _selectedId = task.id);
+    setState(() {
+      _selectedId = task.id;
+    });
 
     if (!compact) {
       return;
     }
 
-    await workspaceOverlay<void>(
-      context,
-      _liveInspector(task.id),
-    );
+    if (_inspectorOpen) {
+      return;
+    }
 
-    if (mounted) {
-      setState(() => _selectedId = null);
+    _inspectorOpen = true;
+
+    try {
+      await workspaceOverlay<void>(
+        context,
+        _liveInspector(task.id),
+      );
+    } finally {
+      _inspectorOpen = false;
+
+      if (mounted) {
+        setState(() {
+          _selectedId = null;
+        });
+      }
     }
   }
 
@@ -1149,36 +1392,52 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     if (task.kind == WorkspaceKind.capture) {
       return ListTile(
-        key: ValueKey('tasks-inbox-${task.id}'),
-        leading: const Icon(Icons.inbox_outlined),
+        key: ValueKey(
+          'tasks-inbox-${task.id}',
+        ),
+        leading: const Icon(
+          Icons.inbox_outlined,
+        ),
         title: Text(
           task.title,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+        ),
         onTap: () => _select(task, compact),
       );
     }
 
     final enabled = !_busy.contains(task.id) &&
+        !task.archived &&
         task.status != 'cancelled' &&
         (task.status == 'completed'
-            ? _repository.supports('task.change_status')
-            : _repository.supports('task.complete') &&
+            ? _repository.supports(
+                'task.change_status',
+              )
+            : _repository.supports(
+                  'task.complete',
+                ) &&
                 _repository.supports(
                   'task.completion_review',
                 ));
 
     return TaskRecordRow(
-      key: ValueKey('tasks-row-${task.id}'),
+      key: ValueKey(
+        'tasks-row-${task.id}',
+      ),
       task: task,
-      project: data.projectName(task) ?? strings.standalone,
+      project: data.projectName(task) ??
+          strings.standalone,
       compact: compact || board,
       selected: (!compact || board) &&
           task.id == selectedId,
       onPressed: () => _select(task, compact),
-      onComplete: enabled ? () => _complete(task) : null,
+      onComplete: enabled
+          ? () => _complete(task)
+          : null,
     );
   }
 
@@ -1188,6 +1447,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     bool compact,
     String? selectedId,
   ) {
+    final design = AdaptiveDesign.of(context);
+
+    final spacing = design.spacing;
+
     final rows = <Object>[];
 
     for (final entry in groups.entries) {
@@ -1203,16 +1466,22 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ref.invalidate(taskWorkspaceProvider);
 
         try {
-          await ref.read(taskWorkspaceProvider.future);
+          await ref.read(
+            taskWorkspaceProvider.future,
+          );
         } catch (error) {
           _message(error);
         }
       },
       child: ListView.builder(
         key: const ValueKey('tasks-list'),
-        physics: const AlwaysScrollableScrollPhysics(),
+        physics:
+            const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
-          bottom: compact ? 90 : 30,
+          bottom: compact
+              ? design.geometry.touchTarget +
+                  spacing.xxl
+              : spacing.xxl,
         ),
         itemCount: rows.length,
         itemBuilder: (context, index) {
@@ -1221,14 +1490,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           if (value is String) {
             return Padding(
               padding: EdgeInsets.only(
-                top: index == 0 ? 0 : 18,
+                top: index == 0
+                    ? 0
+                    : spacing.md,
               ),
               child: TaskGroupHeader(
-                key: ValueKey('tasks-group-$value'),
+                key: ValueKey(
+                  'tasks-group-$value',
+                ),
                 status: value,
                 count: groups[value]!.length,
                 compact: compact,
-                expanded: !_collapsed.contains(value),
+                expanded: !_collapsed.contains(
+                  value,
+                ),
                 onPressed: () {
                   setState(() {
                     if (!_collapsed.add(value)) {
@@ -1286,7 +1561,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       compact: compact,
       minimizedTask: minimized,
       onStatusFocused: (status) {
-        if (!mounted || _boardStatus == status) {
+        if (!mounted ||
+            _boardStatus == status) {
           return;
         }
 
@@ -1327,6 +1603,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final colors = TaskPalette.of(context);
 
+    final design = AdaptiveDesign.of(context);
+
+    final spacing = design.spacing;
+
     final groups = data.grouped(
       filter: _filter,
       project: _project,
@@ -1338,12 +1618,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     WorkspaceRecord? selected;
 
-    if (!compact && _filter != TaskFilter.inbox) {
+    if (!compact &&
+        _filter != TaskFilter.inbox) {
       for (final task in records) {
         selected ??= task;
 
         if (task.id == _selectedId) {
           selected = task;
+
           break;
         }
       }
@@ -1352,6 +1634,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     if (groups.isEmpty) {
       return Center(
         child: SingleChildScrollView(
+          padding: spacing.content,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1359,23 +1642,28 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 _filter == TaskFilter.inbox
                     ? Icons.inbox_outlined
                     : Icons.checklist_rounded,
-                size: 42,
+                size: design.geometry.buttonHeight,
                 color: colors.muted,
               ),
-              const SizedBox(height: 15),
+
+              SizedBox(height: spacing.md),
+
               Text(
                 _filter == TaskFilter.inbox
                     ? strings.emptyInbox
                     : strings.empty,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 15),
+
+              SizedBox(height: spacing.md),
+
               TaskGlassButton(
                 onPressed: _reset,
                 child: Text(strings.reset),
               ),
+
               if (_filter == TaskFilter.inbox) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: spacing.sm),
                 TaskGlassButton(
                   onPressed: () => _advanced(
                     kind: WorkspaceKind.capture,
@@ -1396,7 +1684,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       selected?.id,
     );
 
-    if (compact || _filter == TaskFilter.inbox) {
+    if (compact ||
+        _filter == TaskFilter.inbox) {
       return body;
     }
 
@@ -1404,12 +1693,33 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final inspectorWidth = (constraints.maxWidth * .30)
-            .clamp(300.0, 440.0)
-            .toDouble();
+        final preferredInspectorWidth =
+            design.dimension(
+          AppSize.desktopInspector,
+          AppSize.dialogWidth,
+          minimum: AppSize.desktopInspector,
+          maximum: AppSize.dialogWidth,
+        );
+
+        final maximumInspectorWidth =
+            constraints.maxWidth -
+                AppBreakpoint.medium -
+                spacing.lg;
+
+        final inspectorWidth =
+            preferredInspectorWidth.clamp(
+          0.0,
+          maximumInspectorWidth
+              .clamp(
+                0.0,
+                constraints.maxWidth,
+              )
+              .toDouble(),
+        ).toDouble();
 
         return Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment:
+              CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: Column(
@@ -1419,16 +1729,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 ],
               ),
             ),
-            const SizedBox(width: 20),
+
+            SizedBox(width: spacing.lg),
+
             Container(
               width: inspectorWidth,
               decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(
+                border: BorderDirectional(
+                  start: BorderSide(
                     color: colors.edge,
+                    width: AppStroke.hairline,
                   ),
                   top: BorderSide(
                     color: colors.edge,
+                    width: AppStroke.hairline,
                   ),
                 ),
               ),
@@ -1436,10 +1750,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 key: ValueKey(
                   'tasks-inspector-${activeTask?.id}',
                 ),
-                padding: const EdgeInsets.all(20),
+                padding: spacing.content,
                 child: activeTask == null
                     ? Text(strings.selectTask)
-                    : _inspector(activeTask, data),
+                    : _inspector(
+                        activeTask,
+                        data,
+                      ),
               ),
             ),
           ],
@@ -1450,38 +1767,51 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final result = ref.watch(taskWorkspaceProvider);
+    final result = ref.watch(
+      taskWorkspaceProvider,
+    );
 
     final strings = TaskStrings.of(context);
+
+    final design = AdaptiveDesign.of(context);
+
+    final spacing = design.spacing;
 
     return result.when(
       loading: () {
         return Center(
           child: Semantics(
             label: strings.loading,
-            child: const CircularProgressIndicator(),
+            child:
+                const CircularProgressIndicator(),
           ),
         );
       },
       error: (error, stack) {
         return Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: spacing.content,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.warning_amber_rounded,
-                  size: 34,
+                  size: design.geometry.buttonHeight,
                 ),
-                const SizedBox(height: 12),
+
+                SizedBox(height: spacing.sm),
+
                 Text(strings.unavailable),
-                const SizedBox(height: 8),
+
+                SizedBox(height: spacing.xs),
+
                 Text(
                   workspaceErrorMessage(error),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 14),
+
+                SizedBox(height: spacing.md),
+
                 TaskGlassButton(
                   onPressed: _refresh,
                   child: Text(strings.retry),
@@ -1494,23 +1824,39 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       data: (data) {
         return LayoutBuilder(
           builder: (context, constraints) {
-            final textScale =
-                MediaQuery.textScalerOf(context).scale(16) /
-                    16;
+            final bodySize = design.typography.body;
 
-            final compact = constraints.maxWidth <
-                    1024 * math.min(textScale, 1.35) ||
-                constraints.maxWidth < 960;
+            final scaledBody =
+                MediaQuery.textScalerOf(context)
+                    .scale(bodySize);
 
-            final short = constraints.maxHeight < 260;
+            final additionalWidth =
+                (scaledBody - bodySize)
+                    .clamp(0.0, double.infinity)
+                    .toDouble();
+
+            final minimumInspectorLayout =
+                AppBreakpoint.expanded +
+                    additionalWidth *
+                        TaskFilter.values.length;
+
+            final compact =
+                constraints.maxWidth <
+                    minimumInspectorLayout;
+
+            final short =
+                constraints.maxHeight <
+                    AppSize.graphSpecimenHeight;
 
             return Padding(
-              key: const ValueKey('phase16-tasks-workspace'),
-              padding: EdgeInsets.fromLTRB(
-                compact ? 6 : 12,
-                compact ? 5 : 15,
-                compact ? 6 : 12,
-                compact ? 4 : 10,
+              key: const ValueKey(
+                'phase16-tasks-workspace',
+              ),
+              padding: EdgeInsetsDirectional.fromSTEB(
+                compact ? spacing.xxs : spacing.sm,
+                compact ? spacing.xxs : spacing.md,
+                compact ? spacing.xxs : spacing.sm,
+                compact ? spacing.xxs : spacing.sm,
               ),
               child: Stack(
                 children: [
@@ -1521,25 +1867,41 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       children: [
                         if (!short) ...[
                           _header(data, compact),
+
                           SizedBox(
-                            height: compact ? 8 : 18,
+                            height: compact
+                                ? spacing.xs
+                                : spacing.md,
                           ),
+
                           if (!compact) ...[
                             _toolbar(data),
-                            const SizedBox(height: 18),
+
+                            SizedBox(
+                              height: spacing.md,
+                            ),
                           ],
                         ],
+
                         Expanded(
-                          child: _content(data, compact),
+                          child: _content(
+                            data,
+                            compact,
+                          ),
                         ),
                       ],
                     ),
                   ),
+
                   if (compact && !short)
-                    Positioned(
-                      right: 5,
-                      bottom: _boardMode ? 0 : 12,
-                      child: _addButton(compact: true),
+                    PositionedDirectional(
+                      end: spacing.xxs,
+                      bottom: _boardMode
+                          ? 0
+                          : spacing.sm,
+                      child: _addButton(
+                        compact: true,
+                      ),
                     ),
                 ],
               ),
@@ -1547,440 +1909,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           },
         );
       },
-    );
-  }
-}
-
-class _TaskInspector extends ConsumerWidget {
-  const _TaskInspector({
-    required this.task,
-    required this.data,
-    required this.onEdit,
-    required this.onAdvanced,
-    required this.onStatus,
-    required this.onComplete,
-  });
-
-  final WorkspaceRecord task;
-
-  final TaskWorkspaceData data;
-
-  final Future<void> Function(WorkspaceRecord) onEdit;
-
-  final Future<void> Function(WorkspaceRecord) onAdvanced;
-
-  final Future<void> Function(
-    WorkspaceRecord,
-    String,
-  ) onStatus;
-
-  final Future<void> Function(WorkspaceRecord) onComplete;
-
-  Future<void> _criterion(
-    BuildContext context,
-    WidgetRef ref,
-    WorkspaceRecord item,
-  ) async {
-    final strings = TaskStrings.of(context);
-
-    final repository = ref.read(
-      workspaceRepositoryProvider,
-    );
-
-    final open = item.status == 'open';
-
-    final operation = open ? 'complete' : 'reopen';
-
-    if (!repository.supports('definition.$operation')) {
-      return;
-    }
-
-    final changes = ref.read(
-      workspaceChangesProvider.notifier,
-    );
-
-    await workspaceOverlay<bool>(
-      context,
-      WorkspaceForm(
-        title: open
-            ? strings.completeCriterion
-            : strings.reopenCriterion,
-        repository: repository,
-        fields: [
-          if (open)
-            WorkspaceField(
-              'evidence',
-              strings.evidence,
-              type: WorkspaceFieldType.multiline,
-            ),
-        ],
-        submitLabel: strings.confirm,
-        onSave: (values) async {
-          await repository.perform(
-            item,
-            operation,
-            values,
-          );
-
-          changes.changed();
-        },
-      ),
-    );
-  }
-
-  Widget _metadata(
-    BuildContext context,
-    IconData icon,
-    String label,
-    String value,
-  ) {
-    final colors = TaskPalette.of(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Icon(
-          icon,
-          color: colors.text,
-          size: 22,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: colors.muted,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: colors.text,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = TaskStrings.of(context);
-
-    final colors = TaskPalette.of(context);
-
-    final criteria = ref.watch(
-      taskCriteriaProvider(task.id),
-    );
-
-    final repository = ref.watch(
-      workspaceRepositoryProvider,
-    );
-
-    final description = task.value('description');
-
-    final notes = description is String
-        ? description.trim()
-        : '';
-
-    final statuses = switch (task.status) {
-      'completed' => const [
-          'ready',
-          'in_progress',
-        ],
-      'cancelled' => const [
-          'ready',
-        ],
-      _ => const [
-          'ready',
-          'in_progress',
-          'on_hold',
-          'cancelled',
-        ],
-    };
-
-    return Column(
-      key: ValueKey('task-details-${task.id}'),
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                task.title,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: colors.dark
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                  height: 1.3,
-                  color: colors.text,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            PopupMenuButton<String>(
-              tooltip: strings.more,
-              icon: const Icon(Icons.more_horiz_rounded),
-              onSelected: (action) {
-                switch (action) {
-                  case 'edit':
-                    onEdit(task);
-                  case 'advanced':
-                    onAdvanced(task);
-                  case 'complete':
-                    onComplete(task);
-                }
-              },
-              itemBuilder: (context) => [
-                if (repository.supports('task.update'))
-                  PopupMenuItem(
-                    value: 'edit',
-                    child: Text(strings.edit),
-                  ),
-                if (task.status != 'cancelled' &&
-                    (task.status == 'completed'
-                        ? repository.supports(
-                            'task.change_status',
-                          )
-                        : repository.supports('task.complete') &&
-                            repository.supports(
-                              'task.completion_review',
-                            )))
-                  PopupMenuItem(
-                    value: 'complete',
-                    child: Text(
-                      task.status == 'completed'
-                          ? strings.reopen
-                          : strings.complete,
-                    ),
-                  ),
-                PopupMenuItem(
-                  value: 'advanced',
-                  child: Text(strings.advanced),
-                ),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: PopupMenuButton<String>(
-            enabled: repository.supports(
-              'task.change_status',
-            ),
-            tooltip: strings.status,
-            onSelected: (status) {
-              onStatus(task, status);
-            },
-            itemBuilder: (context) => [
-              for (final status in statuses)
-                if (status != task.status)
-                  PopupMenuItem(
-                    value: status,
-                    child: Text(
-                      strings.statusLabel(status),
-                    ),
-                  ),
-            ],
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: colors.edge,
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TaskStatusDot(status: task.status),
-                    const SizedBox(width: 9),
-                    Flexible(
-                      child: Text(
-                        strings.statusLabel(task.status),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final due = _metadata(
-              context,
-              Icons.calendar_today_outlined,
-              strings.due,
-              taskDeadlineLabel(
-                context,
-                task,
-                relative: false,
-              ),
-            );
-
-            final effort = _metadata(
-              context,
-              Icons.schedule_rounded,
-              strings.effort,
-              strings.duration(
-                taskEffortMinutes(task),
-              ),
-            );
-
-            if (constraints.maxWidth < 255 ||
-                MediaQuery.textScalerOf(context).scale(16) >
-                    20) {
-              return Column(
-                children: [
-                  due,
-                  const SizedBox(height: 16),
-                  effort,
-                ],
-              );
-            }
-
-            return Row(
-              children: [
-                Expanded(child: due),
-                const SizedBox(width: 15),
-                Expanded(child: effort),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 20),
-        _metadata(
-          context,
-          Icons.layers_outlined,
-          strings.project,
-          data.projectName(task) ?? strings.standalone,
-        ),
-        const SizedBox(height: 20),
-        Divider(color: colors.edge),
-        const SizedBox(height: 12),
-        Text(
-          strings.notes,
-          style: TextStyle(
-            color: colors.text,
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 7),
-        Text(
-          notes.isEmpty ? strings.noNotes : notes,
-          style: TextStyle(
-            color: notes.isEmpty
-                ? colors.muted
-                : colors.text,
-            fontSize: 15,
-            height: 1.45,
-          ),
-        ),
-        const SizedBox(height: 16),
-        criteria.when(
-          data: (items) {
-            if (items.isEmpty) {
-              return const SizedBox.shrink();
-            }
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final item in items)
-                  InkWell(
-                    key: ValueKey(
-                      'task-criterion-${item.id}',
-                    ),
-                    onTap: repository.supports(
-                      item.status == 'open'
-                          ? 'definition.complete'
-                          : 'definition.reopen',
-                    )
-                        ? () => _criterion(
-                              context,
-                              ref,
-                              item,
-                            )
-                        : null,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 10,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            item.status == 'completed'
-                                ? Icons.check_box_rounded
-                                : item.status == 'waived'
-                                ? Icons.indeterminate_check_box_outlined
-                                : Icons.check_box_outline_blank_rounded,
-                            color: item.status == 'completed'
-                                ? colors.ready
-                                : colors.muted,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              item.title,
-                              style: TextStyle(
-                                color: colors.text,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-          loading: () => const LinearProgressIndicator(),
-          error: (error, stack) {
-            return TextButton.icon(
-              onPressed: () {
-                ref.invalidate(
-                  taskCriteriaProvider(task.id),
-                );
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(strings.retry),
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-      ],
     );
   }
 }

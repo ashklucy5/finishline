@@ -98,6 +98,426 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @workspacePickerEmptyCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the button above to create a new record.'**
+  String get workspacePickerEmptyCreateHint;
+
+  /// No description provided for @taskEditorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get taskEditorDetails;
+
+  /// No description provided for @taskEditorSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get taskEditorSchedule;
+
+  /// No description provided for @taskEditorEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get taskEditorEffort;
+
+  /// No description provided for @taskEditorAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get taskEditorAdvanced;
+
+  /// No description provided for @taskEditorAdvancedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Type, life area, milestone and parent task'**
+  String get taskEditorAdvancedDescription;
+
+  /// No description provided for @taskEditorTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs to be done?'**
+  String get taskEditorTitleHint;
+
+  /// No description provided for @taskEditorNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes, context or instructions'**
+  String get taskEditorNotesHint;
+
+  /// No description provided for @taskEditorType.
+  ///
+  /// In en, this message translates to:
+  /// **'Task type'**
+  String get taskEditorType;
+
+  /// No description provided for @taskEditorStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get taskEditorStandard;
+
+  /// No description provided for @taskEditorHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit'**
+  String get taskEditorHabit;
+
+  /// No description provided for @taskEditorEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get taskEditorEvent;
+
+  /// No description provided for @taskEditorPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get taskEditorPriority;
+
+  /// No description provided for @taskEditorPriorityLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get taskEditorPriorityLowest;
+
+  /// No description provided for @taskEditorPriorityLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get taskEditorPriorityLow;
+
+  /// No description provided for @taskEditorPriorityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get taskEditorPriorityNormal;
+
+  /// No description provided for @taskEditorPriorityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get taskEditorPriorityHigh;
+
+  /// No description provided for @taskEditorPriorityHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get taskEditorPriorityHighest;
+
+  /// No description provided for @taskEditorProjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project or keep this task standalone.'**
+  String get taskEditorProjectHint;
+
+  /// No description provided for @taskEditorLifeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Life area'**
+  String get taskEditorLifeArea;
+
+  /// No description provided for @taskEditorMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get taskEditorMilestone;
+
+  /// No description provided for @taskEditorParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent task'**
+  String get taskEditorParent;
+
+  /// No description provided for @taskEditorMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum effort'**
+  String get taskEditorMinimum;
+
+  /// No description provided for @taskEditorLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely effort'**
+  String get taskEditorLikely;
+
+  /// No description provided for @taskEditorMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum effort'**
+  String get taskEditorMaximum;
+
+  /// No description provided for @taskEditorEffortRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an effort range'**
+  String get taskEditorEffortRange;
+
+  /// No description provided for @taskEditorEffortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the likely effort alone or provide all three estimates.'**
+  String get taskEditorEffortHint;
+
+  /// No description provided for @taskEditorDeadlineType.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline type'**
+  String get taskEditorDeadlineType;
+
+  /// No description provided for @taskEditorHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard deadline'**
+  String get taskEditorHard;
+
+  /// No description provided for @taskEditorFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible deadline'**
+  String get taskEditorFlexible;
+
+  /// No description provided for @taskEditorSpecificTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a specific time'**
+  String get taskEditorSpecificTime;
+
+  /// No description provided for @taskEditorDueAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date and time'**
+  String get taskEditorDueAt;
+
+  /// No description provided for @taskEditorFlexibleUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible until'**
+  String get taskEditorFlexibleUntil;
+
+  /// No description provided for @taskEditorClearDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear deadline'**
+  String get taskEditorClearDeadline;
+
+  /// No description provided for @taskEditorScheduledZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone for scheduled times'**
+  String get taskEditorScheduledZone;
+
+  /// No description provided for @taskEditorSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving task…'**
+  String get taskEditorSaving;
+
+  /// No description provided for @taskEditorReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the task'**
+  String get taskEditorReview;
+
+  /// No description provided for @taskEditorNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes'**
+  String get taskEditorNoNotes;
+
+  /// No description provided for @taskEditorCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition of done'**
+  String get taskEditorCriteria;
+
+  /// No description provided for @taskEditorMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get taskEditorMore;
+
+  /// No description provided for @taskEditorStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get taskEditorStatus;
+
+  /// No description provided for @taskEditorReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen task'**
+  String get taskEditorReopen;
+
+  /// No description provided for @taskEditorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get taskEditorCancelled;
+
+  /// No description provided for @taskEditorArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get taskEditorArchived;
+
+  /// No description provided for @taskEditorCompleteCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete criterion'**
+  String get taskEditorCompleteCriterion;
+
+  /// No description provided for @taskEditorReopenCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen criterion'**
+  String get taskEditorReopenCriterion;
+
+  /// No description provided for @taskEditorEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion evidence'**
+  String get taskEditorEvidence;
+
+  /// No description provided for @taskEditorInvalidEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide the likely effort alone or all three effort estimates.'**
+  String get taskEditorInvalidEffort;
+
+  /// No description provided for @taskEditorEffortOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum effort must not exceed likely effort, and likely effort must not exceed maximum effort.'**
+  String get taskEditorEffortOrder;
+
+  /// No description provided for @taskEditorInvalidPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a priority between 1 and 5.'**
+  String get taskEditorInvalidPriority;
+
+  /// No description provided for @taskEditorInvalidDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a valid deadline or clear the deadline fields.'**
+  String get taskEditorInvalidDeadline;
+
+  /// No description provided for @taskEditorInvalidBoundary.
+  ///
+  /// In en, this message translates to:
+  /// **'The flexible boundary cannot be earlier than the deadline.'**
+  String get taskEditorInvalidBoundary;
+
+  /// No description provided for @taskEditorProjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a project first.'**
+  String get taskEditorProjectRequired;
+
+  /// No description provided for @taskEditorProjectChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The project changed. Review the milestone and parent task.'**
+  String get taskEditorProjectChanged;
+
+  /// No description provided for @taskEditorZoneLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading project time zone…'**
+  String get taskEditorZoneLoading;
+
+  /// No description provided for @taskEditorZoneInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited from project'**
+  String get taskEditorZoneInherited;
+
+  /// No description provided for @taskEditorZoneDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the application default.'**
+  String get taskEditorZoneDefault;
+
+  /// No description provided for @taskEditorZoneManual.
+  ///
+  /// In en, this message translates to:
+  /// **'This form uses a selected time zone.'**
+  String get taskEditorZoneManual;
+
+  /// No description provided for @taskEditorZoneRetained.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered times keep their previous time zone.'**
+  String get taskEditorZoneRetained;
+
+  /// No description provided for @taskEditorZoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a time zone before saving scheduled times.'**
+  String get taskEditorZoneUnavailable;
+
+  /// No description provided for @taskEditorUseProjectZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use project time zone'**
+  String get taskEditorUseProjectZone;
+
+  /// No description provided for @taskEditorUseDefaultZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use application default'**
+  String get taskEditorUseDefaultZone;
+
+  /// No description provided for @taskEditorDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get taskEditorDiscardTitle;
+
+  /// No description provided for @taskEditorDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved task changes will be lost.'**
+  String get taskEditorDiscardMessage;
+
+  /// No description provided for @taskEditorDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get taskEditorDiscard;
+
+  /// No description provided for @taskEditorKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get taskEditorKeepEditing;
+
+  /// No description provided for @taskEditorSelectRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {name}'**
+  String taskEditorSelectRelation(String name);
+
+  /// No description provided for @taskEditorChangeRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}'**
+  String taskEditorChangeRelation(String name);
+
+  /// No description provided for @taskEditorClearRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear {name}'**
+  String taskEditorClearRelation(String name);
+
+  /// No description provided for @taskEditorCriteriaProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} completed'**
+  String taskEditorCriteriaProgress(int done, int total);
+
   /// No description provided for @settingsIntro.
   ///
   /// In en, this message translates to:
