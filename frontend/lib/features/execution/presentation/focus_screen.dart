@@ -21,6 +21,7 @@ import 'execution_tools.dart' as tools;
 import 'focus_controls.dart';
 import 'focus_review_dialog.dart';
 import 'focus_strings.dart';
+import 'focus_task_picker.dart';
 import 'focus_timer.dart';
 
 export 'execution_tools.dart' show ExecutionSection;
@@ -46,13 +47,18 @@ class FocusScreen extends ConsumerStatefulWidget {
 
 class _FocusScreenState extends ConsumerState<FocusScreen> {
   String? _selectedTaskId;
+
   String? _upcomingTaskId;
 
   int? _customMinutes;
 
   bool _customDuration = false;
+
   bool _busy = false;
+
   bool _visible = false;
+
+  bool _pickerOpen = false;
 
   static const int _defaultMinutes = 25;
 
@@ -97,7 +103,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       return;
     }
 
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messenger = ScaffoldMessenger.maybeOf(
+      context,
+    );
 
     messenger?.hideCurrentSnackBar();
 
@@ -122,7 +130,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
 
     if (_controller.error != null) {
-      _message(FocusStrings.of(context).loadingFailed);
+      _message(
+        FocusStrings.of(context).loadingFailed,
+      );
     }
   }
 
@@ -133,7 +143,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       return;
     }
 
-    final failure = FocusStrings.of(context).updateFailed;
+    final failure = FocusStrings.of(
+      context,
+    ).updateFailed;
 
     setState(() {
       _busy = true;
@@ -157,45 +169,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   List<WorkspaceRecord> _eligible(
     TaskWorkspaceData? data,
   ) {
-    if (data == null) {
-      return const [];
-    }
-
-    final result = data.tasks.where((task) {
-      return !task.archived &&
-          task.revision != null &&
-          (task.status == 'ready' ||
-              task.status == 'in_progress');
-    }).toList();
-
-    result.sort((a, b) {
-      final activeA = a.status == 'in_progress' ? 0 : 1;
-      final activeB = b.status == 'in_progress' ? 0 : 1;
-
-      final status = activeA.compareTo(activeB);
-
-      if (status != 0) {
-        return status;
-      }
-
-      final priority = taskPriority(b).compareTo(
-        taskPriority(a),
-      );
-
-      if (priority != 0) {
-        return priority;
-      }
-
-      final title = a.title.toLowerCase().compareTo(
-        b.title.toLowerCase(),
-      );
-
-      return title != 0
-          ? title
-          : a.id.compareTo(b.id);
-    });
-
-    return result;
+    return focusEligibleTasks(data);
   }
 
   WorkspaceRecord? _find(
@@ -231,12 +205,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     List<WorkspaceRecord> tasks,
     String? currentId,
   ) {
-    final alternatives = tasks
-        .where((task) => task.id != currentId)
-        .toList();
+    final alternatives = tasks.where((task) {
+      return task.id != currentId;
+    }).toList();
 
     return _find(alternatives, _upcomingTaskId) ??
-        (alternatives.isEmpty ? null : alternatives.first);
+        (alternatives.isEmpty
+            ? null
+            : alternatives.first);
   }
 
   int? _duration(WorkspaceRecord? task) {
@@ -270,16 +246,18 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     TaskWorkspaceData data, {
     required bool upcoming,
   }) async {
-    if (_busy) {
+    if (_busy || _pickerOpen) {
       return;
     }
 
     final controller = _controller;
 
-    if (!upcoming && controller.session != null) {
-      _message(
-        FocusStrings.of(context).switchAfterEnding,
-      );
+    final originalSession = controller.session;
+
+    final strings = FocusStrings.of(context);
+
+    if (!upcoming && originalSession != null) {
+      _message(strings.switchAfterEnding);
 
       return;
     }
@@ -288,165 +266,110 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
     final current = _current(
       tasks,
-      controller.session,
+      originalSession,
     );
 
-    final currentId = controller.session?.taskId ??
-        current?.id;
+    final currentId =
+        originalSession?.taskId ?? current?.id;
 
-    final candidates = tasks.where((task) {
-      return !upcoming || task.id != currentId;
-    }).toList();
+    final candidates = focusPickerCandidates(
+      data: data,
+      upcoming: upcoming,
+      currentTaskId: currentId,
+    );
 
     if (candidates.isEmpty) {
       _message(
         upcoming
-            ? FocusStrings.of(context).noUpcoming
-            : FocusStrings.of(context).noTasks,
+            ? strings.noUpcoming
+            : strings.noTasks,
       );
 
       return;
     }
 
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) {
-        final strings = FocusStrings.of(context);
+    final selectedId = upcoming
+        ? _upcoming(tasks, currentId)?.id
+        : currentId;
 
-        return SafeArea(
-          child: FractionallySizedBox(
-            heightFactor: .76,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    20,
-                    0,
-                    12,
-                    8,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          upcoming
-                              ? strings.chooseNext
-                              : strings.chooseTask,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: context.l10n.close,
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    key: const ValueKey('focus-task-list'),
-                    padding: const EdgeInsets.fromLTRB(
-                      12,
-                      0,
-                      12,
-                      20,
-                    ),
-                    itemCount: candidates.length,
-                    itemBuilder: (context, index) {
-                      final task = candidates[index];
+    _pickerOpen = true;
 
-                      final project = data.projectName(task);
+    String? selected;
 
-                      final estimate = taskEffortMinutes(task);
-
-                      final subtitle = [
-                        project ?? strings.noProject,
-                        if (estimate != null)
-                          context.l10n.shortMinutes(estimate),
-                        task.status == 'in_progress'
-                            ? context.l10n.inProgress
-                            : context.l10n.ready,
-                      ].join('  ·  ');
-
-                      final selectedId = upcoming
-                          ? _upcomingTaskId
-                          : currentId;
-
-                      return ListTile(
-                        key: ValueKey(
-                          'focus-task-${task.id}',
-                        ),
-                        selected: task.id == selectedId,
-                        selectedTileColor:
-                            WorkspaceColors.of(context)
-                                .greenSoft,
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(13),
-                        ),
-                        title: Text(
-                          task.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Text(
-                          subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        trailing: task.id == selectedId
-                            ? Icon(
-                                Icons.check_rounded,
-                                color: WorkspaceColors.of(
-                                  context,
-                                ).green,
-                              )
-                            : null,
-                        onTap: () {
-                          Navigator.of(context).pop(task.id);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    try {
+      selected = await showFocusTaskPicker(
+        context,
+        data: data,
+        upcoming: upcoming,
+        currentTaskId: currentId,
+        selectedTaskId: selectedId,
+      );
+    } finally {
+      _pickerOpen = false;
+    }
 
     if (!mounted || selected == null) {
       return;
     }
 
-    if (!upcoming && _controller.session != null) {
+    final latestSession = _controller.session;
+
+    if (originalSession?.id != latestSession?.id) {
+      return;
+    }
+
+    if (!upcoming && latestSession != null) {
+      return;
+    }
+
+    final latestData = ref
+        .read(taskWorkspaceProvider)
+        .asData
+        ?.value;
+
+    if (latestData == null) {
+      _message(context.l10n.overviewTaskChanged);
+
+      return;
+    }
+
+    final latestTasks = _eligible(latestData);
+
+    final selectedTask = _find(
+      latestTasks,
+      selected,
+    );
+
+    if (selectedTask == null) {
+      _message(context.l10n.overviewTaskChanged);
+
+      return;
+    }
+
+    final latestCurrentId = latestSession?.taskId ??
+        _current(latestTasks, latestSession)?.id;
+
+    if (upcoming &&
+        selectedTask.id == latestCurrentId) {
       return;
     }
 
     setState(() {
       if (upcoming) {
-        _upcomingTaskId = selected;
+        _upcomingTaskId = selectedTask.id;
       } else {
-        _selectedTaskId = selected;
+        final changed = selectedTask.id != currentId;
 
-        if (_upcomingTaskId == selected) {
+        _selectedTaskId = selectedTask.id;
+
+        if (_upcomingTaskId == selectedTask.id) {
           _upcomingTaskId = null;
         }
 
-        _customDuration = false;
-        _customMinutes = null;
+        if (changed) {
+          _customDuration = false;
+          _customMinutes = null;
+        }
       }
     });
   }
@@ -459,6 +382,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
 
     final strings = FocusStrings.of(context);
+
     final l10n = context.l10n;
 
     final current = _duration(task);
@@ -499,7 +423,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
   }
 
-  Future<void> _start(WorkspaceRecord task) async {
+  Future<void> _start(
+    WorkspaceRecord task,
+  ) async {
     final controller = _controller;
 
     if (_busy ||
@@ -511,6 +437,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
 
     final l10n = context.l10n;
+
     final minutes = _duration(task);
 
     await _guard(() async {
@@ -554,6 +481,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
       if (!started) {
         _message(l10n.overviewFocusFailed);
+
         return;
       }
 
@@ -570,10 +498,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       return;
     }
 
-    final failure = FocusStrings.of(context).updateFailed;
+    final failure = FocusStrings.of(
+      context,
+    ).updateFailed;
 
     await _guard(() async {
-      final changed = await controller.change(action);
+      final changed = await controller.change(
+        action,
+      );
 
       if (!changed && mounted) {
         _message(failure);
@@ -593,6 +525,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     }
 
     final strings = FocusStrings.of(context);
+
     final l10n = context.l10n;
 
     final confirmation = await showPlanningDialog(
@@ -619,6 +552,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
       if (!ended) {
         _message(strings.updateFailed);
+
         return;
       }
 
@@ -649,7 +583,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     });
   }
 
-  Future<void> _review(FocusSession session) async {
+  Future<void> _review(
+    FocusSession session,
+  ) async {
     final strings = FocusStrings.of(context);
 
     try {
@@ -684,7 +620,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         .where((entry) => !entry.status.active)
         .toList();
 
-    final selected = await showModalBottomSheet<FocusSession>(
+    final selected =
+        await showModalBottomSheet<FocusSession>(
       context: context,
       showDragHandle: true,
       useSafeArea: true,
@@ -696,7 +633,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           child: FractionallySizedBox(
             heightFactor: .72,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment:
+                  CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -717,7 +655,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                       ),
                       IconButton(
                         tooltip: context.l10n.close,
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                        ),
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
@@ -728,15 +668,19 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 Expanded(
                   child: history.isEmpty
                       ? Center(
-                          child: Text(strings.emptyHistory),
+                          child: Text(
+                            strings.emptyHistory,
+                          ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(
+                          padding:
+                              const EdgeInsets.symmetric(
                             horizontal: 10,
                           ),
                           itemCount: history.length,
                           itemBuilder: (context, index) {
-                            final session = history[index];
+                            final session =
+                                history[index];
 
                             final task = _find(
                               data?.tasks ?? const [],
@@ -778,8 +722,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                                 Icons.chevron_right_rounded,
                               ),
                               onTap: () {
-                                Navigator.of(context)
-                                    .pop(session);
+                                Navigator.of(context).pop(
+                                  session,
+                                );
                               },
                             );
                           },
@@ -835,7 +780,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
     final active = _controller.session != null;
 
-    final selected = await showModalBottomSheet<_FocusMenu>(
+    final selected =
+        await showModalBottomSheet<_FocusMenu>(
       context: context,
       useSafeArea: true,
       showDragHandle: true,
@@ -849,11 +795,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           String? subtitle,
         }) {
           return ListTile(
-            key: ValueKey('focus-menu-${value.name}'),
+            key: ValueKey(
+              'focus-menu-${value.name}',
+            ),
             leading: Icon(icon),
             title: Text(title),
-            subtitle:
-                subtitle == null ? null : Text(subtitle),
+            subtitle: subtitle == null
+                ? null
+                : Text(subtitle),
             onTap: () {
               Navigator.of(context).pop(value);
             },
@@ -923,7 +872,10 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     switch (selected) {
       case _FocusMenu.task:
         if (data != null) {
-          await _chooseTask(data, upcoming: false);
+          await _chooseTask(
+            data,
+            upcoming: false,
+          );
         }
 
       case _FocusMenu.duration:
@@ -934,7 +886,10 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
       case _FocusMenu.upcoming:
         if (data != null) {
-          await _chooseTask(data, upcoming: true);
+          await _chooseTask(
+            data,
+            upcoming: true,
+          );
         }
 
       case _FocusMenu.history:
@@ -970,14 +925,18 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge,
               ),
               if (description != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   description,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium,
                 ),
               ],
               const SizedBox(height: 16),
@@ -989,13 +948,17 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                     TextButton.icon(
                       key: const ValueKey('focus-retry'),
                       onPressed: _refresh,
-                      icon: const Icon(Icons.refresh_rounded),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                      ),
                       label: Text(context.l10n.retry),
                     ),
                   if (toolsAvailable)
                     TextButton.icon(
                       onPressed: () => _more(null, null),
-                      icon: const Icon(Icons.more_horiz_rounded),
+                      icon: const Icon(
+                        Icons.more_horiz_rounded,
+                      ),
                       label: Text(
                         FocusStrings.of(context).more,
                       ),
@@ -1017,9 +980,11 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     required String title,
   }) {
     final l10n = context.l10n;
+
     final strings = FocusStrings.of(context);
 
     final session = controller.session;
+
     final active = session != null;
 
     final paused =
@@ -1044,6 +1009,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+
         final height = constraints.maxHeight;
 
         if (width <= 0 || height <= 0) {
@@ -1061,7 +1027,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           math.max(1.0, textScale),
         );
 
-        final usableWidth = width * (desktop ? .86 : .94);
+        final usableWidth =
+            width * (desktop ? .86 : .94);
 
         final heightBudget =
             height / (1 + (scale - 1) * .68);
@@ -1086,10 +1053,10 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             )
             .toDouble();
 
-        final titleSize = (diameter *
-                (desktop ? .105 : .109))
-            .clamp(19.0, 42.0)
-            .toDouble();
+        final titleSize =
+            (diameter * (desktop ? .105 : .109))
+                .clamp(19.0, 42.0)
+                .toDouble();
 
         final projectSize = (diameter * .055)
             .clamp(12.0, 18.0)
@@ -1143,9 +1110,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                                   upcoming: active,
                                 ),
                       ),
-
                       Padding(
-                        padding: const EdgeInsets.symmetric(
+                        padding:
+                            const EdgeInsets.symmetric(
                           horizontal: 12,
                         ),
                         child: Text(
@@ -1160,16 +1127,15 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                             fontSize: titleSize,
                             height: 1.14,
                             fontWeight: FontWeight.w400,
-                            letterSpacing: -titleSize * .025,
+                            letterSpacing:
+                                -titleSize * .025,
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurface,
                           ),
                         ),
                       ),
-
                       SizedBox(height: largeGap),
-
                       FocusTimer(
                         controller: controller,
                         diameter: diameter,
@@ -1178,14 +1144,12 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                             ? null
                             : () => _chooseDuration(task),
                       ),
-
                       SizedBox(
                         height: math.max(
                           smallGap,
                           diameter * .055,
                         ),
                       ),
-
                       FocusControls(
                         timerDiameter: diameter,
                         active: active,
@@ -1201,9 +1165,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                             : canStart
                                 ? () => _start(task)
                                 : null,
-                        onStop: canControl
-                            ? _end
-                            : null,
+                        onStop: canControl ? _end : null,
                         onMore: _busy
                             ? null
                             : () => _more(data, task),
@@ -1211,15 +1173,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                             ? null
                             : () => _chooseDuration(task),
                       ),
-
                       SizedBox(height: smallGap),
-
                       if (active && !controller.ownsLease)
                         Padding(
                           key: const ValueKey(
                             'focus-ownership-warning',
                           ),
-                          padding: const EdgeInsets.symmetric(
+                          padding:
+                              const EdgeInsets.symmetric(
                             horizontal: 18,
                             vertical: 6,
                           ),
@@ -1241,7 +1202,6 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                             ],
                           ),
                         ),
-
                       FocusUpcoming(
                         title: upcoming?.title,
                         fontSize: upcomingSize,
@@ -1273,7 +1233,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
     final strings = FocusStrings.of(context);
 
-    final controller = ref.watch(focusControllerProvider);
+    final controller = ref.watch(
+      focusControllerProvider,
+    );
 
     final repository = ref.watch(
       executionRepositoryProvider,
@@ -1285,7 +1247,9 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       );
     }
 
-    final workspace = ref.watch(taskWorkspaceProvider);
+    final workspace = ref.watch(
+      taskWorkspaceProvider,
+    );
 
     final data = workspace.asData?.value;
 
@@ -1340,7 +1304,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       session?.taskId ?? task?.id,
     );
 
-    String title = task?.title ?? context.l10n.currentFocus;
+    String title =
+        task?.title ?? context.l10n.currentFocus;
 
     if (session != null && task == null) {
       final activeTask = ref.watch(
