@@ -9,6 +9,677 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get diagnosticClosed => '已关闭';
+
+  @override
+  String get diagnosticNoOpenTasks => '没有未完成任务';
+
+  @override
+  String get diagnosticElapsedOpen => '目标日期已过，仍有未完成工作';
+
+  @override
+  String get diagnosticUnknownAvailability => '可用时间未知';
+
+  @override
+  String get diagnosticNoShortfall => '未发现容量不足';
+
+  @override
+  String get diagnosticShortfall => '预计可用时间不足';
+
+  @override
+  String get diagnosticReservation => '现有任务承诺可能限制可用时间';
+
+  @override
+  String get diagnosticBeforeStart => '尚未到达计划开始时间';
+
+  @override
+  String get diagnosticNoEligible => '暂无已验证可开始的任务';
+
+  @override
+  String get diagnosticScheduled => '已安排';
+
+  @override
+  String get diagnosticDependency => '受前置条件限制';
+
+  @override
+  String get diagnosticMissingDuration => '缺少用时估算';
+
+  @override
+  String get diagnosticZeroDuration => '无需安排时间段';
+
+  @override
+  String get diagnosticNoCapacity => '没有连续可用时间';
+
+  @override
+  String get diagnosticDeadline => '截止时间限制了日程安排';
+
+  @override
+  String get diagnosticPredecessor => '前置任务尚未安排';
+
+  @override
+  String get diagnosticExternal => '外部依赖尚未验证';
+
+  @override
+  String get diagnosticTiming => '前置任务时间尚未验证';
+
+  @override
+  String get diagnosticExplicit => '时间已预留';
+
+  @override
+  String get diagnosticPreparation => '仍需完成准备工作';
+
+  @override
+  String get diagnosticHorizon => '超出计划时间范围';
+
+  @override
+  String get diagnosticRemainingUnknown => '剩余工作量未知';
+
+  @override
+  String get diagnosticTaskCompleted => '任务已完成';
+
+  @override
+  String get diagnosticTaskCancelled => '任务已取消';
+
+  @override
+  String get diagnosticTaskHeld => '任务已暂停';
+
+  @override
+  String get diagnosticTaskArchived => '任务已归档';
+
+  @override
+  String get diagnosticPriority => '已保存的任务优先级';
+
+  @override
+  String get diagnosticImportance => '重要程度';
+
+  @override
+  String get diagnosticUrgency => '紧急程度';
+
+  @override
+  String get diagnosticGoal => '目标贡献';
+
+  @override
+  String get diagnosticRisk => '延期风险';
+
+  @override
+  String get diagnosticSlack => '截止时间余量';
+
+  @override
+  String get diagnosticEnergy => '精力匹配度';
+
+  @override
+  String get diagnosticContext => '情境匹配度';
+
+  @override
+  String get diagnosticEnergyMismatch => '精力不匹配';
+
+  @override
+  String get diagnosticEnergyNeutral => '精力匹配程度一般';
+
+  @override
+  String get diagnosticEnergyMatch => '精力匹配';
+
+  @override
+  String get diagnosticContextSwitch => '需要切换工作情境';
+
+  @override
+  String get diagnosticContextNeutral => '工作情境匹配程度一般';
+
+  @override
+  String get diagnosticContextContinues => '延续当前工作情境';
+
+  @override
+  String get diagnosticDeadlineShortfall => '截止时间前可用时间不足';
+
+  @override
+  String get diagnosticNoSlack => '截止时间没有余量';
+
+  @override
+  String get diagnosticWithinHour => '时间余量不足一小时';
+
+  @override
+  String get diagnosticWithinFour => '时间余量在四小时内';
+
+  @override
+  String get diagnosticAboveFour => '时间余量超过四小时';
+
+  @override
+  String get diagnosticWithinRange => '处于目标范围内';
+
+  @override
+  String get diagnosticBelowRange => '低于目标范围';
+
+  @override
+  String get diagnosticAboveRange => '高于目标范围';
+
+  @override
+  String get diagnosticUntranslated => '此诊断信息目前仅提供原始语言版本。';
+
+  @override
+  String get diagnosticOriginal => '查看原始依据';
+
+  @override
+  String get diagnosticContinue => '请确认当前前置条件，然后继续此任务。';
+
+  @override
+  String get diagnosticZeroReview => '请检查完成条件，剩余工作量为零并不代表任务自动完成。';
+
+  @override
+  String get diagnosticRecoverFocus => '开始其他工作前，请恢复已过期的专注会话并检查已记录的工作量。';
+
+  @override
+  String get diagnosticActiveFocus => '请检查当前专注会话，并根据实际进度继续或结束会话。';
+
+  @override
+  String get diagnosticSwitchFocus => '切换到此任务前，请先处理当前专注会话。';
+
+  @override
+  String get diagnosticConfirmWork => '请确认尚未开始工作的估时，以及已开始工作的实际剩余工作量。';
+
+  @override
+  String get diagnosticMilestones => '部分里程碑已超过目标日期或已记录为未按时完成。';
+
+  @override
+  String get diagnosticMilestonesReview => '请检查里程碑依据及相关未完成工作。';
+
+  @override
+  String get diagnosticDeliverables => '存在已被拒绝的交付物。';
+
+  @override
+  String get diagnosticDeliverablesReview => '请检查验收标准并确定所需的改进工作。';
+
+  @override
+  String get diagnosticOutcomes => '所有任务均已完成，但项目成果仍需验证。';
+
+  @override
+  String get diagnosticOutcomesReview => '完成项目前，请检查里程碑完成情况及交付物验收情况。';
+
+  @override
+  String get diagnosticTargetPassed => '项目目标日期已过，仍有未完成任务。';
+
+  @override
+  String get diagnosticTargetReview => '请检查剩余工作，并明确调整或关闭项目。';
+
+  @override
+  String get diagnosticCapacityExceeded =>
+      '即使不考虑其他项目，已知的末级任务估时也超过了目标日期前的日历空闲时间。';
+
+  @override
+  String get diagnosticCapacityReview => '请检查估时、工作范围、可用时间或目标日期。';
+
+  @override
+  String get diagnosticReserved => '已知的末级任务估时超过未预留时间，但现有承诺可能已涵盖部分工作。';
+
+  @override
+  String get diagnosticReservedReview => '添加或移动工作前，请检查任务承诺的时间分配。';
+
+  @override
+  String get diagnosticParent => '未完成的父任务可能包含独立工作，其估时不计入末级任务总量。';
+
+  @override
+  String get diagnosticParentReview => '请明确哪些工作属于子任务，哪些属于父任务。';
+
+  @override
+  String get diagnosticExternalTiming => '仅凭本地依赖状态无法验证外部前置条件或带有延迟的前置条件。';
+
+  @override
+  String get diagnosticExternalReview => '开始或完成依赖任务前，请确认前置条件状态和等待时间。';
+
+  @override
+  String get diagnosticNoLeaf => '当前没有满足已验证开始条件的末级任务。';
+
+  @override
+  String get diagnosticNoLeafReview => '请检查受阻依赖、暂停任务或父任务完成条件。';
+
+  @override
+  String get diagnosticAvailability => '尚未记录有效的可用时间规则。';
+
+  @override
+  String get diagnosticAvailabilityReview => '评估日程可行性前，请先设置工作可用时间。';
+
+  @override
+  String get diagnosticCancelledDependency => '已取消的前置任务仍在阻塞此任务。';
+
+  @override
+  String get diagnosticCancelledReview => '请检查依赖关系，确认不再需要该前置条件后再进行调整。';
+
+  @override
+  String get diagnosticFlexibleExpired => '任务仍未完成，且已超过记录的最晚调整时间。';
+
+  @override
+  String get diagnosticFlexibleReview => '请检查剩余工作，必要时重新协商调整时间。';
+
+  @override
+  String get diagnosticHardCapacity => '任务预计用时超过固定截止时间前的所有日历空闲时间。';
+
+  @override
+  String get diagnosticHardReview => '请检查工作范围、估时、截止时间和前置工作。';
+
+  @override
+  String get diagnosticDueCommitments => '存在尚未处理的到期任务承诺。';
+
+  @override
+  String get diagnosticDueReview => '请检查关联的专注会话，并处理符合条件的过期承诺。';
+
+  @override
+  String get diagnosticSetbacks => '最近一次履约回顾后，回顾期间出现多次未履约或延期情况。';
+
+  @override
+  String get diagnosticSetbacksReview => '再次作出承诺前，请检查限制条件并确认剩余工作量。';
+
+  @override
+  String get diagnosticObstacles => '最近多次专注回顾均报告工作受阻。';
+
+  @override
+  String get diagnosticObstaclesReview => '请检查已记录的障碍并确认其是否仍然存在。';
+
+  @override
+  String get diagnosticReviewGap => '最近结束的专注会话尚未进行明确回顾。';
+
+  @override
+  String get diagnosticReviewGapAction => '请记录已确认的工作量、成果和剩余工作。';
+
+  @override
+  String get diagnosticCritical => '剩余依赖工作的乐观预计时长已超过目标日期前的可用时长。';
+
+  @override
+  String get diagnosticCriticalReview => '请检查依赖顺序、用时和目标可行性。';
+
+  @override
+  String get diagnosticPortfolio =>
+      '项目组合包括未归档的计划中、进行中和已暂停项目，按已保存的优先级和 UUID 排序。单个项目详情可能包含已关闭的项目。';
+
+  @override
+  String get diagnosticGlobalCounts => '任务和收集记录按全局统计，包括所选项目之外的任务。';
+
+  @override
+  String get diagnosticWorkloadMethod =>
+      '工作量仅汇总已知的末级任务估时。未完成的父任务、未经验证的剩余工作量和缺失的估时都会导致总量不完整。';
+
+  @override
+  String get diagnosticEffortMethod =>
+      '剩余工作量来自最近一次可靠的专注回顾，或尚未开始的就绪任务所保存的估时，不会根据已用时间推断。';
+
+  @override
+  String get diagnosticGraphMethod => '依赖图仅验证已保存的本地依赖状态，外部前置条件和延迟时间仍需另行确认。';
+
+  @override
+  String get diagnosticDeadlineMethod =>
+      '截止时间影响沿当前阻塞的本地依赖链向前传递，仅供参考，不能视为已批准的日程。';
+
+  @override
+  String get diagnosticCapacityMethod =>
+      '日历空闲时间由各项目共享，未预留时间还会扣除已明确安排的承诺。两者均不代表项目分配或完成保证。';
+
+  @override
+  String get diagnosticCriticalMethod => '关键路径仅根据依赖关系估算剩余工作的乐观时长，不能作为个人日程预测。';
+
+  @override
+  String get diagnosticIntervalMethod =>
+      '回顾和计划范围按每24小时计算，仅包含日期的截止时间在项目时区的次日零点结束。';
+
+  @override
+  String get diagnosticAdvisoryMethod =>
+      '所有建议仅供参考，不使用人工智能模型，不自动写入数据，也不生成虚构的效率评分。';
+
+  @override
+  String get diagnosticMissingEstimate => '此任务没有可用的用时估算。';
+
+  @override
+  String get diagnosticMissingEstimateReview => '请填写预计用时，或填写最短、预计和最长用时。';
+
+  @override
+  String get diagnosticStartedUnknown => '工作已经开始，但剩余工作量未知。';
+
+  @override
+  String get diagnosticStartedReview => '请检查已完成的内容并估算剩余工作量。';
+
+  @override
+  String get diagnosticPrerequisite => '前置条件阻止了此项安排。';
+
+  @override
+  String get diagnosticPrerequisiteReview => '请处理前置条件，或考虑其他分支中可开始的工作。';
+
+  @override
+  String get diagnosticNoWindow => '当前计划范围内没有适用的工作时段。';
+
+  @override
+  String get diagnosticNoWindowReview => '请选择可用时间规则覆盖的日期，或检查工作时间。';
+
+  @override
+  String get diagnosticBusyWindow => '此计划范围内的工作时间已被日历日程占满。';
+
+  @override
+  String get diagnosticBusyReview => '请选择其他工作时段或检查日历中的任务承诺。';
+
+  @override
+  String get diagnosticAllocated => '之前的安排已用完所有可用工作时间。';
+
+  @override
+  String get diagnosticAllocatedReview => '请检查分配顺序或延长计划范围。';
+
+  @override
+  String get diagnosticPreviewDeadline => '按照当前限制条件，最早可安排的完成时间仍晚于截止时间。';
+
+  @override
+  String get diagnosticPreviewDeadlineReview => '请寻找更早的可用时间、减少工作范围或检查能否调整截止时间。';
+
+  @override
+  String get diagnosticPendingPreparation => '必要的准备工作尚未完成。';
+
+  @override
+  String get diagnosticPendingPreparationReview => '请检查任务要求并完成或确认尚未满足的前置条件。';
+
+  @override
+  String get diagnosticOutsideWindow => '最早允许的时间超出了当前计划范围。';
+
+  @override
+  String get diagnosticOutsideWindowReview => '请预览包含允许时间的计划范围。';
+
+  @override
+  String get diagnosticExistingReservation => '此任务已预留明确的执行时间。';
+
+  @override
+  String get diagnosticExistingReservationReview => '重新分配时间前，请检查或明确推迟现有承诺。';
+
+  @override
+  String get diagnosticUnverifiedTiming => '此项安排所需的前置条件时间尚未验证。';
+
+  @override
+  String get diagnosticUnverifiedTimingReview => '确定开始时间前，请核实前置任务的实际时间。';
+
+  @override
+  String get evDashboard => '概览暂不可用';
+
+  @override
+  String get evWhy => '为什么推荐此任务？';
+
+  @override
+  String get evOrder => '按项目顺序显示第一条建议，其他项目可能有更优先的任务。';
+
+  @override
+  String get evRemaining => '剩余工作量';
+
+  @override
+  String get evDependents => '直接受阻的任务';
+
+  @override
+  String get evInfluence => '相关截止时间';
+
+  @override
+  String get evLease => '会话租约到期';
+
+  @override
+  String get evRecent => '最近的专注记录';
+
+  @override
+  String get evNoHistory => '暂无最近的专注记录。';
+
+  @override
+  String get evHistoryHint => '今日总时长来自已记录的专注时间。最近记录可能包含前几天的会话。';
+
+  @override
+  String get evNoDue => '此期间内没有即将到期的未完成任务。';
+
+  @override
+  String get evWindow => '今天及接下来两天内到期，不含已逾期任务。';
+
+  @override
+  String get evStandalone => '独立未完成任务';
+
+  @override
+  String get evWorkHint => '不含归档任务。就绪的任务仍可能存在依赖。';
+
+  @override
+  String get evElapsed => '待确认';
+
+  @override
+  String get evMissed => '已记录未履约';
+
+  @override
+  String get evNoCommitments => '暂无符合条件的任务承诺。';
+
+  @override
+  String get evLimited => '仅显示部分可用数据。';
+
+  @override
+  String get evPeriod => '即将开始的承诺按计划时段统计，未履约记录按回顾时段统计。';
+
+  @override
+  String get evFree => '日历空闲时间';
+
+  @override
+  String get evAvailable => '未预留时间';
+
+  @override
+  String get evUnconfigured => '设置可用时间后即可估算容量。目前可用时间未知。';
+
+  @override
+  String get evShared => '所有项目共享可用时间，无法保证按时完成。';
+
+  @override
+  String get evThrough => '截至';
+
+  @override
+  String get evOpen => '未完成';
+
+  @override
+  String get evEligible => '可开始';
+
+  @override
+  String get evStartBlocked => '开始受阻';
+
+  @override
+  String get evFinishBlocked => '完成受阻';
+
+  @override
+  String get evTiming => '时间未核实';
+
+  @override
+  String get evLeaf => '已知剩余末级任务工作量';
+
+  @override
+  String get evIncomplete => '工作量数据不完整';
+
+  @override
+  String get evUnknownEffort => '缺少估时的任务';
+
+  @override
+  String get evContainers => '未完成的父任务';
+
+  @override
+  String get evOverdueMilestones => '逾期里程碑';
+
+  @override
+  String get evMissedMilestones => '错过的里程碑';
+
+  @override
+  String get evRejected => '未通过的交付物';
+
+  @override
+  String get evFindings => '查看相关依据';
+
+  @override
+  String get evPreview => '预览日程';
+
+  @override
+  String get evNoGoals => '暂无目标。';
+
+  @override
+  String get evNoMetrics => '尚未设置量化指标。';
+
+  @override
+  String get evMethod => '分析方法';
+
+  @override
+  String get evVersion => '规则版本';
+
+  @override
+  String get evSnapshot => '任务承诺与目标数据独立于概览快照读取。';
+
+  @override
+  String get evUnavailable => '暂无可用依据';
+
+  @override
+  String get evClose => '关闭详情';
+
+  @override
+  String get evLikely => '最可能耗时';
+
+  @override
+  String get evMin => '最短耗时';
+
+  @override
+  String get evMax => '最长耗时';
+
+  @override
+  String get evRevision => '任务版本';
+
+  @override
+  String get evEstimateHint => '已保存的估时可能与剩余工作量不同。';
+
+  @override
+  String get evProject => '项目依据';
+
+  @override
+  String get evGraph => '当前依赖图版本';
+
+  @override
+  String get evOldGraph => '快照依赖图版本';
+
+  @override
+  String get evChanged => '项目已更改，请刷新概览以更新评估。';
+
+  @override
+  String get evPending => '尚未满足完成条件。';
+
+  @override
+  String get evRanked => '可开始的任务及排序';
+
+  @override
+  String get evRanking => '本地引擎对可开始的任务排序。请另行确认外部前置条件。';
+
+  @override
+  String get evExcluded => '排除的任务';
+
+  @override
+  String get evNone => '暂无匹配记录。';
+
+  @override
+  String get evReadOnly => '只读日程预览';
+
+  @override
+  String get evPreviewHint => '预览使用设备时间，不会更改计划，也不会额外设置专注时限或缓冲时间。';
+
+  @override
+  String get evPlanned => '计划工作量';
+
+  @override
+  String get evScheduled => '已安排任务';
+
+  @override
+  String get evRemainingTime => '剩余容量';
+
+  @override
+  String get evSuccess => '成功标准';
+
+  @override
+  String get evCurrent => '当前值';
+
+  @override
+  String get evTarget => '目标值';
+
+  @override
+  String get evRange => '目标范围';
+
+  @override
+  String get evConfigure => '需要配置';
+
+  @override
+  String get evRule => '规则';
+
+  @override
+  String get evEstimate => '预计用时';
+
+  @override
+  String get evShort => '不足一分钟';
+
+  @override
+  String get evAttention => '需要关注';
+
+  @override
+  String get evNeeded => '需要更多依据';
+
+  @override
+  String get evHealthy => '未发现风险';
+
+  @override
+  String get evOutside => '超出容量评估范围';
+
+  @override
+  String get evPlanning => '计划中';
+
+  @override
+  String get evRunning => '进行中';
+
+  @override
+  String get evPaused => '已暂停';
+
+  @override
+  String get evEnded => '已结束';
+
+  @override
+  String get evInterrupted => '已中断';
+
+  @override
+  String get evShown => '已显示记录';
+
+  @override
+  String get evOmitted => '未显示的发现';
+
+  @override
+  String get evFocusTotal => '今日专注时长';
+
+  @override
+  String get evSource => '原始依据';
+
+  @override
+  String get evEstimated => '安排日程前，请确认剩余工作量和前置条件。';
+
+  @override
+  String get evVerify => '确认当前前置条件后再开始任务。';
+
+  @override
+  String get evLate => '任务已超过硬性截止时间，仍未完成。';
+
+  @override
+  String get evReview => '请检查任务、实际剩余工作量和阻塞条件。';
+
+  @override
+  String get evMissing => '部分未完成的末级任务缺少可靠估时。';
+
+  @override
+  String get evConfirm => '请确认未开始任务的估时和进行中任务的剩余工作量。';
+
+  @override
+  String get evAdvisory => '建议仅供参考。';
+
+  @override
+  String get evSharedProjects => '可用时间由各项目共享。';
+
+  @override
+  String get evUnknownRule => '未知工作量不会按零计算。';
+
+  @override
+  String get evUnknownTask => '有一项任务的剩余工作量未知。';
+
+  @override
+  String get evReviewEstimate => '请检查任务估时。';
+
+  @override
+  String get evRequirements => '开始设计前，请先确认需求。';
+
+  @override
   String get workspacePickerEmptyCreateHint => '使用上方按钮创建新记录。';
 
   @override

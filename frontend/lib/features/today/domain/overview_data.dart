@@ -273,8 +273,11 @@ class OverviewScheduleItem {
   });
 
   final String taskId;
+
   final String? title;
+
   final DateTime start;
+
   final DateTime end;
 }
 
@@ -285,6 +288,7 @@ class OverviewData {
     required this.completed,
     required this.total,
     required this.dueSoon,
+    this.dueTasks = const [],
     required this.focusMinutes,
     required this.priorities,
     required this.projects,
@@ -301,6 +305,8 @@ class OverviewData {
   final int total;
 
   final int? dueSoon;
+
+  final List<OverviewTask> dueTasks;
 
   final int? focusMinutes;
 
@@ -324,7 +330,7 @@ class OverviewData {
     required int? focusMinutes,
     List<TodayCommitment>? commitments,
     bool? scheduleComplete,
-    String? activeTaskTitle,
+    String?activeTaskTitle,
   }) {
     final dashboard = snapshot.dashboard;
 
@@ -345,7 +351,10 @@ class OverviewData {
         continue;
       }
 
-      unique[record.id] = OverviewTask.fromRecord(record, day);
+      unique[record.id] = OverviewTask.fromRecord(
+        record,
+        day,
+      );
     }
 
     final tasks = unique.values.toList();
@@ -368,19 +377,23 @@ class OverviewData {
       }
 
       final leftOverdue = left.overdue(day);
+
       final rightOverdue = right.overdue(day);
 
       if (leftOverdue != rightOverdue) {
         return leftOverdue ? -1 : 1;
       }
 
-      final priority = left.priority.compareTo(right.priority);
+      final priority = left.priority.compareTo(
+        right.priority,
+      );
 
       if (priority != 0) {
         return priority;
       }
 
       final leftDate = left.dueDate;
+
       final rightDate = right.dueDate;
 
       if (leftDate != null && rightDate != null) {
@@ -431,18 +444,30 @@ class OverviewData {
       );
     }
 
-    items.sort((a, b) => a.start.compareTo(b.start));
+    items.sort(
+      (a, b) => a.start.compareTo(b.start),
+    );
+
+    final due = tasks
+        .where(
+          (task) => task.dueSoon(day),
+        )
+        .toList()
+      ..sort(
+        (a, b) => a.dueDate!.compareTo(b.dueDate!),
+      );
 
     return OverviewData(
       day: day,
       completed: completed,
       total: total,
-      dueSoon: tasksComplete
-          ? tasks.where((task) => task.dueSoon(day)).length
-          : null,
+      dueSoon: tasksComplete ? due.length : null,
+      dueTasks: List.unmodifiable(due),
       focusMinutes: focusMinutes,
       priorities: List.unmodifiable(
-        tasks.take(OverviewPolicy.visiblePriorities),
+        tasks.take(
+          OverviewPolicy.visiblePriorities,
+        ),
       ),
       projects: List.unmodifiable(
         dashboard.projects
@@ -450,7 +475,9 @@ class OverviewData {
             .map(OverviewProject.fromProject),
       ),
       schedule: List.unmodifiable(
-        items.take(OverviewPolicy.visibleSchedule),
+        items.take(
+          OverviewPolicy.visibleSchedule,
+        ),
       ),
       tasksComplete: tasksComplete,
       scheduleComplete: scheduleComplete ??

@@ -98,6 +98,1332 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @diagnosticClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get diagnosticClosed;
+
+  /// No description provided for @diagnosticNoOpenTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No open tasks'**
+  String get diagnosticNoOpenTasks;
+
+  /// No description provided for @diagnosticElapsedOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Target passed with unfinished work'**
+  String get diagnosticElapsedOpen;
+
+  /// No description provided for @diagnosticUnknownAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability unknown'**
+  String get diagnosticUnknownAvailability;
+
+  /// No description provided for @diagnosticNoShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'No capacity shortfall detected'**
+  String get diagnosticNoShortfall;
+
+  /// No description provided for @diagnosticShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated capacity shortfall'**
+  String get diagnosticShortfall;
+
+  /// No description provided for @diagnosticReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing commitments may limit capacity'**
+  String get diagnosticReservation;
+
+  /// No description provided for @diagnosticBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the planned start'**
+  String get diagnosticBeforeStart;
+
+  /// No description provided for @diagnosticNoEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified task is eligible to start'**
+  String get diagnosticNoEligible;
+
+  /// No description provided for @diagnosticScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get diagnosticScheduled;
+
+  /// No description provided for @diagnosticDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by a prerequisite'**
+  String get diagnosticDependency;
+
+  /// No description provided for @diagnosticMissingDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing duration estimate'**
+  String get diagnosticMissingDuration;
+
+  /// No description provided for @diagnosticZeroDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'No time block required'**
+  String get diagnosticZeroDuration;
+
+  /// No description provided for @diagnosticNoCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'No continuous time available'**
+  String get diagnosticNoCapacity;
+
+  /// No description provided for @diagnosticDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline prevents scheduling'**
+  String get diagnosticDeadline;
+
+  /// No description provided for @diagnosticPredecessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Prerequisite has not been scheduled'**
+  String get diagnosticPredecessor;
+
+  /// No description provided for @diagnosticExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'External dependency is unverified'**
+  String get diagnosticExternal;
+
+  /// No description provided for @diagnosticTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Prerequisite timing is unverified'**
+  String get diagnosticTiming;
+
+  /// No description provided for @diagnosticExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time already reserved'**
+  String get diagnosticExplicit;
+
+  /// No description provided for @diagnosticPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation is still required'**
+  String get diagnosticPreparation;
+
+  /// No description provided for @diagnosticHorizon.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the planning window'**
+  String get diagnosticHorizon;
+
+  /// No description provided for @diagnosticRemainingUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining effort is unknown'**
+  String get diagnosticRemainingUnknown;
+
+  /// No description provided for @diagnosticTaskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get diagnosticTaskCompleted;
+
+  /// No description provided for @diagnosticTaskCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Task cancelled'**
+  String get diagnosticTaskCancelled;
+
+  /// No description provided for @diagnosticTaskHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Task on hold'**
+  String get diagnosticTaskHeld;
+
+  /// No description provided for @diagnosticTaskArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Task archived'**
+  String get diagnosticTaskArchived;
+
+  /// No description provided for @diagnosticPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored task priority'**
+  String get diagnosticPriority;
+
+  /// No description provided for @diagnosticImportance.
+  ///
+  /// In en, this message translates to:
+  /// **'Importance'**
+  String get diagnosticImportance;
+
+  /// No description provided for @diagnosticUrgency.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgency'**
+  String get diagnosticUrgency;
+
+  /// No description provided for @diagnosticGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal contribution'**
+  String get diagnosticGoal;
+
+  /// No description provided for @diagnosticRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay risk'**
+  String get diagnosticRisk;
+
+  /// No description provided for @diagnosticSlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline flexibility'**
+  String get diagnosticSlack;
+
+  /// No description provided for @diagnosticEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy suitability'**
+  String get diagnosticEnergy;
+
+  /// No description provided for @diagnosticContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context suitability'**
+  String get diagnosticContext;
+
+  /// No description provided for @diagnosticEnergyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy mismatch'**
+  String get diagnosticEnergyMismatch;
+
+  /// No description provided for @diagnosticEnergyNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral energy fit'**
+  String get diagnosticEnergyNeutral;
+
+  /// No description provided for @diagnosticEnergyMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy match'**
+  String get diagnosticEnergyMatch;
+
+  /// No description provided for @diagnosticContextSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Context switch required'**
+  String get diagnosticContextSwitch;
+
+  /// No description provided for @diagnosticContextNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral context fit'**
+  String get diagnosticContextNeutral;
+
+  /// No description provided for @diagnosticContextContinues.
+  ///
+  /// In en, this message translates to:
+  /// **'Current context continues'**
+  String get diagnosticContextContinues;
+
+  /// No description provided for @diagnosticDeadlineShortfall.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient time before the deadline'**
+  String get diagnosticDeadlineShortfall;
+
+  /// No description provided for @diagnosticNoSlack.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline flexibility'**
+  String get diagnosticNoSlack;
+
+  /// No description provided for @diagnosticWithinHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than one hour of flexibility'**
+  String get diagnosticWithinHour;
+
+  /// No description provided for @diagnosticWithinFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Within four hours of flexibility'**
+  String get diagnosticWithinFour;
+
+  /// No description provided for @diagnosticAboveFour.
+  ///
+  /// In en, this message translates to:
+  /// **'More than four hours of flexibility'**
+  String get diagnosticAboveFour;
+
+  /// No description provided for @diagnosticWithinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Within target range'**
+  String get diagnosticWithinRange;
+
+  /// No description provided for @diagnosticBelowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Below target range'**
+  String get diagnosticBelowRange;
+
+  /// No description provided for @diagnosticAboveRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Above target range'**
+  String get diagnosticAboveRange;
+
+  /// No description provided for @diagnosticUntranslated.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional diagnostic information is available in its original language.'**
+  String get diagnosticUntranslated;
+
+  /// No description provided for @diagnosticOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View original evidence'**
+  String get diagnosticOriginal;
+
+  /// No description provided for @diagnosticContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify current prerequisites, then continue this task.'**
+  String get diagnosticContinue;
+
+  /// No description provided for @diagnosticZeroReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review completion requirements; zero remaining effort is not automatic task completion.'**
+  String get diagnosticZeroReview;
+
+  /// No description provided for @diagnosticRecoverFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover the expired focus lease and review recorded effort before starting other work.'**
+  String get diagnosticRecoverFocus;
+
+  /// No description provided for @diagnosticActiveFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the active focus session; continue or close it based on actual progress.'**
+  String get diagnosticActiveFocus;
+
+  /// No description provided for @diagnosticSwitchFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the existing active focus session before switching to this task.'**
+  String get diagnosticSwitchFocus;
+
+  /// No description provided for @diagnosticConfirmWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm estimates for untouched work and explicit remaining effort for started work.'**
+  String get diagnosticConfirmWork;
+
+  /// No description provided for @diagnosticMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones have elapsed targets or a recorded missed status.'**
+  String get diagnosticMilestones;
+
+  /// No description provided for @diagnosticMilestonesReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review milestone evidence and the related unfinished work.'**
+  String get diagnosticMilestonesReview;
+
+  /// No description provided for @diagnosticDeliverables.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliverables have a recorded rejected status.'**
+  String get diagnosticDeliverables;
+
+  /// No description provided for @diagnosticDeliverablesReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect their acceptance criteria and determine the required corrective work.'**
+  String get diagnosticDeliverablesReview;
+
+  /// No description provided for @diagnosticOutcomes.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks remain open, but project outcomes still need verification.'**
+  String get diagnosticOutcomes;
+
+  /// No description provided for @diagnosticOutcomesReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review milestone completion and deliverable acceptance before completing the project.'**
+  String get diagnosticOutcomesReview;
+
+  /// No description provided for @diagnosticTargetPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The project target elapsed while tasks remain open.'**
+  String get diagnosticTargetPassed;
+
+  /// No description provided for @diagnosticTargetReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the outstanding work and explicitly revise or close the project.'**
+  String get diagnosticTargetReview;
+
+  /// No description provided for @diagnosticCapacityExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Known leaf estimates exceed all calendar-free time before the target, even before other projects compete for it.'**
+  String get diagnosticCapacityExceeded;
+
+  /// No description provided for @diagnosticCapacityReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review estimates, scope, working availability or the target date.'**
+  String get diagnosticCapacityReview;
+
+  /// No description provided for @diagnosticReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Known leaf estimates exceed unreserved time, but existing commitments may cover some work.'**
+  String get diagnosticReserved;
+
+  /// No description provided for @diagnosticReservedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect commitment allocations before adding or moving work.'**
+  String get diagnosticReservedReview;
+
+  /// No description provided for @diagnosticParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Open parent tasks may contain independent work; their estimates are excluded from the leaf total.'**
+  String get diagnosticParent;
+
+  /// No description provided for @diagnosticParentReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarify which work belongs to children and which belongs to the parent.'**
+  String get diagnosticParentReview;
+
+  /// No description provided for @diagnosticExternalTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'External or positive-lag prerequisites cannot be verified from the local dependency state alone.'**
+  String get diagnosticExternalTiming;
+
+  /// No description provided for @diagnosticExternalReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the prerequisite states and elapsed lag before starting or finishing dependent work.'**
+  String get diagnosticExternalReview;
+
+  /// No description provided for @diagnosticNoLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'No open leaf is currently eligible under the verified start gates.'**
+  String get diagnosticNoLeaf;
+
+  /// No description provided for @diagnosticNoLeafReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect blocked dependencies, held tasks or parent completion requirements.'**
+  String get diagnosticNoLeafReview;
+
+  /// No description provided for @diagnosticAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'No active availability rules are recorded.'**
+  String get diagnosticAvailability;
+
+  /// No description provided for @diagnosticAvailabilityReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Define working availability before judging calendar feasibility.'**
+  String get diagnosticAvailabilityReview;
+
+  /// No description provided for @diagnosticCancelledDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'A cancelled predecessor still blocks this task.'**
+  String get diagnosticCancelledDependency;
+
+  /// No description provided for @diagnosticCancelledReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the dependency and revise it only after confirming the prerequisite is no longer required.'**
+  String get diagnosticCancelledReview;
+
+  /// No description provided for @diagnosticFlexibleExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The recorded flexible adjustment boundary elapsed with this task still open.'**
+  String get diagnosticFlexibleExpired;
+
+  /// No description provided for @diagnosticFlexibleReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the remaining work and explicitly renegotiate the boundary if needed.'**
+  String get diagnosticFlexibleReview;
+
+  /// No description provided for @diagnosticHardCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'The task estimate exceeds all calendar-free time before its hard deadline.'**
+  String get diagnosticHardCapacity;
+
+  /// No description provided for @diagnosticHardReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review scope, estimate and the deadline; inspect any prerequisite work.'**
+  String get diagnosticHardReview;
+
+  /// No description provided for @diagnosticDueCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'Due commitments remain unresolved.'**
+  String get diagnosticDueCommitments;
+
+  /// No description provided for @diagnosticDueReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect linked active focus; reconcile eligible expired commitments.'**
+  String get diagnosticDueReview;
+
+  /// No description provided for @diagnosticSetbacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated missed or postponed commitments occurred in the lookback window after the latest accountability review.'**
+  String get diagnosticSetbacks;
+
+  /// No description provided for @diagnosticSetbacksReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review constraints and confirm remaining effort before making another commitment.'**
+  String get diagnosticSetbacksReview;
+
+  /// No description provided for @diagnosticObstacles.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple recent session reviews reported blocked work.'**
+  String get diagnosticObstacles;
+
+  /// No description provided for @diagnosticObstaclesReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspect recorded obstacles; verify whether they still apply.'**
+  String get diagnosticObstaclesReview;
+
+  /// No description provided for @diagnosticReviewGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent ended sessions have no explicit review.'**
+  String get diagnosticReviewGap;
+
+  /// No description provided for @diagnosticReviewGapAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Record confirmed effort, outcome and remaining work.'**
+  String get diagnosticReviewGapAction;
+
+  /// No description provided for @diagnosticCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'The optimistic remaining dependency duration exceeds elapsed time before the target.'**
+  String get diagnosticCritical;
+
+  /// No description provided for @diagnosticCriticalReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review dependency order, durations and target feasibility.'**
+  String get diagnosticCriticalReview;
+
+  /// No description provided for @diagnosticPortfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Portfolio includes non-archived planning, active and on-hold projects; selected by stored priority then UUID. Individual project detail can include closed projects.'**
+  String get diagnosticPortfolio;
+
+  /// No description provided for @diagnosticGlobalCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Task and capture counts are global, including tasks outside selected projects.'**
+  String get diagnosticGlobalCounts;
+
+  /// No description provided for @diagnosticWorkloadMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload sums known leaf-task estimates only. Open parent work, unverified remaining effort and missing estimates make the total incomplete.'**
+  String get diagnosticWorkloadMethod;
+
+  /// No description provided for @diagnosticEffortMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining effort comes from the latest trustworthy explicit focus review, or an untouched ready task\'s stored estimate. It is never inferred from elapsed time.'**
+  String get diagnosticEffortMethod;
+
+  /// No description provided for @diagnosticGraphMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph eligibility verifies stored local dependency states, not all external requirements. External predecessors and positive lag timing remain unverified.'**
+  String get diagnosticGraphMethod;
+
+  /// No description provided for @diagnosticDeadlineMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline influence propagates backward through currently blocking local dependency chains. It is not an approved schedule.'**
+  String get diagnosticDeadlineMethod;
+
+  /// No description provided for @diagnosticCapacityMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar-free capacity is shared across projects; unreserved capacity also subtracts explicit commitments. Neither is a project allocation or a completion guarantee.'**
+  String get diagnosticCapacityMethod;
+
+  /// No description provided for @diagnosticCriticalMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical path is the optimistic dependency-only duration of remaining work, not a personal calendar forecast.'**
+  String get diagnosticCriticalMethod;
+
+  /// No description provided for @diagnosticIntervalMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Intervals use elapsed 24-hour lookback and horizon days; date-only deadlines end at next midnight in the project time zone.'**
+  String get diagnosticIntervalMethod;
+
+  /// No description provided for @diagnosticAdvisoryMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'All recommendations are advisory. No AI models, automatic writes or invented productivity scores.'**
+  String get diagnosticAdvisoryMethod;
+
+  /// No description provided for @diagnosticMissingEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'This Task has no usable duration estimate.'**
+  String get diagnosticMissingEstimate;
+
+  /// No description provided for @diagnosticMissingEstimateReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a likely duration, or a minimum, likely, and maximum estimate.'**
+  String get diagnosticMissingEstimateReview;
+
+  /// No description provided for @diagnosticStartedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Work has started and the remaining effort is unknown.'**
+  String get diagnosticStartedUnknown;
+
+  /// No description provided for @diagnosticStartedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review what is already complete and estimate the remaining work.'**
+  String get diagnosticStartedReview;
+
+  /// No description provided for @diagnosticPrerequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'A prerequisite prevents this placement.'**
+  String get diagnosticPrerequisite;
+
+  /// No description provided for @diagnosticPrerequisiteReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve the prerequisite or consider eligible work on another branch.'**
+  String get diagnosticPrerequisiteReview;
+
+  /// No description provided for @diagnosticNoWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'No working window applies in this planning horizon.'**
+  String get diagnosticNoWindow;
+
+  /// No description provided for @diagnosticNoWindowReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date covered by an availability rule, or review your working hours.'**
+  String get diagnosticNoWindowReview;
+
+  /// No description provided for @diagnosticBusyWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar blocks occupy all working time in this horizon.'**
+  String get diagnosticBusyWindow;
+
+  /// No description provided for @diagnosticBusyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another working window or review the calendar commitments.'**
+  String get diagnosticBusyReview;
+
+  /// No description provided for @diagnosticAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier placements used all available working time.'**
+  String get diagnosticAllocated;
+
+  /// No description provided for @diagnosticAllocatedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the allocation order or extend the planning horizon.'**
+  String get diagnosticAllocatedReview;
+
+  /// No description provided for @diagnosticPreviewDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'The earliest placement found under the current constraints finishes after the deadline.'**
+  String get diagnosticPreviewDeadline;
+
+  /// No description provided for @diagnosticPreviewDeadlineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for earlier capacity, reduce scope, or review whether the deadline can move.'**
+  String get diagnosticPreviewDeadlineReview;
+
+  /// No description provided for @diagnosticPendingPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Required preparation is still pending.'**
+  String get diagnosticPendingPreparation;
+
+  /// No description provided for @diagnosticPendingPreparationReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the Task\'s requirements and complete or confirm the outstanding prerequisite.'**
+  String get diagnosticPendingPreparationReview;
+
+  /// No description provided for @diagnosticOutsideWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'The earliest permitted point falls outside this horizon.'**
+  String get diagnosticOutsideWindow;
+
+  /// No description provided for @diagnosticOutsideWindowReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview a horizon that includes the permitted time.'**
+  String get diagnosticOutsideWindowReview;
+
+  /// No description provided for @diagnosticExistingReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit execution time is already reserved for this Task.'**
+  String get diagnosticExistingReservation;
+
+  /// No description provided for @diagnosticExistingReservationReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review or postpone the existing commitment explicitly before allocating it again.'**
+  String get diagnosticExistingReservationReview;
+
+  /// No description provided for @diagnosticUnverifiedTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'The prerequisite timing needed for this placement is unverified.'**
+  String get diagnosticUnverifiedTiming;
+
+  /// No description provided for @diagnosticUnverifiedTimingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the predecessor\'s actual timing before committing to a start.'**
+  String get diagnosticUnverifiedTimingReview;
+
+  /// No description provided for @evDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard unavailable'**
+  String get evDashboard;
+
+  /// No description provided for @evWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this task?'**
+  String get evWhy;
+
+  /// No description provided for @evOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'First suggestion in portfolio order. Other projects may have higher priorities.'**
+  String get evOrder;
+
+  /// No description provided for @evRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining effort'**
+  String get evRemaining;
+
+  /// No description provided for @evDependents.
+  ///
+  /// In en, this message translates to:
+  /// **'Directly blocked tasks'**
+  String get evDependents;
+
+  /// No description provided for @evInfluence.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline influence'**
+  String get evInfluence;
+
+  /// No description provided for @evLease.
+  ///
+  /// In en, this message translates to:
+  /// **'Session lease expires'**
+  String get evLease;
+
+  /// No description provided for @evRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent focus sessions'**
+  String get evRecent;
+
+  /// No description provided for @evNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent sessions returned.'**
+  String get evNoHistory;
+
+  /// No description provided for @evHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s total uses recorded focus time. Recent sessions can include earlier days.'**
+  String get evHistoryHint;
+
+  /// No description provided for @evNoDue.
+  ///
+  /// In en, this message translates to:
+  /// **'No open tasks due in this window.'**
+  String get evNoDue;
+
+  /// No description provided for @evWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today or in the next two days, excluding overdue tasks.'**
+  String get evWindow;
+
+  /// No description provided for @evStandalone.
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone open tasks'**
+  String get evStandalone;
+
+  /// No description provided for @evWorkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived tasks are excluded. A ready task may still have dependencies.'**
+  String get evWorkHint;
+
+  /// No description provided for @evElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting resolution'**
+  String get evElapsed;
+
+  /// No description provided for @evMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded missed'**
+  String get evMissed;
+
+  /// No description provided for @evNoCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching commitments.'**
+  String get evNoCommitments;
+
+  /// No description provided for @evLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Only part of the available evidence is shown.'**
+  String get evLimited;
+
+  /// No description provided for @evPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming commitments use the planning window. Missed commitments use the review period.'**
+  String get evPeriod;
+
+  /// No description provided for @evFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free calendar time'**
+  String get evFree;
+
+  /// No description provided for @evAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreserved time'**
+  String get evAvailable;
+
+  /// No description provided for @evUnconfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Set availability to estimate capacity. Available time is currently unknown.'**
+  String get evUnconfigured;
+
+  /// No description provided for @evShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity is shared across projects and does not guarantee completion.'**
+  String get evShared;
+
+  /// No description provided for @evThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Through'**
+  String get evThrough;
+
+  /// No description provided for @evOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get evOpen;
+
+  /// No description provided for @evEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible to start'**
+  String get evEligible;
+
+  /// No description provided for @evStartBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Start blocked'**
+  String get evStartBlocked;
+
+  /// No description provided for @evFinishBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish blocked'**
+  String get evFinishBlocked;
+
+  /// No description provided for @evTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing unverified'**
+  String get evTiming;
+
+  /// No description provided for @evLeaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Known remaining subtask effort'**
+  String get evLeaf;
+
+  /// No description provided for @evIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload incomplete'**
+  String get evIncomplete;
+
+  /// No description provided for @evUnknownEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks without estimates'**
+  String get evUnknownEffort;
+
+  /// No description provided for @evContainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Open parent tasks'**
+  String get evContainers;
+
+  /// No description provided for @evOverdueMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue milestones'**
+  String get evOverdueMilestones;
+
+  /// No description provided for @evMissedMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed milestones'**
+  String get evMissedMilestones;
+
+  /// No description provided for @evRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected deliverables'**
+  String get evRejected;
+
+  /// No description provided for @evFindings.
+  ///
+  /// In en, this message translates to:
+  /// **'Review supporting findings'**
+  String get evFindings;
+
+  /// No description provided for @evPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview schedule'**
+  String get evPreview;
+
+  /// No description provided for @evNoGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals available.'**
+  String get evNoGoals;
+
+  /// No description provided for @evNoMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'No quantitative metrics configured.'**
+  String get evNoMetrics;
+
+  /// No description provided for @evMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How these insights are calculated'**
+  String get evMethod;
+
+  /// No description provided for @evVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules version'**
+  String get evVersion;
+
+  /// No description provided for @evSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitments and goals are read separately from the dashboard snapshot.'**
+  String get evSnapshot;
+
+  /// No description provided for @evUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence unavailable'**
+  String get evUnavailable;
+
+  /// No description provided for @evClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close inspector'**
+  String get evClose;
+
+  /// No description provided for @evLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely estimate'**
+  String get evLikely;
+
+  /// No description provided for @evMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum estimate'**
+  String get evMin;
+
+  /// No description provided for @evMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum estimate'**
+  String get evMax;
+
+  /// No description provided for @evRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Task revision'**
+  String get evRevision;
+
+  /// No description provided for @evEstimateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored estimates can differ from remaining effort.'**
+  String get evEstimateHint;
+
+  /// No description provided for @evProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project evidence'**
+  String get evProject;
+
+  /// No description provided for @evGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Current graph revision'**
+  String get evGraph;
+
+  /// No description provided for @evOldGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Snapshot graph revision'**
+  String get evOldGraph;
+
+  /// No description provided for @evChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The project has changed. Refresh the dashboard to update its assessment.'**
+  String get evChanged;
+
+  /// No description provided for @evPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion prerequisites are still pending.'**
+  String get evPending;
+
+  /// No description provided for @evRanked.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible and ranked tasks'**
+  String get evRanked;
+
+  /// No description provided for @evRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'The local engine ranks eligible tasks. Check external prerequisites separately.'**
+  String get evRanking;
+
+  /// No description provided for @evExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded tasks'**
+  String get evExcluded;
+
+  /// No description provided for @evNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching records.'**
+  String get evNone;
+
+  /// No description provided for @evReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only schedule preview'**
+  String get evReadOnly;
+
+  /// No description provided for @evPreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This preview uses device time. It does not change your plan or add focus limits or buffers.'**
+  String get evPreviewHint;
+
+  /// No description provided for @evPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned work'**
+  String get evPlanned;
+
+  /// No description provided for @evScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled tasks'**
+  String get evScheduled;
+
+  /// No description provided for @evRemainingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining capacity'**
+  String get evRemainingTime;
+
+  /// No description provided for @evSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success criteria'**
+  String get evSuccess;
+
+  /// No description provided for @evCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get evCurrent;
+
+  /// No description provided for @evTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get evTarget;
+
+  /// No description provided for @evRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Target range'**
+  String get evRange;
+
+  /// No description provided for @evConfigure.
+  ///
+  /// In en, this message translates to:
+  /// **'Configuration needed'**
+  String get evConfigure;
+
+  /// No description provided for @evRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get evRule;
+
+  /// No description provided for @evEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated time'**
+  String get evEstimate;
+
+  /// No description provided for @evShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute'**
+  String get evShort;
+
+  /// No description provided for @evAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get evAttention;
+
+  /// No description provided for @evNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence needed'**
+  String get evNeeded;
+
+  /// No description provided for @evHealthy.
+  ///
+  /// In en, this message translates to:
+  /// **'No detected risk'**
+  String get evHealthy;
+
+  /// No description provided for @evOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the capacity window'**
+  String get evOutside;
+
+  /// No description provided for @evPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get evPlanning;
+
+  /// No description provided for @evRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get evRunning;
+
+  /// No description provided for @evPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get evPaused;
+
+  /// No description provided for @evEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get evEnded;
+
+  /// No description provided for @evInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted'**
+  String get evInterrupted;
+
+  /// No description provided for @evShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Records shown'**
+  String get evShown;
+
+  /// No description provided for @evOmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Omitted findings'**
+  String get evOmitted;
+
+  /// No description provided for @evFocusTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus today'**
+  String get evFocusTotal;
+
+  /// No description provided for @evSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Original evidence'**
+  String get evSource;
+
+  /// No description provided for @evEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm current remaining effort and prerequisites before scheduling this task.'**
+  String get evEstimated;
+
+  /// No description provided for @evVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify current prerequisites, then start this task.'**
+  String get evVerify;
+
+  /// No description provided for @evLate.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard task deadline elapsed with the task still open.'**
+  String get evLate;
+
+  /// No description provided for @evReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the task, actual remaining effort and blocking prerequisites.'**
+  String get evReview;
+
+  /// No description provided for @evMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open leaf tasks lack a trustworthy current estimate.'**
+  String get evMissing;
+
+  /// No description provided for @evConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm estimates for untouched tasks and explicit remaining effort for started work.'**
+  String get evConfirm;
+
+  /// No description provided for @evAdvisory.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations are advisory.'**
+  String get evAdvisory;
+
+  /// No description provided for @evSharedProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity is shared across projects.'**
+  String get evSharedProjects;
+
+  /// No description provided for @evUnknownRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown effort is not treated as zero.'**
+  String get evUnknownRule;
+
+  /// No description provided for @evUnknownTask.
+  ///
+  /// In en, this message translates to:
+  /// **'One task has unknown remaining effort.'**
+  String get evUnknownTask;
+
+  /// No description provided for @evReviewEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the task estimate.'**
+  String get evReviewEstimate;
+
+  /// No description provided for @evRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the requirements before design begins.'**
+  String get evRequirements;
+
   /// No description provided for @workspacePickerEmptyCreateHint.
   ///
   /// In en, this message translates to:

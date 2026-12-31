@@ -43,11 +43,8 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
   Timer? _timer;
 
   bool _visible = false;
-
   bool _visibilityKnown = false;
-
   bool _busy = false;
-
   bool _foreground = true;
 
   DateTime? _lastCalendarDate;
@@ -155,9 +152,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(text),
-        ),
+        SnackBar(content: Text(text)),
       );
   }
 
@@ -169,28 +164,21 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
         );
   }
 
-  Future<void> _openEvidence() async {
+  Future<void> _openEvidence([
+    EvidenceSection section = EvidenceSection.overview,
+  ]) async {
     if (_busy) {
       return;
     }
 
-    final title = context.l10n.overviewOpenEvidence;
+    final zone = TimeZoneScope.defaultOf(context);
 
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(title),
-            ),
-            body: const SafeArea(
-              child: Padding(
-                padding: AppSpace.content,
-                child: TodayScreen(),
-              ),
-            ),
-          );
-        },
+        builder: (_) => TodayScreen(
+          initial: section,
+          zone: zone,
+        ),
       ),
     );
 
@@ -237,7 +225,11 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
           onSave: (values) async {
             await repository.create(
               kind,
-              buildWorkspacePayload(location, null, values),
+              buildWorkspacePayload(
+                location,
+                null,
+                values,
+              ),
             );
 
             if (_sessionCurrent(today)) {
@@ -564,13 +556,11 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
               tasksComplete:
                   snapshot.dashboard.taskCounts.requireCount('ready') ==
                           0 &&
-                      snapshot.dashboard.taskCounts.requireCount(
-                            'in_progress',
-                          ) ==
+                      snapshot.dashboard.taskCounts
+                              .requireCount('in_progress') ==
                           0 &&
-                      snapshot.dashboard.taskCounts.requireCount(
-                            'on_hold',
-                          ) ==
+                      snapshot.dashboard.taskCounts
+                              .requireCount('on_hold') ==
                           0,
               focusMinutes: null,
             );
@@ -580,7 +570,8 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
 
     final activeId = dashboard?.activeFocus?.text('task_id');
 
-    final suggestedId = dashboard?.firstSuggestedProject
+    final suggestedId = dashboard
+        ?.firstSuggestedProject
         ?.recommendation
         ?.text('task_id');
 
@@ -670,6 +661,15 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen>
                     summary: OverviewSummary(
                       data: currentData,
                       onEvidence: _openEvidence,
+                      onCompleted: () => _openEvidence(
+                        EvidenceSection.completed,
+                      ),
+                      onDue: () => _openEvidence(
+                        EvidenceSection.due,
+                      ),
+                      onHistory: () => _openEvidence(
+                        EvidenceSection.focus,
+                      ),
                     ),
                     priorities: OverviewPriorities(
                       data: currentData,
@@ -731,15 +731,9 @@ class _OverviewLayout extends StatelessWidget {
             key: const ValueKey('overview-dark-desktop-layout'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 51,
-                child: hero,
-              ),
+              Expanded(flex: 51, child: hero),
               SizedBox(width: gap),
-              Expanded(
-                flex: 49,
-                child: summary,
-              ),
+              Expanded(flex: 49, child: summary),
             ],
           )
         else ...[
@@ -753,13 +747,9 @@ class _OverviewLayout extends StatelessWidget {
             key: const ValueKey('overview-desktop-panels'),
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: priorities,
-              ),
+              Expanded(child: priorities),
               SizedBox(width: gap),
-              Expanded(
-                child: projects,
-              ),
+              Expanded(child: projects),
             ],
           )
         else ...[

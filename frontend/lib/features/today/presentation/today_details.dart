@@ -1,518 +1,388 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../design_system/components/controls.dart';
-import '../../../design_system/components/feedback.dart';
-import '../../../design_system/components/overlays.dart';
-import '../../../design_system/tokens/geometry.dart';
+import 'evidence_glass.dart';
+import '../../../design_system/localization/localization_extension.dart';
+import '../../../design_system/tokens/workspace_colors.dart';
 import '../application/today_repository.dart';
 import '../domain/today_snapshot.dart';
 import 'today_components.dart';
 
 abstract final class TodayDetails {
-  static Future<void> _show(BuildContext context, Widget child) async {
-    final window = WindowClass.resolve(MediaQuery.sizeOf(context).width);
+    static Future<void> _show<T extends Object>(
+    BuildContext c,
+    TodayRepository repo,
+    String title,
+    Future<T> Function() load,
+    Widget Function(BuildContext, T) render,
+  ) async {
+    final inspector = _Inspector<T>(
+      repo,
+      title,
+      load,
+      render,
+    );
 
-    if (window.supportsInspector) {
-      await AppOverlays.dialog<void>(context: context, child: child);
-    } else {
-      await AppOverlays.sheet<void>(context: context, child: child);
-    }
+    await EvidenceGlassOverlay.show(
+      context: c,
+      child: inspector,
+    );
   }
 
   static Future<void> task(
     BuildContext context,
-    TodayRepository repository,
+    TodayRepository repo,
     String taskId,
   ) {
-    return _show(
+    return _show<TodayEvidence>(
       context,
-      _EvidenceLoader<TodayEvidence>(
-        title: 'Task details',
-        load: () => repository.task(taskId),
-        builder: (context, task) {
-          final estimate = task.object('estimate');
-          final deadline = task.object('deadline');
+      repo,
+      context.l10n.taskDetails,
+      () => repo.task(taskId),
+      (c, t) {
+        final l = c.l10n;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                task.requireText('title'),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: AppSpace.sm),
-              AppStatus(
-                label: todayLabel(task.text('status')),
-                tone: StatusTone.neutral,
-              ),
-              const SizedBox(height: AppSpace.md),
-              TodayFacts(
-                values: [
-                  (
-                    label: 'Stored priority',
-                    value: 'P${task.integer('priority') ?? '?'}',
-                  ),
-                  (
-                    label: 'Likely estimate',
-                    value: todayMinutes(estimate?.count('likely_minutes')),
-                  ),
-                  (
-                    label: 'Minimum estimate',
-                    value: todayMinutes(estimate?.count('minimum_minutes')),
-                  ),
-                  (
-                    label: 'Maximum estimate',
-                    value: todayMinutes(estimate?.count('maximum_minutes')),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.md),
-              if (task.text('description') != null) ...[
-                Text(task.requireText('description')),
-                const SizedBox(height: AppSpace.md),
-              ],
-              if (deadline != null) ...[
-                Text('Deadline', style: Theme.of(context).textTheme.titleSmall),
-                const SizedBox(height: AppSpace.xs),
-                TodayMuted(todayLabel(deadline.text('kind'))),
-                TodayMuted(
-                  deadline.text('due_date') ??
-                      todayTimestamp(
-                        context,
-                        deadline.instant('due_at') ??
-                            deadline.instant('flexible_until'),
-                      ),
-                ),
-                const SizedBox(height: AppSpace.md),
-              ],
-              TodayMuted('Task revision ${task.requireCount('revision')}'),
-              const TodayMuted(
-                'Stored estimates are not necessarily remaining effort.',
-              ),
-            ],
-          );
-        },
-      ),
+        final estimate = t.object('estimate');
+
+        final deadline = t.object('deadline');
+
+        final due =
+            deadline?.instant('due_at') ?? deadline?.instant('flexible_until');
+
+        final date = DateTime.tryParse(deadline?.text('due_date') ?? '');
+
+        return stackItems(c, [
+          heading(c, t.requireText('title')),
+          accentText(
+            c,
+            evidenceLabel(c, t.text('status')),
+            WorkspaceColors.of(c).mint,
+          ),
+          if (t.text('description') case final description?) Text(description),
+          facts(c, {
+            l.taskEditorPriority: t.integer('priority'),
+            l.evLikely: evidenceMinutes(c, estimate?.count('likely_minutes')),
+            l.evMin: evidenceMinutes(c, estimate?.count('minimum_minutes')),
+            l.evMax: evidenceMinutes(c, estimate?.count('maximum_minutes')),
+            if (deadline != null) ...{
+              l.taskEditorDeadlineType: evidenceLabel(c, deadline.text('kind')),
+              l.dueDate: date == null
+                  ? evidenceTime(c, due?.toLocal())
+                  : MaterialLocalizations.of(c).formatShortDate(date),
+            },
+            l.evRevision: t.requireCount('revision'),
+          }),
+          note(c, l.evEstimateHint),
+        ]);
+      },
     );
   }
 
   static Future<void> project(
     BuildContext context,
-    TodayRepository repository,
+    TodayRepository repo,
     TodayProject summary,
   ) {
-    return _show(
+    return _show<TodayProjectDetails>(
       context,
-      _EvidenceLoader<TodayProjectDetails>(
-        title: 'Project evidence',
-        load: () => repository.project(summary.id),
-        builder: (context, details) {
-          final revision = details.graph.requireCount('graph_revision');
+      repo,
+      context.l10n.evProject,
+      () => repo.project(summary.id),
+      (c, d) {
+        final l = c.l10n;
 
-          final suggested = details.suggestion;
+        final rev = d.graph.requireCount('graph_revision');
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                details.project.requireText('title'),
-                style: Theme.of(context).textTheme.headlineSmall,
+        final next = d.suggestion;
+
+        final names = {
+          for (final row in d.tasks) row.text('id'): row.text('title'),
+        };
+
+        final omitted = summary.evidence.requireCount('omitted_findings');
+
+        final color = WorkspaceColors.of(c);
+
+        return stackItems(c, [
+          heading(c, d.project.requireText('title')),
+          facts(c, {l.evGraph: rev, l.evOldGraph: summary.graphRevision}),
+          if (rev != summary.graphRevision)
+            accentText(c, l.evChanged, color.amber),
+          if (next == null)
+            note(c, l.overviewNoRecommendation)
+          else ...[
+            heading(c, l.nextSuggestedAction),
+            if (next.text('instruction') case final text?)
+              diagnosticEvidence(c, text),
+            for (final reason in next.strings('reasons'))
+              diagnosticEvidence(c, reason, caption: true),
+            if (next.flag('finish_pending') == true) note(c, l.evPending),
+            if (next.text('task_id') case final id?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: evidenceAction(
+                  c,
+                  l.overviewReviewTask,
+                  Icons.task_alt,
+                  () => task(c, repo, id),
+                  primary: true,
+                ),
               ),
-              const SizedBox(height: AppSpace.xs),
-              TodayMuted('Current graph revision $revision'),
-              if (revision != summary.graphRevision) ...[
-                const SizedBox(height: AppSpace.sm),
-                const AppStatus(
-                  label: 'Portfolio evidence has changed',
-                  tone: StatusTone.warning,
-                ),
-                const TodayMuted(
-                  'Refresh Today to update the portfolio assessment.',
-                ),
-              ],
-              const SizedBox(height: AppSpace.md),
-              if (suggested != null) ...[
-                Text(
-                  'Task-level recommendation',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AppSpace.xs),
-                Text(
-                  suggested.text('instruction') ?? 'Review the suggested task.',
-                ),
-                for (final reason in suggested.strings('reasons'))
-                  TodayMuted(reason),
-                if (suggested.flag('finish_pending') == true)
-                  const TodayMuted('Completion prerequisites remain pending.'),
-                const SizedBox(height: AppSpace.sm),
-                AppButton(
-                  label: 'Review task',
-                  icon: Icons.task_alt,
-                  onPressed: suggested.text('task_id') == null
-                      ? null
-                      : () => task(
-                          context,
-                          repository,
-                          suggested.requireText('task_id'),
-                        ),
-                ),
-              ] else
-                const TodayMuted('No task-level recommendation is available.'),
-              const SizedBox(height: AppSpace.md),
-              const Divider(),
-              Text(
-                'Eligible and ranked tasks',
-                style: Theme.of(context).textTheme.titleMedium,
+          ],
+          const Divider(),
+          heading(c, l.evRanked),
+          note(c, l.evRanking),
+          if (d.ranked.isEmpty) note(c, l.evNone),
+          for (final row in d.ranked.take(TodayPolicy.inspectorRows)) ...[
+            evidenceRow(
+              c,
+              names[row.text('task_id')] ?? l.taskDetails,
+              () => task(c, repo, row.requireText('task_id')),
+              subtitle: row.text('policy_version'),
+            ),
+            for (final r in row.records('reasons'))
+              note(
+                c,
+                [
+                  evidenceLabel(c, r.text('code') ?? r.text('factor')),
+                  if (r.flag('known') == true)
+                    evidenceLabel(c, r.text('evidence') ?? l.evSource)
+                  else
+                    l.unknown,
+                ].join(' · '),
               ),
-              const SizedBox(height: AppSpace.xs),
-              const TodayMuted(
-                'Native ranking order. Eligibility is not a guarantee '
-                'that every external prerequisite is satisfied.',
-              ),
-              if (details.ranked.isEmpty)
-                const TodayMuted('No eligible tasks found.'),
-              for (final ranked in details.ranked.take(
+          ],
+          if (d.ranked.length > TodayPolicy.inspectorRows)
+            note(
+              c,
+              l.overviewCompletionCount(
                 TodayPolicy.inspectorRows,
-              )) ...[
-                TodayLink(
-                  title: details.taskTitle(ranked.requireText('task_id')),
-                  subtitle: ranked.text('policy_version'),
-                  onPressed: () =>
-                      task(context, repository, ranked.requireText('task_id')),
-                ),
-                for (final reason in ranked.records('reasons'))
-                  TodayMuted(
-                    reason.flag('known') == true
-                        ? '${reason.text('code') ?? 'Evidence'}: '
-                              '${reason.text('evidence') ?? 'Known'}'
-                        : '${todayLabel(reason.text('factor'))}: unknown',
-                  ),
-                const Divider(),
-              ],
-              if (details.ranked.length > TodayPolicy.inspectorRows)
-                TodayMuted(
-                  'Showing ${TodayPolicy.inspectorRows} of '
-                  '${details.ranked.length} ranked tasks.',
-                ),
-              const SizedBox(height: AppSpace.md),
-              Text(
-                'Excluded tasks and reasons',
-                style: Theme.of(context).textTheme.titleMedium,
+                d.ranked.length,
               ),
-              if (details.excluded.isEmpty)
-                const TodayMuted('No excluded tasks reported.'),
-              for (final excluded in details.excluded.take(
+            ),
+          heading(c, l.evExcluded),
+          if (d.excluded.isEmpty) note(c, l.evNone),
+          for (final row in d.excluded.take(TodayPolicy.inspectorRows))
+            evidenceRow(
+              c,
+              row.requireText('title'),
+              () => task(c, repo, row.requireText('task_id')),
+              subtitle: row
+                  .strings('codes')
+                  .map((x) => evidenceLabel(c, x))
+                  .join(' · '),
+              color: color.amber,
+            ),
+          if (d.excluded.length > TodayPolicy.inspectorRows)
+            note(
+              c,
+              l.overviewCompletionCount(
                 TodayPolicy.inspectorRows,
-              ))
-                TodayLink(
-                  title: excluded.requireText('title'),
-                  subtitle: excluded.strings('codes').join(' · '),
-                  onPressed: () => task(
-                    context,
-                    repository,
-                    excluded.requireText('task_id'),
-                  ),
-                ),
-              if (details.excluded.length > TodayPolicy.inspectorRows)
-                TodayMuted(
-                  'Showing ${TodayPolicy.inspectorRows} of '
-                  '${details.excluded.length} excluded tasks.',
-                ),
-              const SizedBox(height: AppSpace.md),
-              Text(
-                'Portfolio findings',
-                style: Theme.of(context).textTheme.titleMedium,
+                d.excluded.length,
               ),
-              const SizedBox(height: AppSpace.xs),
-              TodayMuted(
-                'From dashboard graph revision ${summary.graphRevision}.',
-              ),
-              if (summary.findings.isEmpty)
-                const TodayMuted('No findings reported in the snapshot.'),
-              for (final finding in summary.findings)
-                TodayFinding(finding: finding, showCode: true),
-              if (summary.evidence.requireCount('omitted_findings') > 0)
-                TodayMuted(
-                  '${summary.evidence.requireCount('omitted_findings')} '
-                  'additional findings omitted by the engine.',
-                ),
-              const SizedBox(height: AppSpace.md),
-              AppButton(
-                label: 'Preview schedule',
-                icon: Icons.calendar_month_outlined,
-                variant: AppButtonVariant.secondary,
-                onPressed: repository.supports('schedule.preview')
-                    ? () => schedule(context, repository, summary.id)
-                    : null,
-              ),
-            ],
-          );
-        },
-      ),
+            ),
+          heading(c, l.taskEditorEvidence),
+          if (summary.findings.isEmpty) note(c, l.evNone),
+          for (final f in summary.findings) findingView(c, f, full: true),
+          if (omitted > 0) facts(c, {l.evOmitted: omitted}),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: previewButton(c, repo, summary.id),
+          ),
+        ]);
+      },
+    );
+  }
+
+  static Widget previewButton(BuildContext c, TodayRepository repo, String id) {
+    return evidenceAction(
+      c,
+      c.l10n.evPreview,
+      Icons.calendar_month_outlined,
+      repo.supports('schedule.preview') && repo.supports('project.get')
+          ? () => schedule(c, repo, id)
+          : null,
     );
   }
 
   static Future<void> schedule(
     BuildContext context,
-    TodayRepository repository,
+    TodayRepository repo,
     String projectId,
   ) {
-    return _show(
+    return _show<TodaySchedule>(
       context,
-      _EvidenceLoader<TodaySchedule>(
-        title: 'Schedule preview',
-        load: () => repository.schedule(projectId),
-        builder: (context, preview) {
-          final feasibility = preview.feasibility;
+      repo,
+      context.l10n.evPreview,
+      () => repo.schedule(projectId),
+      (c, p) {
+        final l = c.l10n;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const AppStatus(
-                label: 'Read-only preview',
-                tone: StatusTone.neutral,
+        final f = p.feasibility;
+
+        final findings = f.records('findings');
+
+        String local(DateTime? time) {
+          return evidenceTime(c, time?.toLocal());
+        }
+
+        return stackItems(c, [
+          accentText(c, l.evReadOnly, WorkspaceColors.of(c).mint),
+          note(c, l.evPreviewHint),
+          facts(c, {
+            l.timeZone: p.timezone,
+            l.planStart: local(p.start),
+            l.planEnd: local(p.end),
+            l.evFree: evidenceMillis(c, f.count('available_ms')),
+            l.evPlanned: evidenceMillis(c, f.count('work_ms')),
+            l.evRemainingTime: evidenceMillis(c, f.count('remaining_ms')),
+            l.evScheduled: f.count('scheduled'),
+            l.planUnscheduled: f.count('unscheduled'),
+            l.evExcluded: f.count('excluded'),
+            l.evGraph: p.evidence.count('graph_revision'),
+          }),
+          for (final row in p.decisions.take(TodayPolicy.inspectorRows)) ...[
+            evidenceRow(
+              c,
+              row.requireText('title'),
+              () => task(c, repo, row.requireText('task_id')),
+              subtitle: evidenceLabel(c, row.text('reason')),
+            ),
+            if (row.object('block') case final b?)
+              note(
+                c,
+                "${local(b.instant('start'))} – ${local(b.instant('end'))}",
               ),
-              const SizedBox(height: AppSpace.sm),
-              TodayMuted('Project timezone: ${preview.timezone}'),
-              TodayMuted('From ${todayTimestamp(context, preview.start)}'),
-              TodayMuted('Until ${todayTimestamp(context, preview.end)}'),
-              const TodayMuted('Displayed times use your device timezone.'),
-              const SizedBox(height: AppSpace.md),
-              TodayFacts(
-                values: [
-                  (
-                    label: 'Available time',
-                    value: todayDurationMillis(
-                      feasibility.count('available_ms'),
-                    ),
-                  ),
-                  (
-                    label: 'Planned work',
-                    value: todayDurationMillis(feasibility.count('work_ms')),
-                  ),
-                  (
-                    label: 'Scheduled tasks',
-                    value: '${feasibility.requireCount('scheduled')}',
-                  ),
-                  (
-                    label: 'Unscheduled tasks',
-                    value: '${feasibility.requireCount('unscheduled')}',
-                  ),
-                  (
-                    label: 'Excluded tasks',
-                    value: '${feasibility.requireCount('excluded')}',
-                  ),
-                  (
-                    label: 'Remaining capacity',
-                    value: todayDurationMillis(
-                      feasibility.count('remaining_ms'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.md),
-              const TodayMuted(
-                'This is a candidate allocation, not a committed plan. '
-                'No additional focus limits or buffers were applied.',
-              ),
-              const SizedBox(height: AppSpace.md),
-              for (final decision in preview.decisions.take(
+          ],
+          if (p.decisions.length > TodayPolicy.inspectorRows)
+            note(
+              c,
+              l.overviewCompletionCount(
                 TodayPolicy.inspectorRows,
-              )) ...[
-                TodayLink(
-                  title: decision.requireText('title'),
-                  subtitle: todayLabel(decision.text('reason')),
-                  onPressed: () => task(
-                    context,
-                    repository,
-                    decision.requireText('task_id'),
-                  ),
-                ),
-                if (decision.object('block') case final block?)
-                  TodayMuted(
-                    '${todayTimestamp(context, block.instant('start'))}'
-                    ' – '
-                    '${todayTimestamp(context, block.instant('end'))}',
-                  ),
-                const Divider(),
-              ],
-              if (preview.decisions.length > TodayPolicy.inspectorRows)
-                TodayMuted(
-                  'Showing ${TodayPolicy.inspectorRows} of '
-                  '${preview.decisions.length} native decisions.',
-                ),
-              for (final finding
-                  in feasibility
-                      .records('findings')
-                      .take(TodayPolicy.inspectorRows)) ...[
-                Text(finding.text('title') ?? 'Scheduling finding'),
-                TodayMuted(
-                  finding.text('detail') ?? todayLabel(finding.text('reason')),
-                ),
-                if (finding.text('suggestion') != null)
-                  TodayMuted(finding.requireText('suggestion')),
-                const SizedBox(height: AppSpace.sm),
-              ],
-              TodayMuted(
-                'Graph revision '
-                '${preview.evidence.requireCount('graph_revision')}',
+                p.decisions.length,
               ),
-            ],
-          );
-        },
-      ),
+            ),
+          for (final row in findings.take(TodayPolicy.inspectorRows)) ...[
+            heading(c, row.text('title') ?? l.taskEditorEvidence),
+            diagnosticEvidence(
+              c,
+              row.text('detail') ?? row.text('reason'),
+              caption: true,
+            ),
+            if (row.text('suggestion') case final suggestion?)
+              diagnosticEvidence(c, suggestion, caption: true),
+          ],
+          if (findings.length > TodayPolicy.inspectorRows) note(c, l.evLimited),
+        ]);
+      },
     );
   }
 
   static Future<void> goal(
     BuildContext context,
-    TodayRepository repository,
+    TodayRepository repo,
     String goalId,
   ) {
-    return _show(
+    return _show<TodayGoal>(
       context,
-      _EvidenceLoader<TodayGoal>(
-        title: 'Goal progress',
-        load: () => repository.goal(goalId),
-        builder: (context, goal) {
-          final metrics = goal.metrics.value;
+      repo,
+      context.l10n.goalsProgress,
+      () => repo.goal(goalId),
+      (c, g) {
+        final l = c.l10n;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                goal.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: AppSpace.sm),
-              AppStatus(
-                label: todayLabel(goal.evidence.text('status')),
-                tone: StatusTone.neutral,
-              ),
-              const SizedBox(height: AppSpace.md),
-              if (goal.evidence.text('outcome') != null) ...[
-                Text(goal.evidence.requireText('outcome')),
-                const SizedBox(height: AppSpace.sm),
-              ],
-              if (goal.evidence.text('success_criteria') != null) ...[
-                Text(
-                  'Success criteria',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                Text(goal.evidence.requireText('success_criteria')),
-                const SizedBox(height: AppSpace.sm),
-              ],
-              if (metrics == null)
-                TodayMuted(goal.metrics.error ?? 'Metric evidence unavailable.')
-              else if (metrics.isEmpty)
-                const TodayMuted(
-                  'No quantitative metrics have been configured.',
-                )
-              else
-                for (final metric in metrics) ...[
-                  TodayMetric(metric: metric),
-                  const SizedBox(height: AppSpace.md),
-                ],
-              if (metrics != null && metrics.length >= TodayPolicy.metricLimit)
-                const TodayMuted(
-                  'Additional metrics may exist outside this result.',
-                ),
-            ],
-          );
-        },
-      ),
+        final metrics = g.metrics.value;
+
+        return stackItems(c, [
+          heading(c, g.title),
+          note(c, evidenceLabel(c, g.evidence.text('status'))),
+          if (g.evidence.text('outcome') case final outcome?) Text(outcome),
+          if (g.evidence.text('success_criteria') case final criteria?) ...[
+            heading(c, l.evSuccess),
+            Text(criteria),
+          ],
+          if (metrics == null)
+            note(c, l.evUnavailable)
+          else ...[
+            if (metrics.isEmpty) note(c, l.evNoMetrics),
+            for (final m in metrics) metricView(c, m),
+            if (metrics.length >= TodayPolicy.metricLimit) note(c, l.evLimited),
+          ],
+        ]);
+      },
     );
   }
 }
 
-typedef EvidenceBuilder<T> = Widget Function(BuildContext context, T value);
+class _Inspector<T extends Object> extends ConsumerStatefulWidget {
+  const _Inspector(this.repo, this.title, this.load, this.render);
 
-class _EvidenceLoader<T> extends StatefulWidget {
-  const _EvidenceLoader({
-    required this.title,
-    required this.load,
-    required this.builder,
-  });
-
+  final TodayRepository repo;
   final String title;
   final Future<T> Function() load;
-  final EvidenceBuilder<T> builder;
+  final Widget Function(BuildContext, T) render;
 
   @override
-  State<_EvidenceLoader<T>> createState() => _EvidenceLoaderState<T>();
+  ConsumerState<_Inspector<T>> createState() {
+    return _InspectorState<T>();
+  }
 }
 
-class _EvidenceLoaderState<T> extends State<_EvidenceLoader<T>> {
+class _InspectorState<T extends Object> extends ConsumerState<_Inspector<T>> {
   late Future<T> _future;
 
   @override
   void initState() {
     super.initState();
 
-    _future = widget.load();
-  }
-
-  void _retry() {
-    setState(() {
-      _future = widget.load();
-    });
+    _future = Future.sync(widget.load);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                widget.title,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-            AppIconButton(
-              icon: Icons.close,
-              label: 'Close inspector',
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
-        const Divider(),
-        const SizedBox(height: AppSpace.sm),
+    final c = context;
+
+    final l = c.l10n;
+
+    final current = identical(widget.repo, ref.watch(todayRepositoryProvider));
+
+    return stackItems(c, [
+      Row(
+        children: [
+          Expanded(child: heading(c, widget.title)),
+          evidenceIcon(c, l.evClose, Icons.close, () => Navigator.of(c).pop()),
+        ],
+      ),
+      const Divider(),
+      if (!current)
+        note(c, l.evUnavailable)
+      else
         FutureBuilder<T>(
           future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: AppLoading(label: 'Loading local evidence'),
-              );
+          builder: (context, s) {
+            if (s.connectionState != ConnectionState.done) {
+              return note(c, l.loading);
             }
 
-            if (snapshot.hasError) {
-              return AppNotice(
-                title: 'Evidence unavailable',
-                message: TodayRepository.errorMessage(snapshot.error!),
-                icon: Icons.error_outline,
-                actionLabel: 'Retry',
-                onAction: _retry,
-              );
+            final value = s.data;
+
+            if (value == null || s.hasError) {
+              return stackItems(c, [
+                note(c, l.evUnavailable),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: evidenceAction(c, l.retry, Icons.refresh, () {
+                    setState(() {
+                      _future = Future.sync(widget.load);
+                    });
+                  }),
+                ),
+              ]);
             }
 
-            final value = snapshot.data;
-
-            if (value == null) {
-              return const AppNotice(
-                title: 'Evidence unavailable',
-                message: 'No usable evidence was returned.',
-              );
-            }
-
-            return widget.builder(context, value);
+            return widget.render(context, value);
           },
         ),
-      ],
-    );
+    ]);
   }
 }

@@ -1,6 +1,230 @@
 {
-      "workspacePickerEmptyCreateHint": "Use the button above to create a new record.",
-      "taskEditorDetails": "Task details",
+  "diagnosticClosed": "Closed",
+  "diagnosticNoOpenTasks": "No open tasks",
+  "diagnosticElapsedOpen": "Target passed with unfinished work",
+  "diagnosticUnknownAvailability": "Availability unknown",
+  "diagnosticNoShortfall": "No capacity shortfall detected",
+  "diagnosticShortfall": "Estimated capacity shortfall",
+  "diagnosticReservation": "Existing commitments may limit capacity",
+  "diagnosticBeforeStart": "Before the planned start",
+  "diagnosticNoEligible": "No verified task is eligible to start",
+  "diagnosticScheduled": "Scheduled",
+  "diagnosticDependency": "Blocked by a prerequisite",
+  "diagnosticMissingDuration": "Missing duration estimate",
+  "diagnosticZeroDuration": "No time block required",
+  "diagnosticNoCapacity": "No continuous time available",
+  "diagnosticDeadline": "Deadline prevents scheduling",
+  "diagnosticPredecessor": "Prerequisite has not been scheduled",
+  "diagnosticExternal": "External dependency is unverified",
+  "diagnosticTiming": "Prerequisite timing is unverified",
+  "diagnosticExplicit": "Time already reserved",
+  "diagnosticPreparation": "Preparation is still required",
+  "diagnosticHorizon": "Outside the planning window",
+  "diagnosticRemainingUnknown": "Remaining effort is unknown",
+  "diagnosticTaskCompleted": "Task completed",
+  "diagnosticTaskCancelled": "Task cancelled",
+  "diagnosticTaskHeld": "Task on hold",
+  "diagnosticTaskArchived": "Task archived",
+  "diagnosticPriority": "Stored task priority",
+  "diagnosticImportance": "Importance",
+  "diagnosticUrgency": "Urgency",
+  "diagnosticGoal": "Goal contribution",
+  "diagnosticRisk": "Delay risk",
+  "diagnosticSlack": "Deadline flexibility",
+  "diagnosticEnergy": "Energy suitability",
+  "diagnosticContext": "Context suitability",
+  "diagnosticEnergyMismatch": "Energy mismatch",
+  "diagnosticEnergyNeutral": "Neutral energy fit",
+  "diagnosticEnergyMatch": "Energy match",
+  "diagnosticContextSwitch": "Context switch required",
+  "diagnosticContextNeutral": "Neutral context fit",
+  "diagnosticContextContinues": "Current context continues",
+  "diagnosticDeadlineShortfall": "Insufficient time before the deadline",
+  "diagnosticNoSlack": "No deadline flexibility",
+  "diagnosticWithinHour": "Less than one hour of flexibility",
+  "diagnosticWithinFour": "Within four hours of flexibility",
+  "diagnosticAboveFour": "More than four hours of flexibility",
+  "diagnosticWithinRange": "Within target range",
+  "diagnosticBelowRange": "Below target range",
+  "diagnosticAboveRange": "Above target range",
+  "diagnosticUntranslated": "Additional diagnostic information is available in its original language.",
+  "diagnosticOriginal": "View original evidence",
+  "diagnosticContinue": "Verify current prerequisites, then continue this task.",
+  "diagnosticZeroReview": "Review completion requirements; zero remaining effort is not automatic task completion.",
+  "diagnosticRecoverFocus": "Recover the expired focus lease and review recorded effort before starting other work.",
+  "diagnosticActiveFocus": "Review the active focus session; continue or close it based on actual progress.",
+  "diagnosticSwitchFocus": "Resolve the existing active focus session before switching to this task.",
+  "diagnosticConfirmWork": "Confirm estimates for untouched work and explicit remaining effort for started work.",
+  "diagnosticMilestones": "Milestones have elapsed targets or a recorded missed status.",
+  "diagnosticMilestonesReview": "Review milestone evidence and the related unfinished work.",
+  "diagnosticDeliverables": "Deliverables have a recorded rejected status.",
+  "diagnosticDeliverablesReview": "Inspect their acceptance criteria and determine the required corrective work.",
+  "diagnosticOutcomes": "No tasks remain open, but project outcomes still need verification.",
+  "diagnosticOutcomesReview": "Review milestone completion and deliverable acceptance before completing the project.",
+  "diagnosticTargetPassed": "The project target elapsed while tasks remain open.",
+  "diagnosticTargetReview": "Review the outstanding work and explicitly revise or close the project.",
+  "diagnosticCapacityExceeded": "Known leaf estimates exceed all calendar-free time before the target, even before other projects compete for it.",
+  "diagnosticCapacityReview": "Review estimates, scope, working availability or the target date.",
+  "diagnosticReserved": "Known leaf estimates exceed unreserved time, but existing commitments may cover some work.",
+  "diagnosticReservedReview": "Inspect commitment allocations before adding or moving work.",
+  "diagnosticParent": "Open parent tasks may contain independent work; their estimates are excluded from the leaf total.",
+  "diagnosticParentReview": "Clarify which work belongs to children and which belongs to the parent.",
+  "diagnosticExternalTiming": "External or positive-lag prerequisites cannot be verified from the local dependency state alone.",
+  "diagnosticExternalReview": "Verify the prerequisite states and elapsed lag before starting or finishing dependent work.",
+  "diagnosticNoLeaf": "No open leaf is currently eligible under the verified start gates.",
+  "diagnosticNoLeafReview": "Inspect blocked dependencies, held tasks or parent completion requirements.",
+  "diagnosticAvailability": "No active availability rules are recorded.",
+  "diagnosticAvailabilityReview": "Define working availability before judging calendar feasibility.",
+  "diagnosticCancelledDependency": "A cancelled predecessor still blocks this task.",
+  "diagnosticCancelledReview": "Review the dependency and revise it only after confirming the prerequisite is no longer required.",
+  "diagnosticFlexibleExpired": "The recorded flexible adjustment boundary elapsed with this task still open.",
+  "diagnosticFlexibleReview": "Review the remaining work and explicitly renegotiate the boundary if needed.",
+  "diagnosticHardCapacity": "The task estimate exceeds all calendar-free time before its hard deadline.",
+  "diagnosticHardReview": "Review scope, estimate and the deadline; inspect any prerequisite work.",
+  "diagnosticDueCommitments": "Due commitments remain unresolved.",
+  "diagnosticDueReview": "Inspect linked active focus; reconcile eligible expired commitments.",
+  "diagnosticSetbacks": "Repeated missed or postponed commitments occurred in the lookback window after the latest accountability review.",
+  "diagnosticSetbacksReview": "Review constraints and confirm remaining effort before making another commitment.",
+  "diagnosticObstacles": "Multiple recent session reviews reported blocked work.",
+  "diagnosticObstaclesReview": "Inspect recorded obstacles; verify whether they still apply.",
+  "diagnosticReviewGap": "Recent ended sessions have no explicit review.",
+  "diagnosticReviewGapAction": "Record confirmed effort, outcome and remaining work.",
+  "diagnosticCritical": "The optimistic remaining dependency duration exceeds elapsed time before the target.",
+  "diagnosticCriticalReview": "Review dependency order, durations and target feasibility.",
+  "diagnosticPortfolio": "Portfolio includes non-archived planning, active and on-hold projects; selected by stored priority then UUID. Individual project detail can include closed projects.",
+  "diagnosticGlobalCounts": "Task and capture counts are global, including tasks outside selected projects.",
+  "diagnosticWorkloadMethod": "Workload sums known leaf-task estimates only. Open parent work, unverified remaining effort and missing estimates make the total incomplete.",
+  "diagnosticEffortMethod": "Remaining effort comes from the latest trustworthy explicit focus review, or an untouched ready task\u0027s stored estimate. It is never inferred from elapsed time.",
+  "diagnosticGraphMethod": "Graph eligibility verifies stored local dependency states, not all external requirements. External predecessors and positive lag timing remain unverified.",
+  "diagnosticDeadlineMethod": "Deadline influence propagates backward through currently blocking local dependency chains. It is not an approved schedule.",
+  "diagnosticCapacityMethod": "Calendar-free capacity is shared across projects; unreserved capacity also subtracts explicit commitments. Neither is a project allocation or a completion guarantee.",
+  "diagnosticCriticalMethod": "Critical path is the optimistic dependency-only duration of remaining work, not a personal calendar forecast.",
+  "diagnosticIntervalMethod": "Intervals use elapsed 24-hour lookback and horizon days; date-only deadlines end at next midnight in the project time zone.",
+  "diagnosticAdvisoryMethod": "All recommendations are advisory. No AI models, automatic writes or invented productivity scores.",
+  "diagnosticMissingEstimate": "This Task has no usable duration estimate.",
+  "diagnosticMissingEstimateReview": "Enter a likely duration, or a minimum, likely, and maximum estimate.",
+  "diagnosticStartedUnknown": "Work has started and the remaining effort is unknown.",
+  "diagnosticStartedReview": "Review what is already complete and estimate the remaining work.",
+  "diagnosticPrerequisite": "A prerequisite prevents this placement.",
+  "diagnosticPrerequisiteReview": "Resolve the prerequisite or consider eligible work on another branch.",
+  "diagnosticNoWindow": "No working window applies in this planning horizon.",
+  "diagnosticNoWindowReview": "Choose a date covered by an availability rule, or review your working hours.",
+  "diagnosticBusyWindow": "Calendar blocks occupy all working time in this horizon.",
+  "diagnosticBusyReview": "Choose another working window or review the calendar commitments.",
+  "diagnosticAllocated": "Earlier placements used all available working time.",
+  "diagnosticAllocatedReview": "Review the allocation order or extend the planning horizon.",
+  "diagnosticPreviewDeadline": "The earliest placement found under the current constraints finishes after the deadline.",
+  "diagnosticPreviewDeadlineReview": "Look for earlier capacity, reduce scope, or review whether the deadline can move.",
+  "diagnosticPendingPreparation": "Required preparation is still pending.",
+  "diagnosticPendingPreparationReview": "Review the Task\u0027s requirements and complete or confirm the outstanding prerequisite.",
+  "diagnosticOutsideWindow": "The earliest permitted point falls outside this horizon.",
+  "diagnosticOutsideWindowReview": "Preview a horizon that includes the permitted time.",
+  "diagnosticExistingReservation": "Explicit execution time is already reserved for this Task.",
+  "diagnosticExistingReservationReview": "Review or postpone the existing commitment explicitly before allocating it again.",
+  "diagnosticUnverifiedTiming": "The prerequisite timing needed for this placement is unverified.",
+  "diagnosticUnverifiedTimingReview": "Verify the predecessor\u0027s actual timing before committing to a start.",
+
+  "@@locale": "en",
+  "evDashboard": "Dashboard unavailable",
+  "evWhy": "Why this task?",
+  "evOrder": "First suggestion in portfolio order. Other projects may have higher priorities.",
+  "evRemaining": "Remaining effort",
+  "evDependents": "Directly blocked tasks",
+  "evInfluence": "Deadline influence",
+  "evLease": "Session lease expires",
+  "evRecent": "Recent focus sessions",
+  "evNoHistory": "No recent sessions returned.",
+  "evHistoryHint": "Today’s total uses recorded focus time. Recent sessions can include earlier days.",
+  "evNoDue": "No open tasks due in this window.",
+  "evWindow": "Due today or in the next two days, excluding overdue tasks.",
+  "evStandalone": "Standalone open tasks",
+  "evWorkHint": "Archived tasks are excluded. A ready task may still have dependencies.",
+  "evElapsed": "Awaiting resolution",
+  "evMissed": "Recorded missed",
+  "evNoCommitments": "No matching commitments.",
+  "evLimited": "Only part of the available evidence is shown.",
+  "evPeriod": "Upcoming commitments use the planning window. Missed commitments use the review period.",
+  "evFree": "Free calendar time",
+  "evAvailable": "Unreserved time",
+  "evUnconfigured": "Set availability to estimate capacity. Available time is currently unknown.",
+  "evShared": "Capacity is shared across projects and does not guarantee completion.",
+  "evThrough": "Through",
+  "evOpen": "Open",
+  "evEligible": "Eligible to start",
+  "evStartBlocked": "Start blocked",
+  "evFinishBlocked": "Finish blocked",
+  "evTiming": "Timing unverified",
+  "evLeaf": "Known remaining subtask effort",
+  "evIncomplete": "Workload incomplete",
+  "evUnknownEffort": "Tasks without estimates",
+  "evContainers": "Open parent tasks",
+  "evOverdueMilestones": "Overdue milestones",
+  "evMissedMilestones": "Missed milestones",
+  "evRejected": "Rejected deliverables",
+  "evFindings": "Review supporting findings",
+  "evPreview": "Preview schedule",
+  "evNoGoals": "No goals available.",
+  "evNoMetrics": "No quantitative metrics configured.",
+  "evMethod": "How these insights are calculated",
+  "evVersion": "Rules version",
+  "evSnapshot": "Commitments and goals are read separately from the dashboard snapshot.",
+  "evUnavailable": "Evidence unavailable",
+  "evClose": "Close inspector",
+  "evLikely": "Likely estimate",
+  "evMin": "Minimum estimate",
+  "evMax": "Maximum estimate",
+  "evRevision": "Task revision",
+  "evEstimateHint": "Stored estimates can differ from remaining effort.",
+  "evProject": "Project evidence",
+  "evGraph": "Current graph revision",
+  "evOldGraph": "Snapshot graph revision",
+  "evChanged": "The project has changed. Refresh the dashboard to update its assessment.",
+  "evPending": "Completion prerequisites are still pending.",
+  "evRanked": "Eligible and ranked tasks",
+  "evRanking": "The local engine ranks eligible tasks. Check external prerequisites separately.",
+  "evExcluded": "Excluded tasks",
+  "evNone": "No matching records.",
+  "evReadOnly": "Read-only schedule preview",
+  "evPreviewHint": "This preview uses device time. It does not change your plan or add focus limits or buffers.",
+  "evPlanned": "Planned work",
+  "evScheduled": "Scheduled tasks",
+  "evRemainingTime": "Remaining capacity",
+  "evSuccess": "Success criteria",
+  "evCurrent": "Current",
+  "evTarget": "Target",
+  "evRange": "Target range",
+  "evConfigure": "Configuration needed",
+  "evRule": "Rule",
+  "evEstimate": "Estimated time",
+  "evShort": "Less than a minute",
+  "evAttention": "Needs attention",
+  "evNeeded": "Evidence needed",
+  "evHealthy": "No detected risk",
+  "evOutside": "Outside the capacity window",
+  "evPlanning": "Planning",
+  "evRunning": "Running",
+  "evPaused": "Paused",
+  "evEnded": "Ended",
+  "evInterrupted": "Interrupted",
+  "evShown": "Records shown",
+  "evOmitted": "Omitted findings",
+  "evFocusTotal": "Focus today",
+  "evSource": "Original evidence",
+  "evEstimated": "Confirm current remaining effort and prerequisites before scheduling this task.",
+  "evVerify": "Verify current prerequisites, then start this task.",
+  "evLate": "A hard task deadline elapsed with the task still open.",
+  "evReview": "Review the task, actual remaining effort and blocking prerequisites.",
+  "evMissing": "Open leaf tasks lack a trustworthy current estimate.",
+  "evConfirm": "Confirm estimates for untouched tasks and explicit remaining effort for started work.",
+  "evAdvisory": "Recommendations are advisory.",
+  "evSharedProjects": "Capacity is shared across projects.",
+  "evUnknownRule": "Unknown effort is not treated as zero.",
+  "evUnknownTask": "One task has unknown remaining effort.",
+  "evReviewEstimate": "Review the task estimate.",
+  "evRequirements": "Verify the requirements before design begins.",
+
+  "workspacePickerEmptyCreateHint": "Use the button above to create a new record.",
+  "taskEditorDetails": "Task details",
   "taskEditorSchedule": "Schedule",
   "taskEditorEffort": "Effort",
   "taskEditorAdvanced": "Advanced options",
@@ -66,41 +290,15 @@
   "taskEditorDiscard": "Discard changes",
   "taskEditorKeepEditing": "Keep editing",
   "taskEditorSelectRelation": "Select {name}",
-  "@taskEditorSelectRelation": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@taskEditorSelectRelation": {"placeholders":{"name":{"type":"String"}}},
   "taskEditorChangeRelation": "Change {name}",
-  "@taskEditorChangeRelation": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@taskEditorChangeRelation": {"placeholders":{"name":{"type":"String"}}},
   "taskEditorClearRelation": "Clear {name}",
-  "@taskEditorClearRelation": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
+  "@taskEditorClearRelation": {"placeholders":{"name":{"type":"String"}}},
   "taskEditorCriteriaProgress": "{done} of {total} completed",
-  "@taskEditorCriteriaProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-    "settingsIntro": "Personalize how FINISHLINE looks and feels on this device.",
+  "@taskEditorCriteriaProgress": {"placeholders":{"done":{"type":"int"},"total":{"type":"int"}}},
+
+  "settingsIntro": "Personalize how FINISHLINE looks and feels on this device.",
   "settingsSections": "Settings sections",
   "settingsGlass": "Glass transparency",
   "settingsGlassHint": "Use clear, fluid surfaces for key controls and navigation.",
@@ -110,13 +308,7 @@
   "settingsScale": "Font scale",
   "settingsScaleHint": "Adjust text size relative to your device settings.",
   "settingsPercent": "{value}%",
-  "@settingsPercent": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  },
+  "@settingsPercent": {"placeholders":{"value":{"type":"int"}}},
   "settingsPalette": "Color palette",
   "settingsMore": "More appearance options",
   "settingsHelpSearch": "How do I search my workspace?",
@@ -124,7 +316,7 @@
   "settingsHelpBackup": "Where can I manage backups?",
   "settingsHelpBackupHint": "Open Backup in Settings to review recovery options.",
 
-      "globalSearchHint": "Search tasks, projects and notes",
+  "globalSearchHint": "Search tasks, projects and notes",
   "globalSearchTitle": "Search your workspace",
   "globalSearchDescription": "Find tasks, projects, notes and decisions.",
   "globalSearchNotes": "Notes",
@@ -149,70 +341,23 @@
   "globalSearchQueryTooLong": "Search supports up to 200 characters.",
   "globalSearchTaskCreated": "Task created",
   "globalSearchResults": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
-  "@globalSearchResults": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@globalSearchResults": {"placeholders":{"count":{"type":"int"}}},
   "globalSearchTaskCount": "{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}",
-  "@globalSearchTaskCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@globalSearchTaskCount": {"placeholders":{"count":{"type":"int"}}},
   "globalSearchCreateTask": "Create task “{title}”",
-  "@globalSearchCreateTask": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "@globalSearchCreateTask": {"placeholders":{"title":{"type":"String"}}},
   "globalSearchDueLabel": "Due {date}",
-  "@globalSearchDueLabel": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-      "planUnscheduled": "Unscheduled",
+  "@globalSearchDueLabel": {"placeholders":{"date":{"type":"String"}}},
+
+  "planUnscheduled": "Unscheduled",
   "planUnscheduledCount": "Unscheduled ({count})",
-  "@planUnscheduledCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
+  "@planUnscheduledCount": {"placeholders":{"count":{"type":"String"}}},
   "planTaskCount": "{count, plural, =0{No tasks} =1{1 task} other{{count} tasks}}",
-  "@planTaskCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@planTaskCount": {"placeholders":{"count":{"type":"int"}}},
   "planMoreTasks": "{count}+ tasks",
-  "@planMoreTasks": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@planMoreTasks": {"placeholders":{"count":{"type":"int"}}},
   "planWithoutEstimate": "{count} without estimates",
-  "@planWithoutEstimate": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "@planWithoutEstimate": {"placeholders":{"count":{"type":"int"}}},
   "planNoUnscheduled": "No unscheduled tasks this week.",
   "planTasksUnavailable": "Could not load tasks. Try again.",
   "planCalendarUnavailable": "Could not load your calendar.",
@@ -245,13 +390,7 @@
   "planReason": "Reason",
   "planTimeZoneDescription": "Show appointments in this time zone.",
   "planTimesShownIn": "Times are shown in {zone}.",
-  "@planTimesShownIn": {
-    "placeholders": {
-      "zone": {
-        "type": "String"
-      }
-    }
-  },
+  "@planTimesShownIn": {"placeholders":{"zone":{"type":"String"}}},
   "planScheduleTask": "Schedule task",
   "planScheduleDescription": "Choose when you want to work on this task.",
   "planAddToCalendar": "Add to calendar",
@@ -284,29 +423,11 @@
   "planWeekEndPattern": "MMM d, yyyy",
   "planWeekStartPattern": "MMM d",
   "planDateRange": "{start} – {end}",
-  "@planDateRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
+  "@planDateRange": {"placeholders":{"start":{"type":"String"},"end":{"type":"String"}}},
   "planDurationGroup": "{count} × {duration}",
-  "@planDurationGroup": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "@@locale": "en",
-    "overviewDueSoon": "Due soon",
+  "@planDurationGroup": {"placeholders":{"count":{"type":"int"},"duration":{"type":"String"}}},
+
+  "overviewDueSoon": "Due soon",
   "overviewFocusTime": "Focus time",
   "overviewCompletedLabel": "completed",
   "overviewDueSoonLabel": "due soon",
@@ -340,57 +461,17 @@
   "overviewProjectEmpty": "No tasks",
   "overviewScheduledTask": "Scheduled task",
   "overviewCompletionCount": "{done}/{total}",
-  "@overviewCompletionCount": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@overviewCompletionCount": {"placeholders":{"done":{"type":"int"},"total":{"type":"int"}}},
   "overviewCriteria": "{done} of {total} required criteria completed.",
-  "@overviewCriteria": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
+  "@overviewCriteria": {"placeholders":{"done":{"type":"int"},"total":{"type":"int"}}},
   "overviewCompactDuration": "{hours}h {minutes}m",
-  "@overviewCompactDuration": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
+  "@overviewCompactDuration": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
   "overviewCompactMinutes": "{minutes}m",
-  "@overviewCompactMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
+  "@overviewCompactMinutes": {"placeholders":{"minutes":{"type":"int"}}},
   "overviewCompactHours": "{hours}h",
-  "@overviewCompactHours": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
+  "@overviewCompactHours": {"placeholders":{"hours":{"type":"int"}}},
 
   "appName": "FINISHLINE",
-
   "overview": "Overview",
   "map": "Map",
   "tasks": "Tasks",
@@ -398,14 +479,12 @@
   "focus": "Focus",
   "search": "Search",
   "settings": "Settings",
-
   "appearance": "Appearance",
   "preferences": "Preferences",
   "language": "Language",
   "followSystem": "Follow system",
   "english": "English",
   "simplifiedChinese": "简体中文",
-
   "languageDescription": "Choose the language used throughout FINISHLINE.",
   "languageSaved": "Language saved",
   "languageSaving": "Saving language…",
@@ -413,24 +492,19 @@
   "languageWriteFailed": "Language changed for this session but could not be saved.",
   "languageStorageUnavailable": "Language preferences unavailable",
   "retrySave": "Save again",
-
   "theme": "Theme",
   "champagneGold": "Champagne Gold",
   "sunriseCoral": "Sunrise Coral",
   "light": "Light",
   "dark": "Dark",
   "system": "System",
-
   "motion": "Motion",
   "reduced": "Reduced",
   "off": "Off",
-
   "ambientReflections": "Ambient reflections",
   "ambientReflectionsDescription": "Subtle moving light when the workspace is active.",
-
   "reduceTransparency": "Reduce transparency",
   "reduceTransparencyDescription": "Use more opaque surfaces for improved readability.",
-
   "restoreDefaultAppearance": "Restore default appearance",
   "savingAppearance": "Saving appearance…",
   "appearanceSaved": "Appearance saved",
@@ -438,23 +512,19 @@
   "appearanceWriteFailed": "Appearance changed for this session, but could not be saved.",
   "appearanceStorageUnavailable": "Appearance storage unavailable",
   "saveCurrentAppearance": "Save current appearance",
-
   "planningNotifications": "Planning & notifications",
   "aiProviders": "AI providers",
   "backupSecurity": "Backup & security",
   "runtime": "Runtime",
-
   "workspace": "Workspace",
   "notifications": "Notifications",
   "intelligence": "Intelligence",
   "security": "Security",
   "backup": "Backup",
   "help": "Help",
-
   "searchWorkspace": "Search workspace",
   "searchUnavailable": "Search is not connected to this screen yet.",
   "searchHint": "Search projects, tasks and notes",
-
   "refreshOverview": "Refresh Today",
   "refresh": "Refresh",
   "retry": "Retry",
@@ -470,25 +540,21 @@
   "select": "Select",
   "clearSelection": "Clear selection",
   "loading": "Loading…",
-
   "nextAction": "Next action",
   "nextSuggestedAction": "Next suggested action",
   "workspaceReady": "Your workspace is ready",
   "workspaceReadyDescription": "Create or capture work to receive local recommendations.",
-
   "commitments": "Commitments",
   "projectHealth": "Project health",
   "workload": "Your workload",
   "capacityAvailability": "Capacity and availability",
   "goalsProgress": "Goals and progress",
   "evidenceDiagnostics": "Evidence and diagnostics",
-
   "currentFocus": "Current focus",
   "startFocus": "Start focus",
   "pauseFocus": "Pause",
   "resumeFocus": "Resume",
   "endFocus": "End focus",
-
   "priorities": "Priorities",
   "projects": "Projects",
   "project": "Project",
@@ -498,10 +564,8 @@
   "createProject": "Create project",
   "editTask": "Edit task",
   "taskDetails": "Task details",
-
   "allTasks": "All tasks",
   "criticalPath": "Critical path",
-
   "inbox": "Inbox",
   "ready": "Ready",
   "inProgress": "In progress",
@@ -511,7 +575,6 @@
   "atRisk": "At risk",
   "overdue": "Overdue",
   "upcoming": "Upcoming",
-
   "today": "Today",
   "tomorrow": "Tomorrow",
   "calendar": "Calendar",
@@ -519,110 +582,39 @@
   "history": "History",
   "day": "Day",
   "week": "Week",
-
   "timeZone": "Time zone",
   "dueDate": "Due date",
   "startDate": "Start date",
   "targetDate": "Target date",
-
   "unknown": "Unknown",
   "notSet": "Not set",
-
   "completedTasks": "{completed} of {total} completed",
   "@completedTasks": {
     "description": "Completed task count compared with the total.",
     "placeholders": {
-      "completed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
+      "completed": {"type":"int"},
+      "total": {"type":"int"}
     }
   },
-
   "remainingTasks": "{count, plural, =0{No tasks remaining} =1{1 task remaining} other{{count} tasks remaining}}",
   "@remainingTasks": {
     "description": "Number of tasks still open.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+    "placeholders": {"count":{"type":"int"}}
   },
-
   "minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
-  "@minutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
+  "@minutes": {"placeholders":{"count":{"type":"int"}}},
   "hours": "{count, plural, =1{1 hour} other{{count} hours}}",
-  "@hours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
+  "@hours": {"placeholders":{"count":{"type":"int"}}},
   "shortMinutes": "{count} min",
-  "@shortMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
+  "@shortMinutes": {"placeholders":{"count":{"type":"int"}}},
   "shortHours": "{count} h",
-  "@shortHours": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
+  "@shortHours": {"placeholders":{"count":{"type":"int"}}},
   "hoursAndMinutes": "{hours} h {minutes} min",
-  "@hoursAndMinutes": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-
+  "@hoursAndMinutes": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
   "updatedAt": "Updated {value}",
-  "@updatedAt": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-
+  "@updatedAt": {"placeholders":{"value":{"type":"String"}}},
   "evidenceUpdated": "Evidence updated {value}",
-  "@evidenceUpdated": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-
+  "@evidenceUpdated": {"placeholders":{"value":{"type":"String"}}},
   "taskProgress": "{value}% complete",
-  "@taskProgress": {
-    "placeholders": {
-      "value": {
-        "type": "int"
-      }
-    }
-  }
+  "@taskProgress": {"placeholders":{"value":{"type":"int"}}}
 }

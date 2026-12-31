@@ -9,6 +9,760 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get diagnosticClosed => 'Closed';
+
+  @override
+  String get diagnosticNoOpenTasks => 'No open tasks';
+
+  @override
+  String get diagnosticElapsedOpen => 'Target passed with unfinished work';
+
+  @override
+  String get diagnosticUnknownAvailability => 'Availability unknown';
+
+  @override
+  String get diagnosticNoShortfall => 'No capacity shortfall detected';
+
+  @override
+  String get diagnosticShortfall => 'Estimated capacity shortfall';
+
+  @override
+  String get diagnosticReservation => 'Existing commitments may limit capacity';
+
+  @override
+  String get diagnosticBeforeStart => 'Before the planned start';
+
+  @override
+  String get diagnosticNoEligible => 'No verified task is eligible to start';
+
+  @override
+  String get diagnosticScheduled => 'Scheduled';
+
+  @override
+  String get diagnosticDependency => 'Blocked by a prerequisite';
+
+  @override
+  String get diagnosticMissingDuration => 'Missing duration estimate';
+
+  @override
+  String get diagnosticZeroDuration => 'No time block required';
+
+  @override
+  String get diagnosticNoCapacity => 'No continuous time available';
+
+  @override
+  String get diagnosticDeadline => 'Deadline prevents scheduling';
+
+  @override
+  String get diagnosticPredecessor => 'Prerequisite has not been scheduled';
+
+  @override
+  String get diagnosticExternal => 'External dependency is unverified';
+
+  @override
+  String get diagnosticTiming => 'Prerequisite timing is unverified';
+
+  @override
+  String get diagnosticExplicit => 'Time already reserved';
+
+  @override
+  String get diagnosticPreparation => 'Preparation is still required';
+
+  @override
+  String get diagnosticHorizon => 'Outside the planning window';
+
+  @override
+  String get diagnosticRemainingUnknown => 'Remaining effort is unknown';
+
+  @override
+  String get diagnosticTaskCompleted => 'Task completed';
+
+  @override
+  String get diagnosticTaskCancelled => 'Task cancelled';
+
+  @override
+  String get diagnosticTaskHeld => 'Task on hold';
+
+  @override
+  String get diagnosticTaskArchived => 'Task archived';
+
+  @override
+  String get diagnosticPriority => 'Stored task priority';
+
+  @override
+  String get diagnosticImportance => 'Importance';
+
+  @override
+  String get diagnosticUrgency => 'Urgency';
+
+  @override
+  String get diagnosticGoal => 'Goal contribution';
+
+  @override
+  String get diagnosticRisk => 'Delay risk';
+
+  @override
+  String get diagnosticSlack => 'Deadline flexibility';
+
+  @override
+  String get diagnosticEnergy => 'Energy suitability';
+
+  @override
+  String get diagnosticContext => 'Context suitability';
+
+  @override
+  String get diagnosticEnergyMismatch => 'Energy mismatch';
+
+  @override
+  String get diagnosticEnergyNeutral => 'Neutral energy fit';
+
+  @override
+  String get diagnosticEnergyMatch => 'Energy match';
+
+  @override
+  String get diagnosticContextSwitch => 'Context switch required';
+
+  @override
+  String get diagnosticContextNeutral => 'Neutral context fit';
+
+  @override
+  String get diagnosticContextContinues => 'Current context continues';
+
+  @override
+  String get diagnosticDeadlineShortfall =>
+      'Insufficient time before the deadline';
+
+  @override
+  String get diagnosticNoSlack => 'No deadline flexibility';
+
+  @override
+  String get diagnosticWithinHour => 'Less than one hour of flexibility';
+
+  @override
+  String get diagnosticWithinFour => 'Within four hours of flexibility';
+
+  @override
+  String get diagnosticAboveFour => 'More than four hours of flexibility';
+
+  @override
+  String get diagnosticWithinRange => 'Within target range';
+
+  @override
+  String get diagnosticBelowRange => 'Below target range';
+
+  @override
+  String get diagnosticAboveRange => 'Above target range';
+
+  @override
+  String get diagnosticUntranslated =>
+      'Additional diagnostic information is available in its original language.';
+
+  @override
+  String get diagnosticOriginal => 'View original evidence';
+
+  @override
+  String get diagnosticContinue =>
+      'Verify current prerequisites, then continue this task.';
+
+  @override
+  String get diagnosticZeroReview =>
+      'Review completion requirements; zero remaining effort is not automatic task completion.';
+
+  @override
+  String get diagnosticRecoverFocus =>
+      'Recover the expired focus lease and review recorded effort before starting other work.';
+
+  @override
+  String get diagnosticActiveFocus =>
+      'Review the active focus session; continue or close it based on actual progress.';
+
+  @override
+  String get diagnosticSwitchFocus =>
+      'Resolve the existing active focus session before switching to this task.';
+
+  @override
+  String get diagnosticConfirmWork =>
+      'Confirm estimates for untouched work and explicit remaining effort for started work.';
+
+  @override
+  String get diagnosticMilestones =>
+      'Milestones have elapsed targets or a recorded missed status.';
+
+  @override
+  String get diagnosticMilestonesReview =>
+      'Review milestone evidence and the related unfinished work.';
+
+  @override
+  String get diagnosticDeliverables =>
+      'Deliverables have a recorded rejected status.';
+
+  @override
+  String get diagnosticDeliverablesReview =>
+      'Inspect their acceptance criteria and determine the required corrective work.';
+
+  @override
+  String get diagnosticOutcomes =>
+      'No tasks remain open, but project outcomes still need verification.';
+
+  @override
+  String get diagnosticOutcomesReview =>
+      'Review milestone completion and deliverable acceptance before completing the project.';
+
+  @override
+  String get diagnosticTargetPassed =>
+      'The project target elapsed while tasks remain open.';
+
+  @override
+  String get diagnosticTargetReview =>
+      'Review the outstanding work and explicitly revise or close the project.';
+
+  @override
+  String get diagnosticCapacityExceeded =>
+      'Known leaf estimates exceed all calendar-free time before the target, even before other projects compete for it.';
+
+  @override
+  String get diagnosticCapacityReview =>
+      'Review estimates, scope, working availability or the target date.';
+
+  @override
+  String get diagnosticReserved =>
+      'Known leaf estimates exceed unreserved time, but existing commitments may cover some work.';
+
+  @override
+  String get diagnosticReservedReview =>
+      'Inspect commitment allocations before adding or moving work.';
+
+  @override
+  String get diagnosticParent =>
+      'Open parent tasks may contain independent work; their estimates are excluded from the leaf total.';
+
+  @override
+  String get diagnosticParentReview =>
+      'Clarify which work belongs to children and which belongs to the parent.';
+
+  @override
+  String get diagnosticExternalTiming =>
+      'External or positive-lag prerequisites cannot be verified from the local dependency state alone.';
+
+  @override
+  String get diagnosticExternalReview =>
+      'Verify the prerequisite states and elapsed lag before starting or finishing dependent work.';
+
+  @override
+  String get diagnosticNoLeaf =>
+      'No open leaf is currently eligible under the verified start gates.';
+
+  @override
+  String get diagnosticNoLeafReview =>
+      'Inspect blocked dependencies, held tasks or parent completion requirements.';
+
+  @override
+  String get diagnosticAvailability =>
+      'No active availability rules are recorded.';
+
+  @override
+  String get diagnosticAvailabilityReview =>
+      'Define working availability before judging calendar feasibility.';
+
+  @override
+  String get diagnosticCancelledDependency =>
+      'A cancelled predecessor still blocks this task.';
+
+  @override
+  String get diagnosticCancelledReview =>
+      'Review the dependency and revise it only after confirming the prerequisite is no longer required.';
+
+  @override
+  String get diagnosticFlexibleExpired =>
+      'The recorded flexible adjustment boundary elapsed with this task still open.';
+
+  @override
+  String get diagnosticFlexibleReview =>
+      'Review the remaining work and explicitly renegotiate the boundary if needed.';
+
+  @override
+  String get diagnosticHardCapacity =>
+      'The task estimate exceeds all calendar-free time before its hard deadline.';
+
+  @override
+  String get diagnosticHardReview =>
+      'Review scope, estimate and the deadline; inspect any prerequisite work.';
+
+  @override
+  String get diagnosticDueCommitments => 'Due commitments remain unresolved.';
+
+  @override
+  String get diagnosticDueReview =>
+      'Inspect linked active focus; reconcile eligible expired commitments.';
+
+  @override
+  String get diagnosticSetbacks =>
+      'Repeated missed or postponed commitments occurred in the lookback window after the latest accountability review.';
+
+  @override
+  String get diagnosticSetbacksReview =>
+      'Review constraints and confirm remaining effort before making another commitment.';
+
+  @override
+  String get diagnosticObstacles =>
+      'Multiple recent session reviews reported blocked work.';
+
+  @override
+  String get diagnosticObstaclesReview =>
+      'Inspect recorded obstacles; verify whether they still apply.';
+
+  @override
+  String get diagnosticReviewGap =>
+      'Recent ended sessions have no explicit review.';
+
+  @override
+  String get diagnosticReviewGapAction =>
+      'Record confirmed effort, outcome and remaining work.';
+
+  @override
+  String get diagnosticCritical =>
+      'The optimistic remaining dependency duration exceeds elapsed time before the target.';
+
+  @override
+  String get diagnosticCriticalReview =>
+      'Review dependency order, durations and target feasibility.';
+
+  @override
+  String get diagnosticPortfolio =>
+      'Portfolio includes non-archived planning, active and on-hold projects; selected by stored priority then UUID. Individual project detail can include closed projects.';
+
+  @override
+  String get diagnosticGlobalCounts =>
+      'Task and capture counts are global, including tasks outside selected projects.';
+
+  @override
+  String get diagnosticWorkloadMethod =>
+      'Workload sums known leaf-task estimates only. Open parent work, unverified remaining effort and missing estimates make the total incomplete.';
+
+  @override
+  String get diagnosticEffortMethod =>
+      'Remaining effort comes from the latest trustworthy explicit focus review, or an untouched ready task\'s stored estimate. It is never inferred from elapsed time.';
+
+  @override
+  String get diagnosticGraphMethod =>
+      'Graph eligibility verifies stored local dependency states, not all external requirements. External predecessors and positive lag timing remain unverified.';
+
+  @override
+  String get diagnosticDeadlineMethod =>
+      'Deadline influence propagates backward through currently blocking local dependency chains. It is not an approved schedule.';
+
+  @override
+  String get diagnosticCapacityMethod =>
+      'Calendar-free capacity is shared across projects; unreserved capacity also subtracts explicit commitments. Neither is a project allocation or a completion guarantee.';
+
+  @override
+  String get diagnosticCriticalMethod =>
+      'Critical path is the optimistic dependency-only duration of remaining work, not a personal calendar forecast.';
+
+  @override
+  String get diagnosticIntervalMethod =>
+      'Intervals use elapsed 24-hour lookback and horizon days; date-only deadlines end at next midnight in the project time zone.';
+
+  @override
+  String get diagnosticAdvisoryMethod =>
+      'All recommendations are advisory. No AI models, automatic writes or invented productivity scores.';
+
+  @override
+  String get diagnosticMissingEstimate =>
+      'This Task has no usable duration estimate.';
+
+  @override
+  String get diagnosticMissingEstimateReview =>
+      'Enter a likely duration, or a minimum, likely, and maximum estimate.';
+
+  @override
+  String get diagnosticStartedUnknown =>
+      'Work has started and the remaining effort is unknown.';
+
+  @override
+  String get diagnosticStartedReview =>
+      'Review what is already complete and estimate the remaining work.';
+
+  @override
+  String get diagnosticPrerequisite =>
+      'A prerequisite prevents this placement.';
+
+  @override
+  String get diagnosticPrerequisiteReview =>
+      'Resolve the prerequisite or consider eligible work on another branch.';
+
+  @override
+  String get diagnosticNoWindow =>
+      'No working window applies in this planning horizon.';
+
+  @override
+  String get diagnosticNoWindowReview =>
+      'Choose a date covered by an availability rule, or review your working hours.';
+
+  @override
+  String get diagnosticBusyWindow =>
+      'Calendar blocks occupy all working time in this horizon.';
+
+  @override
+  String get diagnosticBusyReview =>
+      'Choose another working window or review the calendar commitments.';
+
+  @override
+  String get diagnosticAllocated =>
+      'Earlier placements used all available working time.';
+
+  @override
+  String get diagnosticAllocatedReview =>
+      'Review the allocation order or extend the planning horizon.';
+
+  @override
+  String get diagnosticPreviewDeadline =>
+      'The earliest placement found under the current constraints finishes after the deadline.';
+
+  @override
+  String get diagnosticPreviewDeadlineReview =>
+      'Look for earlier capacity, reduce scope, or review whether the deadline can move.';
+
+  @override
+  String get diagnosticPendingPreparation =>
+      'Required preparation is still pending.';
+
+  @override
+  String get diagnosticPendingPreparationReview =>
+      'Review the Task\'s requirements and complete or confirm the outstanding prerequisite.';
+
+  @override
+  String get diagnosticOutsideWindow =>
+      'The earliest permitted point falls outside this horizon.';
+
+  @override
+  String get diagnosticOutsideWindowReview =>
+      'Preview a horizon that includes the permitted time.';
+
+  @override
+  String get diagnosticExistingReservation =>
+      'Explicit execution time is already reserved for this Task.';
+
+  @override
+  String get diagnosticExistingReservationReview =>
+      'Review or postpone the existing commitment explicitly before allocating it again.';
+
+  @override
+  String get diagnosticUnverifiedTiming =>
+      'The prerequisite timing needed for this placement is unverified.';
+
+  @override
+  String get diagnosticUnverifiedTimingReview =>
+      'Verify the predecessor\'s actual timing before committing to a start.';
+
+  @override
+  String get evDashboard => 'Dashboard unavailable';
+
+  @override
+  String get evWhy => 'Why this task?';
+
+  @override
+  String get evOrder =>
+      'First suggestion in portfolio order. Other projects may have higher priorities.';
+
+  @override
+  String get evRemaining => 'Remaining effort';
+
+  @override
+  String get evDependents => 'Directly blocked tasks';
+
+  @override
+  String get evInfluence => 'Deadline influence';
+
+  @override
+  String get evLease => 'Session lease expires';
+
+  @override
+  String get evRecent => 'Recent focus sessions';
+
+  @override
+  String get evNoHistory => 'No recent sessions returned.';
+
+  @override
+  String get evHistoryHint =>
+      'Today’s total uses recorded focus time. Recent sessions can include earlier days.';
+
+  @override
+  String get evNoDue => 'No open tasks due in this window.';
+
+  @override
+  String get evWindow =>
+      'Due today or in the next two days, excluding overdue tasks.';
+
+  @override
+  String get evStandalone => 'Standalone open tasks';
+
+  @override
+  String get evWorkHint =>
+      'Archived tasks are excluded. A ready task may still have dependencies.';
+
+  @override
+  String get evElapsed => 'Awaiting resolution';
+
+  @override
+  String get evMissed => 'Recorded missed';
+
+  @override
+  String get evNoCommitments => 'No matching commitments.';
+
+  @override
+  String get evLimited => 'Only part of the available evidence is shown.';
+
+  @override
+  String get evPeriod =>
+      'Upcoming commitments use the planning window. Missed commitments use the review period.';
+
+  @override
+  String get evFree => 'Free calendar time';
+
+  @override
+  String get evAvailable => 'Unreserved time';
+
+  @override
+  String get evUnconfigured =>
+      'Set availability to estimate capacity. Available time is currently unknown.';
+
+  @override
+  String get evShared =>
+      'Capacity is shared across projects and does not guarantee completion.';
+
+  @override
+  String get evThrough => 'Through';
+
+  @override
+  String get evOpen => 'Open';
+
+  @override
+  String get evEligible => 'Eligible to start';
+
+  @override
+  String get evStartBlocked => 'Start blocked';
+
+  @override
+  String get evFinishBlocked => 'Finish blocked';
+
+  @override
+  String get evTiming => 'Timing unverified';
+
+  @override
+  String get evLeaf => 'Known remaining subtask effort';
+
+  @override
+  String get evIncomplete => 'Workload incomplete';
+
+  @override
+  String get evUnknownEffort => 'Tasks without estimates';
+
+  @override
+  String get evContainers => 'Open parent tasks';
+
+  @override
+  String get evOverdueMilestones => 'Overdue milestones';
+
+  @override
+  String get evMissedMilestones => 'Missed milestones';
+
+  @override
+  String get evRejected => 'Rejected deliverables';
+
+  @override
+  String get evFindings => 'Review supporting findings';
+
+  @override
+  String get evPreview => 'Preview schedule';
+
+  @override
+  String get evNoGoals => 'No goals available.';
+
+  @override
+  String get evNoMetrics => 'No quantitative metrics configured.';
+
+  @override
+  String get evMethod => 'How these insights are calculated';
+
+  @override
+  String get evVersion => 'Rules version';
+
+  @override
+  String get evSnapshot =>
+      'Commitments and goals are read separately from the dashboard snapshot.';
+
+  @override
+  String get evUnavailable => 'Evidence unavailable';
+
+  @override
+  String get evClose => 'Close inspector';
+
+  @override
+  String get evLikely => 'Likely estimate';
+
+  @override
+  String get evMin => 'Minimum estimate';
+
+  @override
+  String get evMax => 'Maximum estimate';
+
+  @override
+  String get evRevision => 'Task revision';
+
+  @override
+  String get evEstimateHint =>
+      'Stored estimates can differ from remaining effort.';
+
+  @override
+  String get evProject => 'Project evidence';
+
+  @override
+  String get evGraph => 'Current graph revision';
+
+  @override
+  String get evOldGraph => 'Snapshot graph revision';
+
+  @override
+  String get evChanged =>
+      'The project has changed. Refresh the dashboard to update its assessment.';
+
+  @override
+  String get evPending => 'Completion prerequisites are still pending.';
+
+  @override
+  String get evRanked => 'Eligible and ranked tasks';
+
+  @override
+  String get evRanking =>
+      'The local engine ranks eligible tasks. Check external prerequisites separately.';
+
+  @override
+  String get evExcluded => 'Excluded tasks';
+
+  @override
+  String get evNone => 'No matching records.';
+
+  @override
+  String get evReadOnly => 'Read-only schedule preview';
+
+  @override
+  String get evPreviewHint =>
+      'This preview uses device time. It does not change your plan or add focus limits or buffers.';
+
+  @override
+  String get evPlanned => 'Planned work';
+
+  @override
+  String get evScheduled => 'Scheduled tasks';
+
+  @override
+  String get evRemainingTime => 'Remaining capacity';
+
+  @override
+  String get evSuccess => 'Success criteria';
+
+  @override
+  String get evCurrent => 'Current';
+
+  @override
+  String get evTarget => 'Target';
+
+  @override
+  String get evRange => 'Target range';
+
+  @override
+  String get evConfigure => 'Configuration needed';
+
+  @override
+  String get evRule => 'Rule';
+
+  @override
+  String get evEstimate => 'Estimated time';
+
+  @override
+  String get evShort => 'Less than a minute';
+
+  @override
+  String get evAttention => 'Needs attention';
+
+  @override
+  String get evNeeded => 'Evidence needed';
+
+  @override
+  String get evHealthy => 'No detected risk';
+
+  @override
+  String get evOutside => 'Outside the capacity window';
+
+  @override
+  String get evPlanning => 'Planning';
+
+  @override
+  String get evRunning => 'Running';
+
+  @override
+  String get evPaused => 'Paused';
+
+  @override
+  String get evEnded => 'Ended';
+
+  @override
+  String get evInterrupted => 'Interrupted';
+
+  @override
+  String get evShown => 'Records shown';
+
+  @override
+  String get evOmitted => 'Omitted findings';
+
+  @override
+  String get evFocusTotal => 'Focus today';
+
+  @override
+  String get evSource => 'Original evidence';
+
+  @override
+  String get evEstimated =>
+      'Confirm current remaining effort and prerequisites before scheduling this task.';
+
+  @override
+  String get evVerify => 'Verify current prerequisites, then start this task.';
+
+  @override
+  String get evLate => 'A hard task deadline elapsed with the task still open.';
+
+  @override
+  String get evReview =>
+      'Review the task, actual remaining effort and blocking prerequisites.';
+
+  @override
+  String get evMissing =>
+      'Open leaf tasks lack a trustworthy current estimate.';
+
+  @override
+  String get evConfirm =>
+      'Confirm estimates for untouched tasks and explicit remaining effort for started work.';
+
+  @override
+  String get evAdvisory => 'Recommendations are advisory.';
+
+  @override
+  String get evSharedProjects => 'Capacity is shared across projects.';
+
+  @override
+  String get evUnknownRule => 'Unknown effort is not treated as zero.';
+
+  @override
+  String get evUnknownTask => 'One task has unknown remaining effort.';
+
+  @override
+  String get evReviewEstimate => 'Review the task estimate.';
+
+  @override
+  String get evRequirements => 'Verify the requirements before design begins.';
+
+  @override
   String get workspacePickerEmptyCreateHint =>
       'Use the button above to create a new record.';
 

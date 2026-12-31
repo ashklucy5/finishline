@@ -13,35 +13,160 @@ import '../../../design_system/tokens/icons.dart';
 import '../../../design_system/tokens/motion.dart';
 import '../../../design_system/tokens/overview_tokens.dart';
 import '../../../design_system/tokens/workspace_colors.dart';
-
 import '../domain/overview_data.dart';
 import '../domain/today_snapshot.dart';
 
-abstract final class OverviewFormat {
-  static String date(
+abstract final class _OverviewSizing {
+  static double textWidth(BuildContext context, String value, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.localeOf(context),
+      maxLines: 1,
+    );
+
+    try {
+      painter.layout();
+      return painter.width.ceilToDouble();
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  static double captionFont(BuildContext context) {
+    return OverviewTypography.caption(context).fontSize ??
+        Theme.of(context).textTheme.bodySmall?.fontSize ??
+        DefaultTextStyle.of(context).style.fontSize ??
+        AppSize.iconSmall;
+  }
+
+  static double headerWidth(BuildContext context, OverviewDay day) {
+    final strings = context.l10n;
+
+    final title = textWidth(
+      context,
+      strings.overview,
+      OverviewTypography.heading(context),
+    );
+
+    final date = textWidth(
+      context,
+      OverviewFormat.date(context, day.date),
+      OverviewTypography.date(context),
+    );
+
+    final button = OverviewGeometry.buttonWidth(context, emphasized: false);
+
+    final heading = title > date ? title : date;
+
+    return heading + button + AppSpace.xs;
+  }
+
+  static double projectMinimumWidth(BuildContext context) {
+    return OverviewGeometry.rowHeight(context) +
+        OverviewGeometry.gap(context) +
+        OverviewGeometry.projectIcon(context) +
+        OverviewGeometry.indicatorLabelWidth(context);
+  }
+
+  static double projectInlineWidth(BuildContext context) {
+    final label = textWidth(
+      context,
+      context.l10n.project,
+      OverviewTypography.body(context),
+    );
+
+    return projectMinimumWidth(context) +
+        label +
+        OverviewGeometry.indicatorLabelWidth(context) +
+        OverviewGeometry.gap(context);
+  }
+
+  static double scheduleInlineWidth(
     BuildContext context,
-    DateTime value,
+    List<OverviewScheduleItem> items,
   ) {
+    final heading = textWidth(
+      context,
+      context.l10n.todaySchedule,
+      OverviewTypography.section(context),
+    );
+
+    final gap = OverviewGeometry.gap(context);
+
+    final separator = OverviewGeometry.separatorWidth;
+
+    var required = heading + gap + gap + separator;
+
+    if (items.isEmpty) {
+      return required +
+          textWidth(
+            context,
+            context.l10n.overviewNoSchedule,
+            OverviewTypography.caption(context),
+          );
+    }
+
+    for (final item in items) {
+      required += scheduleRowWidth(context, item);
+      required += gap + separator;
+    }
+
+    return required;
+  }
+
+  static double scheduleRowWidth(
+    BuildContext context,
+    OverviewScheduleItem item,
+  ) {
+    final time = textWidth(
+      context,
+      LocalizedFormat.time(context, item.start),
+      OverviewTypography.caption(context),
+    );
+
+    final title = textWidth(
+      context,
+      item.title ?? context.l10n.overviewScheduledTask,
+      OverviewTypography.schedule(context),
+    );
+
+    final preferredTitleWidth =
+        OverviewGeometry.indicatorLabelWidth(context) +
+        OverviewGeometry.rowHeight(context);
+
+    final availableTitle = title < preferredTitleWidth
+        ? title
+        : preferredTitleWidth;
+
+    final padding = OverviewGeometry.deadlinePadding(context);
+
+    return time +
+        availableTitle +
+        padding.horizontal +
+        OverviewGeometry.scheduleDotSize +
+        AppSpace.xs +
+        AppSpace.xs;
+  }
+}
+
+abstract final class OverviewFormat {
+  static String date(BuildContext context, DateTime value) {
     return DateFormat(
       context.l10n.overviewDatePattern,
       LocalizedFormat.localeName(context),
     ).format(value);
   }
 
-  static String shortDate(
-    BuildContext context,
-    DateTime value,
-  ) {
+  static String shortDate(BuildContext context, DateTime value) {
     return DateFormat(
       context.l10n.overviewShortDatePattern,
       LocalizedFormat.localeName(context),
     ).format(value);
   }
 
-  static String compactDuration(
-    BuildContext context,
-    int? minutes,
-  ) {
+  static String compactDuration(BuildContext context, int? minutes) {
     final strings = context.l10n;
 
     if (minutes == null) {
@@ -49,23 +174,17 @@ abstract final class OverviewFormat {
     }
 
     final hours = minutes ~/ Duration.minutesPerHour;
-
     final remainder = minutes % Duration.minutesPerHour;
 
     if (hours == 0) {
-      return strings.overviewCompactMinutes(
-        remainder,
-      );
+      return strings.overviewCompactMinutes(remainder);
     }
 
     if (remainder == 0) {
       return strings.overviewCompactHours(hours);
     }
 
-    return strings.overviewCompactDuration(
-      hours,
-      remainder,
-    );
+    return strings.overviewCompactDuration(hours, remainder);
   }
 }
 
@@ -79,11 +198,8 @@ class OverviewHeader extends StatelessWidget {
   });
 
   final OverviewDay day;
-
   final VoidCallback? onCreate;
-
   final VoidCallback? onRefresh;
-
   final VoidCallback onEvidence;
 
   @override
@@ -104,9 +220,7 @@ class OverviewHeader extends StatelessWidget {
             ),
           ),
         ),
-
         const SizedBox(height: AppSpace.xxs),
-
         Tooltip(
           message: strings.refreshOverview,
           child: InkWell(
@@ -130,14 +244,12 @@ class OverviewHeader extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 230) {
+        if (constraints.maxWidth < _OverviewSizing.headerWidth(context, day)) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               heading,
-
               const SizedBox(height: AppSpace.sm),
-
               button,
             ],
           );
@@ -146,9 +258,7 @@ class OverviewHeader extends StatelessWidget {
         return Row(
           children: [
             Expanded(child: heading),
-
             const SizedBox(width: AppSpace.xs),
-
             button,
           ],
         );
@@ -171,38 +281,24 @@ class OverviewHero extends StatelessWidget {
   });
 
   final TodayDashboard dashboard;
-
   final OverviewData data;
-
   final VoidCallback? onStart;
-
   final VoidCallback? onReview;
-
   final VoidCallback? onOpenFocus;
-
   final VoidCallback? onCreate;
-
   final bool canStart;
-
   final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-
     final desktop = OverviewGeometry.desktop(context);
-
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
-
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = WorkspaceColors.of(context);
 
     final project = dashboard.firstSuggestedProject;
-
     final action = project?.recommendation;
-
     final active = dashboard.activeFocus != null;
-
     final suggested = action != null && !active;
 
     final title = active
@@ -212,9 +308,7 @@ class OverviewHero extends StatelessWidget {
                   ? strings.workspaceReady
                   : strings.overviewNoRecommendation);
 
-    final minutes = action?.count(
-      'remaining_minutes',
-    );
+    final minutes = action?.count('remaining_minutes');
 
     final heading = active
         ? strings.currentFocus
@@ -228,9 +322,7 @@ class OverviewHero extends StatelessWidget {
       child: OverviewSurface(
         key: const ValueKey('overview-hero'),
         hero: true,
-        minimumHeight: OverviewGeometry.heroHeight(
-          context,
-        ),
+        minimumHeight: OverviewGeometry.heroHeight(context),
         padding: OverviewGeometry.heroPadding(context),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -239,40 +331,20 @@ class OverviewHero extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  dark
-                      ? Icons.explore_outlined
-                      : Icons.check_circle_rounded,
-                  color: dark
-                      ? palette.green
-                      : palette.projectOne,
-                  size: OverviewGeometry.heroIcon(
-                    context,
-                  ),
+                  dark ? Icons.explore_outlined : Icons.check_circle_rounded,
+                  color: dark ? palette.green : palette.projectOne,
+                  size: OverviewGeometry.heroIcon(context),
                 ),
-
-                SizedBox(
-                  width: desktop
-                      ? AppSpace.sm
-                      : AppSpace.xs,
-                ),
-
+                SizedBox(width: desktop ? AppSpace.sm : AppSpace.xs),
                 Expanded(
                   child: Text(
                     heading,
-                    style: OverviewTypography.heroLabel(
-                      context,
-                    ),
+                    style: OverviewTypography.heroLabel(context),
                   ),
                 ),
               ],
             ),
-
-            SizedBox(
-              height: desktop
-                  ? AppSpace.sm
-                  : AppSpace.xxs,
-            ),
-
+            SizedBox(height: desktop ? AppSpace.sm : AppSpace.xxs),
             InkWell(
               onTap: onReview,
               borderRadius: AppRadius.controlBorder,
@@ -280,51 +352,31 @@ class OverviewHero extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: OverviewTypography.heroTitle(
-                  context,
-                ),
+                style: OverviewTypography.heroTitle(context),
               ),
             ),
-
-            SizedBox(
-              height: desktop
-                  ? AppSpace.sm
-                  : AppSpace.xs,
-            ),
-
+            SizedBox(height: desktop ? AppSpace.sm : AppSpace.xs),
             if (suggested && project != null)
               Wrap(
-                spacing: desktop
-                    ? AppSpace.lg
-                    : AppSpace.sm,
+                spacing: desktop ? AppSpace.lg : AppSpace.sm,
                 runSpacing: AppSpace.xxs,
-                crossAxisAlignment:
-                    WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  _HeroFact(
-                    icon: AppIcons.project,
-                    label: project.title,
-                  ),
-
+                  _HeroFact(icon: AppIcons.project, label: project.title),
                   if (minutes != null) ...[
                     SizedBox(
-                      height:
-                          OverviewGeometry.actionDividerHeight,
+                      height: OverviewGeometry.actionDividerHeight,
                       child: VerticalDivider(
                         width: AppStroke.normal,
                         thickness: AppStroke.normal,
-                        color: AppColors.of(context)
-                            .muted
-                            .withValues(alpha: .48),
+                        color: AppColors.of(
+                          context,
+                        ).muted.withValues(alpha: .48),
                       ),
                     ),
-
                     _HeroFact(
                       icon: AppIcons.clock,
-                      label: LocalizedFormat.duration(
-                        context,
-                        minutes,
-                      ),
+                      label: LocalizedFormat.duration(context, minutes),
                     ),
                   ],
                 ],
@@ -333,19 +385,10 @@ class OverviewHero extends StatelessWidget {
               Text(
                 dashboard.isEmpty
                     ? strings.workspaceReadyDescription
-                    : strings
-                        .overviewNoRecommendationDescription,
-                style: OverviewTypography.caption(
-                  context,
-                ),
+                    : strings.overviewNoRecommendationDescription,
+                style: OverviewTypography.caption(context),
               ),
-
-            SizedBox(
-              height: desktop
-                  ? AppSpace.lg
-                  : AppSpace.sm,
-            ),
-
+            SizedBox(height: desktop ? AppSpace.lg : AppSpace.sm),
             if (active)
               _IlluminatedOverviewButton(
                 label: strings.overviewOpenFocus,
@@ -355,12 +398,8 @@ class OverviewHero extends StatelessWidget {
               )
             else if (suggested && canStart)
               _IlluminatedOverviewButton(
-                key: const ValueKey(
-                  'overview-start-focus',
-                ),
-                label: busy
-                    ? strings.loading
-                    : strings.startFocus,
+                key: const ValueKey('overview-start-focus'),
+                label: busy ? strings.loading : strings.startFocus,
                 icon: AppIcons.play,
                 emphasized: true,
                 onPressed: busy ? null : onStart,
@@ -387,13 +426,9 @@ class OverviewHero extends StatelessWidget {
 }
 
 class _HeroFact extends StatelessWidget {
-  const _HeroFact({
-    required this.icon,
-    required this.label,
-  });
+  const _HeroFact({required this.icon, required this.label});
 
   final IconData icon;
-
   final String label;
 
   @override
@@ -405,14 +440,10 @@ class _HeroFact extends StatelessWidget {
       children: [
         Icon(
           icon,
-          size: desktop
-              ? AppSize.iconLarge
-              : AppSize.iconSmall,
+          size: desktop ? AppSize.iconLarge : AppSize.iconSmall,
           color: AppColors.of(context).muted,
         ),
-
         const SizedBox(width: AppSpace.xs),
-
         Flexible(
           child: Text(
             label,
@@ -431,21 +462,22 @@ class OverviewSummary extends StatelessWidget {
     super.key,
     required this.data,
     required this.onEvidence,
+    this.onCompleted,
+    this.onDue,
+    this.onHistory,
   });
 
   final OverviewData data;
-
   final VoidCallback onEvidence;
+  final VoidCallback? onCompleted;
+  final VoidCallback? onDue;
+  final VoidCallback? onHistory;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.l10n;
-
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
-
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final desktop = OverviewGeometry.desktop(context);
-
     final palette = WorkspaceColors.of(context);
 
     final completed = strings.overviewCompletionCount(
@@ -455,21 +487,13 @@ class OverviewSummary extends StatelessWidget {
 
     final due = data.dueSoon == null
         ? strings.overviewUnavailableValue
-        : LocalizedFormat.number(
-            context,
-            data.dueSoon,
-          );
+        : LocalizedFormat.number(context, data.dueSoon);
 
-    final focus = OverviewFormat.compactDuration(
-      context,
-      data.focusMinutes,
-    );
+    final focus = OverviewFormat.compactDuration(context, data.focusMinutes);
 
     if (dark) {
       return Row(
-        key: const ValueKey(
-          'overview-dark-metrics',
-        ),
+        key: const ValueKey('overview-dark-metrics'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
@@ -478,36 +502,28 @@ class OverviewSummary extends StatelessWidget {
               color: palette.green,
               value: completed,
               label: strings.completed,
-              onPressed: onEvidence,
+              onPressed: onCompleted ?? onEvidence,
             ),
           ),
-
-          SizedBox(
-            width: desktop
-                ? AppSpace.md
-                : AppSpace.sm,
-          ),
-
+          SizedBox(width: desktop ? AppSpace.md : AppSpace.sm),
           Expanded(
             child: _DarkMetric(
               icon: AppIcons.clock,
               color: palette.amber,
               value: due,
               label: strings.overviewDueSoon,
-              onPressed: onEvidence,
+              onPressed: onDue ?? onEvidence,
             ),
           ),
-
-          if (desktop) ...[
-            const SizedBox(width: AppSpace.md),
-
+          if (desktop || onHistory != null) ...[
+            SizedBox(width: desktop ? AppSpace.md : AppSpace.sm),
             Expanded(
               child: _DarkMetric(
                 icon: Icons.track_changes_rounded,
                 color: palette.green,
                 value: focus,
                 label: strings.overviewFocusTime,
-                onPressed: onEvidence,
+                onPressed: onHistory ?? onEvidence,
               ),
             ),
           ],
@@ -515,58 +531,48 @@ class OverviewSummary extends StatelessWidget {
       );
     }
 
-    final radius = OverviewGeometry.surfaceBorder(
-      context,
-    );
+    final radius = OverviewGeometry.surfaceBorder(context);
 
-    return ElectricBorder(
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onEvidence,
-        borderRadius: radius,
-        child: OverviewSurface(
-          key: const ValueKey(
-            'overview-day-summary',
-          ),
-          minimumHeight: OverviewGeometry.summaryHeight(
-            context,
-          ),
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpace.xs,
-            horizontal: AppSpace.xxs,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _DayMetric(
-                  icon: Icons.check_rounded,
-                  value: completed,
-                  label: strings.overviewCompletedLabel,
-                ),
+    Widget cell(IconData icon, String value, String label, VoidCallback? tap) {
+      return Expanded(
+        child: ElectricBorder(
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: tap ?? onEvidence,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: desktop
+                    ? AppSize.desktopControl
+                    : AppSize.minimumTouchTarget,
               ),
-
-              const _SummaryDivider(),
-
-              Expanded(
-                child: _DayMetric(
-                  icon: AppIcons.clock,
-                  value: due,
-                  label: strings.overviewDueSoonLabel,
-                ),
-              ),
-
-              const _SummaryDivider(),
-
-              Expanded(
-                child: _DayMetric(
-                  icon: AppIcons.focus,
-                  value: focus,
-                  label: strings.overviewFocusLabel,
-                ),
-              ),
-            ],
+              child: _DayMetric(icon: icon, value: value, label: label),
+            ),
           ),
         ),
+      );
+    }
+
+    return OverviewSurface(
+      key: const ValueKey('overview-day-summary'),
+      minimumHeight: OverviewGeometry.summaryHeight(context),
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpace.xs,
+        horizontal: AppSpace.xxs,
+      ),
+      child: Row(
+        children: [
+          cell(
+            Icons.check_rounded,
+            completed,
+            strings.overviewCompletedLabel,
+            onCompleted,
+          ),
+          const _SummaryDivider(),
+          cell(AppIcons.clock, due, strings.overviewDueSoonLabel, onDue),
+          const _SummaryDivider(),
+          cell(AppIcons.focus, focus, strings.overviewFocusLabel, onHistory),
+        ],
       ),
     );
   }
@@ -582,9 +588,7 @@ class _SummaryDivider extends StatelessWidget {
       child: VerticalDivider(
         width: OverviewGeometry.separatorWidth,
         thickness: AppStroke.normal,
-        color: AppColors.of(context)
-            .muted
-            .withValues(alpha: .28),
+        color: AppColors.of(context).muted.withValues(alpha: .28),
       ),
     );
   }
@@ -598,9 +602,7 @@ class _DayMetric extends StatelessWidget {
   });
 
   final IconData icon;
-
   final String value;
-
   final String label;
 
   @override
@@ -609,9 +611,7 @@ class _DayMetric extends StatelessWidget {
 
     final glyph = Icon(
       icon,
-      size: desktop
-          ? AppSize.iconLarge
-          : AppSize.icon,
+      size: desktop ? AppSize.iconLarge : AppSize.icon,
       color: AppColors.of(context).text,
     );
 
@@ -627,9 +627,7 @@ class _DayMetric extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           glyph,
-
           const SizedBox(height: AppSpace.xxs),
-
           text,
         ],
       );
@@ -639,9 +637,7 @@ class _DayMetric extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         glyph,
-
         const SizedBox(width: AppSpace.sm),
-
         Flexible(child: text),
       ],
     );
@@ -658,22 +654,15 @@ class _DarkMetric extends StatelessWidget {
   });
 
   final IconData icon;
-
   final Color color;
-
   final String value;
-
   final String label;
-
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final desktop = OverviewGeometry.desktop(context);
-
-    final radius = OverviewGeometry.surfaceBorder(
-      context,
-    );
+    final radius = OverviewGeometry.surfaceBorder(context);
 
     final glyph = Icon(
       icon,
@@ -691,10 +680,7 @@ class _DarkMetric extends StatelessWidget {
       ),
     );
 
-    final caption = Text(
-      label,
-      style: OverviewTypography.caption(context),
-    );
+    final caption = Text(label, style: OverviewTypography.caption(context));
 
     return ElectricBorder(
       borderRadius: radius,
@@ -703,40 +689,26 @@ class _DarkMetric extends StatelessWidget {
         onTap: onPressed,
         borderRadius: radius,
         child: OverviewSurface(
-          minimumHeight: OverviewGeometry.metricHeight(
-            context,
-          ),
-          padding: OverviewGeometry.metricPadding(
-            context,
-          ),
+          minimumHeight: OverviewGeometry.metricHeight(context),
+          padding: OverviewGeometry.metricPadding(context),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final vertical = desktop ||
-                  constraints.maxWidth < 76;
+              final vertical =
+                  desktop ||
+                  constraints.maxWidth <
+                      MediaQuery.textScalerOf(
+                        context,
+                      ).scale(AppSize.preferenceWidth / 2);
 
               if (vertical) {
                 return Column(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     glyph,
-
-                    SizedBox(
-                      height: desktop
-                          ? AppSpace.md
-                          : AppSpace.xxs,
-                    ),
-
+                    SizedBox(height: desktop ? AppSpace.md : AppSpace.xxs),
                     number,
-
-                    SizedBox(
-                      height: desktop
-                          ? AppSpace.xs
-                          : AppSpace.xxs,
-                    ),
-
+                    SizedBox(height: desktop ? AppSpace.xs : AppSpace.xxs),
                     caption,
                   ],
                 );
@@ -745,24 +717,14 @@ class _DarkMetric extends StatelessWidget {
               return Row(
                 children: [
                   glyph,
-
-                  const SizedBox(
-                    width: AppSpace.sm,
-                  ),
-
+                  const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: Column(
-                      mainAxisAlignment:
-                          MainAxisAlignment.center,
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         number,
-
-                        const SizedBox(
-                          height: AppSpace.xxs,
-                        ),
-
+                        const SizedBox(height: AppSpace.xxs),
                         caption,
                       ],
                     ),
@@ -786,9 +748,7 @@ class OverviewPriorities extends StatelessWidget {
   });
 
   final OverviewData data;
-
   final ValueChanged<OverviewTask> onReview;
-
   final ValueChanged<OverviewTask>? onComplete;
 
   @override
@@ -796,51 +756,32 @@ class OverviewPriorities extends StatelessWidget {
     final strings = context.l10n;
 
     return OverviewSurface(
-      key: const ValueKey(
-        'overview-priorities',
-      ),
-      minimumHeight: OverviewGeometry.panelHeight(
-        context,
-      ),
+      key: const ValueKey('overview-priorities'),
+      minimumHeight: OverviewGeometry.panelHeight(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            strings.priorities,
-            style: OverviewTypography.section(context),
-          ),
-
+          Text(strings.priorities, style: OverviewTypography.section(context)),
           SizedBox(
             height: OverviewGeometry.desktop(context)
                 ? AppSpace.xs
                 : AppSpace.xxs,
           ),
-
           if (data.priorities.isEmpty)
             _OverviewEmpty(
               text: data.tasksComplete
                   ? strings.overviewNoPriorities
                   : strings.overviewPartialTasks,
             ),
-
-          for (
-            var i = 0;
-            i < data.priorities.length;
-            i++
-          ) ...[
+          for (var i = 0; i < data.priorities.length; i++) ...[
             if (i > 0) const _RowDivider(),
-
             _PriorityRow(
               task: data.priorities[i],
               day: data.day,
-              onReview: () => onReview(
-                data.priorities[i],
-              ),
+              onReview: () => onReview(data.priorities[i]),
               onComplete: onComplete == null
                   ? null
-                  : () => onComplete!(
-                      data.priorities[i],
-                    ),
+                  : () => onComplete!(data.priorities[i]),
             ),
           ],
         ],
@@ -858,47 +799,30 @@ class _PriorityRow extends StatelessWidget {
   });
 
   final OverviewTask task;
-
   final OverviewDay day;
-
   final VoidCallback onReview;
-
   final VoidCallback? onComplete;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final height = OverviewGeometry.rowHeight(context);
+    final checkboxWidth = OverviewGeometry.checkboxWidth(context);
 
-    final height = OverviewGeometry.rowHeight(
-      context,
-    );
+    final captionSize = _OverviewSizing.captionFont(context);
 
-    final checkboxWidth =
-        OverviewGeometry.checkboxWidth(context);
+    final scaledCaption = MediaQuery.textScalerOf(context).scale(captionSize);
 
-    final captionSize =
-        OverviewTypography.caption(context).fontSize ??
-            12;
-
-    final scaledCaption =
-        MediaQuery.textScalerOf(context).scale(
-      captionSize,
-    );
-
-    final hasDeadline =
-        task.deadline(day) != OverviewDeadline.none;
+    final hasDeadline = task.deadline(day) != OverviewDeadline.none;
 
     final checkbox = Semantics(
       checked: false,
       enabled: onComplete != null,
-      label:
-          '${context.l10n.overviewCompleteTask} ${task.title}',
+      label: '${context.l10n.overviewCompleteTask} ${task.title}',
       child: Tooltip(
         message: context.l10n.overviewCompleteTask,
         child: InkWell(
-          key: ValueKey(
-            'overview-complete-${task.id}',
-          ),
+          key: ValueKey('overview-complete-${task.id}'),
           onTap: onComplete,
           borderRadius: AppRadius.controlBorder,
           child: SizedBox(
@@ -908,9 +832,7 @@ class _PriorityRow extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Icon(
                 Icons.check_box_outline_blank_rounded,
-                size: OverviewGeometry.checkboxSize(
-                  context,
-                ),
+                size: OverviewGeometry.checkboxSize(context),
                 color: onComplete == null
                     ? colors.muted.withValues(alpha: .72)
                     : colors.muted,
@@ -927,9 +849,7 @@ class _PriorityRow extends StatelessWidget {
         onTap: onReview,
         borderRadius: AppRadius.controlBorder,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: height,
-          ),
+          constraints: BoxConstraints(minHeight: height),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
@@ -943,24 +863,16 @@ class _PriorityRow extends StatelessWidget {
       ),
     );
 
-    final deadline = _DeadlineBadge(
-      task: task,
-      day: day,
-    );
+    final deadline = _DeadlineBadge(task: task, day: day);
 
     return ConstrainedBox(
-      key: ValueKey(
-        'overview-priority-row-${task.id}',
-      ),
-      constraints: BoxConstraints(
-        minHeight: height,
-      ),
+      key: ValueKey('overview-priority-row-${task.id}'),
+      constraints: BoxConstraints(minHeight: height),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth;
 
-          final minimumTitleWidth =
-              scaledCaption * 5;
+          final minimumTitleWidth = scaledCaption * 5;
 
           final minimumInlineWidth =
               checkboxWidth +
@@ -970,28 +882,18 @@ class _PriorityRow extends StatelessWidget {
               scaledCaption * 8;
 
           final minimumSideBySideWidth =
-              checkboxWidth +
-              AppSpace.xxs +
-              minimumTitleWidth;
+              checkboxWidth + AppSpace.xxs + minimumTitleWidth;
 
           if (width < minimumSideBySideWidth) {
             return Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: AppSpace.xxs,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.xxs),
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   checkbox,
-
                   title,
-
                   if (hasDeadline) ...[
-                    const SizedBox(
-                      height: AppSpace.xxs,
-                    ),
-
+                    const SizedBox(height: AppSpace.xxs),
                     deadline,
                   ],
                 ],
@@ -999,31 +901,18 @@ class _PriorityRow extends StatelessWidget {
             );
           }
 
-          if (hasDeadline &&
-              width < minimumInlineWidth) {
+          if (hasDeadline && width < minimumInlineWidth) {
             return Row(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 checkbox,
-
-                const SizedBox(
-                  width: AppSpace.xxs,
-                ),
-
+                const SizedBox(width: AppSpace.xxs),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      bottom: AppSpace.xxs,
-                    ),
+                    padding: const EdgeInsets.only(bottom: AppSpace.xxs),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
-                      children: [
-                        title,
-
-                        deadline,
-                      ],
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [title, deadline],
                     ),
                   ),
                 ),
@@ -1031,33 +920,24 @@ class _PriorityRow extends StatelessWidget {
             );
           }
 
-          final badgeWidth = (width -
-                  checkboxWidth -
-                  AppSpace.xxs -
-                  AppSpace.xs -
-                  minimumTitleWidth)
-              .clamp(0.0, width)
-              .toDouble();
+          final badgeWidth =
+              (width -
+                      checkboxWidth -
+                      AppSpace.xxs -
+                      AppSpace.xs -
+                      minimumTitleWidth)
+                  .clamp(0.0, width)
+                  .toDouble();
 
           return Row(
             children: [
               checkbox,
-
-              const SizedBox(
-                width: AppSpace.xxs,
-              ),
-
+              const SizedBox(width: AppSpace.xxs),
               Expanded(child: title),
-
               if (hasDeadline) ...[
-                const SizedBox(
-                  width: AppSpace.xs,
-                ),
-
+                const SizedBox(width: AppSpace.xs),
                 ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: badgeWidth,
-                  ),
+                  constraints: BoxConstraints(maxWidth: badgeWidth),
                   child: deadline,
                 ),
               ],
@@ -1070,21 +950,15 @@ class _PriorityRow extends StatelessWidget {
 }
 
 class _DeadlineBadge extends StatelessWidget {
-  const _DeadlineBadge({
-    required this.task,
-    required this.day,
-  });
+  const _DeadlineBadge({required this.task, required this.day});
 
   final OverviewTask task;
-
   final OverviewDay day;
 
   @override
   Widget build(BuildContext context) {
     final colors = OverviewColors.of(context);
-
     final strings = context.l10n;
-
     final deadline = task.deadline(day);
 
     if (deadline == OverviewDeadline.none) {
@@ -1093,40 +967,29 @@ class _DeadlineBadge extends StatelessWidget {
 
     if (deadline == OverviewDeadline.later) {
       return Text(
-        OverviewFormat.shortDate(
-          context,
-          task.dueDate!,
-        ),
+        OverviewFormat.shortDate(context, task.dueDate!),
         style: OverviewTypography.caption(context),
         softWrap: true,
       );
     }
 
-    final (label, background, foreground) =
-        switch (deadline) {
+    final (label, background, foreground) = switch (deadline) {
       OverviewDeadline.overdue => (
         strings.overdue,
         colors.overdueBackground,
         colors.overdueForeground,
       ),
-
       OverviewDeadline.today => (
         strings.today,
         colors.todayBackground,
         colors.todayForeground,
       ),
-
       OverviewDeadline.tomorrow => (
         strings.tomorrow,
         colors.tomorrowBackground,
         colors.tomorrowForeground,
       ),
-
-      _ => (
-        strings.notSet,
-        colors.panel,
-        AppColors.of(context).muted,
-      ),
+      _ => (strings.notSet, colors.panel, AppColors.of(context).muted),
     };
 
     return DecoratedBox(
@@ -1135,18 +998,13 @@ class _DeadlineBadge extends StatelessWidget {
         borderRadius: OverviewGeometry.badgeBorder,
       ),
       child: Padding(
-        padding: OverviewGeometry.deadlinePadding(
-          context,
-        ),
+        padding: OverviewGeometry.deadlinePadding(context),
         child: Text(
           label,
           softWrap: true,
           style: OverviewTypography.caption(
             context,
-          ).copyWith(
-            color: foreground,
-            fontWeight: FontWeight.w500,
-          ),
+          ).copyWith(color: foreground, fontWeight: FontWeight.w500),
         ),
       ),
     );
@@ -1162,9 +1020,7 @@ class OverviewProjects extends StatelessWidget {
   });
 
   final OverviewData data;
-
   final ValueChanged<TodayProject> onProject;
-
   final VoidCallback? onCreate;
 
   @override
@@ -1172,31 +1028,19 @@ class OverviewProjects extends StatelessWidget {
     final strings = context.l10n;
 
     return OverviewSurface(
-      key: const ValueKey(
-        'overview-projects',
-      ),
-      minimumHeight: OverviewGeometry.panelHeight(
-        context,
-      ),
+      key: const ValueKey('overview-projects'),
+      minimumHeight: OverviewGeometry.panelHeight(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            strings.projects,
-            style: OverviewTypography.section(context),
-          ),
-
+          Text(strings.projects, style: OverviewTypography.section(context)),
           SizedBox(
             height: OverviewGeometry.desktop(context)
                 ? AppSpace.xs
                 : AppSpace.xxs,
           ),
-
           if (data.projects.isEmpty) ...[
-            _OverviewEmpty(
-              text: strings.overviewNoProjects,
-            ),
-
+            _OverviewEmpty(text: strings.overviewNoProjects),
             if (onCreate != null)
               Align(
                 alignment: Alignment.centerLeft,
@@ -1211,20 +1055,12 @@ class OverviewProjects extends StatelessWidget {
                 ),
               ),
           ],
-
-          for (
-            var i = 0;
-            i < data.projects.length;
-            i++
-          ) ...[
+          for (var i = 0; i < data.projects.length; i++) ...[
             if (i > 0) const _RowDivider(),
-
             _ProjectRow(
               item: data.projects[i],
               index: i,
-              onPressed: () => onProject(
-                data.projects[i].project,
-              ),
+              onPressed: () => onProject(data.projects[i].project),
             ),
           ],
         ],
@@ -1241,25 +1077,16 @@ class _ProjectRow extends StatelessWidget {
   });
 
   final OverviewProject item;
-
   final int index;
-
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final desktop = OverviewGeometry.desktop(context);
-
     final progress = item.progress;
-
     final palette = WorkspaceColors.of(context);
-
     final projectColor = palette.projectColor(index);
-
-    final progressColor = OverviewColors.projectProgress(
-      context,
-      index,
-    );
+    final progressColor = OverviewColors.projectProgress(context, index);
 
     final title = Text(
       item.project.title,
@@ -1271,18 +1098,13 @@ class _ProjectRow extends StatelessWidget {
     final percentage = Text(
       progress == null
           ? context.l10n.overviewUnavailableValue
-          : LocalizedFormat.percentage(
-              context,
-              progress,
-            ),
+          : LocalizedFormat.percentage(context, progress),
       textAlign: TextAlign.right,
       style: OverviewTypography.body(context),
     );
 
     final indicator = _ProjectProgress(
-      key: ValueKey(
-        'overview-progress-${item.project.id}',
-      ),
+      key: ValueKey('overview-progress-${item.project.id}'),
       value: progress ?? 0,
       color: progressColor,
     );
@@ -1293,19 +1115,12 @@ class _ProjectRow extends StatelessWidget {
       size: OverviewGeometry.projectIcon(context),
     );
 
-    final labelWidth =
-        OverviewGeometry.indicatorLabelWidth(
-      context,
-    );
+    final labelWidth = OverviewGeometry.indicatorLabelWidth(context);
 
-    final gap = desktop
-        ? AppSpace.md
-        : AppSpace.xs;
+    final gap = desktop ? AppSpace.md : AppSpace.xs;
 
     return ElectricBorder(
-      key: ValueKey(
-        'overview-project-border-${item.project.id}',
-      ),
+      key: ValueKey('overview-project-border-${item.project.id}'),
       borderRadius: AppRadius.controlBorder,
       color: projectColor,
       child: InkWell(
@@ -1313,41 +1128,22 @@ class _ProjectRow extends StatelessWidget {
         borderRadius: AppRadius.controlBorder,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: OverviewGeometry.rowHeight(
-              context,
-            ),
+            minHeight: OverviewGeometry.rowHeight(context),
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final minimumWidth =
-                  OverviewGeometry.projectIcon(
-                    context,
-                  ) +
-                  gap +
-                  labelWidth +
-                  38;
+              final minimumWidth = _OverviewSizing.projectMinimumWidth(context);
 
               if (constraints.maxWidth < minimumWidth) {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpace.xxs,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.xxs),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       title,
-
-                      const SizedBox(
-                        height: AppSpace.xxs,
-                      ),
-
+                      const SizedBox(height: AppSpace.xxs),
                       indicator,
-
-                      const SizedBox(
-                        height: AppSpace.xxs,
-                      ),
-
+                      const SizedBox(height: AppSpace.xxs),
                       percentage,
                     ],
                   ),
@@ -1357,47 +1153,26 @@ class _ProjectRow extends StatelessWidget {
               return Row(
                 children: [
                   glyph,
-
                   SizedBox(width: gap),
-
                   if (desktop &&
-                      constraints.maxWidth >= 260) ...[
-                    Expanded(
-                      flex: 4,
-                      child: title,
-                    ),
-
-                    const SizedBox(
-                      width: AppSpace.sm,
-                    ),
-
-                    Expanded(
-                      flex: 5,
-                      child: indicator,
-                    ),
+                      constraints.maxWidth >=
+                          _OverviewSizing.projectInlineWidth(context)) ...[
+                    Expanded(flex: 4, child: title),
+                    const SizedBox(width: AppSpace.sm),
+                    Expanded(flex: 5, child: indicator),
                   ] else
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
-                        mainAxisAlignment:
-                            MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           title,
-
-                          const SizedBox(
-                            height: AppSpace.xxs,
-                          ),
-
+                          const SizedBox(height: AppSpace.xxs),
                           indicator,
                         ],
                       ),
                     ),
-
-                  SizedBox(
-                    width: labelWidth,
-                    child: percentage,
-                  ),
+                  SizedBox(width: labelWidth, child: percentage),
                 ],
               );
             },
@@ -1409,28 +1184,19 @@ class _ProjectRow extends StatelessWidget {
 }
 
 class _ProjectProgress extends StatelessWidget {
-  const _ProjectProgress({
-    super.key,
-    required this.value,
-    required this.color,
-  });
+  const _ProjectProgress({super.key, required this.value, required this.color});
 
   final double value;
-
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     final motion = MotionPolicy.of(context);
-
     final colors = OverviewColors.of(context);
 
-    final radius = BorderRadius.circular(
-      OverviewGeometry.progressRadius,
-    );
+    final radius = BorderRadius.circular(OverviewGeometry.progressRadius);
 
-    final progress =
-        value.clamp(0.0, 1.0).toDouble();
+    final progress = value.clamp(0.0, 1.0).toDouble();
 
     final fill = DecoratedBox(
       decoration: BoxDecoration(
@@ -1444,9 +1210,7 @@ class _ProjectProgress extends StatelessWidget {
               colors.reflection,
               OverviewGeometry.progressHighlightOpacity,
             )!,
-
             color,
-
             Color.lerp(
               color,
               colors.waveDeep,
@@ -1459,15 +1223,10 @@ class _ProjectProgress extends StatelessWidget {
     );
 
     return Semantics(
-      value: LocalizedFormat.percentage(
-        context,
-        progress,
-      ),
+      value: LocalizedFormat.percentage(context, progress),
       child: RepaintBoundary(
         child: SizedBox(
-          height: OverviewGeometry.progressHeight(
-            context,
-          ),
+          height: OverviewGeometry.progressHeight(context),
           child: ClipRRect(
             borderRadius: radius,
             child: DecoratedBox(
@@ -1475,20 +1234,13 @@ class _ProjectProgress extends StatelessWidget {
                 color: colors.progressTrack,
                 borderRadius: radius,
                 border: Border.all(
-                  color: colors.waveDeep.withValues(
-                    alpha: .10,
-                  ),
+                  color: colors.waveDeep.withValues(alpha: .10),
                   width: AppStroke.hairline,
                 ),
               ),
               child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(
-                  begin: 0,
-                  end: progress,
-                ),
-                duration: motion.duration(
-                  AppMotion.content,
-                ),
+                tween: Tween<double>(begin: 0, end: progress),
+                duration: motion.duration(AppMotion.content),
                 curve: AppMotion.enter,
                 child: fill,
                 builder: (context, current, child) {
@@ -1511,20 +1263,14 @@ class _ProjectProgress extends StatelessWidget {
 }
 
 class OverviewSchedule extends StatelessWidget {
-  const OverviewSchedule({
-    super.key,
-    required this.data,
-    required this.onTask,
-  });
+  const OverviewSchedule({super.key, required this.data, required this.onTask});
 
   final OverviewData data;
-
   final ValueChanged<String> onTask;
 
   @override
   Widget build(BuildContext context) {
     final desktop = OverviewGeometry.desktop(context);
-
     final strings = context.l10n;
 
     final heading = Text(
@@ -1539,62 +1285,37 @@ class OverviewSchedule extends StatelessWidget {
     );
 
     return OverviewSurface(
-      key: const ValueKey(
-        'overview-schedule',
-      ),
-      minimumHeight: desktop
-          ? OverviewGeometry.scheduleHeight(context)
-          : null,
+      key: const ValueKey('overview-schedule'),
+      minimumHeight: desktop ? OverviewGeometry.scheduleHeight(context) : null,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final horizontal = desktop &&
-              constraints.maxWidth >= 700;
+          final horizontal =
+              desktop &&
+              constraints.maxWidth >=
+                  _OverviewSizing.scheduleInlineWidth(context, data.schedule);
 
           if (horizontal) {
             return Row(
               children: [
-                Flexible(
-                  flex: 3,
-                  child: heading,
-                ),
-
+                Flexible(flex: 3, child: heading),
                 const SizedBox(width: AppSpace.lg),
-
                 const _SummaryDivider(),
-
                 const SizedBox(width: AppSpace.lg),
-
                 if (data.schedule.isEmpty)
-                  Expanded(
-                    flex: 9,
-                    child: empty,
-                  )
+                  Expanded(flex: 9, child: empty)
                 else
-                  for (
-                    var i = 0;
-                    i < data.schedule.length;
-                    i++
-                  ) ...[
+                  for (var i = 0; i < data.schedule.length; i++) ...[
                     if (i > 0) ...[
-                      const SizedBox(
-                        width: AppSpace.sm,
-                      ),
-
+                      const SizedBox(width: AppSpace.sm),
                       const _SummaryDivider(),
-
-                      const SizedBox(
-                        width: AppSpace.sm,
-                      ),
+                      const SizedBox(width: AppSpace.sm),
                     ],
-
                     Expanded(
                       flex: 4,
                       child: _ScheduleRow(
                         item: data.schedule[i],
                         index: i,
-                        onPressed: () => onTask(
-                          data.schedule[i].taskId,
-                        ),
+                        onPressed: () => onTask(data.schedule[i].taskId),
                       ),
                     ),
                   ],
@@ -1603,29 +1324,19 @@ class OverviewSchedule extends StatelessWidget {
           }
 
           return Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               heading,
-
               const SizedBox(height: AppSpace.xs),
-
               if (data.schedule.isEmpty)
                 empty
               else
-                for (
-                  var i = 0;
-                  i < data.schedule.length;
-                  i++
-                ) ...[
+                for (var i = 0; i < data.schedule.length; i++) ...[
                   if (i > 0) const _RowDivider(),
-
                   _ScheduleRow(
                     item: data.schedule[i],
                     index: i,
-                    onPressed: () => onTask(
-                      data.schedule[i].taskId,
-                    ),
+                    onPressed: () => onTask(data.schedule[i].taskId),
                   ),
                 ],
             ],
@@ -1644,9 +1355,7 @@ class _ScheduleRow extends StatelessWidget {
   });
 
   final OverviewScheduleItem item;
-
   final int index;
-
   final VoidCallback onPressed;
 
   @override
@@ -1662,15 +1371,11 @@ class _ScheduleRow extends StatelessWidget {
 
     final event = DecoratedBox(
       decoration: BoxDecoration(
-        color: index == 0
-            ? palette.greenSoft
-            : Colors.transparent,
+        color: index == 0 ? palette.greenSoft : Colors.transparent,
         borderRadius: AppRadius.controlBorder,
       ),
       child: Padding(
-        padding: OverviewGeometry.deadlinePadding(
-          context,
-        ),
+        padding: OverviewGeometry.deadlinePadding(context),
         child: Row(
           children: [
             Container(
@@ -1681,18 +1386,13 @@ class _ScheduleRow extends StatelessWidget {
                 color: palette.projectColor(index),
               ),
             ),
-
             const SizedBox(width: AppSpace.xs),
-
             Expanded(
               child: Text(
-                item.title ??
-                    context.l10n.overviewScheduledTask,
+                item.title ?? context.l10n.overviewScheduledTask,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: OverviewTypography.schedule(
-                  context,
-                ),
+                style: OverviewTypography.schedule(context),
               ),
             ),
           ],
@@ -1707,22 +1407,16 @@ class _ScheduleRow extends StatelessWidget {
         onTap: onPressed,
         borderRadius: AppRadius.controlBorder,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpace.xs,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              if (constraints.maxWidth < 135) {
+              if (constraints.maxWidth <
+                  _OverviewSizing.scheduleRowWidth(context, item)) {
                 return Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     time,
-
-                    const SizedBox(
-                      height: AppSpace.xxs,
-                    ),
-
+                    const SizedBox(height: AppSpace.xxs),
                     event,
                   ],
                 );
@@ -1730,19 +1424,9 @@ class _ScheduleRow extends StatelessWidget {
 
               return Row(
                 children: [
-                  Flexible(
-                    flex: 2,
-                    child: time,
-                  ),
-
-                  const SizedBox(
-                    width: AppSpace.xs,
-                  ),
-
-                  Expanded(
-                    flex: 5,
-                    child: event,
-                  ),
+                  Flexible(flex: 2, child: time),
+                  const SizedBox(width: AppSpace.xs),
+                  Expanded(flex: 5, child: event),
                 ],
               );
             },
@@ -1762,30 +1446,21 @@ class _RowDivider extends StatelessWidget {
       height: AppStroke.normal,
       thickness: AppStroke.hairline,
       indent: OverviewGeometry.dividerInset(context),
-      color: WorkspaceColors.of(context)
-          .separator
-          .withValues(alpha: .78),
+      color: WorkspaceColors.of(context).separator.withValues(alpha: .78),
     );
   }
 }
 
 class _OverviewEmpty extends StatelessWidget {
-  const _OverviewEmpty({
-    required this.text,
-  });
+  const _OverviewEmpty({required this.text});
 
   final String text;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpace.sm,
-      ),
-      child: Text(
-        text,
-        style: OverviewTypography.caption(context),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+      child: Text(text, style: OverviewTypography.caption(context)),
     );
   }
 }
@@ -1800,11 +1475,8 @@ class _IlluminatedOverviewButton extends StatelessWidget {
   });
 
   final String label;
-
   final IconData icon;
-
   final VoidCallback? onPressed;
-
   final bool emphasized;
 
   @override
