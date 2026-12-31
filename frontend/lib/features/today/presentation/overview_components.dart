@@ -293,8 +293,6 @@ class OverviewHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.l10n;
     final desktop = OverviewGeometry.desktop(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final palette = WorkspaceColors.of(context);
 
     final project = dashboard.firstSuggestedProject;
     final action = project?.recommendation;
@@ -331,8 +329,9 @@ class OverviewHero extends StatelessWidget {
             Row(
               children: [
                 Icon(
-                  dark ? Icons.explore_outlined : Icons.check_circle_rounded,
-                  color: dark ? palette.green : palette.projectOne,
+                  Icons.explore_outlined,
+                  color: AppColors.of(context).accent,
+
                   size: OverviewGeometry.heroIcon(context),
                 ),
                 SizedBox(width: desktop ? AppSpace.sm : AppSpace.xs),
@@ -520,7 +519,7 @@ class OverviewSummary extends StatelessWidget {
             Expanded(
               child: _DarkMetric(
                 icon: Icons.track_changes_rounded,
-                color: palette.green,
+                color: AppColors.of(context).accent,
                 value: focus,
                 label: strings.overviewFocusTime,
                 onPressed: onHistory ?? onEvidence,
@@ -612,7 +611,11 @@ class _DayMetric extends StatelessWidget {
     final glyph = Icon(
       icon,
       size: desktop ? AppSize.iconLarge : AppSize.icon,
-      color: AppColors.of(context).text,
+      color: icon == Icons.check_rounded
+          ? AppColors.of(context).success
+          : icon == AppIcons.clock
+          ? AppColors.of(context).warning
+          : AppColors.of(context).accent,
     );
 
     final text = Text(
@@ -684,7 +687,7 @@ class _DarkMetric extends StatelessWidget {
 
     return ElectricBorder(
       borderRadius: radius,
-      color: color,
+      color: AppColors.of(context).accent,
       child: InkWell(
         onTap: onPressed,
         borderRadius: radius,
@@ -806,7 +809,6 @@ class _PriorityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final palette = WorkspaceColors.of(context);
 
     final height = OverviewGeometry.rowHeight(context);
 
@@ -865,7 +867,7 @@ class _PriorityRow extends StatelessWidget {
     return ElectricBorder(
       key: ValueKey('overview-priority-border-${task.id}'),
       borderRadius: radius,
-      color: palette.green,
+      color: colors.accent,
       child: ConstrainedBox(
         key: ValueKey('overview-priority-row-${task.id}'),
         constraints: BoxConstraints(minHeight: height),
@@ -1176,7 +1178,7 @@ class _ProjectRow extends StatelessWidget {
     return ElectricBorder(
       key: ValueKey('overview-project-border-${item.project.id}'),
       borderRadius: radius,
-      color: projectColor,
+      color: AppColors.of(context).accent,
       child: InkWell(
         onTap: onPressed,
         borderRadius: radius,
@@ -1430,7 +1432,10 @@ class _ScheduleRow extends StatelessWidget {
 
     final event = DecoratedBox(
       decoration: BoxDecoration(
-        color: index == 0 ? palette.greenSoft : Colors.transparent,
+        color: index == 0
+            ? AppColors.of(context).accent.withValues(alpha: .12)
+            : Colors.transparent,
+
         borderRadius: AppRadius.controlBorder,
       ),
       child: Padding(
@@ -1461,7 +1466,7 @@ class _ScheduleRow extends StatelessWidget {
 
     return ElectricBorder(
       borderRadius: AppRadius.controlBorder,
-      color: palette.projectColor(index),
+      color: AppColors.of(context).accent,
       child: InkWell(
         onTap: onPressed,
         borderRadius: AppRadius.controlBorder,

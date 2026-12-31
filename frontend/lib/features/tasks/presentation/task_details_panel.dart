@@ -35,17 +35,11 @@ class TaskDetailsPanel extends ConsumerWidget {
 
   final Future<void> Function(WorkspaceRecord) onAdvanced;
 
-  final Future<void> Function(
-    WorkspaceRecord,
-    String,
-  ) onStatus;
+  final Future<void> Function(WorkspaceRecord, String) onStatus;
 
   final Future<void> Function(WorkspaceRecord) onComplete;
 
-  String _statusLabel(
-    BuildContext context,
-    String? status,
-  ) {
+  String _statusLabel(BuildContext context, String? status) {
     final strings = context.l10n;
 
     return switch (status) {
@@ -79,10 +73,7 @@ class TaskDetailsPanel extends ConsumerWidget {
       return strings.shortHours(hours);
     }
 
-    return strings.hoursAndMinutes(
-      hours,
-      remainder,
-    );
+    return strings.hoursAndMinutes(hours, remainder);
   }
 
   String _deadline(BuildContext context) {
@@ -109,10 +100,7 @@ class TaskDetailsPanel extends ConsumerWidget {
       return formatted;
     }
 
-    final displayed = projectDateDisplay(
-      instant,
-      zone,
-    );
+    final displayed = projectDateDisplay(instant, zone);
 
     final parts = displayed.split(' ');
 
@@ -125,19 +113,9 @@ class TaskDetailsPanel extends ConsumerWidget {
 
   List<String> get _availableStatuses {
     return switch (task.status) {
-      'completed' => const [
-          'ready',
-          'in_progress',
-        ],
-      'cancelled' => const [
-          'ready',
-        ],
-      _ => const [
-          'ready',
-          'in_progress',
-          'on_hold',
-          'cancelled',
-        ],
+      'completed' => const ['ready', 'in_progress'],
+      'cancelled' => const ['ready'],
+      _ => const ['ready', 'in_progress', 'on_hold', 'cancelled'],
     };
   }
 
@@ -148,25 +126,17 @@ class TaskDetailsPanel extends ConsumerWidget {
   ) async {
     final strings = context.l10n;
 
-    final repository = ref.read(
-      workspaceRepositoryProvider,
-    );
+    final repository = ref.read(workspaceRepositoryProvider);
 
     final open = item.status == 'open';
 
-    final operation = open
-        ? 'complete'
-        : 'reopen';
+    final operation = open ? 'complete' : 'reopen';
 
-    if (!repository.supports(
-      'definition.$operation',
-    )) {
+    if (!repository.supports('definition.$operation')) {
       return;
     }
 
-    final changes = ref.read(
-      workspaceChangesProvider.notifier,
-    );
+    final changes = ref.read(workspaceChangesProvider.notifier);
 
     await workspaceOverlay<bool>(
       context,
@@ -185,11 +155,7 @@ class TaskDetailsPanel extends ConsumerWidget {
         ],
         submitLabel: strings.confirm,
         onSave: (values) async {
-          await repository.perform(
-            item,
-            operation,
-            values,
-          );
+          await repository.perform(item, operation, values);
 
           changes.changed();
         },
@@ -240,17 +206,12 @@ class TaskDetailsPanel extends ConsumerWidget {
     );
   }
 
-  Widget _statusControl(
-    BuildContext context,
-    WorkspaceRepository repository,
-  ) {
+  Widget _statusControl(BuildContext context, WorkspaceRepository repository) {
     final design = AdaptiveDesign.of(context);
     final spacing = design.spacing;
     final strings = context.l10n;
 
-    final enabled =
-        repository.supports('task.change_status') &&
-        !task.archived;
+    final enabled = repository.supports('task.change_status') && !task.archived;
 
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -267,9 +228,7 @@ class TaskDetailsPanel extends ConsumerWidget {
               if (status != task.status)
                 PopupMenuItem<String>(
                   value: status,
-                  child: Text(
-                    _statusLabel(context, status),
-                  ),
+                  child: Text(_statusLabel(context, status)),
                 ),
           ];
         },
@@ -279,17 +238,12 @@ class TaskDetailsPanel extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TaskStatusDot(
-                status: task.status,
-                size: design.icons.small,
-              ),
+              TaskStatusDot(status: task.status, size: design.icons.small),
               SizedBox(width: spacing.xs),
               Flexible(
                 child: Text(
                   _statusLabel(context, task.status),
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge,
+                  style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
               if (enabled) ...[
@@ -306,20 +260,16 @@ class TaskDetailsPanel extends ConsumerWidget {
     );
   }
 
-  Widget _actions(
-    BuildContext context,
-    WorkspaceRepository repository,
-  ) {
+  Widget _actions(BuildContext context, WorkspaceRepository repository) {
     final strings = context.l10n;
 
-    final canComplete = !task.archived &&
+    final canComplete =
+        !task.archived &&
         task.status != 'cancelled' &&
         (task.status == 'completed'
             ? repository.supports('task.change_status')
             : repository.supports('task.complete') &&
-                repository.supports(
-                  'task.completion_review',
-                ));
+                  repository.supports('task.completion_review'));
 
     return PopupMenuButton<String>(
       key: const ValueKey('task-details-actions'),
@@ -338,8 +288,7 @@ class TaskDetailsPanel extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
-        if (repository.supports('task.update') &&
-            !task.archived)
+        if (repository.supports('task.update') && !task.archived)
           PopupMenuItem<String>(
             key: const ValueKey('task-details-edit'),
             value: 'edit',
@@ -380,17 +329,12 @@ class TaskDetailsPanel extends ConsumerWidget {
     final strings = context.l10n;
     final colors = WorkspaceColors.of(context);
 
-    final completed = items.where(
-      (item) => item.status == 'completed',
-    ).length;
+    final completed = items.where((item) => item.status == 'completed').length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Divider(
-          color: colors.separator,
-          thickness: AppStroke.hairline,
-        ),
+        Divider(color: colors.separator, thickness: AppStroke.hairline),
         SizedBox(height: spacing.sm),
         Text(
           strings.taskEditorCriteria,
@@ -400,10 +344,7 @@ class TaskDetailsPanel extends ConsumerWidget {
         ),
         SizedBox(height: spacing.xxs),
         Text(
-          strings.taskEditorCriteriaProgress(
-            completed,
-            items.length,
-          ),
+          strings.taskEditorCriteriaProgress(completed, items.length),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -411,29 +352,25 @@ class TaskDetailsPanel extends ConsumerWidget {
         SizedBox(height: spacing.sm),
         LinearProgressIndicator(
           value: completed / items.length,
-          color: colors.green,
-          backgroundColor: colors.greenSoft,
+          color: theme.colorScheme.primary,
+          backgroundColor: colors.separator,
+
           minHeight: design.geometry.progressHeight,
           borderRadius: design.geometry.controlBorder,
         ),
         SizedBox(height: spacing.sm),
         for (final item in items)
           _CriterionRow(
-            key: ValueKey(
-              'task-criterion-${item.id}',
-            ),
+            key: ValueKey('task-criterion-${item.id}'),
             item: item,
-            onPressed: repository.supports(
+            onPressed:
+                repository.supports(
                       item.status == 'open'
                           ? 'definition.complete'
                           : 'definition.reopen',
                     ) &&
                     !task.archived
-                ? () => _criterion(
-                      context,
-                      ref,
-                      item,
-                    )
+                ? () => _criterion(context, ref, item)
                 : null,
           ),
       ],
@@ -448,19 +385,13 @@ class TaskDetailsPanel extends ConsumerWidget {
     final strings = context.l10n;
     final colors = WorkspaceColors.of(context);
 
-    final repository = ref.watch(
-      workspaceRepositoryProvider,
-    );
+    final repository = ref.watch(workspaceRepositoryProvider);
 
-    final criteria = ref.watch(
-      taskCriteriaProvider(task.id),
-    );
+    final criteria = ref.watch(taskCriteriaProvider(task.id));
 
     final description = task.value('description');
 
-    final notes = description is String
-        ? description.trim()
-        : '';
+    final notes = description is String ? description.trim() : '';
 
     return Column(
       key: ValueKey('task-details-${task.id}'),
@@ -508,17 +439,17 @@ class TaskDetailsPanel extends ConsumerWidget {
               value: _effort(context),
             );
 
-            final textSize = MediaQuery.textScalerOf(context)
-                .scale(design.typography.body);
+            final textSize = MediaQuery.textScalerOf(
+              context,
+            ).scale(design.typography.body);
 
-            final stack = constraints.maxWidth <
-                    AppSize.desktopInspector ||
+            final stack =
+                constraints.maxWidth < AppSize.desktopInspector ||
                 textSize > design.typography.bodyLarge;
 
             if (stack) {
               return Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   due,
                   SizedBox(height: spacing.md),
@@ -544,16 +475,12 @@ class TaskDetailsPanel extends ConsumerWidget {
           context,
           icon: Icons.layers_outlined,
           label: strings.project,
-          value: data.projectName(task) ??
-              strings.globalSearchNoProject,
+          value: data.projectName(task) ?? strings.globalSearchNoProject,
         ),
 
         SizedBox(height: spacing.md),
 
-        Divider(
-          color: colors.separator,
-          thickness: AppStroke.hairline,
-        ),
+        Divider(color: colors.separator, thickness: AppStroke.hairline),
 
         SizedBox(height: spacing.sm),
 
@@ -567,9 +494,7 @@ class TaskDetailsPanel extends ConsumerWidget {
         SizedBox(height: spacing.xs),
 
         Text(
-          notes.isEmpty
-              ? strings.taskEditorNoNotes
-              : notes,
+          notes.isEmpty ? strings.taskEditorNoNotes : notes,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: notes.isEmpty
                 ? theme.colorScheme.onSurfaceVariant
@@ -580,24 +505,15 @@ class TaskDetailsPanel extends ConsumerWidget {
         SizedBox(height: spacing.md),
 
         criteria.when(
-          data: (items) => _criteria(
-            context,
-            ref,
-            repository,
-            items,
-          ),
+          data: (items) => _criteria(context, ref, repository, items),
           loading: () => const LinearProgressIndicator(),
           error: (error, stack) {
             return Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
-                key: const ValueKey(
-                  'task-criteria-retry',
-                ),
+                key: const ValueKey('task-criteria-retry'),
                 onPressed: () {
-                  ref.invalidate(
-                    taskCriteriaProvider(task.id),
-                  );
+                  ref.invalidate(taskCriteriaProvider(task.id));
                 },
                 icon: const Icon(Icons.refresh_rounded),
                 label: Text(strings.retry),
@@ -613,11 +529,7 @@ class TaskDetailsPanel extends ConsumerWidget {
 }
 
 class _CriterionRow extends StatelessWidget {
-  const _CriterionRow({
-    super.key,
-    required this.item,
-    required this.onPressed,
-  });
+  const _CriterionRow({super.key, required this.item, required this.onPressed});
 
   final WorkspaceRecord item;
   final VoidCallback? onPressed;
@@ -642,21 +554,17 @@ class _CriterionRow extends StatelessWidget {
           borderRadius: design.geometry.controlBorder,
           onTap: onPressed,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: design.geometry.touchTarget,
-            ),
+            constraints: BoxConstraints(minHeight: design.geometry.touchTarget),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: spacing.xs,
-              ),
+              padding: EdgeInsets.symmetric(vertical: spacing.xs),
               child: Row(
                 children: [
                   Icon(
                     completed
                         ? Icons.check_box_rounded
                         : waived
-                            ? Icons.indeterminate_check_box_outlined
-                            : Icons.check_box_outline_blank_rounded,
+                        ? Icons.indeterminate_check_box_outlined
+                        : Icons.check_box_outline_blank_rounded,
                     size: design.icons.checkbox,
                     color: completed
                         ? colors.green

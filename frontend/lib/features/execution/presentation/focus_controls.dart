@@ -38,8 +38,8 @@ class FocusControls extends StatelessWidget {
     final primaryLabel = !active
         ? l10n.startFocus
         : paused
-            ? l10n.resumeFocus
-            : l10n.pauseFocus;
+        ? l10n.resumeFocus
+        : l10n.pauseFocus;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -47,51 +47,31 @@ class FocusControls extends StatelessWidget {
 
         final primary = math.min(
           width * .29,
-          (timerDiameter * .285)
-              .clamp(66.0, 106.0)
-              .toDouble(),
+          (timerDiameter * .285).clamp(66.0, 106.0).toDouble(),
         );
 
         final secondary = math.min(
           width * .20,
-          (primary * .65)
-              .clamp(42.0, 68.0)
-              .toDouble(),
+          (primary * .65).clamp(42.0, 68.0).toDouble(),
         );
 
         final availableGap = math.max(
           0.0,
-          (width -
-                  math.max(48.0, primary) -
-                  math.max(48.0, secondary) * 2) /
-              2,
+          (width - math.max(48.0, primary) - math.max(48.0, secondary) * 2) / 2,
         );
 
-        final gap = math.min(
-          availableGap,
-          timerDiameter * .096,
-        );
+        final gap = math.min(availableGap, timerDiameter * .096);
 
         return Row(
           key: const ValueKey('focus-controls'),
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _FocusButton(
-              key: ValueKey(
-                active
-                    ? 'focus-stop'
-                    : 'focus-duration',
-              ),
-              label: active
-                  ? l10n.endFocus
-                  : strings.duration,
+              key: ValueKey(active ? 'focus-stop' : 'focus-duration'),
+              label: active ? l10n.endFocus : strings.duration,
               diameter: secondary,
-              icon: active
-                  ? Icons.stop_outlined
-                  : Icons.timer_outlined,
-              onPressed: active
-                  ? onStop
-                  : onDuration,
+              icon: active ? Icons.stop_outlined : Icons.timer_outlined,
+              onPressed: active ? onStop : onDuration,
             ),
             SizedBox(width: gap),
             _FocusButton(
@@ -137,42 +117,23 @@ class _FocusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness ==
-        Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    final solid = AppearanceScope.settingsOf(
-      context,
-    ).reduceTransparency;
+    final solid = AppearanceScope.settingsOf(context).reduceTransparency;
 
     final palette = WorkspaceColors.of(context);
 
-    final foreground = dark
-        ? const Color(0xFFF5F6F7)
-        : const Color(0xFF242428);
+    final foreground = dark ? const Color(0xFFF5F6F7) : const Color(0xFF242428);
 
     final edge = dark
-        ? Colors.white.withValues(
-            alpha: prominent ? .32 : .17,
-          )
+        ? Colors.white.withValues(alpha: prominent ? .32 : .17)
         : const Color(0xFFDCE0E5);
 
     final gradient = dark
         ? prominent
-            ? const [
-                Color(0xFF484C50),
-                Color(0xFF2B2E32),
-                Color(0xFF24272A),
-              ]
-            : const [
-                Color(0xFF34373B),
-                Color(0xFF26282B),
-                Color(0xFF222428),
-              ]
-        : const [
-            Color(0xFFFFFFFF),
-            Color(0xFFFDFDFE),
-            Color(0xFFF1F3F5),
-          ];
+              ? const [Color(0xFF484C50), Color(0xFF2B2E32), Color(0xFF24272A)]
+              : const [Color(0xFF34373B), Color(0xFF26282B), Color(0xFF222428)]
+        : const [Color(0xFFFFFFFF), Color(0xFFFDFDFE), Color(0xFFF1F3F5)];
 
     final target = math.max(48.0, diameter);
 
@@ -199,9 +160,7 @@ class _FocusButton extends StatelessWidget {
                     height: diameter,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: solid
-                          ? palette.navigation
-                          : null,
+                      color: solid ? palette.navigation : null,
                       gradient: solid
                           ? null
                           : LinearGradient(
@@ -210,7 +169,12 @@ class _FocusButton extends StatelessWidget {
                               colors: gradient,
                             ),
                       border: Border.all(
-                        color: edge,
+                        color: prominent && onPressed != null
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: .55)
+                            : edge,
+
                         width: .9,
                       ),
                       boxShadow: solid
@@ -220,30 +184,23 @@ class _FocusButton extends StatelessWidget {
                                 color: Colors.black.withValues(
                                   alpha: dark ? .20 : .09,
                                 ),
-                                blurRadius:
-                                    diameter * .18,
-                                offset: Offset(
-                                  0,
-                                  diameter * .075,
-                                ),
+                                blurRadius: diameter * .18,
+                                offset: Offset(0, diameter * .075),
                               ),
                               if (!dark)
                                 BoxShadow(
-                                  color: Colors.white
-                                      .withValues(alpha: .9),
+                                  color: Colors.white.withValues(alpha: .9),
                                   blurRadius: diameter * .10,
-                                  offset: Offset(
-                                    0,
-                                    -diameter * .03,
-                                  ),
+                                  offset: Offset(0, -diameter * .03),
                                 ),
                             ],
                     ),
                     child: Icon(
                       icon,
-                      size: diameter *
-                          (prominent ? .44 : .45),
-                      color: foreground,
+                      size: diameter * (prominent ? .44 : .45),
+                      color: prominent && onPressed != null
+                          ? Theme.of(context).colorScheme.primary
+                          : foreground,
                     ),
                   ),
                 ),
@@ -342,9 +299,7 @@ class FocusUpcoming extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = FocusStrings.of(context);
 
-    final label = title == null
-        ? strings.noUpcoming
-        : strings.upcoming(title!);
+    final label = title == null ? strings.noUpcoming : strings.upcoming(title!);
 
     return Material(
       type: MaterialType.transparency,
@@ -353,14 +308,9 @@ class FocusUpcoming extends StatelessWidget {
         onTap: onPressed,
         borderRadius: BorderRadius.circular(20),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: 48,
-          ),
+          constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -382,12 +332,9 @@ class FocusUpcoming extends StatelessWidget {
                       fontSize: fontSize,
                       fontWeight: FontWeight.w400,
                       height: 1.25,
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(
-                            alpha: title == null ? .60 : .90,
-                          ),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(
+                        alpha: title == null ? .60 : .90,
+                      ),
                     ),
                   ),
                 ),

@@ -6,7 +6,9 @@ import '../../design_system/theme/app_theme.dart';
 import '../../design_system/theme/appearance.dart';
 import '../../design_system/tokens/colors.dart';
 import '../../design_system/tokens/geometry.dart';
+import '../../design_system/localization/localization_extension.dart';
 import 'settings_components.dart';
+import 'palette_picker.dart';
 
 class ThemePreviews extends StatelessWidget {
   const ThemePreviews({super.key});
@@ -16,7 +18,7 @@ class ThemePreviews extends StatelessWidget {
     final controller = AppearanceScope.of(context);
 
     return SettingsSection(
-      title: 'Theme previews',
+      title: context.l10n.theme,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth < AppSize.preferenceWidth
@@ -73,12 +75,11 @@ class _ThemePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final familyName = switch (family) {
-      ThemeFamily.champagneGold => 'Champagne Gold',
-      ThemeFamily.sunriseCoral => 'Sunrise Coral',
-    };
+    final strings = context.l10n;
 
-    final mode = brightness == Brightness.dark ? 'Dark' : 'Light';
+    final familyName = family.localizedLabel(context);
+
+    final mode = brightness == Brightness.dark ? strings.dark : strings.light;
 
     return Theme(
       data: AppTheme.build(family, brightness),
@@ -100,7 +101,7 @@ class _ThemePreview extends StatelessWidget {
                       const SizedBox(width: AppSpace.xs),
                       Expanded(
                         child: Text(
-                          'FINISHLINE',
+                          strings.appName,
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                       ),
@@ -128,7 +129,7 @@ class _ThemePreview extends StatelessWidget {
                   Text(mode),
                   const SizedBox(height: AppSpace.sm),
                   AppButton(
-                    label: selected ? 'Selected' : 'Use theme',
+                    label: selected ? strings.paletteSelected : strings.paletteApply,
                     onPressed: selected ? null : onSelected,
                   ),
                 ],

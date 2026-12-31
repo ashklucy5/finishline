@@ -47,32 +47,22 @@ class _ElectricBorderState extends State<ElectricBorder>
   bool _visible = true;
 
   bool get _active {
-    return widget.enabled &&
-        _foreground &&
-        _visible &&
-        (_hovered || _pressed);
+    return widget.enabled && _foreground && _visible && (_hovered || _pressed);
   }
 
   bool get _shouldAnimate {
-    return _active &&
-        _motionAllowed &&
-        widget.duration > Duration.zero;
+    return _active && _motionAllowed && widget.duration > Duration.zero;
   }
 
   @override
   void initState() {
     super.initState();
 
-    final lifecycle =
-        WidgetsBinding.instance.lifecycleState;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
 
-    _foreground = lifecycle == null ||
-        lifecycle == AppLifecycleState.resumed;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
 
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
 
     WidgetsBinding.instance.addObserver(this);
   }
@@ -85,9 +75,7 @@ class _ElectricBorderState extends State<ElectricBorder>
   }
 
   @override
-  void didUpdateWidget(
-    covariant ElectricBorder oldWidget,
-  ) {
+  void didUpdateWidget(covariant ElectricBorder oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.duration != widget.duration) {
@@ -106,15 +94,12 @@ class _ElectricBorderState extends State<ElectricBorder>
   }
 
   @override
-  void didChangeAppLifecycleState(
-    AppLifecycleState state,
-  ) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!mounted) {
       return;
     }
 
-    final foreground =
-        state == AppLifecycleState.resumed;
+    final foreground = state == AppLifecycleState.resumed;
 
     if (_foreground == foreground) {
       return;
@@ -135,8 +120,8 @@ class _ElectricBorderState extends State<ElectricBorder>
   void _resolveMotion() {
     final policy = MotionPolicy.of(context);
 
-    _visible = TickerMode.of(context) &&
-        ModalRoute.isCurrentOf(context) != false;
+    _visible =
+        TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
 
     _motionAllowed = policy.transitions;
 
@@ -200,17 +185,13 @@ class _ElectricBorderState extends State<ElectricBorder>
 
   @override
   Widget build(BuildContext context) {
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    final reducedTransparency =
-        AppearanceScope.settingsOf(context)
-            .reduceTransparency;
+    final reducedTransparency = AppearanceScope.settingsOf(
+      context,
+    ).reduceTransparency;
 
-    final color = widget.color ??
-        (dark
-            ? const Color(0xFFB5F58C)
-            : const Color(0xFF43865A));
+    final color = widget.color ?? Theme.of(context).colorScheme.primary;
 
     return MouseRegion(
       onEnter: (_) => _setHovered(true),
@@ -231,17 +212,14 @@ class _ElectricBorderState extends State<ElectricBorder>
                 child: IgnorePointer(
                   child: RepaintBoundary(
                     child: CustomPaint(
-                      key: const ValueKey(
-                        'electric-border-painter',
-                      ),
+                      key: const ValueKey('electric-border-painter'),
                       painter: _ElectricBorderPainter(
                         animation: _controller,
                         borderRadius: widget.borderRadius,
                         color: color,
                         dark: dark,
                         animated: _shouldAnimate,
-                        reducedTransparency:
-                            reducedTransparency,
+                        reducedTransparency: reducedTransparency,
                       ),
                       willChange: _shouldAnimate,
                     ),
@@ -263,9 +241,7 @@ class _ElectricBorderPainter extends CustomPainter {
     required this.dark,
     required this.animated,
     required this.reducedTransparency,
-  }) : super(
-          repaint: animated ? animation : null,
-        );
+  }) : super(repaint: animated ? animation : null);
 
   final Animation<double> animation;
 
@@ -341,24 +317,15 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final bounds = Offset.zero & size;
 
-    final rounded = borderRadius
-        .toRRect(bounds)
-        .deflate(_inset)
-        .scaleRadii();
+    final rounded = borderRadius.toRRect(bounds).deflate(_inset).scaleRadii();
 
-    if (rounded.width <= 0 ||
-        rounded.height <= 0) {
+    if (rounded.width <= 0 || rounded.height <= 0) {
       return;
     }
 
-    final path = Path()
-      ..addRRect(rounded);
+    final path = Path()..addRRect(rounded);
 
-    final iterator = path
-        .computeMetrics(
-          forceClosed: true,
-        )
-        .iterator;
+    final iterator = path.computeMetrics(forceClosed: true).iterator;
 
     if (!iterator.moveNext()) {
       return;
@@ -366,8 +333,7 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final metric = iterator.current;
 
-    if (!metric.length.isFinite ||
-        metric.length <= 0) {
+    if (!metric.length.isFinite || metric.length <= 0) {
       return;
     }
 
@@ -376,11 +342,7 @@ class _ElectricBorderPainter extends CustomPainter {
     _cachedMetric = metric;
   }
 
-  Path _extract(
-    ui.PathMetric metric,
-    double start,
-    double length,
-  ) {
+  Path _extract(ui.PathMetric metric, double start, double length) {
     final total = metric.length;
 
     if (!total.isFinite ||
@@ -391,60 +353,35 @@ class _ElectricBorderPainter extends CustomPainter {
       return Path();
     }
 
-    final safeLength = math.min(
-      length,
-      total,
-    );
+    final safeLength = math.min(length, total);
 
     final normalized = start % total;
 
     final end = normalized + safeLength;
 
     if (end <= total) {
-      return metric.extractPath(
-        normalized,
-        end,
-      );
+      return metric.extractPath(normalized, end);
     }
 
-    final path = metric.extractPath(
-      normalized,
-      total,
-    );
+    final path = metric.extractPath(normalized, total);
 
-    final remaining = (end - total)
-        .clamp(0.0, total)
-        .toDouble();
+    final remaining = (end - total).clamp(0.0, total).toDouble();
 
     if (remaining > 0) {
-      path.addPath(
-        metric.extractPath(
-          0,
-          remaining,
-        ),
-        Offset.zero,
-      );
+      path.addPath(metric.extractPath(0, remaining), Offset.zero);
     }
 
     return path;
   }
 
-  void _paintOutline(
-    Canvas canvas,
-    Path path,
-  ) {
+  void _paintOutline(Canvas canvas, Path path) {
     _outlinePaint
       ..strokeWidth = dark ? 1.15 : 1.0
       ..color = color.withValues(
-        alpha: animated
-            ? (dark ? .30 : .25)
-            : (dark ? .80 : .68),
+        alpha: animated ? (dark ? .30 : .25) : (dark ? .80 : .68),
       );
 
-    canvas.drawPath(
-      path,
-      _outlinePaint,
-    );
+    canvas.drawPath(path, _outlinePaint);
   }
 
   void _paintGlow(
@@ -459,26 +396,14 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final glowLength = trailLength * .72;
 
-    final glowPath = _extract(
-      metric,
-      head - glowLength,
-      glowLength,
-    );
+    final glowPath = _extract(metric, head - glowLength, glowLength);
 
     _glowPaint
       ..strokeWidth = dark ? 4.0 : 3.0
-      ..maskFilter = MaskFilter.blur(
-        BlurStyle.normal,
-        dark ? 3.0 : 2.2,
-      )
-      ..color = color.withValues(
-        alpha: dark ? .52 : .32,
-      );
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, dark ? 3.0 : 2.2)
+      ..color = color.withValues(alpha: dark ? .52 : .32);
 
-    canvas.drawPath(
-      glowPath,
-      _glowPaint,
-    );
+    canvas.drawPath(glowPath, _glowPaint);
   }
 
   void _paintTrail(
@@ -488,8 +413,7 @@ class _ElectricBorderPainter extends CustomPainter {
     double trailLength,
     Color coreColor,
   ) {
-    final segmentLength =
-        trailLength / _segments;
+    final segmentLength = trailLength / _segments;
 
     if (segmentLength <= 0) {
       return;
@@ -500,36 +424,19 @@ class _ElectricBorderPainter extends CustomPainter {
 
       final strength = progress * progress;
 
-      final start = head -
-          trailLength +
-          segmentLength * i;
+      final start = head - trailLength + segmentLength * i;
 
-      final segment = _extract(
-        metric,
-        start,
-        segmentLength + .25,
-      );
+      final segment = _extract(metric, start, segmentLength + .25);
 
-      final segmentColor = Color.lerp(
-        color,
-        coreColor,
-        strength * .85,
-      )!;
+      final segmentColor = Color.lerp(color, coreColor, strength * .85)!;
 
-      final opacity = (.08 + strength * .92)
-          .clamp(0.0, 1.0)
-          .toDouble();
+      final opacity = (.08 + strength * .92).clamp(0.0, 1.0).toDouble();
 
       _trailPaint
         ..strokeWidth = 1.0 + strength * .75
-        ..color = segmentColor.withValues(
-          alpha: opacity,
-        );
+        ..color = segmentColor.withValues(alpha: opacity);
 
-      canvas.drawPath(
-        segment,
-        _trailPaint,
-      );
+      canvas.drawPath(segment, _trailPaint);
     }
   }
 
@@ -545,9 +452,7 @@ class _ElectricBorderPainter extends CustomPainter {
       return;
     }
 
-    final tangent = metric.getTangentForOffset(
-      head % perimeter,
-    );
+    final tangent = metric.getTangentForOffset(head % perimeter);
 
     if (tangent == null) {
       return;
@@ -555,35 +460,21 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final position = tangent.position;
 
-    if (!position.dx.isFinite ||
-        !position.dy.isFinite) {
+    if (!position.dx.isFinite || !position.dy.isFinite) {
       return;
     }
 
     if (!reducedTransparency) {
       _haloPaint
-        ..color = color.withValues(
-          alpha: dark ? .85 : .55,
-        )
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          2.8,
-        );
+        ..color = color.withValues(alpha: dark ? .85 : .55)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.8);
 
-      canvas.drawCircle(
-        position,
-        dark ? 2.7 : 2.2,
-        _haloPaint,
-      );
+      canvas.drawCircle(position, dark ? 2.7 : 2.2, _haloPaint);
     }
 
     _sparkPaint.color = coreColor;
 
-    canvas.drawCircle(
-      position,
-      dark ? 1.55 : 1.25,
-      _sparkPaint,
-    );
+    canvas.drawCircle(position, dark ? 1.55 : 1.25, _sparkPaint);
   }
 
   @override
@@ -602,10 +493,7 @@ class _ElectricBorderPainter extends CustomPainter {
       return;
     }
 
-    _paintOutline(
-      canvas,
-      path,
-    );
+    _paintOutline(canvas, path);
 
     if (!animated) {
       return;
@@ -613,8 +501,7 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final perimeter = metric.length;
 
-    if (!perimeter.isFinite ||
-        perimeter <= 0) {
+    if (!perimeter.isFinite || perimeter <= 0) {
       return;
     }
 
@@ -626,52 +513,32 @@ class _ElectricBorderPainter extends CustomPainter {
 
     final head = phase * perimeter;
 
-    final trailLength = math.min(
-      perimeter * .34,
-      _maximumTrailLength,
-    );
+    final trailLength = math.min(perimeter * .34, _maximumTrailLength);
 
     if (trailLength <= 0) {
       return;
     }
 
-    final coreColor = dark
-        ? const Color(0xFFEEFFE4)
-        : const Color(0xFF338653);
+    final coreColor = Color.lerp(
+      color,
+      dark ? Colors.white : Colors.black,
+      dark ? .72 : .16,
+    )!;
 
-    _paintGlow(
-      canvas,
-      metric,
-      head,
-      trailLength,
-    );
+    _paintGlow(canvas, metric, head, trailLength);
 
-    _paintTrail(
-      canvas,
-      metric,
-      head,
-      trailLength,
-      coreColor,
-    );
+    _paintTrail(canvas, metric, head, trailLength, coreColor);
 
-    _paintSpark(
-      canvas,
-      metric,
-      head,
-      coreColor,
-    );
+    _paintSpark(canvas, metric, head, coreColor);
   }
 
   @override
-  bool shouldRepaint(
-    covariant _ElectricBorderPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _ElectricBorderPainter oldDelegate) {
     return oldDelegate.animation != animation ||
         oldDelegate.borderRadius != borderRadius ||
         oldDelegate.dark != dark ||
         oldDelegate.color != color ||
         oldDelegate.animated != animated ||
-        oldDelegate.reducedTransparency !=
-            reducedTransparency;
+        oldDelegate.reducedTransparency != reducedTransparency;
   }
 }

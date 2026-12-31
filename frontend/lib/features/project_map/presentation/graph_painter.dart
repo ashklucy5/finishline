@@ -12,12 +12,13 @@ import '../layout/graph_layout.dart';
 import 'graph_text_cache.dart';
 import 'map_trace.dart';
 
-Color graphNodeColor(
-  GraphTask task,
-  AppColors colors,
-) {
+Color graphNodeColor(GraphTask task, AppColors colors) {
   return switch (task.state) {
-    GraphNodeState.completed => colors.success,
+    GraphNodeState.completed =>
+      colors.canvas.computeLuminance() < .35
+          ? MapPalette.dark.completed
+          : MapPalette.light.completed,
+
     GraphNodeState.active => colors.accent,
     GraphNodeState.ready => colors.accent,
     GraphNodeState.blocked => colors.blocked,
@@ -35,9 +36,8 @@ IconData graphNodeIcon(GraphTask task) {
     GraphNodeState.held => Icons.pause_rounded,
     GraphNodeState.unavailable => Icons.remove_circle_outline,
     GraphNodeState.uncertain => Icons.schedule_rounded,
-    GraphNodeState.ready => task.milestoneId != null
-        ? Icons.flag_outlined
-        : Icons.circle_outlined,
+    GraphNodeState.ready =>
+      task.milestoneId != null ? Icons.flag_outlined : Icons.circle_outlined,
   };
 }
 
@@ -48,9 +48,7 @@ abstract final class GraphFlowPolicy {
     required String? selectedId,
     required bool criticalOnly,
   }) {
-    if (selectedId == null ||
-        edge.to != selectedId ||
-        edge.from == edge.to) {
+    if (selectedId == null || edge.to != selectedId || edge.from == edge.to) {
       return false;
     }
 
@@ -58,8 +56,7 @@ abstract final class GraphFlowPolicy {
       return false;
     }
 
-    if (edge.type != 'finish_to_start' ||
-        edge.blocked) {
+    if (edge.type != 'finish_to_start' || edge.blocked) {
       return false;
     }
 
@@ -71,8 +68,7 @@ abstract final class GraphFlowPolicy {
       return false;
     }
 
-    if (criticalOnly &&
-        (!source.critical || !target.critical)) {
+    if (criticalOnly && (!source.critical || !target.critical)) {
       return false;
     }
 
@@ -80,8 +76,7 @@ abstract final class GraphFlowPolicy {
       return false;
     }
 
-    if (target.startBlocked ||
-        target.timingUnverified) {
+    if (target.startBlocked || target.timingUnverified) {
       return false;
     }
 
@@ -131,6 +126,7 @@ abstract final class GraphFlowPolicy {
 
 class GraphConnectionPainter extends CustomPainter {
   GraphConnectionPainter({
+    this.accent,
     required this.layout,
     required this.camera,
     required this.dark,
@@ -140,6 +136,7 @@ class GraphConnectionPainter extends CustomPainter {
     required this.reduceTransparency,
     this.previewPosition,
   });
+  final Color? accent;
 
   final GraphLayout layout;
 
@@ -157,11 +154,7 @@ class GraphConnectionPainter extends CustomPainter {
 
   final Offset? previewPosition;
 
-  MapPalette get palette {
-    return dark
-        ? MapPalette.dark
-        : MapPalette.light;
-  }
+  late final MapPalette palette = MapPalette.resolve(dark, accent);
 
   Offset? _position(String id) {
     if (id == selectedId && previewPosition != null) {
@@ -173,9 +166,7 @@ class GraphConnectionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty ||
-        !size.width.isFinite ||
-        !size.height.isFinite) {
+    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) {
       return;
     }
 
@@ -185,8 +176,8 @@ class GraphConnectionPainter extends CustomPainter {
         .visibleBounds(size)
         .inflate(GraphMetrics.cullPadding);
 
-    final glow = camera.scale >=
-            GraphMetrics.detailZoom &&
+    final glow =
+        camera.scale >= GraphMetrics.detailZoom &&
         !conservative &&
         !reduceTransparency;
 
@@ -200,7 +191,8 @@ class GraphConnectionPainter extends CustomPainter {
     for (final pair in trace.children.entries) {
       final a = _position(pair.key);
       final b = _position(pair.value);
-      if (a == null || b == null ||
+      if (a == null ||
+          b == null ||
           !visible.overlaps(Rect.fromPoints(a, b).inflate(1))) {
         continue;
       }
@@ -212,13 +204,18 @@ class GraphConnectionPainter extends CustomPainter {
       for (var i = 0; i < steps; i++) {
         final p = Offset.lerp(from, to, i / steps)!;
         final q = Offset.lerp(from, to, (i + .55) / steps)!;
-        hierarchy..moveTo(p.dx, p.dy)..lineTo(q.dx, q.dy);
+        hierarchy
+          ..moveTo(p.dx, p.dy)
+          ..lineTo(q.dx, q.dy);
       }
     }
-    canvas.drawPath(hierarchy, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..color = palette.completed.withValues(alpha: .75));
+    canvas.drawPath(
+      hierarchy,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = palette.completed.withValues(alpha: .75),
+    );
 
     final highlighted = <GraphDependency>[];
 
@@ -227,9 +224,7 @@ class GraphConnectionPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = MapGeometry.connectionWidth
       ..isAntiAlias = true
-      ..color = palette.connection.withValues(
-        alpha: dark ? .43 : .49,
-      );
+      ..color = palette.connection.withValues(alpha: dark ? .43 : .49);
 
     for (final edge in layout.graph.edges) {
       if (criticalOnly && !edge.critical) {
@@ -244,17 +239,17 @@ class GraphConnectionPainter extends CustomPainter {
         continue;
       }
 
-      final edgeBounds = Rect.fromPoints(
-        from,
-        to,
-      ).inflate(1);
+      final edgeBounds = Rect.fromPoints(from, to).inflate(1);
 
       if (!visible.overlaps(edgeBounds)) {
         continue;
       }
 
-      final relevant = trace.route.contains(edge) ||
-          trace.finished.contains(edge) || trace.contributors.contains(edge);
+      final relevant =
+          (criticalOnly && edge.critical) ||
+          trace.route.contains(edge) ||
+          trace.finished.contains(edge) ||
+          trace.contributors.contains(edge);
 
       if (relevant) {
         highlighted.add(edge);
@@ -271,18 +266,13 @@ class GraphConnectionPainter extends CustomPainter {
         ..lineTo(end.dx, end.dy);
     }
 
-    canvas.drawPath(
-      ordinary,
-      normalPaint,
-    );
+    canvas.drawPath(ordinary, normalPaint);
 
-    for (final edge in highlighted) {
-      _paintDependency(
-        canvas,
-        edge,
-        glow,
-        trace,
-      );
+    for (final edge in [
+      ...highlighted.where((edge) => !trace.finished.contains(edge)),
+      ...highlighted.where(trace.finished.contains),
+    ]) {
+      _paintDependency(canvas, edge, glow, trace);
     }
 
     canvas.restore();
@@ -312,80 +302,68 @@ class GraphConnectionPainter extends CustomPainter {
       return;
     }
 
-    final onRoute = trace.route.contains(edge);
-    final done = trace.finished.contains(edge);
-    final sourceDone = layout.graph.tasksById[edge.from]?.state ==
-        GraphNodeState.completed;
-    final pathColor = palette.selected.withValues(alpha: onRoute ? 1 : .46);
-    final startColor = done || sourceDone ? palette.completed : pathColor;
-    final endColor = done ? palette.completed : pathColor;
+    final onRoute =
+        trace.route.contains(edge) || (criticalOnly && edge.critical);
 
-    final shader = ui.Gradient.linear(
-      start,
-      end,
-      [
-        startColor,
-        endColor,
-      ],
-    );
+    final done = trace.finished.contains(edge);
+
+    final endColor = done
+        ? palette.completed
+        : palette.selected.withValues(alpha: onRoute ? 1 : .46);
+
+    final startColor = endColor;
+
+    final shader = ui.Gradient.linear(start, end, [startColor, endColor]);
 
     if (glow && (onRoute || done)) {
       final glowPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = MapGeometry.glowWidth
-        ..color = endColor.withValues(
-          alpha: dark ? .42 : .28,
-        )
+        ..color = endColor.withValues(alpha: dark ? .42 : .28)
         ..maskFilter = const MaskFilter.blur(
           BlurStyle.normal,
           MapGeometry.glowBlur,
         );
 
-      canvas.drawLine(
-        start,
-        end,
-        glowPaint,
-      );
+      canvas.drawLine(start, end, glowPaint);
     }
 
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = onRoute ? MapGeometry.highlightedWidth : (done ? 2.1 : 1.35)
+      ..strokeWidth = onRoute
+          ? MapGeometry.highlightedWidth
+          : (done ? 2.1 : 1.35)
       ..shader = shader;
 
-    canvas.drawLine(
-      start,
-      end,
-      paint,
-    );
+    canvas.drawLine(start, end, paint);
   }
 
   @override
-  bool shouldRepaint(
-    covariant GraphConnectionPainter oldDelegate,
-  ) {
-    return oldDelegate.layout != layout ||
+  bool shouldRepaint(covariant GraphConnectionPainter oldDelegate) {
+    return oldDelegate.accent != accent ||
+        oldDelegate.layout != layout ||
         oldDelegate.camera != camera ||
         oldDelegate.dark != dark ||
         oldDelegate.selectedId != selectedId ||
         oldDelegate.criticalOnly != criticalOnly ||
         oldDelegate.conservative != conservative ||
-        oldDelegate.reduceTransparency !=
-            reduceTransparency ||
+        oldDelegate.reduceTransparency != reduceTransparency ||
         oldDelegate.previewPosition != previewPosition;
   }
 }
 
 class GraphFlowPainter extends CustomPainter {
   GraphFlowPainter({
+    this.accent,
     required this.layout,
     required this.camera,
     required this.dark,
     required this.connections,
     required this.animation,
   }) : super(repaint: animation);
+  final Color? accent;
 
   final GraphLayout layout;
 
@@ -397,11 +375,7 @@ class GraphFlowPainter extends CustomPainter {
 
   final Animation<double> animation;
 
-  MapPalette get palette {
-    return dark
-        ? MapPalette.dark
-        : MapPalette.light;
-  }
+  late final MapPalette palette = MapPalette.resolve(dark, accent);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -438,9 +412,9 @@ class GraphFlowPainter extends CustomPainter {
 
       final end = camera.toScreen(to);
 
-      if (!bounds.inflate(24).overlaps(
-            Rect.fromPoints(start, end).inflate(1),
-          )) {
+      if (!bounds
+          .inflate(24)
+          .overlaps(Rect.fromPoints(start, end).inflate(1))) {
         continue;
       }
 
@@ -448,6 +422,9 @@ class GraphFlowPainter extends CustomPainter {
         canvas,
         start,
         end,
+        layout.graph.tasksById[edge.from]?.state == GraphNodeState.completed &&
+            layout.graph.tasksById[edge.to]?.state == GraphNodeState.completed,
+
         progress,
       );
     }
@@ -459,6 +436,7 @@ class GraphFlowPainter extends CustomPainter {
     Canvas canvas,
     Offset start,
     Offset end,
+    bool finished,
     double progress,
   ) {
     final delta = end - start;
@@ -471,24 +449,17 @@ class GraphFlowPainter extends CustomPainter {
 
     final direction = delta / distance;
 
-    final sourceRadius =
-        MapGeometry.nodeRadius * camera.scale;
+    final sourceRadius = MapGeometry.nodeRadius * camera.scale;
 
     final targetRadius =
         MapGeometry.selectedRadius * camera.scale +
-            MapGeometry.selectedRingGap *
-                camera.scale.clamp(.7, 1.5);
+        MapGeometry.selectedRingGap * camera.scale.clamp(.7, 1.5);
 
-    final source = start +
-        direction * (sourceRadius + 2);
+    final source = start + direction * (sourceRadius + 2);
 
-    final target = end -
-        direction * (targetRadius + 2);
+    final target = end - direction * (targetRadius + 2);
 
-    final usableDistance = distance -
-        sourceRadius -
-        targetRadius -
-        4;
+    final usableDistance = distance - sourceRadius - targetRadius - 4;
 
     if (usableDistance < 26) {
       return;
@@ -502,54 +473,34 @@ class GraphFlowPainter extends CustomPainter {
       return;
     }
 
-    final t = (phase / .84)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final t = (phase / .84).clamp(0.0, 1.0).toDouble();
 
-    final fadeIn = (t / .12)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final fadeIn = (t / .12).clamp(0.0, 1.0).toDouble();
 
-    final fadeOut = ((1 - t) / .15)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final fadeOut = ((1 - t) / .15).clamp(0.0, 1.0).toDouble();
 
-    final intensity = math.min(
-      fadeIn,
-      fadeOut,
-    );
+    final intensity = math.min(fadeIn, fadeOut);
 
     if (intensity <= .001) {
       return;
     }
 
-    final head = Offset.lerp(
-      source,
-      target,
-      t,
-    )!;
+    final head = Offset.lerp(source, target, t)!;
 
     final travelled = usableDistance * t;
 
     final trailLength = math.min(
       travelled,
-      math.min(
-        usableDistance * .38,
-        62.0,
-      ),
+      math.min(usableDistance * .38, 62.0),
     );
 
     final tail = head - direction * trailLength;
 
-    final energy = Color.lerp(
-      palette.completed,
-      palette.selected,
-      t,
-    )!;
+    final energy = finished ? palette.completed : palette.selected;
 
-    final core = dark
-        ? const Color(0xFFF5FCFF)
-        : const Color(0xFFFFFFFF);
+    final core = finished
+        ? energy
+        : Color.lerp(energy, Colors.white, dark ? .65 : .35)!;
 
     if (trailLength > 1) {
       final tailGlow = Paint()
@@ -560,29 +511,14 @@ class GraphFlowPainter extends CustomPainter {
           head,
           [
             energy.withValues(alpha: 0),
-            energy.withValues(
-              alpha: .14 * intensity,
-            ),
-            energy.withValues(
-              alpha: .70 * intensity,
-            ),
+            energy.withValues(alpha: .14 * intensity),
+            energy.withValues(alpha: .70 * intensity),
           ],
-          const [
-            0,
-            .58,
-            1,
-          ],
+          const [0, .58, 1],
         )
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          3,
-        );
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
 
-      canvas.drawLine(
-        tail,
-        head,
-        tailGlow,
-      );
+      canvas.drawLine(tail, head, tailGlow);
 
       final trail = Paint()
         ..strokeCap = StrokeCap.round
@@ -592,25 +528,13 @@ class GraphFlowPainter extends CustomPainter {
           head,
           [
             energy.withValues(alpha: 0),
-            energy.withValues(
-              alpha: .62 * intensity,
-            ),
-            core.withValues(
-              alpha: .98 * intensity,
-            ),
+            energy.withValues(alpha: .62 * intensity),
+            core.withValues(alpha: .98 * intensity),
           ],
-          const [
-            0,
-            .66,
-            1,
-          ],
+          const [0, .66, 1],
         );
 
-      canvas.drawLine(
-        tail,
-        head,
-        trail,
-      );
+      canvas.drawLine(tail, head, trail);
     }
 
     final haloRadius = dark ? 12.0 : 10.0;
@@ -618,56 +542,32 @@ class GraphFlowPainter extends CustomPainter {
     final halo = Paint()
       ..shader = RadialGradient(
         colors: [
-          core.withValues(
-            alpha: .75 * intensity,
-          ),
-          energy.withValues(
-            alpha: .65 * intensity,
-          ),
+          core.withValues(alpha: .75 * intensity),
+          energy.withValues(alpha: .65 * intensity),
           energy.withValues(alpha: 0),
         ],
-        stops: const [
-          0,
-          .32,
-          1,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: head,
-          radius: haloRadius,
-        ),
-      );
+        stops: const [0, .32, 1],
+      ).createShader(Rect.fromCircle(center: head, radius: haloRadius));
 
-    canvas.drawCircle(
-      head,
-      haloRadius,
-      halo,
-    );
+    canvas.drawCircle(head, haloRadius, halo);
 
     canvas.drawCircle(
       head,
       MapGeometry.pathLightRadius,
-      Paint()
-        ..color = core.withValues(
-          alpha: intensity,
-        ),
+      Paint()..color = core.withValues(alpha: intensity),
     );
 
     canvas.drawCircle(
       head,
       1.6,
-      Paint()
-        ..color = Colors.white.withValues(
-          alpha: intensity,
-        ),
+      Paint()..color = core.withValues(alpha: intensity),
     );
   }
 
   @override
-  bool shouldRepaint(
-    covariant GraphFlowPainter oldDelegate,
-  ) {
-    return oldDelegate.layout != layout ||
+  bool shouldRepaint(covariant GraphFlowPainter oldDelegate) {
+    return oldDelegate.accent != accent ||
+        oldDelegate.layout != layout ||
         oldDelegate.camera != camera ||
         oldDelegate.dark != dark ||
         oldDelegate.connections != connections ||
@@ -719,11 +619,7 @@ class ProjectGraphPainter extends CustomPainter {
     return colors.canvas.computeLuminance() < .35;
   }
 
-  MapPalette get palette {
-    return dark
-        ? MapPalette.dark
-        : MapPalette.light;
-  }
+  late final MapPalette palette = MapPalette.resolve(dark, colors.accent);
 
   Offset? _position(String id) {
     if (id == selectedId && previewPosition != null) {
@@ -747,9 +643,7 @@ class ProjectGraphPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty ||
-        !size.width.isFinite ||
-        !size.height.isFinite) {
+    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) {
       return;
     }
 
@@ -759,24 +653,19 @@ class ProjectGraphPainter extends CustomPainter {
         .visibleBounds(size)
         .inflate(GraphMetrics.cullPadding);
 
-    final detailed =
-        camera.scale >= GraphMetrics.detailZoom;
+    final detailed = camera.scale >= GraphMetrics.detailZoom;
 
-    final glow = detailed &&
-        !conservative &&
-        !reduceTransparency;
+    final glow = detailed && !conservative && !reduceTransparency;
 
     canvas.save();
 
     canvas.clipRect(bounds);
 
     if (!nodesOnly) {
-      canvas.drawRect(
-        bounds,
-        Paint()..color = palette.canvas,
-      );
+      canvas.drawRect(bounds, Paint()..color = palette.canvas);
 
       GraphConnectionPainter(
+        accent: colors.accent,
         layout: layout,
         camera: camera,
         dark: dark,
@@ -819,8 +708,7 @@ class ProjectGraphPainter extends CustomPainter {
 
       final position = _position(task.id);
 
-      if (position == null ||
-          !visible.contains(position)) {
+      if (position == null || !visible.contains(position)) {
         continue;
       }
 
@@ -855,14 +743,7 @@ class ProjectGraphPainter extends CustomPainter {
     }
 
     if (detailed) {
-      _paintLabels(
-        canvas,
-        size,
-        visibleTasks,
-        selected,
-        incoming,
-        outgoing,
-      );
+      _paintLabels(canvas, size, visibleTasks, selected, incoming, outgoing);
     }
 
     canvas.restore();
@@ -881,35 +762,22 @@ class ProjectGraphPainter extends CustomPainter {
       return;
     }
 
-    final completed =
-        task.state == GraphNodeState.completed;
+    final completed = task.state == GraphNodeState.completed;
 
     final active = task.state == GraphNodeState.active;
 
-    final held =
-        task.state == GraphNodeState.held;
+    final held = task.state == GraphNodeState.held;
 
-    final accent = selected
-        ? palette.selected
-        : completed
+    final accent = completed
         ? palette.completed
-        : active
+        : selected
         ? palette.selected
-        : held
-        ? palette.warning
-        : palette.nodeEdge;
+        : graphNodeColor(task, colors);
 
-    final highlighted = selected ||
-        completed ||
-        active ||
-        held;
+    final highlighted = selected || completed || active || held;
 
     if (radius < 5 || conservative && radius < 10) {
-      canvas.drawCircle(
-        center,
-        math.max(radius, 1.0),
-        Paint()..color = accent,
-      );
+      canvas.drawCircle(center, math.max(radius, 1.0), Paint()..color = accent);
 
       return;
     }
@@ -917,20 +785,11 @@ class ProjectGraphPainter extends CustomPainter {
     if (glow && highlighted) {
       final halo = Paint()
         ..color = accent.withValues(
-          alpha: selected
-              ? (dark ? .34 : .24)
-              : (dark ? .18 : .13),
+          alpha: selected ? (dark ? .34 : .24) : (dark ? .18 : .13),
         )
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.normal,
-          selected ? 10 : 5,
-        );
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, selected ? 10 : 5);
 
-      canvas.drawCircle(
-        center,
-        radius + (selected ? 5 : 2),
-        halo,
-      );
+      canvas.drawCircle(center, radius + (selected ? 5 : 2), halo);
     }
 
     if (glow) {
@@ -939,28 +798,17 @@ class ProjectGraphPainter extends CustomPainter {
         radius,
         Paint()
           ..color = palette.shadow
-          ..maskFilter = const MaskFilter.blur(
-            BlurStyle.normal,
-            3,
-          ),
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
     }
 
     final fill = highlighted
-        ? Color.lerp(
-            palette.nodeCenter,
-            accent,
-            dark ? .22 : .19,
-          )!
+        ? Color.lerp(palette.nodeCenter, accent, dark ? .22 : .19)!
         : palette.nodeCenter;
 
-    final rect = Rect.fromCircle(
-      center: center,
-      radius: radius,
-    );
+    final rect = Rect.fromCircle(center: center, radius: radius);
 
-    final paint = Paint()
-      ..isAntiAlias = true;
+    final paint = Paint()..isAntiAlias = true;
 
     if (reduceTransparency || conservative) {
       paint.color = fill;
@@ -969,55 +817,29 @@ class ProjectGraphPainter extends CustomPainter {
         center: const Alignment(-.24, -.36),
         radius: .84,
         colors: [
-          Color.lerp(
-            fill,
-            palette.nodeHighlight,
-            dark ? .15 : .58,
-          )!,
+          Color.lerp(fill, palette.nodeHighlight, dark ? .15 : .58)!,
           fill,
-          Color.lerp(
-            fill,
-            accent,
-            dark ? .34 : .17,
-          )!,
+          Color.lerp(fill, accent, dark ? .34 : .17)!,
         ],
-        stops: const [
-          0,
-          .64,
-          1,
-        ],
+        stops: const [0, .64, 1],
       ).createShader(rect);
     }
 
-    canvas.drawCircle(
-      center,
-      radius,
-      paint,
-    );
+    canvas.drawCircle(center, radius, paint);
 
     final rim = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = selected ? 1.65 : 1.05
-      ..color = accent.withValues(
-        alpha: selected ? 1 : .91,
-      );
+      ..color = accent.withValues(alpha: selected ? 1 : .91);
 
-    canvas.drawCircle(
-      center,
-      radius,
-      rim,
-    );
+    canvas.drawCircle(center, radius, rim);
 
-    if (!reduceTransparency &&
-        !conservative &&
-        radius >= 10) {
+    if (!reduceTransparency && !conservative && radius >= 10) {
       final reflection = Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeWidth = 1.35
-        ..color = palette.nodeHighlight.withValues(
-          alpha: dark ? .52 : .80,
-        );
+        ..color = palette.nodeHighlight.withValues(alpha: dark ? .52 : .80);
 
       canvas.drawArc(
         rect.deflate(1.8),
@@ -1029,36 +851,22 @@ class ProjectGraphPainter extends CustomPainter {
     }
 
     if (selected) {
-      final ringRadius = radius +
-          MapGeometry.selectedRingGap *
-              camera.scale.clamp(.7, 1.5);
+      final ringRadius =
+          radius + MapGeometry.selectedRingGap * camera.scale.clamp(.7, 1.5);
 
       final ring = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.55
         ..color = palette.selected;
 
-      canvas.drawCircle(
-        center,
-        ringRadius,
-        ring,
-      );
+      canvas.drawCircle(center, ringRadius, ring);
     }
 
     if (completed && radius >= 10) {
       final check = Path()
-        ..moveTo(
-          center.dx - radius * .32,
-          center.dy,
-        )
-        ..lineTo(
-          center.dx - radius * .08,
-          center.dy + radius * .23,
-        )
-        ..lineTo(
-          center.dx + radius * .34,
-          center.dy - radius * .24,
-        );
+        ..moveTo(center.dx - radius * .32, center.dy)
+        ..lineTo(center.dx - radius * .08, center.dy + radius * .23)
+        ..lineTo(center.dx + radius * .34, center.dy - radius * .24);
 
       canvas.drawPath(
         check,
@@ -1067,9 +875,7 @@ class ProjectGraphPainter extends CustomPainter {
           ..strokeWidth = 2.1
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = dark
-              ? Colors.white
-              : palette.completed,
+          ..color = dark ? Colors.white : palette.completed,
       );
     }
   }
@@ -1096,8 +902,8 @@ class ProjectGraphPainter extends CustomPainter {
         if (!Rect.fromPoints(a, b).inflate(1).overlaps(box)) continue;
         final delta = b - a;
         final relative = box.center - a;
-        final perpendicular =
-            (delta.dx * relative.dy - delta.dy * relative.dx).abs();
+        final perpendicular = (delta.dx * relative.dy - delta.dy * relative.dx)
+            .abs();
         if (perpendicular <=
             (delta.dx.abs() * box.height + delta.dy.abs() * box.width) / 2) {
           return true;
@@ -1123,14 +929,10 @@ class ProjectGraphPainter extends CustomPainter {
     final ordered = <GraphTask>[
       ?selected,
       ...tasks.where(
-        (task) =>
-            incoming.contains(task.id) ||
-            outgoing.contains(task.id),
+        (task) => incoming.contains(task.id) || outgoing.contains(task.id),
       ),
       ...tasks.where(
-        (task) =>
-            !incoming.contains(task.id) &&
-            !outgoing.contains(task.id),
+        (task) => !incoming.contains(task.id) && !outgoing.contains(task.id),
       ),
     ];
 
@@ -1146,15 +948,11 @@ class ProjectGraphPainter extends CustomPainter {
       final selectedNode = task.id == selectedId;
 
       final extra = selectedNode
-          ? MapGeometry.selectedRingGap *
-              camera.scale.clamp(.7, 1.5)
+          ? MapGeometry.selectedRingGap * camera.scale.clamp(.7, 1.5)
           : 0.0;
 
       obstacles.add(
-        Rect.fromCircle(
-          center: center,
-          radius: _radius(task.id) + extra + 2,
-        ),
+        Rect.fromCircle(center: center, radius: _radius(task.id) + extra + 2),
       );
     }
 
@@ -1182,13 +980,8 @@ class ProjectGraphPainter extends CustomPainter {
       final paddingY = chosen ? 7.0 : 3.0;
 
       final width = math.min(
-        compact
-            ? MapGeometry.compactLabelWidth
-            : MapGeometry.labelMaximumWidth,
-        math.max(
-          1.0,
-          size.width - paddingX * 2 - 8,
-        ),
+        compact ? MapGeometry.compactLabelWidth : MapGeometry.labelMaximumWidth,
+        math.max(1.0, size.width - paddingX * 2 - 8),
       );
 
       final specification = (
@@ -1202,12 +995,8 @@ class ProjectGraphPainter extends CustomPainter {
             'sans-serif',
           ],
           color: palette.text,
-          fontSize: chosen
-              ? (compact ? 15.0 : 17.0)
-              : (compact ? 12.5 : 14.5),
-          fontWeight: chosen
-              ? FontWeight.w600
-              : FontWeight.w500,
+          fontSize: chosen ? (compact ? 15.0 : 17.0) : (compact ? 12.5 : 14.5),
+          fontWeight: chosen ? FontWeight.w600 : FontWeight.w500,
           height: 1.22,
         ),
         scaler: scaler,
@@ -1217,63 +1006,39 @@ class ProjectGraphPainter extends CustomPainter {
         maxWidth: width,
       );
 
-      final painter = textCache?.obtain(
-            specification,
-          ) ??
-          GraphTextCache.createPainter(
-            specification,
-          );
+      final painter =
+          textCache?.obtain(specification) ??
+          GraphTextCache.createPainter(specification);
 
       try {
-        final labelWidth =
-            painter.width + paddingX * 2;
+        final labelWidth = painter.width + paddingX * 2;
 
-        final labelHeight =
-            painter.height + paddingY * 2;
+        final labelHeight = painter.height + paddingY * 2;
 
-        if (labelWidth > size.width ||
-            labelHeight > size.height) {
+        if (labelWidth > size.width || labelHeight > size.height) {
           continue;
         }
 
-        final radius = _radius(task.id) +
-            (chosen ? 12 : 7);
+        final radius = _radius(task.id) + (chosen ? 12 : 7);
 
         final minimumX = labelWidth / 2;
 
-        final maximumX = math.max(
-          minimumX,
-          size.width - labelWidth / 2,
-        );
+        final maximumX = math.max(minimumX, size.width - labelWidth / 2);
 
-        final safeX = center.dx
-            .clamp(minimumX, maximumX)
-            .toDouble();
+        final safeX = center.dx.clamp(minimumX, maximumX).toDouble();
 
-        final above = Offset(
-          safeX,
-          center.dy - radius - labelHeight / 2,
-        );
+        final above = Offset(safeX, center.dy - radius - labelHeight / 2);
 
-        final below = Offset(
-          safeX,
-          center.dy + radius + labelHeight / 2,
-        );
+        final below = Offset(safeX, center.dy + radius + labelHeight / 2);
 
-        final right = Offset(
-          center.dx + radius + labelWidth / 2,
-          center.dy,
-        );
+        final right = Offset(center.dx + radius + labelWidth / 2, center.dy);
 
-        final left = Offset(
-          center.dx - radius - labelWidth / 2,
-          center.dy,
-        );
+        final left = Offset(center.dx - radius - labelWidth / 2, center.dy);
 
         final candidates = chosen
             ? compact || dark
-                ? [above, below, right, left]
-                : [right, above, below, left]
+                  ? [above, below, right, left]
+                  : [right, above, below, left]
             : [below, above, right, left];
 
         Rect? placement;
@@ -1293,15 +1058,11 @@ class ProjectGraphPainter extends CustomPainter {
             continue;
           }
 
-          if (occupied.any(
-            (other) => other.inflate(3).overlaps(rect),
-          )) {
+          if (occupied.any((other) => other.inflate(3).overlaps(rect))) {
             continue;
           }
 
-          if (obstacles.any(
-            (other) => other.overlaps(rect),
-          )) {
+          if (obstacles.any((other) => other.overlaps(rect))) {
             continue;
           }
 
@@ -1332,17 +1093,11 @@ class ProjectGraphPainter extends CustomPainter {
               rounded.shift(const Offset(0, 2)),
               Paint()
                 ..color = palette.shadow
-                ..maskFilter = const MaskFilter.blur(
-                  BlurStyle.normal,
-                  4,
-                ),
+                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
             );
           }
 
-          canvas.drawRRect(
-            rounded,
-            Paint()..color = palette.surface,
-          );
+          canvas.drawRRect(rounded, Paint()..color = palette.surface);
 
           canvas.drawRRect(
             rounded,
@@ -1377,9 +1132,7 @@ class ProjectGraphPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant ProjectGraphPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant ProjectGraphPainter oldDelegate) {
     return oldDelegate.layout != layout ||
         oldDelegate.camera != camera ||
         oldDelegate.colors != colors ||
@@ -1387,8 +1140,7 @@ class ProjectGraphPainter extends CustomPainter {
         oldDelegate.selectedId != selectedId ||
         oldDelegate.criticalOnly != criticalOnly ||
         oldDelegate.conservative != conservative ||
-        oldDelegate.reduceTransparency !=
-            reduceTransparency ||
+        oldDelegate.reduceTransparency != reduceTransparency ||
         oldDelegate.previewPosition != previewPosition ||
         oldDelegate.textCache != textCache ||
         oldDelegate.nodesOnly != nodesOnly;

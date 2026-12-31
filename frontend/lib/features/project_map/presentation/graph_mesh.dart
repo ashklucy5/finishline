@@ -21,9 +21,7 @@ class GraphMeshCache {
   List<Offset> get points => _points;
 
   void prepare(Size size) {
-    if (_size == size &&
-        _fine != null &&
-        _major != null) {
+    if (_size == size && _fine != null && _major != null) {
       return;
     }
 
@@ -41,48 +39,25 @@ class GraphMeshCache {
 
     final center = size.center(Offset.zero);
 
-    final halfWidth = math.max(
-      size.width * .5,
-      1.0,
-    );
+    final halfWidth = math.max(size.width * .5, 1.0);
 
-    final halfHeight = math.max(
-      size.height * .5,
-      1.0,
-    );
+    final halfHeight = math.max(size.height * .5, 1.0);
 
     Offset project(double x, double y) {
       final normalizedX = x / halfWidth;
       final normalizedY = y / halfHeight;
 
-      final perspective = 1.0 +
-          normalizedY.clamp(-1.5, 1.5) * .105;
+      final perspective = 1.0 + normalizedY.clamp(-1.5, 1.5) * .105;
 
-      final curvature = math.sin(
-        normalizedX * 1.55,
-      ) *
-          spacing *
-          .34;
+      final curvature = math.sin(normalizedX * 1.55) * spacing * .34;
 
-      final wave = math.cos(
-        normalizedY * 1.75,
-      ) *
-          spacing *
-          .18;
+      final wave = math.cos(normalizedY * 1.75) * spacing * .18;
 
-      final depth = normalizedX *
-          normalizedX *
-          spacing *
-          .105;
+      final depth = normalizedX * normalizedX * spacing * .105;
 
       return Offset(
-        center.dx +
-            x * perspective +
-            wave,
-        center.dy +
-            y +
-            curvature +
-            depth,
+        center.dx + x * perspective + wave,
+        center.dy + y + curvature + depth,
       );
     }
 
@@ -92,95 +67,47 @@ class GraphMeshCache {
     final rowStart = -(rows ~/ 2);
     final rowEnd = rows ~/ 2;
 
-    for (var column = columnStart;
-        column <= columnEnd;
-        column++) {
-      final path = column % 4 == 0
-          ? major
-          : fine;
+    for (var column = columnStart; column <= columnEnd; column++) {
+      final path = column % 4 == 0 ? major : fine;
 
       final x = column * spacing;
 
-      final first = project(
-        x,
-        rowStart * spacing,
-      );
+      final first = project(x, rowStart * spacing);
 
       path.moveTo(first.dx, first.dy);
 
-      for (var row = rowStart;
-          row < rowEnd;
-          row++) {
-        final current = project(
-          x,
-          row * spacing,
-        );
+      for (var row = rowStart; row < rowEnd; row++) {
+        final current = project(x, row * spacing);
 
-        final middle = project(
-          x,
-          (row + .5) * spacing,
-        );
+        final middle = project(x, (row + .5) * spacing);
 
-        final end = project(
-          x,
-          (row + 1) * spacing,
-        );
+        final end = project(x, (row + 1) * spacing);
 
-        final control = middle * 2 -
-            (current + end) * .5;
+        final control = middle * 2 - (current + end) * .5;
 
-        path.quadraticBezierTo(
-          control.dx,
-          control.dy,
-          end.dx,
-          end.dy,
-        );
+        path.quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
       }
     }
 
-    for (var row = rowStart;
-        row <= rowEnd;
-        row++) {
-      final path = row % 4 == 0
-          ? major
-          : fine;
+    for (var row = rowStart; row <= rowEnd; row++) {
+      final path = row % 4 == 0 ? major : fine;
 
       final y = row * spacing;
 
-      final first = project(
-        columnStart * spacing,
-        y,
-      );
+      final first = project(columnStart * spacing, y);
 
       path.moveTo(first.dx, first.dy);
 
-      for (var column = columnStart;
-          column < columnEnd;
-          column++) {
-        final current = project(
-          column * spacing,
-          y,
-        );
+      for (var column = columnStart; column < columnEnd; column++) {
+        final current = project(column * spacing, y);
 
-        final middle = project(
-          (column + .5) * spacing,
-          y,
-        );
+        final middle = project((column + .5) * spacing, y);
 
-        final end = project(
-          (column + 1) * spacing,
-          y,
-        );
+        final end = project((column + 1) * spacing, y);
 
-        final control = middle * 2 -
-            (current + end) * .5;
+        final control = middle * 2 - (current + end) * .5;
 
-        path.quadraticBezierTo(
-          control.dx,
-          control.dy,
-          end.dx,
-          end.dy,
-        );
+        path.quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
 
         if (column.isEven && row.isEven) {
           points.add(current);
@@ -204,12 +131,14 @@ class GraphMeshCache {
 
 class GraphMeshPainter extends CustomPainter {
   GraphMeshPainter({
+    this.accent,
     required this.camera,
     required this.dark,
     required this.conservative,
     required this.reduceTransparency,
     required this.cache,
   });
+  final Color? accent;
 
   final GraphCamera camera;
 
@@ -221,17 +150,11 @@ class GraphMeshPainter extends CustomPainter {
 
   final GraphMeshCache cache;
 
-  MapPalette get palette {
-    return dark
-        ? MapPalette.dark
-        : MapPalette.light;
-  }
+  late final MapPalette palette = MapPalette.resolve(dark, accent);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty ||
-        !size.width.isFinite ||
-        !size.height.isFinite) {
+    if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) {
       return;
     }
 
@@ -241,10 +164,7 @@ class GraphMeshPainter extends CustomPainter {
 
     canvas.clipRect(bounds);
 
-    canvas.drawRect(
-      bounds,
-      Paint()..color = palette.canvas,
-    );
+    canvas.drawRect(bounds, Paint()..color = palette.canvas);
 
     if (reduceTransparency || conservative) {
       canvas.restore();
@@ -260,36 +180,25 @@ class GraphMeshPainter extends CustomPainter {
     final horizontal = camera.offset.dx - center.dx;
     final vertical = camera.offset.dy - center.dy;
 
-    final driftX = math.atan(
-      horizontal / 700,
-    ) *
-        18;
+    final driftX = math.atan(horizontal / 700) * 18;
 
-    final driftY = math.atan(
-      vertical / 700,
-    ) *
-        14;
+    final driftY = math.atan(vertical / 700) * 14;
 
-    final zoom = 1.0 +
-        math.atan(camera.scale - 1) * .035;
+    final zoom = 1.0 + math.atan(camera.scale - 1) * .035;
 
     canvas.save();
 
-    canvas.translate(
-      center.dx + driftX,
-      center.dy + driftY,
-    );
+    canvas.translate(center.dx + driftX, center.dy + driftY);
 
     canvas.scale(zoom);
 
-    canvas.translate(
-      -center.dx,
-      -center.dy,
-    );
+    canvas.translate(-center.dx, -center.dy);
 
-    final meshColor = dark
-        ? const Color(0xFFA8B9D7)
-        : const Color(0xFF78889F);
+    final meshColor = Color.lerp(
+      dark ? const Color(0xFFA8B9D7) : const Color(0xFF78889F),
+      palette.selected,
+      .18,
+    )!;
 
     final shaderArea = Rect.fromCenter(
       center: center,
@@ -302,27 +211,13 @@ class GraphMeshPainter extends CustomPainter {
         center: const Alignment(0, -.06),
         radius: .76,
         colors: [
-          meshColor.withValues(
-            alpha: strength * .30,
-          ),
-          meshColor.withValues(
-            alpha: strength * .64,
-          ),
-          meshColor.withValues(
-            alpha: strength,
-          ),
-          meshColor.withValues(
-            alpha: strength * .42,
-          ),
+          meshColor.withValues(alpha: strength * .30),
+          meshColor.withValues(alpha: strength * .64),
+          meshColor.withValues(alpha: strength),
+          meshColor.withValues(alpha: strength * .42),
           meshColor.withValues(alpha: 0),
         ],
-        stops: const [
-          0,
-          .25,
-          .57,
-          .84,
-          1,
-        ],
+        stops: const [0, .25, .57, .84, 1],
       ).createShader(shaderArea);
     }
 
@@ -330,101 +225,53 @@ class GraphMeshPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = .65
       ..isAntiAlias = true
-      ..shader = meshShader(
-        dark ? .105 : .085,
-      );
+      ..shader = meshShader(dark ? .105 : .085);
 
     final majorPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = .85
       ..isAntiAlias = true
-      ..shader = meshShader(
-        dark ? .16 : .125,
-      );
+      ..shader = meshShader(dark ? .16 : .125);
 
-    canvas.drawPath(
-      cache.fine,
-      finePaint,
-    );
+    canvas.drawPath(cache.fine, finePaint);
 
-    canvas.drawPath(
-      cache.major,
-      majorPaint,
-    );
+    canvas.drawPath(cache.major, majorPaint);
 
-    _paintIntersections(
-      canvas,
-      size,
-      meshColor,
-    );
+    _paintIntersections(canvas, size, meshColor);
 
     canvas.restore();
 
-    _paintEdgeFade(
-      canvas,
-      size,
-    );
+    _paintEdgeFade(canvas, size);
 
     canvas.restore();
   }
 
-  void _paintAtmosphere(
-    Canvas canvas,
-    Size size,
-  ) {
-    final center = Offset(
-      size.width * .5,
-      size.height * .48,
-    );
+  void _paintAtmosphere(Canvas canvas, Size size) {
+    final center = Offset(size.width * .5, size.height * .48);
 
-    final radius = math.max(
-      size.width,
-      size.height,
-    ) *
-        .62;
+    final radius = math.max(size.width, size.height) * .62;
 
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          palette.selected.withValues(
-            alpha: dark ? .035 : .025,
-          ),
-          palette.canvas.withValues(
-            alpha: 0,
-          ),
+          palette.selected.withValues(alpha: dark ? .035 : .025),
+          palette.canvas.withValues(alpha: 0),
         ],
-      ).createShader(
-        Rect.fromCircle(
-          center: center,
-          radius: radius,
-        ),
-      );
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
 
-    canvas.drawRect(
-      Offset.zero & size,
-      paint,
-    );
+    canvas.drawRect(Offset.zero & size, paint);
   }
 
-  void _paintIntersections(
-    Canvas canvas,
-    Size size,
-    Color meshColor,
-  ) {
+  void _paintIntersections(Canvas canvas, Size size, Color meshColor) {
     final center = size.center(Offset.zero);
 
     final bounds = (Offset.zero & size).inflate(80);
 
-    final radius = math.max(
-      math.min(size.width, size.height) * .85,
-      1.0,
-    );
+    final radius = math.max(math.min(size.width, size.height) * .85, 1.0);
 
-    final pointPaint = Paint()
-      ..isAntiAlias = true;
+    final pointPaint = Paint()..isAntiAlias = true;
 
-    final haloPaint = Paint()
-      ..isAntiAlias = true;
+    final haloPaint = Paint()..isAntiAlias = true;
 
     for (final point in cache.points) {
       if (!bounds.contains(point)) {
@@ -433,12 +280,9 @@ class GraphMeshPainter extends CustomPainter {
 
       final distance = (point - center).distance;
 
-      final factor = (distance / radius)
-          .clamp(0.0, 1.0)
-          .toDouble();
+      final factor = (distance / radius).clamp(0.0, 1.0).toDouble();
 
-      final strength = .42 +
-          math.sin(factor * math.pi * .8) * .58;
+      final strength = .42 + math.sin(factor * math.pi * .8) * .58;
 
       pointPaint.color = meshColor.withValues(
         alpha: (dark ? .27 : .20) * strength,
@@ -448,24 +292,13 @@ class GraphMeshPainter extends CustomPainter {
         alpha: (dark ? .055 : .035) * strength,
       );
 
-      canvas.drawCircle(
-        point,
-        2.6,
-        haloPaint,
-      );
+      canvas.drawCircle(point, 2.6, haloPaint);
 
-      canvas.drawCircle(
-        point,
-        dark ? 1.05 : .95,
-        pointPaint,
-      );
+      canvas.drawCircle(point, dark ? 1.05 : .95, pointPaint);
     }
   }
 
-  void _paintEdgeFade(
-    Canvas canvas,
-    Size size,
-  ) {
+  void _paintEdgeFade(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
 
     final fadeColor = palette.canvas;
@@ -480,12 +313,7 @@ class GraphMeshPainter extends CustomPainter {
           fadeColor.withValues(alpha: 0),
           fadeColor.withValues(alpha: .72),
         ],
-        stops: const [
-          0,
-          .17,
-          .81,
-          1,
-        ],
+        stops: const [0, .17, .81, 1],
       ).createShader(bounds);
 
     canvas.drawRect(bounds, vertical);
@@ -498,27 +326,20 @@ class GraphMeshPainter extends CustomPainter {
           fadeColor.withValues(alpha: 0),
           fadeColor.withValues(alpha: .45),
         ],
-        stops: const [
-          0,
-          .12,
-          .88,
-          1,
-        ],
+        stops: const [0, .12, .88, 1],
       ).createShader(bounds);
 
     canvas.drawRect(bounds, horizontal);
   }
 
   @override
-  bool shouldRepaint(
-    covariant GraphMeshPainter oldDelegate,
-  ) {
-    return oldDelegate.camera.offset != camera.offset ||
+  bool shouldRepaint(covariant GraphMeshPainter oldDelegate) {
+    return oldDelegate.accent != accent ||
+        oldDelegate.camera.offset != camera.offset ||
         oldDelegate.camera.scale != camera.scale ||
         oldDelegate.dark != dark ||
         oldDelegate.conservative != conservative ||
-        oldDelegate.reduceTransparency !=
-            reduceTransparency ||
+        oldDelegate.reduceTransparency != reduceTransparency ||
         oldDelegate.cache != cache;
   }
 }

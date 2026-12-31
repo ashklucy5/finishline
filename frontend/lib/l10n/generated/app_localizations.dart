@@ -98,6 +98,42 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @paletteSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get paletteSelected;
+
+  /// No description provided for @paletteApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Use theme'**
+  String get paletteApply;
+
+  /// No description provided for @paletteGlacierLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Glacier Lime'**
+  String get paletteGlacierLime;
+
+  /// No description provided for @paletteArcticBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Arctic Blue'**
+  String get paletteArcticBlue;
+
+  /// No description provided for @paletteIrisViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Iris Violet'**
+  String get paletteIrisViolet;
+
+  /// No description provided for @paletteTitanium.
+  ///
+  /// In en, this message translates to:
+  /// **'Titanium'**
+  String get paletteTitanium;
+
   /// No description provided for @recExportTitle.
   ///
   /// In en, this message translates to:

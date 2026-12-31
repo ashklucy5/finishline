@@ -9,12 +9,7 @@ import '../../design_system/tokens/glass.dart';
 import '../../design_system/tokens/workspace_colors.dart';
 import '../../design_system/tokens/workspace_geometry.dart';
 
-enum SearchGlassRole {
-  palette,
-  input,
-  shortcut,
-  selection,
-}
+enum SearchGlassRole { palette, input, shortcut, selection }
 
 abstract final class SearchGlassTokens {
   static const double darkPaletteAlpha = .59;
@@ -69,16 +64,9 @@ abstract final class SearchGlassTokens {
 
   static const double secondaryReflectionAlpha = .58;
 
-  static const Alignment reflectionCenter = Alignment(
-    -.88,
-    -1.06,
-  );
+  static const Alignment reflectionCenter = Alignment(-.88, -1.06);
 
-  static const Alignment secondaryReflectionCenter =
-      Alignment(
-    .94,
-    1.12,
-  );
+  static const Alignment secondaryReflectionCenter = Alignment(.94, 1.12);
 
   static double barrierOpacity(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark
@@ -113,27 +101,20 @@ class SearchGlassStyle {
 
   final bool reduced;
 
-  static SearchGlassStyle resolve(
-    BuildContext context,
-    SearchGlassRole role,
-  ) {
+  static SearchGlassStyle resolve(BuildContext context, SearchGlassRole role) {
     final theme = Theme.of(context);
 
     final dark = theme.brightness == Brightness.dark;
 
     final colors = WorkspaceColors.of(context);
 
-    final reduced = AppearanceScope.settingsOf(
-      context,
-    ).reduceTransparency;
+    final reduced = AppearanceScope.settingsOf(context).reduceTransparency;
 
     final surface = theme.colorScheme.surface;
 
     final base = dark
         ? Color.alphaBlend(
-            Colors.white.withValues(
-              alpha: SearchGlassTokens.darkSurfaceLift,
-            ),
+            Colors.white.withValues(alpha: SearchGlassTokens.darkSurfaceLift),
             surface,
           )
         : surface;
@@ -142,9 +123,11 @@ class SearchGlassStyle {
       final solid = switch (role) {
         SearchGlassRole.palette => surface,
         SearchGlassRole.input => colors.navigation,
-        SearchGlassRole.shortcut =>
-          colors.navigationSelected,
-        SearchGlassRole.selection => colors.greenSoft,
+        SearchGlassRole.shortcut => colors.navigationSelected,
+        SearchGlassRole.selection => Color.alphaBlend(
+          theme.colorScheme.primary.withValues(alpha: .14),
+          surface,
+        ),
       };
 
       return SearchGlassStyle(
@@ -159,9 +142,7 @@ class SearchGlassStyle {
     }
 
     final highlight = Colors.white.withValues(
-      alpha: dark
-          ? SearchGlassTokens.darkEdge
-          : SearchGlassTokens.lightEdge,
+      alpha: dark ? SearchGlassTokens.darkEdge : SearchGlassTokens.lightEdge,
     );
 
     final reflection = Colors.white.withValues(
@@ -178,88 +159,77 @@ class SearchGlassStyle {
 
     return switch (role) {
       SearchGlassRole.palette => SearchGlassStyle(
-          primary: base.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkPaletteAlpha
-                : SearchGlassTokens.lightPaletteAlpha,
-          ),
-          secondary: base.withValues(
-            alpha: dark
-                ? SearchGlassTokens
-                    .darkPaletteSecondaryAlpha
-                : SearchGlassTokens
-                    .lightPaletteSecondaryAlpha,
-          ),
-          reflection: reflection,
-          edge: highlight,
-          shadow: shadow,
-          blur: AppGlass.overlayBlur *
-              SearchGlassTokens.blurMultiplier,
-          reduced: false,
+        primary: base.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkPaletteAlpha
+              : SearchGlassTokens.lightPaletteAlpha,
         ),
+        secondary: base.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkPaletteSecondaryAlpha
+              : SearchGlassTokens.lightPaletteSecondaryAlpha,
+        ),
+        reflection: reflection,
+        edge: highlight,
+        shadow: shadow,
+        blur: AppGlass.overlayBlur * SearchGlassTokens.blurMultiplier,
+        reduced: false,
+      ),
       SearchGlassRole.input => SearchGlassStyle(
-          primary: Colors.white.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkInputAlpha
-                : SearchGlassTokens.lightInputAlpha,
-          ),
-          secondary: Colors.white.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkInputSecondaryAlpha
-                : SearchGlassTokens.lightInputSecondaryAlpha,
-          ),
-          reflection: reflection.withValues(
-            alpha: reflection.a *
-                SearchGlassTokens.secondaryReflectionAlpha,
-          ),
-          edge: highlight.withValues(
-            alpha: highlight.a *
-                SearchGlassTokens.secondaryReflectionAlpha,
-          ),
-          shadow: shadow.withValues(
-            alpha: shadow.a * AppGlass.glassEdge,
-          ),
-          blur: 0,
-          reduced: false,
+        primary: Colors.white.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkInputAlpha
+              : SearchGlassTokens.lightInputAlpha,
         ),
+        secondary: Colors.white.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkInputSecondaryAlpha
+              : SearchGlassTokens.lightInputSecondaryAlpha,
+        ),
+        reflection: reflection.withValues(
+          alpha: reflection.a * SearchGlassTokens.secondaryReflectionAlpha,
+        ),
+        edge: highlight.withValues(
+          alpha: highlight.a * SearchGlassTokens.secondaryReflectionAlpha,
+        ),
+        shadow: shadow.withValues(alpha: shadow.a * AppGlass.glassEdge),
+        blur: 0,
+        reduced: false,
+      ),
       SearchGlassRole.shortcut => SearchGlassStyle(
-          primary: Colors.white.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkInputAlpha
-                : SearchGlassTokens.lightInputAlpha,
-          ),
-          secondary: Colors.white.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkInputSecondaryAlpha
-                : SearchGlassTokens.lightInputSecondaryAlpha,
-          ),
-          reflection: Colors.transparent,
-          edge: highlight.withValues(
-            alpha: highlight.a * AppGlass.glassEdge,
-          ),
-          shadow: Colors.transparent,
-          blur: 0,
-          reduced: false,
+        primary: Colors.white.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkInputAlpha
+              : SearchGlassTokens.lightInputAlpha,
         ),
+        secondary: Colors.white.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkInputSecondaryAlpha
+              : SearchGlassTokens.lightInputSecondaryAlpha,
+        ),
+        reflection: Colors.transparent,
+        edge: highlight.withValues(alpha: highlight.a * AppGlass.glassEdge),
+        shadow: Colors.transparent,
+        blur: 0,
+        reduced: false,
+      ),
       SearchGlassRole.selection => SearchGlassStyle(
-          primary: colors.green.withValues(
-            alpha: dark
-                ? SearchGlassTokens.darkSelected
-                : SearchGlassTokens.lightSelected,
-          ),
-          secondary: colors.green.withValues(
-            alpha: AppGlass.selectedTintOpacity,
-          ),
-          reflection: Colors.white.withValues(
-            alpha: AppGlass.ambientStrength,
-          ),
-          edge: colors.green.withValues(
-            alpha: WorkspaceGeometry.selectedEdgeOpacity,
-          ),
-          shadow: Colors.transparent,
-          blur: 0,
-          reduced: false,
+        primary: theme.colorScheme.primary.withValues(
+          alpha: dark
+              ? SearchGlassTokens.darkSelected
+              : SearchGlassTokens.lightSelected,
         ),
+        secondary: theme.colorScheme.primary.withValues(
+          alpha: AppGlass.selectedTintOpacity,
+        ),
+        reflection: Colors.white.withValues(alpha: AppGlass.ambientStrength),
+        edge: theme.colorScheme.primary.withValues(
+          alpha: WorkspaceGeometry.selectedEdgeOpacity,
+        ),
+        shadow: Colors.transparent,
+        blur: 0,
+        reduced: false,
+      ),
     };
   }
 }
@@ -283,41 +253,31 @@ class SearchGlass extends StatelessWidget {
 
   BorderRadius get _radius {
     return switch (role) {
-      SearchGlassRole.palette => mobile
-          ? BorderRadius.vertical(
-              top: Radius.circular(
-                WorkspaceGeometry.navigationRadius,
-              ),
-            )
-          : WorkspaceGeometry.islandBorder,
-      SearchGlassRole.input =>
-        BorderRadius.circular(AppRadius.pill),
-      SearchGlassRole.shortcut =>
-        BorderRadius.circular(AppRadius.small),
-      SearchGlassRole.selection =>
-        AppRadius.controlBorder,
+      SearchGlassRole.palette =>
+        mobile
+            ? BorderRadius.vertical(
+                top: Radius.circular(WorkspaceGeometry.navigationRadius),
+              )
+            : WorkspaceGeometry.islandBorder,
+      SearchGlassRole.input => BorderRadius.circular(AppRadius.pill),
+      SearchGlassRole.shortcut => BorderRadius.circular(AppRadius.small),
+      SearchGlassRole.selection => AppRadius.controlBorder,
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final style = SearchGlassStyle.resolve(
-      context,
-      role,
-    );
+    final style = SearchGlassStyle.resolve(context, role);
 
     final radius = _radius;
 
-    final dark =
-        Theme.of(context).brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     final palette = role == SearchGlassRole.palette;
 
     final input = role == SearchGlassRole.input;
 
-    final moving = KeyboardMotionHost.isMovingOf(
-      context,
-    );
+    final moving = KeyboardMotionHost.isMovingOf(context);
 
     Widget content = DecoratedBox(
       decoration: BoxDecoration(
@@ -325,16 +285,8 @@ class SearchGlass extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            style.primary,
-            style.secondary,
-            style.primary,
-          ],
-          stops: const [
-            0,
-            .58,
-            1,
-          ],
+          colors: [style.primary, style.secondary, style.primary],
+          stops: const [0, .58, 1],
         ),
       ),
       child: CustomPaint(
@@ -343,20 +295,14 @@ class SearchGlass extends StatelessWidget {
           palette: palette,
           reduced: style.reduced,
         ),
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
 
     if (palette) {
       content = BackdropFilter(
         enabled: !style.reduced && !moving,
-        filter: ImageFilter.blur(
-          sigmaX: style.blur,
-          sigmaY: style.blur,
-        ),
+        filter: ImageFilter.blur(sigmaX: style.blur, sigmaY: style.blur),
         child: content,
       );
     }
@@ -366,38 +312,25 @@ class SearchGlass extends StatelessWidget {
         : [
             BoxShadow(
               color: style.shadow,
-              blurRadius: AppGlass.shadowBlur *
+              blurRadius:
+                  AppGlass.shadowBlur *
                   (palette
                       ? SearchGlassTokens.shadowMultiplier
-                      : SearchGlassTokens
-                          .secondaryShadowMultiplier),
-              offset: Offset(
-                0,
-                palette
-                    ? AppSpace.sm
-                    : AppGlass.shadowDrop,
-              ),
+                      : SearchGlassTokens.secondaryShadowMultiplier),
+              offset: Offset(0, palette ? AppSpace.sm : AppGlass.shadowDrop),
             ),
             if (palette)
               BoxShadow(
                 color: Colors.black.withValues(
-                  alpha: dark
-                      ? AppGlass.darkShadowAlpha
-                      : AppGlass.shadowAlpha,
+                  alpha: dark ? AppGlass.darkShadowAlpha : AppGlass.shadowAlpha,
                 ),
                 blurRadius: AppGlass.shadowBlur,
-                offset: const Offset(
-                  0,
-                  AppSpace.xxs,
-                ),
+                offset: const Offset(0, AppSpace.xxs),
               ),
           ];
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: shadows,
-      ),
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
       child: ClipRRect(
         borderRadius: radius,
         child: CustomPaint(
@@ -430,9 +363,7 @@ class _SearchReflectionPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty ||
-        reduced ||
-        reflection.a == 0) {
+    if (size.isEmpty || reduced || reflection.a == 0) {
       return;
     }
 
@@ -441,47 +372,31 @@ class _SearchReflectionPainter extends CustomPainter {
     final upper = RadialGradient(
       center: SearchGlassTokens.reflectionCenter,
       radius: SearchGlassTokens.reflectionRadius,
-      colors: [
-        reflection,
-        Colors.transparent,
-      ],
+      colors: [reflection, Colors.transparent],
     );
 
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = upper.createShader(bounds),
-    );
+    canvas.drawRect(bounds, Paint()..shader = upper.createShader(bounds));
 
     if (!palette) {
       return;
     }
 
     final lower = RadialGradient(
-      center:
-          SearchGlassTokens.secondaryReflectionCenter,
-      radius:
-          SearchGlassTokens.secondaryReflectionRadius,
+      center: SearchGlassTokens.secondaryReflectionCenter,
+      radius: SearchGlassTokens.secondaryReflectionRadius,
       colors: [
         reflection.withValues(
-          alpha: reflection.a *
-              SearchGlassTokens.secondaryReflectionAlpha,
+          alpha: reflection.a * SearchGlassTokens.secondaryReflectionAlpha,
         ),
         Colors.transparent,
       ],
     );
 
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = lower.createShader(bounds),
-    );
+    canvas.drawRect(bounds, Paint()..shader = lower.createShader(bounds));
   }
 
   @override
-  bool shouldRepaint(
-    covariant _SearchReflectionPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _SearchReflectionPainter oldDelegate) {
     return oldDelegate.reflection != reflection ||
         oldDelegate.palette != palette ||
         oldDelegate.reduced != reduced;
@@ -515,43 +430,26 @@ class _SearchRimPainter extends CustomPainter {
 
     final bounds = Offset.zero & size;
 
-    final stroke = palette
-        ? AppStroke.normal
-        : AppStroke.hairline;
+    final stroke = palette ? AppStroke.normal : AppStroke.hairline;
 
-    final shape = radius
-        .toRRect(bounds)
-        .deflate(stroke / 2);
+    final shape = radius.toRRect(bounds).deflate(stroke / 2);
 
     if (shape.width <= 0 || shape.height <= 0) {
       return;
     }
 
-    final contrast = dark
-        ? Colors.white
-        : Colors.black;
+    final contrast = dark ? Colors.white : Colors.black;
 
     final gradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
         edge,
-        contrast.withValues(
-          alpha: WorkspaceGeometry.accentOpacity,
-        ),
-        contrast.withValues(
-          alpha: WorkspaceGeometry.inactiveEdgeOpacity,
-        ),
-        edge.withValues(
-          alpha: edge.a * AppGlass.controlFill,
-        ),
+        contrast.withValues(alpha: WorkspaceGeometry.accentOpacity),
+        contrast.withValues(alpha: WorkspaceGeometry.inactiveEdgeOpacity),
+        edge.withValues(alpha: edge.a * AppGlass.controlFill),
       ],
-      stops: const [
-        0,
-        .34,
-        .74,
-        1,
-      ],
+      stops: const [0, .34, .74, 1],
     );
 
     final paint = Paint()
@@ -571,9 +469,7 @@ class _SearchRimPainter extends CustomPainter {
       return;
     }
 
-    final inner = shape.deflate(
-      AppGlass.edgeInset,
-    );
+    final inner = shape.deflate(AppGlass.edgeInset);
 
     if (inner.width <= 0 || inner.height <= 0) {
       return;
@@ -583,21 +479,12 @@ class _SearchRimPainter extends CustomPainter {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        edge.withValues(
-          alpha: edge.a * AppGlass.reflectionOpacity,
-        ),
+        edge.withValues(alpha: edge.a * AppGlass.reflectionOpacity),
         Colors.transparent,
         Colors.transparent,
-        edge.withValues(
-          alpha: edge.a * AppGlass.rimOpacity,
-        ),
+        edge.withValues(alpha: edge.a * AppGlass.rimOpacity),
       ],
-      stops: const [
-        0,
-        .19,
-        .81,
-        1,
-      ],
+      stops: const [0, .19, .81, 1],
     );
 
     canvas.drawRRect(
@@ -611,9 +498,7 @@ class _SearchRimPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _SearchRimPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _SearchRimPainter oldDelegate) {
     return oldDelegate.radius != radius ||
         oldDelegate.edge != edge ||
         oldDelegate.dark != dark ||

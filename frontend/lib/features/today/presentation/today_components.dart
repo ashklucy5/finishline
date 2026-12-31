@@ -414,7 +414,7 @@ Widget evidenceAction(
     key: key,
     enabled: tap != null,
     borderRadius: radius,
-    color: WorkspaceColors.of(c).green,
+    color: AppColors.of(c).accent,
     child: OverviewGlassButton(
       label: label,
       icon: icon,
@@ -433,7 +433,7 @@ Widget evidenceIcon(
   return ElectricBorder(
     borderRadius: BorderRadius.circular(AppRadius.pill),
     enabled: tap != null,
-    color: WorkspaceColors.of(c).mint,
+    color: AppColors.of(c).accent,
     child: IconButton(tooltip: label, onPressed: tap, icon: Icon(icon)),
   );
 }
@@ -447,7 +447,7 @@ Widget evidenceRow(
   Color? color,
   Key? key,
 }) {
-  final tone = color ?? WorkspaceColors.of(c).green;
+  final tone = color ?? AppColors.of(c).accent;
 
   return ElectricBorder(
     key: key,

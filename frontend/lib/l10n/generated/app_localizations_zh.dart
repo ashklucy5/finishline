@@ -9,6 +9,24 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get paletteSelected => '已选择';
+
+  @override
+  String get paletteApply => '应用主题';
+
+  @override
+  String get paletteGlacierLime => '冰川青柠';
+
+  @override
+  String get paletteArcticBlue => '北极蓝';
+
+  @override
+  String get paletteIrisViolet => '鸢尾紫';
+
+  @override
+  String get paletteTitanium => '钛银';
+
+  @override
   String get recExportTitle => '导出加密备份';
 
   @override

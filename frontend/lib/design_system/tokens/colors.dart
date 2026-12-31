@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-enum ThemeFamily { champagneGold, sunriseCoral }
+import 'palette_family.dart';
+
+export 'palette_family.dart';
 
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -182,11 +184,15 @@ abstract final class AppPalettes {
   );
 
   static AppColors resolve(ThemeFamily family, Brightness brightness) {
-    return switch ((family, brightness)) {
-      (ThemeFamily.champagneGold, Brightness.dark) => champagneDark,
-      (ThemeFamily.champagneGold, Brightness.light) => champagneLight,
-      (ThemeFamily.sunriseCoral, Brightness.dark) => coralDark,
-      (ThemeFamily.sunriseCoral, Brightness.light) => coralLight,
-    };
+    final base = brightness == Brightness.dark ? champagneDark : champagneLight;
+
+    final accent = family.accent(brightness);
+
+    return base.copyWith(
+      accent: accent,
+      action: accent,
+      onAction: family.foreground(brightness),
+      focus: accent,
+    );
   }
 }

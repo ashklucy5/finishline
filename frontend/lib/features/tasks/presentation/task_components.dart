@@ -9,70 +9,50 @@ import '../application/task_workspace_data.dart';
 import 'task_strings.dart';
 
 class TaskPalette {
-  const TaskPalette({
-    required this.dark,
-  });
+  const TaskPalette({this.accent, required this.dark});
 
   factory TaskPalette.of(BuildContext context) {
     return TaskPalette(
+      accent: Theme.of(context).colorScheme.primary,
       dark: Theme.of(context).brightness == Brightness.dark,
     );
   }
 
   final bool dark;
+  final Color? accent;
 
-  Color get text => dark
-      ? const Color(0xFFF0F1F3)
-      : const Color(0xFF222326);
+  Color get text => dark ? const Color(0xFFF0F1F3) : const Color(0xFF222326);
 
-  Color get muted => dark
-      ? const Color(0xFFB7BAC0)
-      : const Color(0xFF606469);
+  Color get muted => dark ? const Color(0xFFB7BAC0) : const Color(0xFF606469);
 
-  Color get edge => dark
-      ? const Color(0xFF34363A)
-      : const Color(0xFFE3E5E8);
+  Color get edge => dark ? const Color(0xFF34363A) : const Color(0xFFE3E5E8);
 
-  Color get divider => dark
-      ? const Color(0xFF2C2E32)
-      : const Color(0xFFE8E9EB);
+  Color get divider => dark ? const Color(0xFF2C2E32) : const Color(0xFFE8E9EB);
 
-  Color get green => dark
-      ? const Color(0xFFA9DE78)
-      : const Color(0xFF537442);
+  Color get green =>
+      accent ?? (dark ? const Color(0xFFAFE581) : const Color(0xFF49752D));
 
-  Color get ready => dark
-      ? const Color(0xFF91D95B)
-      : const Color(0xFFA5BD91);
+  Color get ready => dark ? const Color(0xFF91D95B) : const Color(0xFFA5BD91);
 
-  Color get amber => dark
-      ? const Color(0xFFF2CF5D)
-      : const Color(0xFFE9BA72);
+  Color get amber => dark ? const Color(0xFFF2CF5D) : const Color(0xFFE9BA72);
 
-  Color get purple => dark
-      ? const Color(0xFFB9A1DE)
-      : const Color(0xFFAA8EC0);
+  Color get purple => dark ? const Color(0xFFB9A1DE) : const Color(0xFFAA8EC0);
 
-  Color get danger => dark
-      ? const Color(0xFFFFA29D)
-      : const Color(0xFFAB4745);
+  Color get danger => dark ? const Color(0xFFFFA29D) : const Color(0xFFAB4745);
 
-  Color get selected => dark
-      ? const Color(0xFF20321D)
-      : const Color(0xFFF0F5EA);
+  Color get selected =>
+      Color.alphaBlend(green.withValues(alpha: dark ? .14 : .10), surface);
 
-  Color get surface => dark
-      ? const Color(0xFF1B1D20)
-      : const Color(0xFFFAFBFC);
+  Color get surface => dark ? const Color(0xFF1B1D20) : const Color(0xFFFAFBFC);
 
-  Color get highlight => dark
-      ? const Color(0xFF34373B)
-      : const Color(0xFFFFFFFF);
+  Color get highlight =>
+      dark ? const Color(0xFF34373B) : const Color(0xFFFFFFFF);
 
   Color status(String? status) {
     return switch (status) {
-      'ready' => ready,
-      'in_progress' => amber,
+      'ready' => green,
+      'in_progress' => green,
+
       'completed' => ready,
       'on_hold' => purple,
       'cancelled' => danger,
@@ -88,10 +68,7 @@ class TaskGlassButton extends StatelessWidget {
     required this.onPressed,
     this.selected = false,
     this.radius = 22,
-    this.padding = const EdgeInsets.symmetric(
-      horizontal: 15,
-      vertical: 9,
-    ),
+    this.padding = const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
     this.tooltip,
   });
 
@@ -113,13 +90,9 @@ class TaskGlassButton extends StatelessWidget {
 
     final borderRadius = BorderRadius.circular(radius);
 
-    final foreground = selected
-        ? colors.green
-        : colors.text;
+    final foreground = selected ? colors.green : colors.text;
 
-    final surface = selected
-        ? colors.selected
-        : colors.surface;
+    final surface = selected ? colors.selected : colors.surface;
 
     Widget result = ElectricBorder(
       enabled: onPressed != null,
@@ -129,19 +102,13 @@ class TaskGlassButton extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: borderRadius,
           border: Border.all(
-            color: selected
-                ? colors.green.withValues(alpha: .45)
-                : colors.edge,
+            color: selected ? colors.green.withValues(alpha: .45) : colors.edge,
           ),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.lerp(
-                surface,
-                colors.highlight,
-                colors.dark ? .45 : .72,
-              )!,
+              Color.lerp(surface, colors.highlight, colors.dark ? .45 : .72)!,
               surface,
               surface,
             ],
@@ -149,9 +116,7 @@ class TaskGlassButton extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(
-                alpha: colors.dark ? .20 : .055,
-              ),
+              color: Colors.black.withValues(alpha: colors.dark ? .20 : .055),
               offset: const Offset(0, 2),
               blurRadius: 5,
             ),
@@ -165,17 +130,12 @@ class TaskGlassButton extends StatelessWidget {
             child: Padding(
               padding: padding,
               child: IconTheme(
-                data: IconThemeData(
-                  color: foreground,
-                  size: 19,
-                ),
+                data: IconThemeData(color: foreground, size: 19),
                 child: DefaultTextStyle(
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 14,
-                    fontWeight: selected
-                        ? FontWeight.w600
-                        : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: foreground,
                   ),
                   child: child,
@@ -188,30 +148,20 @@ class TaskGlassButton extends StatelessWidget {
     );
 
     if (tooltip != null) {
-      result = Tooltip(
-        message: tooltip!,
-        child: result,
-      );
+      result = Tooltip(message: tooltip!, child: result);
     }
 
     return Semantics(
       button: true,
       selected: selected,
       enabled: onPressed != null,
-      child: Opacity(
-        opacity: onPressed == null ? .50 : 1,
-        child: result,
-      ),
+      child: Opacity(opacity: onPressed == null ? .50 : 1, child: result),
     );
   }
 }
 
 class TaskStatusDot extends StatelessWidget {
-  const TaskStatusDot({
-    super.key,
-    required this.status,
-    this.size = 13,
-  });
+  const TaskStatusDot({super.key, required this.status, this.size = 13});
 
   final String? status;
 
@@ -229,15 +179,10 @@ class TaskStatusDot extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        border: Border.all(
-          color: color.withValues(alpha: .7),
-        ),
+        border: Border.all(color: color.withValues(alpha: .7)),
         boxShadow: [
           if (colors.dark)
-            BoxShadow(
-              color: color.withValues(alpha: .1),
-              blurRadius: 5,
-            ),
+            BoxShadow(color: color.withValues(alpha: .1), blurRadius: 5),
         ],
       ),
     );
@@ -245,10 +190,7 @@ class TaskStatusDot extends StatelessWidget {
 }
 
 class TaskPriorityBars extends StatelessWidget {
-  const TaskPriorityBars({
-    super.key,
-    required this.priority,
-  });
+  const TaskPriorityBars({super.key, required this.priority});
 
   final int priority;
 
@@ -284,9 +226,7 @@ class TaskPriorityBars extends StatelessWidget {
           children: [
             for (var i = 0; i < bars; i++)
               Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 1.6,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 1.6),
                 height: 15,
                 width: 3.4,
                 decoration: BoxDecoration(
@@ -328,10 +268,8 @@ class TaskCompletionControl extends StatelessWidget {
             child: CircularProgressIndicator(
               value: .56,
               strokeWidth: 2.6,
-              color: colors.ready,
-              backgroundColor: colors.ready.withValues(
-                alpha: .23,
-              ),
+              color: colors.green,
+              backgroundColor: colors.green.withValues(alpha: .23),
             ),
           )
         : Icon(
@@ -339,33 +277,23 @@ class TaskCompletionControl extends StatelessWidget {
                 ? Icons.check_box_rounded
                 : Icons.check_box_outline_blank_rounded,
             size: 23,
-            color: completed
-                ? colors.ready
-                : colors.muted,
+            color: completed ? colors.ready : colors.muted,
           );
 
     return Semantics(
       checked: completed,
       child: IconButton(
-        tooltip: completed
-            ? strings.reopen
-            : strings.complete,
+        tooltip: completed ? strings.reopen : strings.complete,
         onPressed: onPressed,
         padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(
-          minWidth: 42,
-          minHeight: 44,
-        ),
+        constraints: const BoxConstraints(minWidth: 42, minHeight: 44),
         icon: icon,
       ),
     );
   }
 }
 
-DateTime? taskDeadline(
-  WorkspaceRecord task,
-  String zone,
-) {
+DateTime? taskDeadline(WorkspaceRecord task, String zone) {
   final date = task.value('deadline.due_date');
 
   final instant = task.value('deadline.due_at');
@@ -374,36 +302,23 @@ DateTime? taskDeadline(
     try {
       final parsed = parseCalendarDate(date);
 
-      return DateTime.utc(
-        parsed.year,
-        parsed.month,
-        parsed.day,
-      );
+      return DateTime.utc(parsed.year, parsed.month, parsed.day);
     } on FormatException {
       return null;
     }
   }
 
   if (instant is String && instant.isNotEmpty) {
-    final displayed = projectDateDisplay(
-      instant,
-      zone,
-    );
+    final displayed = projectDateDisplay(instant, zone);
 
     if (displayed.length < 10) {
       return null;
     }
 
     try {
-      final parsed = parseCalendarDate(
-        displayed.substring(0, 10),
-      );
+      final parsed = parseCalendarDate(displayed.substring(0, 10));
 
-      return DateTime.utc(
-        parsed.year,
-        parsed.month,
-        parsed.day,
-      );
+      return DateTime.utc(parsed.year, parsed.month, parsed.day);
     } on FormatException {
       return null;
     }
@@ -482,18 +397,10 @@ class TaskGroupHeader extends StatelessWidget {
       onTap: onPressed,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        constraints: BoxConstraints(
-          minHeight: compact ? 44 : 54,
-        ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 5,
-        ),
+        constraints: BoxConstraints(minHeight: compact ? 44 : 54),
+        padding: const EdgeInsets.symmetric(horizontal: 5),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: colors.divider,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: colors.divider)),
         ),
         child: Row(
           children: [
@@ -512,9 +419,7 @@ class TaskGroupHeader extends StatelessWidget {
                 strings.statusLabel(status),
                 style: TextStyle(
                   fontSize: compact ? 17 : 19,
-                  fontWeight: colors.dark
-                      ? FontWeight.w600
-                      : FontWeight.w500,
+                  fontWeight: colors.dark ? FontWeight.w600 : FontWeight.w500,
                   color: colors.text,
                 ),
               ),
@@ -522,10 +427,7 @@ class TaskGroupHeader extends StatelessWidget {
             const SizedBox(width: 9),
             Text(
               '$count',
-              style: TextStyle(
-                color: colors.text,
-                fontSize: compact ? 16 : 18,
-              ),
+              style: TextStyle(color: colors.text, fontSize: compact ? 16 : 18),
             ),
           ],
         ),
@@ -535,9 +437,7 @@ class TaskGroupHeader extends StatelessWidget {
 }
 
 class TaskTableHeader extends StatelessWidget {
-  const TaskTableHeader({
-    super.key,
-  });
+  const TaskTableHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -546,18 +446,10 @@ class TaskTableHeader extends StatelessWidget {
     final colors = TaskPalette.of(context);
 
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 48,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-      ),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: colors.edge,
-          ),
-        ),
+        border: Border(bottom: BorderSide(color: colors.edge)),
       ),
       child: DefaultTextStyle(
         style: TextStyle(
@@ -569,23 +461,11 @@ class TaskTableHeader extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 46),
-            Expanded(
-              flex: 46,
-              child: Text(strings.task),
-            ),
+            Expanded(flex: 46, child: Text(strings.task)),
             const SizedBox(width: 42),
-            Expanded(
-              flex: 24,
-              child: Text(strings.project),
-            ),
-            Expanded(
-              flex: 13,
-              child: Text(strings.effort),
-            ),
-            Expanded(
-              flex: 19,
-              child: Text(strings.due),
-            ),
+            Expanded(flex: 24, child: Text(strings.project)),
+            Expanded(flex: 13, child: Text(strings.effort)),
+            Expanded(flex: 19, child: Text(strings.due)),
           ],
         ),
       ),
@@ -622,9 +502,7 @@ class TaskRecordRow extends StatelessWidget {
 
     final strings = TaskStrings.of(context);
 
-    final effort = strings.duration(
-      taskEffortMinutes(task),
-    );
+    final effort = strings.duration(taskEffortMinutes(task));
 
     final due = taskDeadlineLabel(context, task);
 
@@ -635,9 +513,7 @@ class TaskRecordRow extends StatelessWidget {
       maxLines: compact ? 2 : 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        color: task.status == 'completed'
-            ? colors.muted
-            : colors.text,
+        color: task.status == 'completed' ? colors.muted : colors.text,
         fontWeight: FontWeight.w500,
         fontSize: compact ? 15 : 16,
         decoration: task.status == 'completed'
@@ -646,14 +522,9 @@ class TaskRecordRow extends StatelessWidget {
       ),
     );
 
-    final control = TaskCompletionControl(
-      task: task,
-      onPressed: onComplete,
-    );
+    final control = TaskCompletionControl(task: task, onPressed: onComplete);
 
-    final indicator = TaskPriorityBars(
-      priority: priority,
-    );
+    final indicator = TaskPriorityBars(priority: priority);
 
     final radius = BorderRadius.circular(12);
 
@@ -665,9 +536,7 @@ class TaskRecordRow extends StatelessWidget {
           onTap: onPressed,
           borderRadius: radius,
           child: Container(
-            constraints: BoxConstraints(
-              minHeight: compact ? 58 : 50,
-            ),
+            constraints: BoxConstraints(minHeight: compact ? 58 : 50),
             padding: EdgeInsets.symmetric(
               horizontal: compact ? 2 : 12,
               vertical: compact ? 5 : 2,
@@ -677,17 +546,13 @@ class TaskRecordRow extends StatelessWidget {
                     borderRadius: radius,
                     color: colors.selected,
                     border: Border.all(
-                      color: colors.ready.withValues(
+                      color: colors.green.withValues(
                         alpha: colors.dark ? .23 : .10,
                       ),
                     ),
                   )
                 : BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: colors.divider,
-                      ),
-                    ),
+                    border: Border(bottom: BorderSide(color: colors.divider)),
                   ),
             child: compact
                 ? Row(
@@ -696,8 +561,7 @@ class TaskRecordRow extends StatelessWidget {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             title,
@@ -720,18 +584,9 @@ class TaskRecordRow extends StatelessWidget {
                   )
                 : Row(
                     children: [
-                      SizedBox(
-                        width: 46,
-                        child: control,
-                      ),
-                      Expanded(
-                        flex: 46,
-                        child: title,
-                      ),
-                      SizedBox(
-                        width: 42,
-                        child: indicator,
-                      ),
+                      SizedBox(width: 46, child: control),
+                      Expanded(flex: 46, child: title),
+                      SizedBox(width: 42, child: indicator),
                       Expanded(
                         flex: 24,
                         child: Row(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/tokens/icons.dart';
-import '../../design_system/tokens/workspace_colors.dart';
 
 enum WorkspaceDestination {
   today,
@@ -50,17 +49,7 @@ enum WorkspaceDestination {
   bool get isPrimary => primary.contains(this);
 
   Color accent(BuildContext context) {
-    final colors = WorkspaceColors.of(context);
-
-    return switch (this) {
-      today => colors.green,
-      map => colors.lavender,
-      tasks => colors.green,
-      plan => colors.mint,
-      focus => colors.amber,
-      search => colors.plum,
-      settings => colors.lavender,
-    };
+    return Theme.of(context).colorScheme.primary;
   }
 
   static const primary = <WorkspaceDestination>[today, map, tasks, plan, focus];

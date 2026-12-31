@@ -688,7 +688,7 @@ class _FocusTaskPickerState extends State<FocusTaskPicker> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide(color: colors.green, width: 1.3),
+          borderSide: BorderSide(color: theme.colorScheme.primary, width: 1.3),
         ),
       ),
     );
@@ -743,11 +743,16 @@ class _FocusTaskPickerState extends State<FocusTaskPicker> {
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: active ? colors.greenSoft : colors.navigation,
+          color: active
+              ? Color.alphaBlend(
+                  theme.colorScheme.primary.withValues(alpha: .14),
+                  colors.navigation,
+                )
+              : colors.navigation,
           borderRadius: BorderRadius.circular(40),
           border: Border.all(
             color: active
-                ? colors.green.withValues(alpha: .55)
+                ? theme.colorScheme.primary.withValues(alpha: .55)
                 : colors.navigationEdge,
           ),
         ),
@@ -760,7 +765,7 @@ class _FocusTaskPickerState extends State<FocusTaskPicker> {
                 Icons.layers_outlined,
                 size: 16,
                 color: active
-                    ? colors.green
+                    ? theme.colorScheme.primary
                     : theme.colorScheme.onSurfaceVariant,
               ),
               const SizedBox(width: 7),
@@ -773,7 +778,9 @@ class _FocusTaskPickerState extends State<FocusTaskPicker> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: active ? colors.green : theme.colorScheme.onSurface,
+                    color: active
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -854,14 +861,17 @@ class _FocusTaskPickerState extends State<FocusTaskPicker> {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.greenSoft,
+              color: Color.alphaBlend(
+                theme.colorScheme.primary.withValues(alpha: .14),
+                colors.navigation,
+              ),
               shape: BoxShape.circle,
             ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Icon(
                 Icons.search_off_rounded,
-                color: colors.green,
+                color: theme.colorScheme.primary,
                 size: 26,
               ),
             ),
@@ -1024,17 +1034,24 @@ class _FilterPill extends StatelessWidget {
 
     final theme = Theme.of(context);
 
-    final foreground = selected ? colors.green : theme.colorScheme.onSurface;
+    final foreground = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface;
 
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? colors.greenSoft : colors.navigation,
+        color: selected
+            ? Color.alphaBlend(
+                theme.colorScheme.primary.withValues(alpha: .14),
+                colors.navigation,
+              )
+            : colors.navigation,
         shape: StadiumBorder(
           side: BorderSide(
             color: selected
-                ? colors.green.withValues(alpha: .55)
+                ? theme.colorScheme.primary.withValues(alpha: .55)
                 : colors.navigationEdge,
           ),
         ),
@@ -1110,7 +1127,7 @@ class _FocusTaskCard extends StatelessWidget {
 
     final statusColor = entry.status == 'in_progress'
         ? colors.amber
-        : colors.green;
+        : theme.colorScheme.primary;
 
     final duration = entry.minutes == null
         ? strings.noEstimate
@@ -1119,10 +1136,15 @@ class _FocusTaskCard extends StatelessWidget {
     final secondary = theme.colorScheme.onSurfaceVariant;
 
     final border = selected
-        ? colors.green.withValues(alpha: .65)
+        ? theme.colorScheme.primary.withValues(alpha: .65)
         : colors.navigationEdge;
 
-    final base = selected ? colors.greenSoft : colors.navigation;
+    final base = selected
+        ? Color.alphaBlend(
+            theme.colorScheme.primary.withValues(alpha: .14),
+            colors.navigation,
+          )
+        : colors.navigation;
 
     final background = Color.alphaBlend(
       theme.colorScheme.onSurface.withValues(alpha: dark ? .035 : .012),
@@ -1153,8 +1175,8 @@ class _FocusTaskCard extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             borderRadius: BorderRadius.circular(15),
-            hoverColor: colors.green.withValues(alpha: .07),
-            focusColor: colors.green.withValues(alpha: .13),
+            hoverColor: theme.colorScheme.primary.withValues(alpha: .07),
+            focusColor: theme.colorScheme.primary.withValues(alpha: .13),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
               child: LayoutBuilder(
@@ -1171,7 +1193,7 @@ class _FocusTaskCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       height: 1.24,
                       color: selected
-                          ? colors.green
+                          ? theme.colorScheme.primary
                           : theme.colorScheme.onSurface,
                     ),
                   );
@@ -1192,7 +1214,7 @@ class _FocusTaskCard extends StatelessWidget {
                                   Icons.check_circle_rounded,
                                   key: FocusPickerKeys.selected(entry.id),
                                   size: 20,
-                                  color: colors.green,
+                                  color: theme.colorScheme.primary,
                                   semanticLabel: strings.selected,
                                 )
                               : Container(
@@ -1295,9 +1317,9 @@ class _DurationLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final colors = WorkspaceColors.of(context);
-
-    final color = selected ? colors.green : theme.colorScheme.onSurfaceVariant;
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
 
     return Row(
       mainAxisSize: MainAxisSize.min,

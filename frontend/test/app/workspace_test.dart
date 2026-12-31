@@ -404,7 +404,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('appearance-family')), findsNothing);
+        expect(find.byKey(const ValueKey('appearance-family')), findsOneWidget);
 
         final light = find.byKey(const ValueKey('settings-theme-light'));
         await tester.ensureVisible(light);
@@ -512,7 +512,7 @@ void main() {
               find.byKey(const ValueKey('workspace-capture')),
               matchesGoldenFile(
                 'goldens/workspace_'
-                '${family.name}_'
+                '${family.referenceName}_'
                 '${mode.name}_'
                 '${viewport.width.toInt()}.png',
               ),
@@ -553,4 +553,3 @@ void _setViewport(WidgetTester tester, Size size) {
 
   addTearDown(tester.view.resetDevicePixelRatio);
 }
-

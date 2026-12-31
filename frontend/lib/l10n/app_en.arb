@@ -1,4 +1,11 @@
 {
+  "paletteSelected": "Selected",
+  "paletteApply": "Use theme",
+  "paletteGlacierLime": "Glacier Lime",
+  "paletteArcticBlue": "Arctic Blue",
+  "paletteIrisViolet": "Iris Violet",
+  "paletteTitanium": "Titanium",
+
       "recExportTitle": "Export encrypted backup",
   "recRestoreTitle": "Restore portable backup",
   "recSwitchProfile": "Switch profile",

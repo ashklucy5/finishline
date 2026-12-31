@@ -207,7 +207,7 @@ abstract final class AppTheme {
         trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
           if (states.contains(WidgetState.disabled)) return null;
           return states.contains(WidgetState.selected)
-              ? colors.success
+              ? colors.accent
               : colors.tint;
         }),
         thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
@@ -223,7 +223,7 @@ abstract final class AppTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: colors.success,
+        color: colors.accent,
         linearTrackColor: colors.tint,
       ),
       tooltipTheme: TooltipThemeData(

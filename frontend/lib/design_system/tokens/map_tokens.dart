@@ -57,7 +57,7 @@ class MapPalette {
     nodeCenter: Color(0xFFFDFDFE),
     nodeEdge: Color(0xFF989CA2),
     nodeHighlight: Color(0xFFFFFFFF),
-    selected: Color(0xFF8653CE),
+    selected: Color(0xFF49752D),
     completed: Color(0xFF35AA87),
     downstream: Color(0xFFD98360),
     warning: Color(0xFFC79232),
@@ -76,7 +76,7 @@ class MapPalette {
     nodeCenter: Color(0xFF22242A),
     nodeEdge: Color(0xFFB5B9C2),
     nodeHighlight: Color(0xFFF7FAFF),
-    selected: Color(0xFFDAB2FF),
+    selected: Color(0xFFAFE581),
     completed: Color(0xFF91E8C9),
     downstream: Color(0xFFFFB79D),
     warning: Color(0xFFF1CC80),
@@ -84,9 +84,43 @@ class MapPalette {
   );
 
   static MapPalette of(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? dark
-        : light;
+    final theme = Theme.of(context);
+
+    return resolve(
+      theme.brightness == Brightness.dark,
+      theme.colorScheme.primary,
+    );
+  }
+
+  static MapPalette resolve(bool isDark, Color? accent) {
+    final base = isDark ? dark : light;
+
+    if (accent == null || accent == base.selected) {
+      return base;
+    }
+
+    return MapPalette(
+      canvas: base.canvas,
+      surface: base.surface,
+      surfaceHighlight: base.surfaceHighlight,
+      surfaceShadow: base.surfaceShadow,
+      edge: base.edge,
+      text: base.text,
+      muted: base.muted,
+      connection: base.connection,
+      nodeCenter: base.nodeCenter,
+      nodeEdge: base.nodeEdge,
+      nodeHighlight: base.nodeHighlight,
+      selected: accent,
+
+      // Completion is a semantic state.
+      // The selected appearance family must never recolor it.
+      completed: base.completed,
+
+      downstream: base.downstream,
+      warning: base.warning,
+      shadow: base.shadow,
+    );
   }
 }
 
@@ -131,13 +165,9 @@ abstract final class MapGeometry {
 
   static const double inspectorWidth = 420;
 
-  static const Duration selectionDuration = Duration(
-    milliseconds: 280,
-  );
+  static const Duration selectionDuration = Duration(milliseconds: 280);
 
-  static const Duration cameraDuration = Duration(
-    milliseconds: 260,
-  );
+  static const Duration cameraDuration = Duration(milliseconds: 260);
 
   static bool desktop(BuildContext context) {
     return AdaptiveDesign.of(context).desktop;
@@ -161,9 +191,7 @@ abstract final class MapGeometry {
   }
 
   static double titleSize(BuildContext context) {
-    return AdaptiveDesign.of(context)
-        .typography
-        .bodyLarge;
+    return AdaptiveDesign.of(context).typography.bodyLarge;
   }
 
   static BorderRadius get pillBorder {

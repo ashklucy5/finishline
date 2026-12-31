@@ -32,25 +32,13 @@ void main() {
 
   setUpAll(() async {
     final fonts = FontLoader(AppTypography.family)
-      ..addFont(
-        rootBundle.load(
-          'assets/fonts/inter/Inter-Regular.ttf',
-        ),
-      )
-      ..addFont(
-        rootBundle.load(
-          'assets/fonts/inter/Inter-Bold.ttf',
-        ),
-      );
+      ..addFont(rootBundle.load('assets/fonts/inter/Inter-Regular.ttf'))
+      ..addFont(rootBundle.load('assets/fonts/inter/Inter-Bold.ttf'));
 
     await fonts.load();
 
     final icons = FontLoader('MaterialIcons')
-      ..addFont(
-        rootBundle.load(
-          'fonts/MaterialIcons-Regular.otf',
-        ),
-      );
+      ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
 
     await icons.load();
   });
@@ -59,20 +47,11 @@ void main() {
     test('default settings remain compatible', () {
       const settings = AppearanceSettings();
 
-      expect(
-        settings.mode,
-        ThemeMode.dark,
-      );
+      expect(settings.mode, ThemeMode.dark);
 
-      expect(
-        settings.family,
-        ThemeFamily.champagneGold,
-      );
+      expect(settings.family, ThemeFamily.champagneGold);
 
-      expect(
-        settings.motion,
-        MotionPreference.system,
-      );
+      expect(settings.motion, MotionPreference.system);
 
       expect(settings.ambientMotion, isFalse);
 
@@ -106,10 +85,7 @@ void main() {
 
       expect(decoded, settings);
 
-      expect(
-        decoded.hashCode,
-        settings.hashCode,
-      );
+      expect(decoded.hashCode, settings.hashCode);
 
       expect(decoded.fontPercent, 125);
 
@@ -132,20 +108,11 @@ void main() {
 
       final settings = AppearanceCodec.decode(legacy);
 
-      expect(
-        settings.family,
-        ThemeFamily.sunriseCoral,
-      );
+      expect(settings.family, ThemeFamily.sunriseCoral);
 
-      expect(
-        settings.mode,
-        ThemeMode.light,
-      );
+      expect(settings.mode, ThemeMode.light);
 
-      expect(
-        settings.motion,
-        MotionPreference.reduced,
-      );
+      expect(settings.motion, MotionPreference.reduced);
 
       expect(settings.ambientMotion, isTrue);
 
@@ -157,52 +124,40 @@ void main() {
     });
 
     test('invalid font scale is rejected', () {
-      final record = jsonDecode(
-        AppearanceCodec.encode(
-          const AppearanceSettings(),
-        ),
-      ) as Map<String, dynamic>;
+      final record =
+          jsonDecode(AppearanceCodec.encode(const AppearanceSettings()))
+              as Map<String, dynamic>;
 
       record['fontPercent'] = 999;
 
       expect(
-        () => AppearanceCodec.decode(
-          jsonEncode(record),
-        ),
+        () => AppearanceCodec.decode(jsonEncode(record)),
         throwsFormatException,
       );
     });
 
     test('invalid density is rejected', () {
-      final record = jsonDecode(
-        AppearanceCodec.encode(
-          const AppearanceSettings(),
-        ),
-      ) as Map<String, dynamic>;
+      final record =
+          jsonDecode(AppearanceCodec.encode(const AppearanceSettings()))
+              as Map<String, dynamic>;
 
       record['compactDensity'] = 'yes';
 
       expect(
-        () => AppearanceCodec.decode(
-          jsonEncode(record),
-        ),
+        () => AppearanceCodec.decode(jsonEncode(record)),
         throwsFormatException,
       );
     });
 
     test('unsupported storage version is rejected', () {
-      final record = jsonDecode(
-        AppearanceCodec.encode(
-          const AppearanceSettings(),
-        ),
-      ) as Map<String, dynamic>;
+      final record =
+          jsonDecode(AppearanceCodec.encode(const AppearanceSettings()))
+              as Map<String, dynamic>;
 
       record['version'] = 999;
 
       expect(
-        () => AppearanceCodec.decode(
-          jsonEncode(record),
-        ),
+        () => AppearanceCodec.decode(jsonEncode(record)),
         throwsFormatException,
       );
     });
@@ -221,27 +176,15 @@ void main() {
 
       controller.setGlassEnabled(false);
 
-      expect(
-        controller.value.reduceTransparency,
-        isTrue,
-      );
+      expect(controller.value.reduceTransparency, isTrue);
 
-      expect(
-        controller.value.glassEnabled,
-        isFalse,
-      );
+      expect(controller.value.glassEnabled, isFalse);
 
       controller.setGlassEnabled(true);
 
-      expect(
-        controller.value.reduceTransparency,
-        isFalse,
-      );
+      expect(controller.value.reduceTransparency, isFalse);
 
-      expect(
-        controller.value.glassEnabled,
-        isTrue,
-      );
+      expect(controller.value.glassEnabled, isTrue);
     });
 
     test('motion preference maps correctly', () {
@@ -251,27 +194,15 @@ void main() {
 
       controller.setMotionEnabled(false);
 
-      expect(
-        controller.value.motion,
-        MotionPreference.off,
-      );
+      expect(controller.value.motion, MotionPreference.off);
 
-      expect(
-        controller.value.motionEnabled,
-        isFalse,
-      );
+      expect(controller.value.motionEnabled, isFalse);
 
       controller.setMotionEnabled(true);
 
-      expect(
-        controller.value.motion,
-        MotionPreference.system,
-      );
+      expect(controller.value.motion, MotionPreference.system);
 
-      expect(
-        controller.value.motionEnabled,
-        isTrue,
-      );
+      expect(controller.value.motionEnabled, isTrue);
     });
 
     test('all supported font scales are accepted', () {
@@ -279,19 +210,12 @@ void main() {
 
       addTearDown(controller.dispose);
 
-      for (final percent
-          in AppearanceSettings.supportedFontPercentages) {
+      for (final percent in AppearanceSettings.supportedFontPercentages) {
         controller.setFontPercent(percent);
 
-        expect(
-          controller.value.fontPercent,
-          percent,
-        );
+        expect(controller.value.fontPercent, percent);
 
-        expect(
-          controller.value.fontMultiplier,
-          closeTo(percent / 100, .0001),
-        );
+        expect(controller.value.fontMultiplier, closeTo(percent / 100, .0001));
       }
     });
 
@@ -300,15 +224,9 @@ void main() {
 
       addTearDown(controller.dispose);
 
-      expect(
-        () => controller.setFontPercent(800),
-        throwsArgumentError,
-      );
+      expect(() => controller.setFontPercent(800), throwsArgumentError);
 
-      expect(
-        controller.value.fontPercent,
-        100,
-      );
+      expect(controller.value.fontPercent, 100);
     });
 
     test('unchanged settings do not notify listeners', () {
@@ -358,29 +276,19 @@ void main() {
 
       controller.restoreDefaults();
 
-      expect(
-        controller.value,
-        const AppearanceSettings(),
-      );
+      expect(controller.value, const AppearanceSettings());
     });
 
     test('rapid preference saves finish in order', () async {
       final store = _MemoryStore();
 
-      final persistence = AppearancePersistence(
-        store: store,
-      );
+      final persistence = AppearancePersistence(store: store);
 
       addTearDown(persistence.dispose);
 
-      const first = AppearanceSettings(
-        fontPercent: 110,
-      );
+      const first = AppearanceSettings(fontPercent: 110);
 
-      const second = AppearanceSettings(
-        fontPercent: 125,
-        compactDensity: true,
-      );
+      const second = AppearanceSettings(fontPercent: 125, compactDensity: true);
 
       const third = AppearanceSettings(
         fontPercent: 150,
@@ -396,39 +304,25 @@ void main() {
 
       await persistence.flush();
 
-      expect(
-        store.writes,
-        [first, second, third],
-      );
+      expect(store.writes, [first, second, third]);
 
       expect(store.current, third);
 
-      expect(
-        persistence.value,
-        AppearanceSaveStatus.saved,
-      );
+      expect(persistence.value, AppearanceSaveStatus.saved);
     });
 
     test('write failure can be retried', () async {
-      final store = _MemoryStore()
-        ..failWrites = true;
+      final store = _MemoryStore()..failWrites = true;
 
-      final persistence = AppearancePersistence(
-        store: store,
-      );
+      final persistence = AppearancePersistence(store: store);
 
       addTearDown(persistence.dispose);
 
-      const settings = AppearanceSettings(
-        fontPercent: 125,
-      );
+      const settings = AppearanceSettings(fontPercent: 125);
 
       await persistence.save(settings);
 
-      expect(
-        persistence.value,
-        AppearanceSaveStatus.writeFailed,
-      );
+      expect(persistence.value, AppearanceSaveStatus.writeFailed);
 
       expect(store.current, isNull);
 
@@ -436,26 +330,19 @@ void main() {
 
       await persistence.save(settings);
 
-      expect(
-        persistence.value,
-        AppearanceSaveStatus.saved,
-      );
+      expect(persistence.value, AppearanceSaveStatus.saved);
 
       expect(store.current, settings);
     });
 
     test('read failure returns safe defaults', () async {
-      final store = _MemoryStore()
-        ..failReads = true;
+      final store = _MemoryStore()..failReads = true;
 
       final loaded = await loadAppearance(store);
 
       expect(loaded.failed, isTrue);
 
-      expect(
-        loaded.settings,
-        const AppearanceSettings(),
-      );
+      expect(loaded.settings, const AppearanceSettings());
     });
 
     test('stored settings survive reload', () async {
@@ -480,32 +367,29 @@ void main() {
 
   group('Phase 20 Settings behaviour', () {
     for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
-      testWidgets(
-        '${platform.name} hides palette and preserves saved family',
-        (tester) async {
-          final desktop = platform == TargetPlatform.windows;
-          final harness = await _pumpSettings(
-            tester,
-            platform: platform,
-            size: desktop ? _desktopSize : _androidSize,
-            initial: const AppearanceSettings(
-              family: ThemeFamily.sunriseCoral,
-            ),
-          );
+      testWidgets('${platform.name} shows palette and preserves saved family', (
+        tester,
+      ) async {
+        final desktop = platform == TargetPlatform.windows;
+        final harness = await _pumpSettings(
+          tester,
+          platform: platform,
+          size: desktop ? _desktopSize : _androidSize,
+          initial: const AppearanceSettings(family: ThemeFamily.sunriseCoral),
+        );
 
-          expect(find.byKey(const ValueKey('appearance-family')), findsNothing);
-          expect(find.byType(DropdownButton<ThemeFamily>), findsNothing);
-          expect(find.text('Color palette'), findsNothing);
+        expect(find.byKey(const ValueKey('appearance-family')), findsOneWidget);
+        expect(find.byType(DropdownButton<ThemeFamily>), findsNothing);
+        expect(find.text('Color palette'), findsOneWidget);
 
-          if (!desktop) {
-            await _tapKey(tester, 'appearance-mode');
-          }
-          await _tapKey(tester, 'settings-theme-light');
-          expect(harness.store.current?.mode, ThemeMode.light);
-          expect(harness.store.current?.family, ThemeFamily.sunriseCoral);
-          _expectNoException(tester);
-        },
-      );
+        if (!desktop) {
+          await _tapKey(tester, 'appearance-mode');
+        }
+        await _tapKey(tester, 'settings-theme-light');
+        expect(harness.store.current?.mode, ThemeMode.light);
+        expect(harness.store.current?.family, ThemeFamily.sunriseCoral);
+        _expectNoException(tester);
+      });
     }
 
     testWidgets('desktop sidebar uses navigation typography', (tester) async {
@@ -519,814 +403,433 @@ void main() {
       _expectNoException(tester);
     });
 
-    testWidgets(
-      'desktop exposes all eight sections',
-      (tester) async {
-        await _pumpSettings(tester);
+    testWidgets('desktop exposes all eight sections', (tester) async {
+      await _pumpSettings(tester);
 
+      expect(find.byKey(const ValueKey('settings-desktop')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('settings-mobile')), findsNothing);
+
+      for (final name in [
+        'appearance',
+        'preferences',
+        'workspace',
+        'notifications',
+        'intelligence',
+        'security',
+        'backup',
+        'help',
+      ]) {
         expect(
-          find.byKey(
-            const ValueKey('settings-desktop'),
-          ),
+          find.byKey(ValueKey('settings-nav-$name')),
+          findsOneWidget,
+          reason: 'Missing Settings section $name',
+        );
+      }
+
+      expect(find.byType(SettingsThemePreview), findsOneWidget);
+
+      expect(find.byType(SearchGlass), findsWidgets);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('desktop exposes all three theme previews', (tester) async {
+      await _pumpSettings(tester);
+
+      for (final mode in [ThemeMode.light, ThemeMode.dark, ThemeMode.system]) {
+        expect(
+          find.byKey(ValueKey('settings-theme-${mode.name}')),
           findsOneWidget,
         );
+      }
 
-        expect(
-          find.byKey(
-            const ValueKey('settings-mobile'),
-          ),
-          findsNothing,
-        );
-
-        for (final name in [
-          'appearance',
-          'preferences',
-          'workspace',
-          'notifications',
-          'intelligence',
-          'security',
-          'backup',
-          'help',
-        ]) {
-          expect(
-            find.byKey(
-              ValueKey('settings-nav-$name'),
-            ),
-            findsOneWidget,
-            reason: 'Missing Settings section $name',
-          );
-        }
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsOneWidget,
-        );
-
-        expect(
-          find.byType(SearchGlass),
-          findsWidgets,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'desktop exposes all three theme previews',
-      (tester) async {
-        await _pumpSettings(tester);
-
-        for (final mode in [
-          ThemeMode.light,
-          ThemeMode.dark,
-          ThemeMode.system,
-        ]) {
-          expect(
-            find.byKey(
-              ValueKey('settings-theme-${mode.name}'),
-            ),
-            findsOneWidget,
-          );
-        }
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'desktop theme previews update appearance',
-      (tester) async {
-        final harness = await _pumpSettings(tester);
-
-        await _tapKey(
-          tester,
-          'settings-theme-light',
-        );
-
-        expect(
-          harness.controller.value.mode,
-          ThemeMode.light,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-theme-system',
-        );
-
-        expect(
-          harness.controller.value.mode,
-          ThemeMode.system,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-theme-dark',
-        );
-
-        expect(
-          harness.controller.value.mode,
-          ThemeMode.dark,
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.store.current?.mode,
-          ThemeMode.dark,
-        );
-
-        expect(
-          harness.persistence.value,
-          AppearanceSaveStatus.saved,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'glass transparency can be disabled and restored',
-      (tester) async {
-        final harness = await _pumpSettings(tester);
-
-        expect(
-          harness.controller.value.glassEnabled,
-          isTrue,
-        );
-
-        await _tapSwitch(
-          tester,
-          'appearance-transparency',
-        );
-
-        expect(
-          harness.controller.value.reduceTransparency,
-          isTrue,
-        );
-
-        expect(
-          harness.controller.value.glassEnabled,
-          isFalse,
-        );
-
-        await _tapSwitch(
-          tester,
-          'appearance-transparency',
-        );
-
-        expect(
-          harness.controller.value.reduceTransparency,
-          isFalse,
-        );
-
-        expect(
-          harness.controller.value.glassEnabled,
-          isTrue,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'motion can be disabled and restored',
-      (tester) async {
-        final harness = await _pumpSettings(tester);
-
-        await _tapSwitch(
-          tester,
-          'appearance-motion-toggle',
-        );
-
-        expect(
-          harness.controller.value.motion,
-          MotionPreference.off,
-        );
-
-        await _tapSwitch(
-          tester,
-          'appearance-motion-toggle',
-        );
-
-        expect(
-          harness.controller.value.motion,
-          MotionPreference.system,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'compact density updates Material theme',
-      (tester) async {
-        final harness = await _pumpSettings(tester);
-
-        await _tapSwitch(
-          tester,
-          'settings-density',
-        );
-
-        expect(
-          harness.controller.value.compactDensity,
-          isTrue,
-        );
-
-        final context = tester.element(
-          find.byType(AppearanceScreen),
-        );
-
-        expect(
-          Theme.of(context).visualDensity,
-          VisualDensity.compact,
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.store.current?.compactDensity,
-          isTrue,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'desktop preferences section opens',
-      (tester) async {
-        await _pumpSettings(tester);
-
-        await _tapKey(
-          tester,
-          'settings-nav-preferences',
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('appearance-motion'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('appearance-ambient'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-font-scale'),
-          ),
-          findsOneWidget,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-nav-appearance',
-        );
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsOneWidget,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'desktop help section exposes runtime',
-      (tester) async {
-        await _pumpSettings(tester);
-
-        await _tapKey(
-          tester,
-          'settings-nav-help',
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-runtime'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('How do I search my workspace?'),
-          findsOneWidget,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'Android uses compact Settings navigation',
-      (tester) async {
-        await _pumpSettings(
-          tester,
-          size: _androidSize,
-          platform: TargetPlatform.android,
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-mobile'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-menu'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-desktop'),
-          ),
-          findsNothing,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-menu',
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-nav-preferences'),
-          ),
-          findsOneWidget,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-nav-preferences',
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('appearance-motion'),
-          ),
-          findsOneWidget,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-back',
-        );
-
-        expect(
-          find.byKey(
-            const ValueKey('appearance-mode'),
-          ),
-          findsOneWidget,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'Android exposes all eight navigation sections',
-      (tester) async {
-        await _pumpSettings(
-          tester,
-          size: _androidSize,
-          platform: TargetPlatform.android,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-menu',
-        );
-
-        for (final name in [
-          'appearance',
-          'preferences',
-          'workspace',
-          'notifications',
-          'intelligence',
-          'security',
-          'backup',
-          'help',
-        ]) {
-          expect(
-            find.byKey(
-              ValueKey('settings-nav-$name'),
-            ),
-            findsOneWidget,
-          );
-        }
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'Android theme picker changes theme',
-      (tester) async {
-        final harness = await _pumpSettings(
-          tester,
-          size: _androidSize,
-          platform: TargetPlatform.android,
-        );
-
-        await _tapKey(
-          tester,
-          'appearance-mode',
-        );
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsOneWidget,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-theme-light',
-        );
-
-        expect(
-          harness.controller.value.mode,
-          ThemeMode.light,
-        );
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsNothing,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'Android theme picker can be dismissed',
-      (tester) async {
-        final harness = await _pumpSettings(
-          tester,
-          size: _androidSize,
-          platform: TargetPlatform.android,
-        );
-
-        await _tapKey(
-          tester,
-          'appearance-mode',
-        );
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsOneWidget,
-        );
-
-        await tester.tap(
-          find.byIcon(Icons.close_rounded).last,
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          find.byType(SettingsThemePreview),
-          findsNothing,
-        );
-
-        expect(
-          harness.controller.value.mode,
-          ThemeMode.dark,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'font scale combines with system scaling',
-      (tester) async {
-        final harness = await _pumpSettings(
-          tester,
-          size: _androidSize,
-          platform: TargetPlatform.android,
-          textScale: 1.2,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-font-scale',
-        );
-
-        await _tapKey(
-          tester,
-          'settings-scale-125',
-        );
-
-        expect(
-          harness.controller.value.fontPercent,
-          125,
-        );
-
-        final context = tester.element(
-          find.byType(AppearanceScreen),
-        );
-
-        final scaler = MediaQuery.textScalerOf(context);
-
-        expect(
-          scaler.scale(20),
-          closeTo(30, .001),
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.store.current?.fontPercent,
-          125,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'desktop font scale dialog supports every option',
-      (tester) async {
-        await _pumpSettings(tester);
-
-        await _tapKey(
-          tester,
-          'settings-font-scale',
-        );
-
-        for (final percent
-            in AppearanceSettings.supportedFontPercentages) {
-          expect(
-            find.byKey(
-              ValueKey('settings-scale-$percent'),
-            ),
-            findsOneWidget,
-          );
-        }
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'Chinese Settings uses ARB translations',
-      (tester) async {
-        await _pumpSettings(
-          tester,
-          locale: const Locale('zh'),
-          size: _androidSize,
-          platform: TargetPlatform.android,
-        );
-
-        expect(
-          find.text('玻璃透明效果'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('字体缩放'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('Glass transparency'),
-          findsNothing,
-        );
-
-        await _tapKey(
-          tester,
-          'settings-menu',
-        );
-
-        expect(
-          find.text('设置分类'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('偏好设置'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('智能助手'),
-          findsOneWidget,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'English Settings uses ARB translations',
-      (tester) async {
-        await _pumpSettings(
-          tester,
-          locale: const Locale('en'),
-        );
-
-        expect(
-          find.text('Glass transparency'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('Compact density'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('Font scale'),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text('玻璃透明效果'),
-          findsNothing,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'restore defaults updates stored preferences',
-      (tester) async {
-        final harness = await _pumpSettings(
-          tester,
-          initial: const AppearanceSettings(
-            family: ThemeFamily.sunriseCoral,
-            mode: ThemeMode.light,
-            fontPercent: 125,
-            compactDensity: true,
-            reduceTransparency: true,
-            motion: MotionPreference.off,
-          ),
-        );
-
-        await _tapKey(
-          tester,
-          'settings-reset',
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.controller.value,
-          const AppearanceSettings(),
-        );
-
-        expect(
-          harness.store.current,
-          const AppearanceSettings(),
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'appearance failure shows retry action',
-      (tester) async {
-        final harness = await _pumpSettings(
-          tester,
-          failWrites: true,
-        );
-
-        await _tapSwitch(
-          tester,
-          'appearance-transparency',
-        );
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.persistence.value,
-          AppearanceSaveStatus.writeFailed,
-        );
-
-        final context = tester.element(
-          find.byType(AppearanceScreen),
-        );
-
-        final strings = AppLocalizations.of(context);
-
-        final retry = find.text(
-          strings.saveCurrentAppearance,
-        );
-
-        expect(retry, findsOneWidget);
-
-        harness.store.failWrites = false;
-
-        await tester.ensureVisible(retry);
-
-        await _pumpFrames(tester);
-
-        await tester.tap(retry);
-
-        await _pumpFrames(tester);
-
-        expect(
-          harness.persistence.value,
-          AppearanceSaveStatus.saved,
-        );
-
-        expect(
-          harness.store.current,
-          harness.controller.value,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'initial read failure shows recovery feedback',
-      (tester) async {
-        await _pumpSettings(
-          tester,
-          initialReadFailed: true,
-        );
-
-        final context = tester.element(
-          find.byType(AppearanceScreen),
-        );
-
-        final strings = AppLocalizations.of(context);
-
-        expect(
-          find.text(
-            strings.appearanceStorageUnavailable,
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          find.text(
-            strings.saveCurrentAppearance,
-          ),
-          findsOneWidget,
-        );
-
-        _expectNoException(tester);
-      },
-    );
-
-    testWidgets(
-      'resizing preserves appearance changes',
-      (tester) async {
-        final harness = await _pumpSettings(tester);
-
-        await _tapSwitch(
-          tester,
-          'settings-density',
-        );
-
-        tester.view.physicalSize = _androidSize;
-
-        await _pumpFrames(tester);
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-mobile'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          harness.controller.value.compactDensity,
-          isTrue,
-        );
-
-        tester.view.physicalSize = _desktopSize;
-
-        await _pumpFrames(tester);
-
-        expect(
-          find.byKey(
-            const ValueKey('settings-desktop'),
-          ),
-          findsOneWidget,
-        );
-
-        expect(
-          harness.controller.value.compactDensity,
-          isTrue,
-        );
-
-        _expectNoException(tester);
-      },
-    );
+      _expectNoException(tester);
+    });
+
+    testWidgets('desktop theme previews update appearance', (tester) async {
+      final harness = await _pumpSettings(tester);
+
+      await _tapKey(tester, 'settings-theme-light');
+
+      expect(harness.controller.value.mode, ThemeMode.light);
+
+      await _tapKey(tester, 'settings-theme-system');
+
+      expect(harness.controller.value.mode, ThemeMode.system);
+
+      await _tapKey(tester, 'settings-theme-dark');
+
+      expect(harness.controller.value.mode, ThemeMode.dark);
+
+      await _pumpFrames(tester);
+
+      expect(harness.store.current?.mode, ThemeMode.dark);
+
+      expect(harness.persistence.value, AppearanceSaveStatus.saved);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('glass transparency can be disabled and restored', (
+      tester,
+    ) async {
+      final harness = await _pumpSettings(tester);
+
+      expect(harness.controller.value.glassEnabled, isTrue);
+
+      await _tapSwitch(tester, 'appearance-transparency');
+
+      expect(harness.controller.value.reduceTransparency, isTrue);
+
+      expect(harness.controller.value.glassEnabled, isFalse);
+
+      await _tapSwitch(tester, 'appearance-transparency');
+
+      expect(harness.controller.value.reduceTransparency, isFalse);
+
+      expect(harness.controller.value.glassEnabled, isTrue);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('motion can be disabled and restored', (tester) async {
+      final harness = await _pumpSettings(tester);
+
+      await _tapSwitch(tester, 'appearance-motion-toggle');
+
+      expect(harness.controller.value.motion, MotionPreference.off);
+
+      await _tapSwitch(tester, 'appearance-motion-toggle');
+
+      expect(harness.controller.value.motion, MotionPreference.system);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('compact density updates Material theme', (tester) async {
+      final harness = await _pumpSettings(tester);
+
+      await _tapSwitch(tester, 'settings-density');
+
+      expect(harness.controller.value.compactDensity, isTrue);
+
+      final context = tester.element(find.byType(AppearanceScreen));
+
+      expect(Theme.of(context).visualDensity, VisualDensity.compact);
+
+      await _pumpFrames(tester);
+
+      expect(harness.store.current?.compactDensity, isTrue);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('desktop preferences section opens', (tester) async {
+      await _pumpSettings(tester);
+
+      await _tapKey(tester, 'settings-nav-preferences');
+
+      expect(find.byKey(const ValueKey('appearance-motion')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('appearance-ambient')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('settings-font-scale')), findsOneWidget);
+
+      await _tapKey(tester, 'settings-nav-appearance');
+
+      expect(find.byType(SettingsThemePreview), findsOneWidget);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('desktop help section exposes runtime', (tester) async {
+      await _pumpSettings(tester);
+
+      await _tapKey(tester, 'settings-nav-help');
+
+      expect(find.byKey(const ValueKey('settings-runtime')), findsOneWidget);
+
+      expect(find.text('How do I search my workspace?'), findsOneWidget);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('Android uses compact Settings navigation', (tester) async {
+      await _pumpSettings(
+        tester,
+        size: _androidSize,
+        platform: TargetPlatform.android,
+      );
+
+      expect(find.byKey(const ValueKey('settings-mobile')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('settings-menu')), findsOneWidget);
+
+      expect(find.byKey(const ValueKey('settings-desktop')), findsNothing);
+
+      await _tapKey(tester, 'settings-menu');
+
+      expect(
+        find.byKey(const ValueKey('settings-nav-preferences')),
+        findsOneWidget,
+      );
+
+      await _tapKey(tester, 'settings-nav-preferences');
+
+      expect(find.byKey(const ValueKey('appearance-motion')), findsOneWidget);
+
+      await _tapKey(tester, 'settings-back');
+
+      expect(find.byKey(const ValueKey('appearance-mode')), findsOneWidget);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('Android exposes all eight navigation sections', (
+      tester,
+    ) async {
+      await _pumpSettings(
+        tester,
+        size: _androidSize,
+        platform: TargetPlatform.android,
+      );
+
+      await _tapKey(tester, 'settings-menu');
+
+      for (final name in [
+        'appearance',
+        'preferences',
+        'workspace',
+        'notifications',
+        'intelligence',
+        'security',
+        'backup',
+        'help',
+      ]) {
+        expect(find.byKey(ValueKey('settings-nav-$name')), findsOneWidget);
+      }
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('Android theme picker changes theme', (tester) async {
+      final harness = await _pumpSettings(
+        tester,
+        size: _androidSize,
+        platform: TargetPlatform.android,
+      );
+
+      await _tapKey(tester, 'appearance-mode');
+
+      expect(find.byType(SettingsThemePreview), findsOneWidget);
+
+      await _tapKey(tester, 'settings-theme-light');
+
+      expect(harness.controller.value.mode, ThemeMode.light);
+
+      expect(find.byType(SettingsThemePreview), findsNothing);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('Android theme picker can be dismissed', (tester) async {
+      final harness = await _pumpSettings(
+        tester,
+        size: _androidSize,
+        platform: TargetPlatform.android,
+      );
+
+      await _tapKey(tester, 'appearance-mode');
+
+      expect(find.byType(SettingsThemePreview), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.close_rounded).last);
+
+      await _pumpFrames(tester);
+
+      expect(find.byType(SettingsThemePreview), findsNothing);
+
+      expect(harness.controller.value.mode, ThemeMode.dark);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('font scale combines with system scaling', (tester) async {
+      final harness = await _pumpSettings(
+        tester,
+        size: _androidSize,
+        platform: TargetPlatform.android,
+        textScale: 1.2,
+      );
+
+      await _tapKey(tester, 'settings-font-scale');
+
+      await _tapKey(tester, 'settings-scale-125');
+
+      expect(harness.controller.value.fontPercent, 125);
+
+      final context = tester.element(find.byType(AppearanceScreen));
+
+      final scaler = MediaQuery.textScalerOf(context);
+
+      expect(scaler.scale(20), closeTo(30, .001));
+
+      await _pumpFrames(tester);
+
+      expect(harness.store.current?.fontPercent, 125);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('desktop font scale dialog supports every option', (
+      tester,
+    ) async {
+      await _pumpSettings(tester);
+
+      await _tapKey(tester, 'settings-font-scale');
+
+      for (final percent in AppearanceSettings.supportedFontPercentages) {
+        expect(find.byKey(ValueKey('settings-scale-$percent')), findsOneWidget);
+      }
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('Chinese Settings uses ARB translations', (tester) async {
+      await _pumpSettings(
+        tester,
+        locale: const Locale('zh'),
+        size: _androidSize,
+        platform: TargetPlatform.android,
+      );
+
+      expect(find.text('玻璃透明效果'), findsOneWidget);
+
+      expect(find.text('字体缩放'), findsOneWidget);
+
+      expect(find.text('Glass transparency'), findsNothing);
+
+      await _tapKey(tester, 'settings-menu');
+
+      expect(find.text('设置分类'), findsOneWidget);
+
+      expect(find.text('偏好设置'), findsOneWidget);
+
+      expect(find.text('智能助手'), findsOneWidget);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('English Settings uses ARB translations', (tester) async {
+      await _pumpSettings(tester, locale: const Locale('en'));
+
+      expect(find.text('Glass transparency'), findsOneWidget);
+
+      expect(find.text('Compact density'), findsOneWidget);
+
+      expect(find.text('Font scale'), findsOneWidget);
+
+      expect(find.text('玻璃透明效果'), findsNothing);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('restore defaults updates stored preferences', (tester) async {
+      final harness = await _pumpSettings(
+        tester,
+        initial: const AppearanceSettings(
+          family: ThemeFamily.sunriseCoral,
+          mode: ThemeMode.light,
+          fontPercent: 125,
+          compactDensity: true,
+          reduceTransparency: true,
+          motion: MotionPreference.off,
+        ),
+      );
+
+      await _tapKey(tester, 'settings-reset');
+
+      await _pumpFrames(tester);
+
+      expect(harness.controller.value, const AppearanceSettings());
+
+      expect(harness.store.current, const AppearanceSettings());
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('appearance failure shows retry action', (tester) async {
+      final harness = await _pumpSettings(tester, failWrites: true);
+
+      await _tapSwitch(tester, 'appearance-transparency');
+
+      await _pumpFrames(tester);
+
+      expect(harness.persistence.value, AppearanceSaveStatus.writeFailed);
+
+      final context = tester.element(find.byType(AppearanceScreen));
+
+      final strings = AppLocalizations.of(context);
+
+      final retry = find.text(strings.saveCurrentAppearance);
+
+      expect(retry, findsOneWidget);
+
+      harness.store.failWrites = false;
+
+      await tester.ensureVisible(retry);
+
+      await _pumpFrames(tester);
+
+      await tester.tap(retry);
+
+      await _pumpFrames(tester);
+
+      expect(harness.persistence.value, AppearanceSaveStatus.saved);
+
+      expect(harness.store.current, harness.controller.value);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('initial read failure shows recovery feedback', (tester) async {
+      await _pumpSettings(tester, initialReadFailed: true);
+
+      final context = tester.element(find.byType(AppearanceScreen));
+
+      final strings = AppLocalizations.of(context);
+
+      expect(find.text(strings.appearanceStorageUnavailable), findsOneWidget);
+
+      expect(find.text(strings.saveCurrentAppearance), findsOneWidget);
+
+      _expectNoException(tester);
+    });
+
+    testWidgets('resizing preserves appearance changes', (tester) async {
+      final harness = await _pumpSettings(tester);
+
+      await _tapSwitch(tester, 'settings-density');
+
+      tester.view.physicalSize = _androidSize;
+
+      await _pumpFrames(tester);
+
+      expect(find.byKey(const ValueKey('settings-mobile')), findsOneWidget);
+
+      expect(harness.controller.value.compactDensity, isTrue);
+
+      tester.view.physicalSize = _desktopSize;
+
+      await _pumpFrames(tester);
+
+      expect(find.byKey(const ValueKey('settings-desktop')), findsOneWidget);
+
+      expect(harness.controller.value.compactDensity, isTrue);
+
+      _expectNoException(tester);
+    });
   });
 
   group('Phase 20 responsive layouts', () {
@@ -1343,179 +846,120 @@ void main() {
       Size(1920, 1080),
     ]) {
       for (final scale in [1.0, 1.5, 2.0]) {
-        testWidgets(
-          '${size.width}x${size.height} scale $scale',
-          (tester) async {
-            await _pumpSettings(
-              tester,
-              size: size,
-              textScale: scale,
-              platform: size.width < 900
-                  ? TargetPlatform.android
-                  : TargetPlatform.windows,
-            );
-
-            expect(
-              find.byType(AppearanceScreen),
-              findsOneWidget,
-            );
-
-            expect(
-              find.byKey(
-                const ValueKey('appearance-transparency'),
-              ),
-              findsOneWidget,
-            );
-
-            expect(
-              find.byKey(
-                const ValueKey('appearance-motion-toggle'),
-              ),
-              findsOneWidget,
-            );
-
-            _expectNoException(tester);
-          },
-        );
-      }
-    }
-
-    for (final locale in const [
-      Locale('en'),
-      Locale('zh'),
-    ]) {
-      for (final mode in [
-        ThemeMode.light,
-        ThemeMode.dark,
-      ]) {
-        testWidgets(
-          'small Android ${locale.languageCode} '
-          '${mode.name} with large accessibility text',
-          (tester) async {
-            await _pumpSettings(
-              tester,
-              size: const Size(320, 568),
-              locale: locale,
-              platform: TargetPlatform.android,
-              textScale: 1.5,
-              initial: AppearanceSettings(
-                mode: mode,
-                fontPercent: 125,
-              ),
-            );
-
-            expect(
-              find.byKey(
-                const ValueKey('settings-mobile'),
-              ),
-              findsOneWidget,
-            );
-
-            _expectNoException(tester);
-          },
-        );
-      }
-    }
-
-    testWidgets(
-      'Android landscape remains scrollable',
-      (tester) async {
-        await _pumpSettings(
+        testWidgets('${size.width}x${size.height} scale $scale', (
           tester,
-          size: const Size(844, 390),
-          platform: TargetPlatform.android,
-        );
+        ) async {
+          await _pumpSettings(
+            tester,
+            size: size,
+            textScale: scale,
+            platform: size.width < 900
+                ? TargetPlatform.android
+                : TargetPlatform.windows,
+          );
 
-        final reset = find.byKey(
-          const ValueKey('settings-reset'),
-        );
+          expect(find.byType(AppearanceScreen), findsOneWidget);
 
-        expect(reset, findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('appearance-transparency')),
+            findsOneWidget,
+          );
 
-        await tester.ensureVisible(reset);
+          expect(
+            find.byKey(const ValueKey('appearance-motion-toggle')),
+            findsOneWidget,
+          );
 
-        await _pumpFrames(tester);
+          _expectNoException(tester);
+        });
+      }
+    }
 
-        expect(
-          reset.hitTestable(),
-          findsOneWidget,
-        );
+    for (final locale in const [Locale('en'), Locale('zh')]) {
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        testWidgets('small Android ${locale.languageCode} '
+            '${mode.name} with large accessibility text', (tester) async {
+          await _pumpSettings(
+            tester,
+            size: const Size(320, 568),
+            locale: locale,
+            platform: TargetPlatform.android,
+            textScale: 1.5,
+            initial: AppearanceSettings(mode: mode, fontPercent: 125),
+          );
 
-        _expectNoException(tester);
-      },
-    );
+          expect(find.byKey(const ValueKey('settings-mobile')), findsOneWidget);
+
+          _expectNoException(tester);
+        });
+      }
+    }
+
+    testWidgets('Android landscape remains scrollable', (tester) async {
+      await _pumpSettings(
+        tester,
+        size: const Size(844, 390),
+        platform: TargetPlatform.android,
+      );
+
+      final reset = find.byKey(const ValueKey('settings-reset'));
+
+      expect(reset, findsOneWidget);
+
+      await tester.ensureVisible(reset);
+
+      await _pumpFrames(tester);
+
+      expect(reset.hitTestable(), findsOneWidget);
+
+      _expectNoException(tester);
+    });
   });
 
-  for (final platform in [
-    TargetPlatform.windows,
-    TargetPlatform.android,
-  ]) {
-    for (final mode in [
-      ThemeMode.light,
-      ThemeMode.dark,
-    ]) {
+  for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
+    for (final mode in [ThemeMode.light, ThemeMode.dark]) {
       for (final reduced in [false, true]) {
-        final desktop =
-            platform == TargetPlatform.windows;
+        final desktop = platform == TargetPlatform.windows;
 
-        final device = desktop
-            ? 'windows'
-            : 'android';
+        final device = desktop ? 'windows' : 'android';
 
-        final variant = reduced
-            ? 'reduced'
-            : 'appearance';
+        final variant = reduced ? 'reduced' : 'appearance';
 
-        final name =
-            '${device}_${mode.name}_$variant';
+        final name = '${device}_${mode.name}_$variant';
 
-        testWidgets(
-          'Phase 20 golden $name',
-          (tester) async {
-            await _pumpSettings(
-              tester,
-              size: desktop
-                  ? _desktopSize
-                  : _androidSize,
-              platform: platform,
-              initial: AppearanceSettings(
-                mode: mode,
-                reduceTransparency: reduced,
-                ambientMotion: false,
-              ),
-            );
+        testWidgets('Phase 20 golden $name', (tester) async {
+          await _pumpSettings(
+            tester,
+            size: desktop ? _desktopSize : _androidSize,
+            platform: platform,
+            initial: AppearanceSettings(
+              mode: mode,
+              reduceTransparency: reduced,
+              ambientMotion: false,
+            ),
+          );
 
-            await _pumpFrames(tester);
+          await _pumpFrames(tester);
 
-            _expectNoException(tester);
+          _expectNoException(tester);
 
-            final boundary = find.byKey(
-              const ValueKey('phase20-golden'),
-            );
+          final boundary = find.byKey(const ValueKey('phase20-golden'));
 
-            expect(
-              boundary,
-              findsOneWidget,
-            );
+          expect(boundary, findsOneWidget);
 
-            await expectLater(
-              boundary,
-              matchesGoldenFile(
-                'goldens/phase20/$name.png',
-              ),
-            );
+          await expectLater(
+            boundary,
+            matchesGoldenFile('goldens/phase20/$name.png'),
+          );
 
-            _expectNoException(tester);
-          },
-        );
+          _expectNoException(tester);
+        });
       }
     }
   }
 }
 
-Future<void> _pumpFrames(
-  WidgetTester tester,
-) async {
+Future<void> _pumpFrames(WidgetTester tester) async {
   await tester.pump();
 
   await tester.pump(_shortFrame);
@@ -1527,28 +971,14 @@ Future<void> _pumpFrames(
   await tester.pump();
 }
 
-void _expectNoException(
-  WidgetTester tester,
-) {
-  expect(
-    tester.takeException(),
-    isNull,
-  );
+void _expectNoException(WidgetTester tester) {
+  expect(tester.takeException(), isNull);
 }
 
-Future<void> _tapKey(
-  WidgetTester tester,
-  String key,
-) async {
-  final finder = find.byKey(
-    ValueKey(key),
-  );
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final finder = find.byKey(ValueKey(key));
 
-  expect(
-    finder,
-    findsOneWidget,
-    reason: 'Expected one widget with key $key',
-  );
+  expect(finder, findsOneWidget, reason: 'Expected one widget with key $key');
 
   await tester.ensureVisible(finder);
 
@@ -1567,30 +997,14 @@ Future<void> _tapKey(
   _expectNoException(tester);
 }
 
-Future<void> _tapSwitch(
-  WidgetTester tester,
-  String parentKey,
-) async {
-  final parent = find.byKey(
-    ValueKey(parentKey),
-  );
+Future<void> _tapSwitch(WidgetTester tester, String parentKey) async {
+  final parent = find.byKey(ValueKey(parentKey));
 
-  expect(
-    parent,
-    findsOneWidget,
-    reason: 'Missing setting $parentKey',
-  );
+  expect(parent, findsOneWidget, reason: 'Missing setting $parentKey');
 
-  final toggle = find.descendant(
-    of: parent,
-    matching: find.byType(Switch),
-  );
+  final toggle = find.descendant(of: parent, matching: find.byType(Switch));
 
-  expect(
-    toggle,
-    findsOneWidget,
-    reason: 'Missing switch for $parentKey',
-  );
+  expect(toggle, findsOneWidget, reason: 'Missing switch for $parentKey');
 
   await tester.ensureVisible(toggle);
 
@@ -1623,30 +1037,21 @@ Future<_SettingsHarness> _pumpSettings(
 
   tester.view.physicalSize = size;
 
-  addTearDown(
-    tester.view.resetPhysicalSize,
-  );
+  addTearDown(tester.view.resetPhysicalSize);
 
-  addTearDown(
-    tester.view.resetDevicePixelRatio,
-  );
+  addTearDown(tester.view.resetDevicePixelRatio);
 
-  final store = _MemoryStore()
-    ..failWrites = failWrites;
+  final store = _MemoryStore()..failWrites = failWrites;
 
   final persistence = AppearancePersistence(
     store: store,
     initialReadFailed: initialReadFailed,
   );
 
-  final controller = AppearanceController(
-    initial: initial,
-  );
+  final controller = AppearanceController(initial: initial);
 
   void save() {
-    unawaited(
-      persistence.save(controller.value),
-    );
+    unawaited(persistence.save(controller.value));
   }
 
   controller.addListener(save);
@@ -1669,20 +1074,14 @@ Future<_SettingsHarness> _pumpSettings(
             return MaterialApp(
               debugShowCheckedModeBanner: false,
               locale: locale,
-              supportedLocales:
-                  AppLocalizations.supportedLocales,
-              localizationsDelegates:
-                  AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
               theme: AppTheme.light(
                 settings.family,
-              ).copyWith(
-                platform: platform,
-              ),
+              ).copyWith(platform: platform),
               darkTheme: AppTheme.dark(
                 settings.family,
-              ).copyWith(
-                platform: platform,
-              ),
+              ).copyWith(platform: platform),
               themeMode: settings.mode,
               themeAnimationDuration: Duration.zero,
               builder: (context, child) {
@@ -1690,13 +1089,10 @@ Future<_SettingsHarness> _pumpSettings(
 
                 return MediaQuery(
                   data: media.copyWith(
-                    textScaler: TextScaler.linear(
-                      textScale,
-                    ),
+                    textScaler: TextScaler.linear(textScale),
                   ),
                   child: AdaptiveDesignHost(
-                    child: child ??
-                        const SizedBox.shrink(),
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 );
               },
@@ -1704,9 +1100,7 @@ Future<_SettingsHarness> _pumpSettings(
                 key: const ValueKey('phase20-golden'),
                 child: Scaffold(
                   body: SafeArea(
-                    child: AppearanceScreen(
-                      persistence: persistence,
-                    ),
+                    child: AppearanceScreen(persistence: persistence),
                   ),
                 ),
               ),
@@ -1754,22 +1148,16 @@ class _MemoryStore implements AppearanceStore {
   @override
   Future<AppearanceSettings?> read() async {
     if (failReads) {
-      throw StateError(
-        'Simulated appearance storage read failure.',
-      );
+      throw StateError('Simulated appearance storage read failure.');
     }
 
     return current;
   }
 
   @override
-  Future<void> write(
-    AppearanceSettings settings,
-  ) async {
+  Future<void> write(AppearanceSettings settings) async {
     if (failWrites) {
-      throw StateError(
-        'Simulated appearance storage write failure.',
-      );
+      throw StateError('Simulated appearance storage write failure.');
     }
 
     writes.add(settings);

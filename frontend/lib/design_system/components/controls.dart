@@ -70,7 +70,12 @@ class AppButton extends StatelessWidget {
           : FilledButton.icon(
               style: style,
               onPressed: onPressed,
-              icon: Icon(glyph, size: AppSize.iconSmall),
+              icon: Icon(
+                glyph,
+                size: AppSize.iconSmall,
+                color: onPressed == null ? colors.muted : colors.accent,
+              ),
+
               label: text,
             );
     }

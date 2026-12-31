@@ -35,14 +35,13 @@ class SettingsThemePreview extends StatelessWidget {
           context,
         ).scale(design.typography.body);
 
-        final minimumWidth =
-            scaledBody * 6 + design.icons.normal;
+        final minimumWidth = scaledBody * 6 + design.icons.normal;
 
         final gap = spacing.md;
 
-        final columns = constraints.maxWidth >=
-                minimumWidth * choices.length +
-                    gap * (choices.length - 1)
+        final columns =
+            constraints.maxWidth >=
+                minimumWidth * choices.length + gap * (choices.length - 1)
             ? choices.length
             : 1;
 
@@ -61,9 +60,7 @@ class SettingsThemePreview extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: _ThemeChoice(
-                  key: ValueKey(
-                    'settings-theme-${entry.key.name}',
-                  ),
+                  key: ValueKey('settings-theme-${entry.key.name}'),
                   mode: entry.key,
                   label: entry.value,
                   selected: entry.key == value,
@@ -100,9 +97,7 @@ class _ThemeChoice extends StatelessWidget {
     final spacing = design.spacing;
     final radius = design.geometry.controlBorder;
 
-    final accent = theme.brightness == Brightness.dark
-        ? colors.green
-        : colors.lavender;
+    final accent = theme.colorScheme.primary;
 
     return Semantics(
       button: true,
@@ -123,21 +118,13 @@ class _ThemeChoice extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: radius,
                     border: Border.all(
-                      color: selected
-                          ? accent
-                          : colors.navigationEdge,
-                      width: selected
-                          ? AppStroke.focus
-                          : AppStroke.normal,
+                      color: selected ? accent : colors.navigationEdge,
+                      width: selected ? AppStroke.focus : AppStroke.normal,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: (selected
-                                ? accent
-                                : colors.navigationShadow)
-                            .withValues(
-                          alpha: selected ? .18 : .08,
-                        ),
+                        color: (selected ? accent : colors.navigationShadow)
+                            .withValues(alpha: selected ? .18 : .08),
                         blurRadius: spacing.sm,
                         offset: Offset(0, spacing.xxs),
                       ),
@@ -152,9 +139,7 @@ class _ThemeChoice extends StatelessWidget {
                         child: CustomPaint(
                           painter: _ThemeWindowPainter(
                             mode: mode,
-                            darkHost:
-                                theme.brightness ==
-                                    Brightness.dark,
+                            darkHost: theme.brightness == Brightness.dark,
                             colors: colors,
                           ),
                         ),
@@ -176,10 +161,7 @@ class _ThemeChoice extends StatelessWidget {
                     ),
                     SizedBox(width: spacing.xs),
                     Expanded(
-                      child: Text(
-                        label,
-                        style: theme.textTheme.bodyLarge,
-                      ),
+                      child: Text(label, style: theme.textTheme.bodyLarge),
                     ),
                   ],
                 ),
@@ -218,18 +200,16 @@ class _ThemeWindowPainter extends CustomPainter {
       final background = dark
           ? const Color(0xFF252831)
           : darkHost
-              ? const Color(0xFF493443)
-              : const Color(0xFFF0EDFC);
+          ? const Color(0xFF493443)
+          : const Color(0xFFF0EDFC);
 
       final secondary = dark
           ? const Color(0xFF424651)
           : darkHost
-              ? const Color(0xFF30252F)
-              : const Color(0xFFDFDAF5);
+          ? const Color(0xFF30252F)
+          : const Color(0xFFDFDAF5);
 
-      final ink = dark || darkHost
-          ? Colors.white
-          : colors.lavender;
+      final ink = dark || darkHost ? Colors.white : colors.lavender;
 
       canvas.drawRect(
         bounds,
@@ -242,14 +222,8 @@ class _ThemeWindowPainter extends CustomPainter {
       );
 
       canvas.drawRect(
-        Rect.fromLTWH(
-          0,
-          0,
-          width,
-          height * .25,
-        ),
-        Paint()
-          ..color = Colors.white.withValues(alpha: .09),
+        Rect.fromLTWH(0, 0, width, height * .25),
+        Paint()..color = Colors.white.withValues(alpha: .09),
       );
 
       canvas.drawLine(
@@ -260,30 +234,17 @@ class _ThemeWindowPainter extends CustomPainter {
           ..color = ink.withValues(alpha: .14),
       );
 
-      final dots = [
-        colors.mint,
-        colors.coral,
-        colors.lavender,
-      ];
+      final dots = [colors.mint, colors.coral, colors.lavender];
 
       for (var index = 0; index < dots.length; index++) {
         canvas.drawCircle(
-          Offset(
-            width * (.09 + index * .08),
-            height * .13,
-          ),
+          Offset(width * (.09 + index * .08), height * .13),
           height * .034,
-          Paint()
-            ..color = dots[index].withValues(alpha: .82),
+          Paint()..color = dots[index].withValues(alpha: .82),
         );
       }
 
-      void bar(
-        double x,
-        double y,
-        double length,
-        Color color,
-      ) {
+      void bar(double x, double y, double length, Color color) {
         final rect = Rect.fromLTWH(
           width * x,
           height * y,
@@ -292,10 +253,7 @@ class _ThemeWindowPainter extends CustomPainter {
         );
 
         canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            rect,
-            Radius.circular(rect.height / 2),
-          ),
+          RRect.fromRectAndRadius(rect, Radius.circular(rect.height / 2)),
           Paint()..color = color,
         );
       }
@@ -345,9 +303,7 @@ class _ThemeWindowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _ThemeWindowPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _ThemeWindowPainter oldDelegate) {
     return oldDelegate.mode != mode ||
         oldDelegate.darkHost != darkHost ||
         oldDelegate.colors != colors;

@@ -9,6 +9,24 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get paletteSelected => 'Selected';
+
+  @override
+  String get paletteApply => 'Use theme';
+
+  @override
+  String get paletteGlacierLime => 'Glacier Lime';
+
+  @override
+  String get paletteArcticBlue => 'Arctic Blue';
+
+  @override
+  String get paletteIrisViolet => 'Iris Violet';
+
+  @override
+  String get paletteTitanium => 'Titanium';
+
+  @override
   String get recExportTitle => 'Export encrypted backup';
 
   @override

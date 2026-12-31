@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' as gestures;
 import 'package:flutter/material.dart';
 
 import '../motion/motion_policy.dart';
+import 'electric_border.dart';
 import '../theme/appearance.dart';
 import '../tokens/colors.dart';
 import '../tokens/geometry.dart';
@@ -60,9 +61,13 @@ class _LiquidControlState extends State<LiquidControl> {
     final shadow = dark ? AppGlass.darkShadowAlpha : AppGlass.shadowAlpha;
     final base = dark ? colors.panel : colors.surface;
     final shine = colors.highlight.withValues(alpha: edge);
-    final tint = colors.tint.withValues(alpha: AppGlass.controlFill);
+    final tint = Color.lerp(
+      colors.tint,
+      colors.accent,
+      widget.emphasized || _hovered ? .18 : .06,
+    )!.withValues(alpha: AppGlass.controlFill);
 
-    return MouseRegion(
+    final control = MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Listener(
@@ -122,6 +127,18 @@ class _LiquidControlState extends State<LiquidControl> {
           ),
         ),
       ),
+    );
+    final existing = context.findAncestorWidgetOfExactType<ElectricBorder>();
+
+    if (existing != null) {
+      return control;
+    }
+
+    return ElectricBorder(
+      enabled: widget.enabled,
+      borderRadius: radius,
+      color: colors.accent,
+      child: control,
     );
   }
 }

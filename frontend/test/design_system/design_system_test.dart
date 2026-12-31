@@ -265,7 +265,7 @@ void main() {
       await tester.tap(familyControl);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Sunrise Coral').last);
+      await tester.tap(find.text('Iris Violet').last);
 
       await tester.pumpAndSettle();
 
@@ -273,7 +273,7 @@ void main() {
 
       expect(
         application.darkTheme?.extension<AppColors>()?.canvas,
-        AppPalettes.coralDark.canvas,
+        AppPalettes.resolve(ThemeFamily.irisViolet, Brightness.dark).canvas,
       );
 
       expect(tester.takeException(), isNull);
@@ -330,7 +330,7 @@ void main() {
             find.byKey(const ValueKey('catalog-scene')),
             matchesGoldenFile(
               'goldens/'
-              '${family.name}_${mode.name}.png',
+              '${family.referenceName}_${mode.name}.png',
             ),
           );
         });

@@ -897,9 +897,7 @@ class _PlanWorkspaceState extends ConsumerState<_PlanWorkspace> {
         ? dark
               ? const Color(0xFFF2D157)
               : const Color(0xFFE7BB73)
-        : dark
-        ? const Color(0xFF9DEA62)
-        : const Color(0xFFA6C497);
+        : PlanStyle.green(context);
 
     Future<void> schedule() async {
       if (sheetContext != null) {

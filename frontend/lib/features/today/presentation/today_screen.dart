@@ -172,10 +172,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen>
     final gap = OverviewGeometry.gap(c);
 
     final tabs = {
-      EvidenceSection.overview: (l.overview, palette.lavender),
+      EvidenceSection.overview: (l.overview, Theme.of(c).colorScheme.primary),
       EvidenceSection.completed: (l.completed, palette.green),
       EvidenceSection.due: (l.overviewDueSoon, palette.amber),
-      EvidenceSection.focus: (l.overviewFocusTime, palette.mint),
+      EvidenceSection.focus: (
+        l.overviewFocusTime,
+        Theme.of(c).colorScheme.primary,
+      ),
     };
 
     return Scaffold(
@@ -519,56 +522,70 @@ class _Body extends ConsumerWidget {
     }
 
     if (a == null || project == null) {
-      return panel(c, l.nextAction, Icons.explore_outlined, p.green, [
-        heading(c, d.isEmpty ? l.workspaceReady : l.overviewNoRecommendation),
-        note(
-          c,
-          d.isEmpty
-              ? l.workspaceReadyDescription
-              : l.overviewNoRecommendationDescription,
-        ),
-      ], hero: hero);
+      return panel(
+        c,
+        l.nextAction,
+        Icons.explore_outlined,
+        Theme.of(c).colorScheme.primary,
+        [
+          heading(c, d.isEmpty ? l.workspaceReady : l.overviewNoRecommendation),
+          note(
+            c,
+            d.isEmpty
+                ? l.workspaceReadyDescription
+                : l.overviewNoRecommendationDescription,
+          ),
+        ],
+        hero: hero,
+      );
     }
 
     final influence = a.instant('deadline_influence');
 
-    return panel(c, l.nextSuggestedAction, Icons.track_changes, p.green, [
-      note(c, project.title),
-      Text(
-        a.requireText('title'),
-        style: hero
-            ? OverviewTypography.heroTitle(c)
-            : OverviewTypography.section(c),
-      ),
-      diagnosticEvidence(c, a.text('instruction')),
-      facts(c, {
-        l.evRemaining: evidenceMinutes(c, a.count('remaining_minutes')),
-        l.evDependents: a.count('directly_blocked_dependents'),
-        if (influence != null) l.evInfluence: _time(c, influence),
-      }),
-      Wrap(
-        spacing: AppSpace.sm,
-        runSpacing: AppSpace.xs,
-        children: [
-          evidenceAction(
-            c,
-            l.overviewReviewTask,
-            Icons.arrow_forward,
-            () => TodayDetails.task(c, repo, a.requireText('task_id')),
-            primary: true,
-            key: const ValueKey('evidence-review'),
-          ),
-          evidenceAction(
-            c,
-            l.evWhy,
-            Icons.help_outline,
-            () => TodayDetails.project(c, repo, project),
-            key: const ValueKey('evidence-why'),
-          ),
-        ],
-      ),
-      if (!stale) note(c, l.evOrder),
-    ], hero: hero);
+    return panel(
+      c,
+      l.nextSuggestedAction,
+      Icons.track_changes,
+      Theme.of(c).colorScheme.primary,
+      [
+        note(c, project.title),
+        Text(
+          a.requireText('title'),
+          style: hero
+              ? OverviewTypography.heroTitle(c)
+              : OverviewTypography.section(c),
+        ),
+        diagnosticEvidence(c, a.text('instruction')),
+        facts(c, {
+          l.evRemaining: evidenceMinutes(c, a.count('remaining_minutes')),
+          l.evDependents: a.count('directly_blocked_dependents'),
+          if (influence != null) l.evInfluence: _time(c, influence),
+        }),
+        Wrap(
+          spacing: AppSpace.sm,
+          runSpacing: AppSpace.xs,
+          children: [
+            evidenceAction(
+              c,
+              l.overviewReviewTask,
+              Icons.arrow_forward,
+              () => TodayDetails.task(c, repo, a.requireText('task_id')),
+              primary: true,
+              key: const ValueKey('evidence-review'),
+            ),
+            evidenceAction(
+              c,
+              l.evWhy,
+              Icons.help_outline,
+              () => TodayDetails.project(c, repo, project),
+              key: const ValueKey('evidence-why'),
+            ),
+          ],
+        ),
+        if (!stale) note(c, l.evOrder),
+      ],
+      hero: hero,
+    );
   }
 
   Widget _workload(BuildContext c, {bool hero = false}) {

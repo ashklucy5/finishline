@@ -14,6 +14,10 @@ import '../design_system/tokens/geometry.dart';
 import '../design_system/tokens/icons.dart';
 import '../design_system/tokens/motion.dart';
 import '../design_system/tokens/typography.dart';
+import '../design_system/localization/localization_extension.dart';
+import '../features/settings/palette_picker.dart';
+import '../l10n/generated/app_localizations.dart';
+
 import 'graph_specimen.dart';
 
 void main() {
@@ -49,6 +53,9 @@ class DesignCatalogApp extends StatelessWidget {
         );
 
         return MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+
           title: 'FINISHLINE Design Catalog',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(settings.family),
@@ -351,12 +358,13 @@ class _AppearanceControls extends StatelessWidget {
             children: [
               _Preference<ThemeFamily>(
                 controlKey: const ValueKey('theme-family'),
-                label: 'Theme',
+                label: context.l10n.settingsPalette,
                 value: settings.family,
-                options: const {
-                  ThemeFamily.champagneGold: 'Champagne Gold',
-                  ThemeFamily.sunriseCoral: 'Sunrise Coral',
+                options: {
+                  for (final family in ThemeFamily.values)
+                    family: family.localizedLabel(context),
                 },
+
                 onChanged: appearance.setFamily,
               ),
 

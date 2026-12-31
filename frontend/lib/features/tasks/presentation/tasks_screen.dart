@@ -15,8 +15,7 @@ import '../../today/presentation/overview_completion.dart';
 import '../../workspace/application/workspace_changes.dart';
 import '../../workspace/application/workspace_repository.dart';
 import '../../workspace/domain/workspace_record.dart';
-import '../../workspace/presentation/workspace_browser.dart'
-    as browser;
+import '../../workspace/presentation/workspace_browser.dart' as browser;
 import '../../workspace/presentation/workspace_fields.dart';
 import '../../workspace/presentation/workspace_form.dart';
 
@@ -28,9 +27,7 @@ import 'task_glass_board.dart';
 import 'task_strings.dart';
 
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({
-    super.key,
-  });
+  const TasksScreen({super.key});
 
   @override
   ConsumerState<TasksScreen> createState() {
@@ -187,13 +184,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            workspaceErrorMessage(error),
-          ),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(workspaceErrorMessage(error))));
   }
 
   Future<void> _edit([WorkspaceRecord? task]) async {
@@ -203,16 +194,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final repository = _repository;
 
-    final action = task == null
-        ? 'task.create'
-        : 'task.update';
+    final action = task == null ? 'task.create' : 'task.update';
 
     if (!repository.supports(action)) {
       return;
     }
 
-    if (task != null &&
-        (task.archived || _busy.contains(task.id))) {
+    if (task != null && (task.archived || _busy.contains(task.id))) {
       return;
     }
 
@@ -220,9 +208,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final project = _project;
 
-    final projectId = project == null || project.isEmpty
-        ? null
-        : project;
+    final projectId = project == null || project.isEmpty ? null : project;
 
     final location = WorkspaceLocation(
       WorkspaceKind.task,
@@ -230,11 +216,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       projectId: projectId,
     );
 
-    final fields = fieldsFor(
-      WorkspaceKind.task,
-    ).where(
-      (field) => task == null || !field.createOnly,
-    ).toList(growable: false);
+    final fields = fieldsFor(WorkspaceKind.task)
+        .where((field) => task == null || !field.createOnly)
+        .toList(growable: false);
 
     WorkspaceRecord? result;
 
@@ -244,34 +228,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       final saved = await workspaceOverlay<bool>(
         context,
         WorkspaceForm(
-          title: task == null
-              ? strings.newTask
-              : strings.editTask,
+          title: task == null ? strings.newTask : strings.editTask,
           repository: repository,
           fields: fields,
           initial: initialFields(location, task),
-          submitLabel: task == null
-              ? strings.createTask
-              : strings.save,
+          submitLabel: task == null ? strings.createTask : strings.save,
           projectId: task == null
               ? location.projectId
               : task.value('project_id') as String?,
           onSave: (values) async {
-            final payload = buildWorkspacePayload(
-              location,
-              task,
-              values,
-            );
+            final payload = buildWorkspacePayload(location, task, values);
 
             final updated = task == null
-                ? await repository.create(
-                    WorkspaceKind.task,
-                    payload,
-                  )
-                : await repository.update(
-                    task,
-                    payload,
-                  );
+                ? await repository.create(WorkspaceKind.task, payload)
+                : await repository.update(task, payload);
 
             result = updated;
 
@@ -282,29 +252,22 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
       final updated = result;
 
-      if (!mounted ||
-          saved != true ||
-          updated == null) {
+      if (!mounted || saved != true || updated == null) {
         return;
       }
 
       setState(() {
         _selectedId = updated.id;
 
-        final updatedProject = updated.value(
-          'project_id',
-        );
+        final updatedProject = updated.value('project_id');
 
         if (_project != null &&
-            (_project!.isEmpty ? null : _project) !=
-                updatedProject) {
+            (_project!.isEmpty ? null : _project) != updatedProject) {
           _project = null;
         }
 
         if (task == null) {
-          _filter = _boardMode
-              ? TaskFilter.all
-              : TaskFilter.active;
+          _filter = _boardMode ? TaskFilter.all : TaskFilter.active;
 
           _boardStatus = updated.status ?? 'ready';
 
@@ -322,12 +285,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
   }
 
-  Future<void> _complete(
-    WorkspaceRecord task,
-  ) async {
-    if (!mounted ||
-        task.archived ||
-        _busy.contains(task.id)) {
+  Future<void> _complete(WorkspaceRecord task) async {
+    if (!mounted || task.archived || _busy.contains(task.id)) {
       return;
     }
 
@@ -340,9 +299,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final repository = _repository;
 
     if (!repository.supports('task.complete') ||
-        !repository.supports(
-          'task.completion_review',
-        )) {
+        !repository.supports('task.completion_review')) {
       return;
     }
 
@@ -353,10 +310,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     try {
       final result = await workspaceOverlay<bool>(
         context,
-        OverviewCompletion(
-          repository: repository,
-          task: task,
-        ),
+        OverviewCompletion(repository: repository, task: task),
       );
 
       if (mounted && result == true) {
@@ -373,10 +327,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
   }
 
-  Future<void> _status(
-    WorkspaceRecord task,
-    String status,
-  ) async {
+  Future<void> _status(WorkspaceRecord task, String status) async {
     if (!mounted ||
         task.archived ||
         task.status == status ||
@@ -394,9 +345,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final repository = _repository;
 
-    if (!repository.supports(
-      'task.change_status',
-    )) {
+    if (!repository.supports('task.change_status')) {
       return;
     }
 
@@ -409,27 +358,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         context,
         Builder(
           builder: (dialogContext) {
-            final design = AdaptiveDesign.of(
-              dialogContext,
-            );
+            final design = AdaptiveDesign.of(dialogContext);
 
             final spacing = design.spacing;
 
             return Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment:
-                  CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   task.title,
-                  style: Theme.of(dialogContext)
-                      .textTheme
-                      .titleLarge,
+                  style: Theme.of(dialogContext).textTheme.titleLarge,
                 ),
                 SizedBox(height: spacing.sm),
-                Text(
-                  strings.changeStatus(status),
-                ),
+                Text(strings.changeStatus(status)),
                 SizedBox(height: spacing.lg),
                 Wrap(
                   alignment: WrapAlignment.end,
@@ -438,25 +380,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   children: [
                     TextButton(
                       onPressed: () {
-                        Navigator.pop(
-                          dialogContext,
-                          false,
-                        );
+                        Navigator.pop(dialogContext, false);
                       },
-                      child: Text(
-                        dialogContext.l10n.cancel,
-                      ),
+                      child: Text(dialogContext.l10n.cancel),
                     ),
                     FilledButton(
                       onPressed: () {
-                        Navigator.pop(
-                          dialogContext,
-                          true,
-                        );
+                        Navigator.pop(dialogContext, true);
                       },
-                      child: Text(
-                        dialogContext.l10n.confirm,
-                      ),
+                      child: Text(dialogContext.l10n.confirm),
                     ),
                   ],
                 ),
@@ -470,10 +402,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         return;
       }
 
-      await repository.changeStatus(
-        task,
-        status,
-      );
+      await repository.changeStatus(task, status);
 
       if (!mounted) {
         return;
@@ -531,71 +460,47 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
   }
 
-  Future<void> _projectPicker(
-    TaskWorkspaceData data,
-  ) async {
+  Future<void> _projectPicker(TaskWorkspaceData data) async {
     final strings = TaskStrings.of(context);
 
     final selection = await workspaceOverlay<String>(
       context,
       Builder(
         builder: (pickerContext) {
-          final design = AdaptiveDesign.of(
-            pickerContext,
-          );
+          final design = AdaptiveDesign.of(pickerContext);
 
           return Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 strings.project,
-                style: Theme.of(pickerContext)
-                    .textTheme
-                    .titleLarge,
+                style: Theme.of(pickerContext).textTheme.titleLarge,
               ),
-              SizedBox(
-                height: design.spacing.sm,
-              ),
+              SizedBox(height: design.spacing.sm),
               ListTile(
-                leading: const Icon(
-                  Icons.layers_outlined,
-                ),
+                leading: const Icon(Icons.layers_outlined),
                 title: Text(strings.projects),
                 selected: _project == null,
                 onTap: () {
-                  Navigator.pop(
-                    pickerContext,
-                    '__all_projects__',
-                  );
+                  Navigator.pop(pickerContext, '__all_projects__');
                 },
               ),
               ListTile(
-                leading: const Icon(
-                  Icons.inbox_outlined,
-                ),
+                leading: const Icon(Icons.inbox_outlined),
                 title: Text(strings.standalone),
                 selected: _project == '',
                 onTap: () {
-                  Navigator.pop(
-                    pickerContext,
-                    '',
-                  );
+                  Navigator.pop(pickerContext, '');
                 },
               ),
               for (final project in data.projects)
                 ListTile(
-                  leading: const Icon(
-                    Icons.folder_outlined,
-                  ),
+                  leading: const Icon(Icons.folder_outlined),
                   title: Text(project.title),
                   selected: _project == project.id,
                   onTap: () {
-                    Navigator.pop(
-                      pickerContext,
-                      project.id,
-                    );
+                    Navigator.pop(pickerContext, project.id);
                   },
                 ),
             ],
@@ -608,17 +513,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       return;
     }
 
-    _setProject(
-      selection == '__all_projects__'
-          ? null
-          : selection,
-    );
+    _setProject(selection == '__all_projects__' ? null : selection);
   }
 
-  String _filterName(
-    TaskFilter filter,
-    TaskStrings strings,
-  ) {
+  String _filterName(TaskFilter filter, TaskStrings strings) {
     return switch (filter) {
       TaskFilter.active => strings.ready,
       TaskFilter.inbox => strings.inbox,
@@ -631,33 +529,24 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     };
   }
 
-  Future<void> _filters(
-    TaskWorkspaceData data,
-  ) async {
+  Future<void> _filters(TaskWorkspaceData data) async {
     final strings = TaskStrings.of(context);
 
     final selection = await workspaceOverlay<String>(
       context,
       Builder(
         builder: (sheetContext) {
-          final design = AdaptiveDesign.of(
-            sheetContext,
-          );
+          final design = AdaptiveDesign.of(sheetContext);
 
           return Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 strings.filter,
-                style: Theme.of(sheetContext)
-                    .textTheme
-                    .titleLarge,
+                style: Theme.of(sheetContext).textTheme.titleLarge,
               ),
-              SizedBox(
-                height: design.spacing.sm,
-              ),
+              SizedBox(height: design.spacing.sm),
               for (final filter in const [
                 TaskFilter.inbox,
                 TaskFilter.all,
@@ -668,105 +557,65 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 TaskFilter.cancelled,
               ])
                 ListTile(
-                  title: Text(
-                    _filterName(filter, strings),
-                  ),
-                  trailing: Text(
-                    '${data.count(filter, _project)}',
-                  ),
+                  title: Text(_filterName(filter, strings)),
+                  trailing: Text('${data.count(filter, _project)}'),
                   selected: _boardMode
-                      ? _filterForStatus(
-                            _boardStatus,
-                          ) ==
-                          filter
+                      ? _filterForStatus(_boardStatus) == filter
                       : _filter == filter,
                   onTap: () {
-                    Navigator.pop(
-                      sheetContext,
-                      'filter:${filter.name}',
-                    );
+                    Navigator.pop(sheetContext, 'filter:${filter.name}');
                   },
                 ),
 
               const Divider(),
 
               ListTile(
-                leading: const Icon(
-                  Icons.layers_outlined,
-                ),
+                leading: const Icon(Icons.layers_outlined),
                 title: Text(strings.project),
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'project',
-                  );
+                  Navigator.pop(sheetContext, 'project');
                 },
               ),
 
               ListTile(
-                leading: const Icon(
-                  Icons.list_rounded,
-                ),
+                leading: const Icon(Icons.list_rounded),
                 title: Text(strings.list),
                 selected: !_boardMode,
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'list',
-                  );
+                  Navigator.pop(sheetContext, 'list');
                 },
               ),
 
               ListTile(
-                leading: const Icon(
-                  Icons.view_kanban_outlined,
-                ),
+                leading: const Icon(Icons.view_kanban_outlined),
                 title: Text(strings.board),
                 selected: _boardMode,
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'board',
-                  );
+                  Navigator.pop(sheetContext, 'board');
                 },
               ),
 
               ListTile(
-                leading: const Icon(
-                  Icons.tune_rounded,
-                ),
+                leading: const Icon(Icons.tune_rounded),
                 title: Text(strings.additional),
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'advanced',
-                  );
+                  Navigator.pop(sheetContext, 'advanced');
                 },
               ),
 
               ListTile(
-                leading: const Icon(
-                  Icons.refresh_rounded,
-                ),
+                leading: const Icon(Icons.refresh_rounded),
                 title: Text(strings.refresh),
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'refresh',
-                  );
+                  Navigator.pop(sheetContext, 'refresh');
                 },
               ),
 
               ListTile(
-                leading: const Icon(
-                  Icons.filter_alt_off_outlined,
-                ),
+                leading: const Icon(Icons.filter_alt_off_outlined),
                 title: Text(strings.reset),
                 onTap: () {
-                  Navigator.pop(
-                    sheetContext,
-                    'reset',
-                  );
+                  Navigator.pop(sheetContext, 'reset');
                 },
               ),
             ],
@@ -780,11 +629,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
 
     if (selection.startsWith('filter:')) {
-      _setFilter(
-        TaskFilter.values.byName(
-          selection.substring(7),
-        ),
-      );
+      _setFilter(TaskFilter.values.byName(selection.substring(7)));
 
       return;
     }
@@ -810,9 +655,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
   }
 
-  Widget _addButton({
-    required bool compact,
-  }) {
+  Widget _addButton({required bool compact}) {
     final colors = TaskPalette.of(context);
 
     final design = AdaptiveDesign.of(context);
@@ -822,27 +665,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return TaskGlassButton(
       key: const ValueKey('tasks-create'),
       tooltip: context.l10n.newTask,
-      onPressed: _repository.supports('task.create')
-          ? () => _edit()
-          : null,
+      onPressed: _repository.supports('task.create') ? () => _edit() : null,
       radius: design.geometry.controlRadius,
-      padding: EdgeInsets.all(
-        compact ? spacing.sm : spacing.xs,
-      ),
+      padding: EdgeInsets.all(compact ? spacing.sm : spacing.xs),
       child: Icon(
         Icons.add_rounded,
         size: design.icons.large,
-        color: colors.dark
-            ? colors.ready
-            : colors.text,
+        color: colors.green,
       ),
     );
   }
 
-  Widget _header(
-    TaskWorkspaceData data,
-    bool compact,
-  ) {
+  Widget _header(TaskWorkspaceData data, bool compact) {
     final strings = TaskStrings.of(context);
 
     final colors = TaskPalette.of(context);
@@ -859,18 +693,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.displayLarge?.copyWith(
         color: colors.text,
-        fontWeight: colors.dark
-            ? FontWeight.w700
-            : FontWeight.w500,
+        fontWeight: colors.dark ? FontWeight.w700 : FontWeight.w500,
       ),
     );
 
     return Row(
       children: [
-        if (compact)
-          Expanded(child: title)
-        else
-          Flexible(child: title),
+        if (compact) Expanded(child: title) else Flexible(child: title),
 
         if (!compact) ...[
           SizedBox(width: spacing.lg),
@@ -884,10 +713,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             onPressed: () => _filters(data),
             radius: design.geometry.controlRadius,
             padding: spacing.control,
-            child: Icon(
-              Icons.filter_alt_outlined,
-              size: design.icons.normal,
-            ),
+            child: Icon(Icons.filter_alt_outlined, size: design.icons.normal),
           ),
       ],
     );
@@ -907,29 +733,23 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final projectName = _project == null
         ? strings.projects
         : _project!.isEmpty
-            ? strings.standalone
-            : data.projectsById[_project]?.title ??
-                strings.projects;
+        ? strings.standalone
+        : data.projectsById[_project]?.title ?? strings.projects;
 
     Widget filterButton(TaskFilter filter) {
       final selected = _boardMode
           ? _filterForStatus(_boardStatus) == filter
           : _filter == filter ||
-              (_filter == TaskFilter.active &&
-                  filter == TaskFilter.ready);
+                (_filter == TaskFilter.active && filter == TaskFilter.ready);
 
       return TaskGlassButton(
-        key: ValueKey(
-          'tasks-filter-${filter.name}',
-        ),
+        key: ValueKey('tasks-filter-${filter.name}'),
         selected: selected,
         onPressed: () => _setFilter(filter),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              _filterName(filter, strings),
-            ),
+            Text(_filterName(filter, strings)),
             SizedBox(width: spacing.xs),
             Container(
               padding: EdgeInsets.symmetric(
@@ -937,8 +757,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 vertical: spacing.xxs,
               ),
               decoration: BoxDecoration(
-                borderRadius:
-                    design.geometry.controlBorder,
+                borderRadius: design.geometry.controlBorder,
                 color: colors.dark
                     ? theme.colorScheme.surfaceContainerHighest
                     : Colors.transparent,
@@ -956,9 +775,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: spacing.xxs,
-        ),
+        padding: EdgeInsets.symmetric(vertical: spacing.xxs),
         child: Row(
           children: [
             for (final filter in [
@@ -966,43 +783,29 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               TaskFilter.all,
               TaskFilter.ready,
               TaskFilter.progress,
-              if (_boardMode)
-                TaskFilter.suspended,
+              if (_boardMode) TaskFilter.suspended,
               TaskFilter.completed,
-              if (_boardMode)
-                TaskFilter.cancelled,
-            ]) ...[
-              filterButton(filter),
-              SizedBox(width: spacing.xs),
-            ],
+              if (_boardMode) TaskFilter.cancelled,
+            ]) ...[filterButton(filter), SizedBox(width: spacing.xs)],
 
             SizedBox(width: spacing.xs),
 
             TaskGlassButton(
-              key: const ValueKey(
-                'tasks-project-selector',
-              ),
+              key: const ValueKey('tasks-project-selector'),
               onPressed: () => _projectPicker(data),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.layers_outlined,
-                  ),
+                  const Icon(Icons.layers_outlined),
                   SizedBox(width: spacing.xs),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
                       maxWidth: AppSize.preferenceWidth,
                     ),
-                    child: Text(
-                      projectName,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: Text(projectName, overflow: TextOverflow.ellipsis),
                   ),
                   SizedBox(width: spacing.xs),
-                  const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                  ),
+                  const Icon(Icons.keyboard_arrow_down_rounded),
                 ],
               ),
             ),
@@ -1010,9 +813,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             SizedBox(width: spacing.lg),
 
             TaskGlassButton(
-              key: const ValueKey(
-                'tasks-view-list',
-              ),
+              key: const ValueKey('tasks-view-list'),
               selected: !_boardMode,
               onPressed: () {
                 _setView(TaskView.list);
@@ -1030,9 +831,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             SizedBox(width: spacing.xxs),
 
             TaskGlassButton(
-              key: const ValueKey(
-                'tasks-view-board',
-              ),
+              key: const ValueKey('tasks-view-board'),
               selected: _boardMode,
               onPressed: () {
                 _setView(TaskView.board);
@@ -1040,9 +839,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.view_kanban_outlined,
-                  ),
+                  const Icon(Icons.view_kanban_outlined),
                   SizedBox(width: spacing.xs),
                   Text(strings.board),
                 ],
@@ -1062,10 +859,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     );
   }
 
-  WorkspaceRecord? _findTask(
-    TaskWorkspaceData data,
-    String? id,
-  ) {
+  WorkspaceRecord? _findTask(TaskWorkspaceData data, String? id) {
     if (id == null) {
       return null;
     }
@@ -1079,14 +873,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     return null;
   }
 
-  Widget _inspector(
-    WorkspaceRecord task,
-    TaskWorkspaceData data,
-  ) {
+  Widget _inspector(WorkspaceRecord task, TaskWorkspaceData data) {
     return TaskDetailsPanel(
-      key: ValueKey(
-        'phase21-inspector-${task.id}',
-      ),
+      key: ValueKey('phase21-inspector-${task.id}'),
       task: task,
       data: data,
       onEdit: _edit,
@@ -1101,47 +890,28 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   Widget _liveInspector(String taskId) {
     return Consumer(
       builder: (context, ref, child) {
-        final latest = ref.watch(
-          taskWorkspaceProvider,
-        );
+        final latest = ref.watch(taskWorkspaceProvider);
 
         return latest.when(
           data: (workspace) {
-            final task = _findTask(
-              workspace,
-              taskId,
-            );
+            final task = _findTask(workspace, taskId);
 
             if (task == null) {
-              return Text(
-                TaskStrings.of(context).empty,
-              );
+              return Text(TaskStrings.of(context).empty);
             }
 
-            return _inspector(
-              task,
-              workspace,
-            );
+            return _inspector(task, workspace);
           },
-          loading: () => const Center(
-            child: CircularProgressIndicator(),
-          ),
+          loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stack) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  workspaceErrorMessage(error),
-                  textAlign: TextAlign.center,
-                ),
+                Text(workspaceErrorMessage(error), textAlign: TextAlign.center),
                 TextButton.icon(
                   onPressed: _refresh,
-                  icon: const Icon(
-                    Icons.refresh_rounded,
-                  ),
-                  label: Text(
-                    context.l10n.retry,
-                  ),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(context.l10n.retry),
                 ),
               ],
             );
@@ -1151,9 +921,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     );
   }
 
-  Future<void> _openBoardInspector(
-    WorkspaceRecord task,
-  ) async {
+  Future<void> _openBoardInspector(WorkspaceRecord task) async {
     if (_inspectorOpen || !mounted) {
       return;
     }
@@ -1174,26 +942,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     bool? dismissCompletely;
 
     try {
-      dismissCompletely =
-          await showGeneralDialog<bool>(
+      dismissCompletely = await showGeneralDialog<bool>(
         context: context,
         barrierDismissible: true,
-        barrierLabel: MaterialLocalizations.of(context)
-            .modalBarrierDismissLabel,
-        barrierColor: scheme.scrim.withValues(
-          alpha: AppGlass.scrimOpacity,
-        ),
-        transitionDuration: motion.duration(
-          AppMotion.overlay,
-        ),
-        pageBuilder: (
-          dialogContext,
-          animation,
-          secondary,
-        ) {
-          final design = AdaptiveDesign.of(
-            dialogContext,
-          );
+        barrierLabel: MaterialLocalizations.of(
+          context,
+        ).modalBarrierDismissLabel,
+        barrierColor: scheme.scrim.withValues(alpha: AppGlass.scrimOpacity),
+        transitionDuration: motion.duration(AppMotion.overlay),
+        pageBuilder: (dialogContext, animation, secondary) {
+          final design = AdaptiveDesign.of(dialogContext);
 
           final spacing = design.spacing;
 
@@ -1206,9 +964,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     maxWidth: AppSize.dialogWidth,
                   ),
                   child: GlassSurface(
-                    key: const ValueKey(
-                      'board-expanded-inspector',
-                    ),
+                    key: const ValueKey('board-expanded-inspector'),
                     role: GlassRole.elevated,
                     blur: true,
                     padding: EdgeInsets.zero,
@@ -1227,9 +983,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                               children: [
                                 Expanded(
                                   child: Text(
-                                    dialogContext
-                                        .l10n
-                                        .taskDetails,
+                                    dialogContext.l10n.taskDetails,
                                     style: Theme.of(
                                       dialogContext,
                                     ).textTheme.labelLarge,
@@ -1240,37 +994,20 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                   key: const ValueKey(
                                     'board-minimize-inspector',
                                   ),
-                                  tooltip: strings.text(
-                                    'Minimize',
-                                    '最小化',
-                                  ),
+                                  tooltip: strings.text('Minimize', '最小化'),
                                   onPressed: () {
-                                    Navigator.pop(
-                                      dialogContext,
-                                      false,
-                                    );
+                                    Navigator.pop(dialogContext, false);
                                   },
-                                  icon: const Icon(
-                                    Icons.remove_rounded,
-                                  ),
+                                  icon: const Icon(Icons.remove_rounded),
                                 ),
 
                                 IconButton(
-                                  key: const ValueKey(
-                                    'board-close-inspector',
-                                  ),
-                                  tooltip: dialogContext
-                                      .l10n
-                                      .close,
+                                  key: const ValueKey('board-close-inspector'),
+                                  tooltip: dialogContext.l10n.close,
                                   onPressed: () {
-                                    Navigator.pop(
-                                      dialogContext,
-                                      true,
-                                    );
+                                    Navigator.pop(dialogContext, true);
                                   },
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                  ),
+                                  icon: const Icon(Icons.close_rounded),
                                 ),
                               ],
                             ),
@@ -1280,11 +1017,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             child: SingleChildScrollView(
                               padding: spacing.content,
                               keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior
-                                      .onDrag,
-                              child: _liveInspector(
-                                task.id,
-                              ),
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              child: _liveInspector(task.id),
                             ),
                           ),
                         ],
@@ -1296,20 +1030,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             ),
           );
         },
-        transitionBuilder: (
-          context,
-          animation,
-          secondary,
-          child,
-        ) {
+        transitionBuilder: (context, animation, secondary, child) {
           if (!motion.transitions) {
             return child;
           }
 
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
       );
     } finally {
@@ -1328,19 +1054,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     }
   }
 
-  Future<void> _select(
-    WorkspaceRecord task,
-    bool compact,
-  ) async {
+  Future<void> _select(WorkspaceRecord task, bool compact) async {
     if (!mounted) {
       return;
     }
 
     if (task.kind == WorkspaceKind.capture) {
-      await _advanced(
-        record: task,
-        kind: WorkspaceKind.capture,
-      );
+      await _advanced(record: task, kind: WorkspaceKind.capture);
 
       return;
     }
@@ -1366,10 +1086,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     _inspectorOpen = true;
 
     try {
-      await workspaceOverlay<void>(
-        context,
-        _liveInspector(task.id),
-      );
+      await workspaceOverlay<void>(context, _liveInspector(task.id));
     } finally {
       _inspectorOpen = false;
 
@@ -1392,52 +1109,31 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     if (task.kind == WorkspaceKind.capture) {
       return ListTile(
-        key: ValueKey(
-          'tasks-inbox-${task.id}',
-        ),
-        leading: const Icon(
-          Icons.inbox_outlined,
-        ),
-        title: Text(
-          task.title,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: const Icon(
-          Icons.chevron_right_rounded,
-        ),
+        key: ValueKey('tasks-inbox-${task.id}'),
+        leading: const Icon(Icons.inbox_outlined),
+        title: Text(task.title, maxLines: 3, overflow: TextOverflow.ellipsis),
+        trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => _select(task, compact),
       );
     }
 
-    final enabled = !_busy.contains(task.id) &&
+    final enabled =
+        !_busy.contains(task.id) &&
         !task.archived &&
         task.status != 'cancelled' &&
         (task.status == 'completed'
-            ? _repository.supports(
-                'task.change_status',
-              )
-            : _repository.supports(
-                  'task.complete',
-                ) &&
-                _repository.supports(
-                  'task.completion_review',
-                ));
+            ? _repository.supports('task.change_status')
+            : _repository.supports('task.complete') &&
+                  _repository.supports('task.completion_review'));
 
     return TaskRecordRow(
-      key: ValueKey(
-        'tasks-row-${task.id}',
-      ),
+      key: ValueKey('tasks-row-${task.id}'),
       task: task,
-      project: data.projectName(task) ??
-          strings.standalone,
+      project: data.projectName(task) ?? strings.standalone,
       compact: compact || board,
-      selected: (!compact || board) &&
-          task.id == selectedId,
+      selected: (!compact || board) && task.id == selectedId,
       onPressed: () => _select(task, compact),
-      onComplete: enabled
-          ? () => _complete(task)
-          : null,
+      onComplete: enabled ? () => _complete(task) : null,
     );
   }
 
@@ -1466,21 +1162,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         ref.invalidate(taskWorkspaceProvider);
 
         try {
-          await ref.read(
-            taskWorkspaceProvider.future,
-          );
+          await ref.read(taskWorkspaceProvider.future);
         } catch (error) {
           _message(error);
         }
       },
       child: ListView.builder(
         key: const ValueKey('tasks-list'),
-        physics:
-            const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
           bottom: compact
-              ? design.geometry.touchTarget +
-                  spacing.xxl
+              ? design.geometry.touchTarget + spacing.xxl
               : spacing.xxl,
         ),
         itemCount: rows.length,
@@ -1489,21 +1181,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
           if (value is String) {
             return Padding(
-              padding: EdgeInsets.only(
-                top: index == 0
-                    ? 0
-                    : spacing.md,
-              ),
+              padding: EdgeInsets.only(top: index == 0 ? 0 : spacing.md),
               child: TaskGroupHeader(
-                key: ValueKey(
-                  'tasks-group-$value',
-                ),
+                key: ValueKey('tasks-group-$value'),
                 status: value,
                 count: groups[value]!.length,
                 compact: compact,
-                expanded: !_collapsed.contains(
-                  value,
-                ),
+                expanded: !_collapsed.contains(value),
                 onPressed: () {
                   setState(() {
                     if (!_collapsed.add(value)) {
@@ -1526,14 +1210,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     );
   }
 
-  Widget _board(
-    TaskWorkspaceData data,
-    bool compact,
-  ) {
-    final groups = data.grouped(
-      filter: TaskFilter.all,
-      project: _project,
-    );
+  Widget _board(TaskWorkspaceData data, bool compact) {
+    final groups = data.grouped(filter: TaskFilter.all, project: _project);
 
     final ordered = <String, List<WorkspaceRecord>>{
       'ready': groups['ready'] ?? const [],
@@ -1549,10 +1227,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       }
     }
 
-    final minimized = _findTask(
-      data,
-      _minimizedId,
-    );
+    final minimized = _findTask(data, _minimizedId);
 
     return TaskGlassBoard(
       key: const ValueKey('tasks-board'),
@@ -1561,8 +1236,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       compact: compact,
       minimizedTask: minimized,
       onStatusFocused: (status) {
-        if (!mounted ||
-            _boardStatus == status) {
+        if (!mounted || _boardStatus == status) {
           return;
         }
 
@@ -1591,10 +1265,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     );
   }
 
-  Widget _content(
-    TaskWorkspaceData data,
-    bool compact,
-  ) {
+  Widget _content(TaskWorkspaceData data, bool compact) {
     if (_boardMode) {
       return _board(data, compact);
     }
@@ -1607,19 +1278,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     final spacing = design.spacing;
 
-    final groups = data.grouped(
-      filter: _filter,
-      project: _project,
-    );
+    final groups = data.grouped(filter: _filter, project: _project);
 
-    final records = groups.values.expand(
-      (group) => group,
-    );
+    final records = groups.values.expand((group) => group);
 
     WorkspaceRecord? selected;
 
-    if (!compact &&
-        _filter != TaskFilter.inbox) {
+    if (!compact && _filter != TaskFilter.inbox) {
       for (final task in records) {
         selected ??= task;
 
@@ -1657,17 +1322,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
               SizedBox(height: spacing.md),
 
-              TaskGlassButton(
-                onPressed: _reset,
-                child: Text(strings.reset),
-              ),
+              TaskGlassButton(onPressed: _reset, child: Text(strings.reset)),
 
               if (_filter == TaskFilter.inbox) ...[
                 SizedBox(height: spacing.sm),
                 TaskGlassButton(
-                  onPressed: () => _advanced(
-                    kind: WorkspaceKind.capture,
-                  ),
+                  onPressed: () => _advanced(kind: WorkspaceKind.capture),
                   child: Text(strings.openInbox),
                 ),
               ],
@@ -1677,15 +1337,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       );
     }
 
-    final body = _list(
-      data,
-      groups,
-      compact,
-      selected?.id,
-    );
+    final body = _list(data, groups, compact, selected?.id);
 
-    if (compact ||
-        _filter == TaskFilter.inbox) {
+    if (compact || _filter == TaskFilter.inbox) {
       return body;
     }
 
@@ -1693,8 +1347,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final preferredInspectorWidth =
-            design.dimension(
+        final preferredInspectorWidth = design.dimension(
           AppSize.desktopInspector,
           AppSize.dialogWidth,
           minimum: AppSize.desktopInspector,
@@ -1702,24 +1355,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         );
 
         final maximumInspectorWidth =
-            constraints.maxWidth -
-                AppBreakpoint.medium -
-                spacing.lg;
+            constraints.maxWidth - AppBreakpoint.medium - spacing.lg;
 
-        final inspectorWidth =
-            preferredInspectorWidth.clamp(
-          0.0,
-          maximumInspectorWidth
-              .clamp(
-                0.0,
-                constraints.maxWidth,
-              )
-              .toDouble(),
-        ).toDouble();
+        final inspectorWidth = preferredInspectorWidth
+            .clamp(
+              0.0,
+              maximumInspectorWidth.clamp(0.0, constraints.maxWidth).toDouble(),
+            )
+            .toDouble();
 
         return Row(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               child: Column(
@@ -1747,16 +1393,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 ),
               ),
               child: SingleChildScrollView(
-                key: ValueKey(
-                  'tasks-inspector-${activeTask?.id}',
-                ),
+                key: ValueKey('tasks-inspector-${activeTask?.id}'),
                 padding: spacing.content,
                 child: activeTask == null
                     ? Text(strings.selectTask)
-                    : _inspector(
-                        activeTask,
-                        data,
-                      ),
+                    : _inspector(activeTask, data),
               ),
             ),
           ],
@@ -1767,9 +1408,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final result = ref.watch(
-      taskWorkspaceProvider,
-    );
+    final result = ref.watch(taskWorkspaceProvider);
 
     final strings = TaskStrings.of(context);
 
@@ -1782,8 +1421,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         return Center(
           child: Semantics(
             label: strings.loading,
-            child:
-                const CircularProgressIndicator(),
+            child: const CircularProgressIndicator(),
           ),
         );
       },
@@ -1805,10 +1443,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 
                 SizedBox(height: spacing.xs),
 
-                Text(
-                  workspaceErrorMessage(error),
-                  textAlign: TextAlign.center,
-                ),
+                Text(workspaceErrorMessage(error), textAlign: TextAlign.center),
 
                 SizedBox(height: spacing.md),
 
@@ -1826,32 +1461,22 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           builder: (context, constraints) {
             final bodySize = design.typography.body;
 
-            final scaledBody =
-                MediaQuery.textScalerOf(context)
-                    .scale(bodySize);
+            final scaledBody = MediaQuery.textScalerOf(context).scale(bodySize);
 
-            final additionalWidth =
-                (scaledBody - bodySize)
-                    .clamp(0.0, double.infinity)
-                    .toDouble();
+            final additionalWidth = (scaledBody - bodySize)
+                .clamp(0.0, double.infinity)
+                .toDouble();
 
             final minimumInspectorLayout =
                 AppBreakpoint.expanded +
-                    additionalWidth *
-                        TaskFilter.values.length;
+                additionalWidth * TaskFilter.values.length;
 
-            final compact =
-                constraints.maxWidth <
-                    minimumInspectorLayout;
+            final compact = constraints.maxWidth < minimumInspectorLayout;
 
-            final short =
-                constraints.maxHeight <
-                    AppSize.graphSpecimenHeight;
+            final short = constraints.maxHeight < AppSize.graphSpecimenHeight;
 
             return Padding(
-              key: const ValueKey(
-                'phase16-tasks-workspace',
-              ),
+              key: const ValueKey('phase16-tasks-workspace'),
               padding: EdgeInsetsDirectional.fromSTEB(
                 compact ? spacing.xxs : spacing.sm,
                 compact ? spacing.xxs : spacing.md,
@@ -1862,33 +1487,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 children: [
                   Positioned.fill(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!short) ...[
                           _header(data, compact),
 
-                          SizedBox(
-                            height: compact
-                                ? spacing.xs
-                                : spacing.md,
-                          ),
+                          SizedBox(height: compact ? spacing.xs : spacing.md),
 
                           if (!compact) ...[
                             _toolbar(data),
 
-                            SizedBox(
-                              height: spacing.md,
-                            ),
+                            SizedBox(height: spacing.md),
                           ],
                         ],
 
-                        Expanded(
-                          child: _content(
-                            data,
-                            compact,
-                          ),
-                        ),
+                        Expanded(child: _content(data, compact)),
                       ],
                     ),
                   ),
@@ -1896,12 +1509,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   if (compact && !short)
                     PositionedDirectional(
                       end: spacing.xxs,
-                      bottom: _boardMode
-                          ? 0
-                          : spacing.sm,
-                      child: _addButton(
-                        compact: true,
-                      ),
+                      bottom: _boardMode ? 0 : spacing.sm,
+                      child: _addButton(compact: true),
                     ),
                 ],
               ),

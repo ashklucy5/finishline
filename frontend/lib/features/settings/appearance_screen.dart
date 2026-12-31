@@ -13,6 +13,7 @@ import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/workspace_colors.dart';
 import '../runtime/runtime_screen.dart';
 import '../search/search_glass.dart';
+import 'palette_picker.dart';
 import 'language_settings_panel.dart';
 import 'notification_settings_panel.dart';
 import 'objective_followup_panel.dart';
@@ -53,37 +54,25 @@ extension on _SettingsSection {
 
   IconData get icon {
     return switch (this) {
-      _SettingsSection.appearance =>
-        Icons.desktop_windows_outlined,
-      _SettingsSection.preferences =>
-        Icons.tune_rounded,
-      _SettingsSection.workspace =>
-        Icons.layers_outlined,
-      _SettingsSection.notifications =>
-        Icons.notifications_none_rounded,
-      _SettingsSection.intelligence =>
-        Icons.auto_awesome_outlined,
-      _SettingsSection.security =>
-        Icons.shield_outlined,
-      _SettingsSection.backup =>
-        Icons.sync_rounded,
-      _SettingsSection.help =>
-        Icons.help_outline_rounded,
+      _SettingsSection.appearance => Icons.desktop_windows_outlined,
+      _SettingsSection.preferences => Icons.tune_rounded,
+      _SettingsSection.workspace => Icons.layers_outlined,
+      _SettingsSection.notifications => Icons.notifications_none_rounded,
+      _SettingsSection.intelligence => Icons.auto_awesome_outlined,
+      _SettingsSection.security => Icons.shield_outlined,
+      _SettingsSection.backup => Icons.sync_rounded,
+      _SettingsSection.help => Icons.help_outline_rounded,
     };
   }
 }
 
 class AppearanceScreen extends StatefulWidget {
-  const AppearanceScreen({
-    super.key,
-    required this.persistence,
-  });
+  const AppearanceScreen({super.key, required this.persistence});
 
   final AppearancePersistence persistence;
 
   @override
-  State<AppearanceScreen> createState() =>
-      _AppearanceScreenState();
+  State<AppearanceScreen> createState() => _AppearanceScreenState();
 }
 
 class _AppearanceScreenState extends State<AppearanceScreen> {
@@ -138,17 +127,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           bodySize * 12 + spacing.md,
         );
 
-        final wide = constraints.maxWidth >=
-                AppBreakpoint.expanded &&
-            constraints.maxWidth - sidebarWidth >=
-                AppSize.dialogWidth;
+        final wide =
+            constraints.maxWidth >= AppBreakpoint.expanded &&
+            constraints.maxWidth - sidebarWidth >= AppSize.dialogWidth;
 
         final content = SingleChildScrollView(
-          key: PageStorageKey(
-            'settings-section-${_section.name}',
-          ),
-          keyboardDismissBehavior:
-              ScrollViewKeyboardDismissBehavior.onDrag,
+          key: PageStorageKey('settings-section-${_section.name}'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsetsDirectional.only(
             start: wide ? spacing.xxl : spacing.xs,
             end: wide ? spacing.xxl : spacing.xs,
@@ -159,8 +144,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             alignment: AlignmentDirectional.topStart,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                maxWidth: AppSize.readingWidth *
-                    math.max(1.0, design.scale),
+                maxWidth: AppSize.readingWidth * math.max(1.0, design.scale),
               ),
               child: SizedBox(
                 width: double.infinity,
@@ -214,23 +198,18 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
                   tooltip: strings.back,
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: () {
-                    if (_section !=
-                        _SettingsSection.appearance) {
+                    if (_section != _SettingsSection.appearance) {
                       _select(_SettingsSection.appearance);
                       return;
                     }
 
-                    unawaited(
-                      Navigator.of(context).maybePop(),
-                    );
+                    unawaited(Navigator.of(context).maybePop());
                   },
                 ),
                 Expanded(
                   child: Text(
                     strings.settings,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
                 IconButton(
@@ -265,9 +244,7 @@ class _SettingsNavigation extends StatelessWidget {
     final design = AdaptiveDesign.of(context);
     final spacing = design.spacing;
 
-    final compact = AppearanceScope.settingsOf(
-      context,
-    ).compactDensity;
+    final compact = AppearanceScope.settingsOf(context).compactDensity;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -275,13 +252,11 @@ class _SettingsNavigation extends StatelessWidget {
         for (final section in _SettingsSection.values)
           Padding(
             padding: EdgeInsets.only(
-              bottom: (compact ? spacing.xxs : spacing.xs) *
-                  (sidebar ? .75 : 1.0),
+              bottom:
+                  (compact ? spacing.xxs : spacing.xs) * (sidebar ? .75 : 1.0),
             ),
             child: _NavigationItem(
-              key: ValueKey(
-                'settings-nav-${section.name}',
-              ),
+              key: ValueKey('settings-nav-${section.name}'),
               sidebar: sidebar,
               section: section,
               selected: section == selected,
@@ -337,6 +312,8 @@ class _NavigationItem extends StatelessWidget {
               children: [
                 Icon(
                   section.icon,
+                  color: selected ? theme.colorScheme.primary : null,
+
                   size: sidebar ? design.icons.navigation : design.icons.large,
                 ),
                 SizedBox(width: sidebar ? spacing.xs : spacing.sm),
@@ -361,10 +338,7 @@ class _NavigationItem extends StatelessWidget {
       selected: selected,
       button: true,
       child: selected
-          ? SearchGlass(
-              role: SearchGlassRole.input,
-              child: item,
-            )
+          ? SearchGlass(role: SearchGlassRole.selection, child: item)
           : item,
     );
   }
@@ -389,30 +363,21 @@ class _SettingsContent extends StatelessWidget {
     final strings = context.l10n;
 
     final content = switch (section) {
-      _SettingsSection.appearance => _AppearancePanel(
-          wide: wide,
-        ),
-      _SettingsSection.preferences =>
-        const _PreferencesPanel(),
+      _SettingsSection.appearance => _AppearancePanel(wide: wide),
+      _SettingsSection.preferences => const _PreferencesPanel(),
       _SettingsSection.workspace => const _PanelGroup(
-          children: [
-            TimeZoneSettingsPanel(),
-            PlanningSettingsPanel(),
-          ],
-        ),
-      _SettingsSection.notifications =>
-        const NotificationSettingsPanel(),
+        children: [TimeZoneSettingsPanel(), PlanningSettingsPanel()],
+      ),
+      _SettingsSection.notifications => const NotificationSettingsPanel(),
       _SettingsSection.intelligence => const _PanelGroup(
-          children: [
-            ProviderSettingsPanel(),
-            ObjectiveSettingsPanel(),
-            ObjectiveFollowupPanel(),
-          ],
-        ),
-      _SettingsSection.security =>
-        const SecuritySettingsPanel(),
-      _SettingsSection.backup =>
-        const RecoverySettingsPanel(),
+        children: [
+          ProviderSettingsPanel(),
+          ObjectiveSettingsPanel(),
+          ObjectiveFollowupPanel(),
+        ],
+      ),
+      _SettingsSection.security => const SecuritySettingsPanel(),
+      _SettingsSection.backup => const RecoverySettingsPanel(),
       _SettingsSection.help => const _HelpPanel(),
     };
 
@@ -424,10 +389,7 @@ class _SettingsContent extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(
-            section.label(context),
-            style: text.headlineMedium,
-          ),
+          child: Text(section.label(context), style: text.headlineMedium),
         ),
         if (section == _SettingsSection.appearance) ...[
           SizedBox(height: spacing.xs),
@@ -458,18 +420,14 @@ class _SettingsContent extends StatelessWidget {
           content,
         if (section == _SettingsSection.appearance ||
             section == _SettingsSection.preferences)
-          _PersistenceFeedback(
-            persistence: persistence,
-          ),
+          _PersistenceFeedback(persistence: persistence),
       ],
     );
   }
 }
 
 class _PanelGroup extends StatelessWidget {
-  const _PanelGroup({
-    required this.children,
-  });
+  const _PanelGroup({required this.children});
 
   final List<Widget> children;
 
@@ -480,9 +438,7 @@ class _PanelGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var index = 0;
-            index < children.length;
-            index++) ...[
+        for (var index = 0; index < children.length; index++) ...[
           if (index > 0) SizedBox(height: spacing.md),
           children[index],
         ],
@@ -492,9 +448,7 @@ class _PanelGroup extends StatelessWidget {
 }
 
 class _AppearancePanel extends StatelessWidget {
-  const _AppearancePanel({
-    required this.wide,
-  });
+  const _AppearancePanel({required this.wide});
 
   final bool wide;
 
@@ -548,9 +502,7 @@ class _AppearancePanel extends StatelessWidget {
               builder: (context, constraints) {
                 final heading = Text(
                   strings.theme,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium,
+                  style: Theme.of(context).textTheme.titleMedium,
                 );
 
                 final preview = SettingsThemePreview(
@@ -566,8 +518,7 @@ class _AppearancePanel extends StatelessWidget {
 
                 if (constraints.maxWidth < body * 36) {
                   return Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       heading,
                       SizedBox(height: spacing.md),
@@ -577,18 +528,11 @@ class _AppearancePanel extends StatelessWidget {
                 }
 
                 return Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      flex: 1,
-                      child: heading,
-                    ),
+                    Expanded(flex: 1, child: heading),
                     SizedBox(width: spacing.md),
-                    Expanded(
-                      flex: 4,
-                      child: preview,
-                    ),
+                    Expanded(flex: 4, child: preview),
                   ],
                 );
               },
@@ -627,10 +571,7 @@ class _AppearancePanel extends StatelessWidget {
 
         const _SettingsDivider(),
 
-        if (wide)
-          const _DensitySetting()
-        else
-          const _FontScaleSetting(),
+        if (wide) const _DensitySetting() else const _FontScaleSetting(),
 
         SizedBox(height: spacing.xl),
 
@@ -641,9 +582,7 @@ class _AppearancePanel extends StatelessWidget {
 }
 
 class _AppearanceOptions extends StatelessWidget {
-  const _AppearanceOptions({
-    required this.wide,
-  });
+  const _AppearanceOptions({required this.wide});
 
   final bool wide;
 
@@ -658,10 +597,11 @@ class _AppearanceOptions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (wide) ...[
-          const _SettingsDivider(),
-          const _FontScaleSetting(),
-        ],
+        if (wide) ...[const _SettingsDivider(), const _FontScaleSetting()],
+
+        const _SettingsDivider(),
+
+        const PalettePicker(key: ValueKey('appearance-family')),
 
         SizedBox(height: spacing.sm),
 
@@ -766,28 +706,20 @@ class _FontScaleSetting extends StatelessWidget {
       title: strings.settingsScale,
       child: Builder(
         builder: (sheetContext) {
-          final colors = WorkspaceColors.of(sheetContext);
+          final colors = Theme.of(sheetContext).colorScheme;
 
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final percent
-                  in AppearanceSettings.supportedFontPercentages)
+              for (final percent in AppearanceSettings.supportedFontPercentages)
                 ListTile(
                   key: ValueKey('settings-scale-$percent'),
-                  selected:
-                      percent == controller.value.fontPercent,
-                  selectedColor: colors.green,
-                  title: Text(
-                    strings.settingsPercent(percent),
-                  ),
-                  trailing:
-                      percent == controller.value.fontPercent
-                          ? Icon(
-                              Icons.check_rounded,
-                              color: colors.green,
-                            )
-                          : null,
+                  selected: percent == controller.value.fontPercent,
+                  selectedColor: colors.primary,
+                  title: Text(strings.settingsPercent(percent)),
+                  trailing: percent == controller.value.fontPercent
+                      ? Icon(Icons.check_rounded, color: colors.primary)
+                      : null,
                   onTap: () {
                     Navigator.of(sheetContext).pop(percent);
                   },
@@ -815,18 +747,14 @@ class _FontScaleSetting extends StatelessWidget {
       icon: Icons.text_fields_rounded,
       title: strings.settingsScale,
       description: strings.settingsScaleHint,
-      trailing: _RowValue(
-        value: strings.settingsPercent(settings.fontPercent),
-      ),
+      trailing: _RowValue(value: strings.settingsPercent(settings.fontPercent)),
       onTap: () => _chooseScale(context),
     );
   }
 }
 
 class _RowValue extends StatelessWidget {
-  const _RowValue({
-    required this.value,
-  });
+  const _RowValue({required this.value});
 
   final String value;
 
@@ -837,17 +765,9 @@ class _RowValue extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Flexible(
-          child: Text(
-            value,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+        Flexible(child: Text(value, overflow: TextOverflow.ellipsis)),
         SizedBox(width: design.spacing.xxs),
-        Icon(
-          Icons.chevron_right_rounded,
-          size: design.icons.normal,
-        ),
+        Icon(Icons.chevron_right_rounded, size: design.icons.normal),
       ],
     );
   }
@@ -871,20 +791,19 @@ class _SettingToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = WorkspaceColors.of(context);
+    final colors = Theme.of(context).colorScheme;
 
     return MergeSemantics(
       child: _SettingRow(
         icon: icon,
         title: title,
         description: description,
-        onTap: onChanged == null
-            ? null
-            : () => onChanged!(!value),
+        onTap: onChanged == null ? null : () => onChanged!(!value),
         trailing: Switch(
           value: value,
-          activeTrackColor: colors.green,
-          activeThumbColor: Colors.white,
+          activeTrackColor: colors.primary,
+          activeThumbColor: colors.onPrimary,
+
           onChanged: onChanged,
         ),
       ),
@@ -914,18 +833,13 @@ class _SettingRow extends StatelessWidget {
     final spacing = design.spacing;
     final theme = Theme.of(context);
 
-    final compact = AppearanceScope.settingsOf(
-      context,
-    ).compactDensity;
+    final compact = AppearanceScope.settingsOf(context).compactDensity;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          title,
-          style: theme.textTheme.titleMedium,
-        ),
+        Text(title, style: theme.textTheme.titleMedium),
         if (description != null) ...[
           SizedBox(height: spacing.xxs),
           Text(
@@ -944,9 +858,7 @@ class _SettingRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: design.geometry.controlBorder,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: design.geometry.touchTarget,
-          ),
+          constraints: BoxConstraints(minHeight: design.geometry.touchTarget),
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: compact ? spacing.xs : spacing.md,
@@ -958,17 +870,13 @@ class _SettingRow extends StatelessWidget {
                   context,
                 ).scale(design.typography.body);
 
-                final stacked =
-                    constraints.maxWidth < scaledBody * 16;
+                final stacked = constraints.maxWidth < scaledBody * 16;
 
                 final label = Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (icon != null) ...[
-                      Icon(
-                        icon,
-                        size: design.icons.large,
-                      ),
+                      Icon(icon, size: design.icons.large),
                       SizedBox(width: spacing.sm),
                     ],
                     Expanded(child: copy),
@@ -977,14 +885,12 @@ class _SettingRow extends StatelessWidget {
 
                 if (stacked) {
                   return Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       label,
                       SizedBox(height: spacing.xs),
                       Align(
-                        alignment:
-                            AlignmentDirectional.centerEnd,
+                        alignment: AlignmentDirectional.centerEnd,
                         child: trailing,
                       ),
                     ],
@@ -1037,26 +943,16 @@ class _HelpPanel extends StatelessWidget {
       children: [
         ExpansionTile(
           title: Text(strings.settingsHelpSearch),
-          children: [
-            ListTile(
-              title: Text(strings.settingsHelpSearchHint),
-            ),
-          ],
+          children: [ListTile(title: Text(strings.settingsHelpSearchHint))],
         ),
         ExpansionTile(
           title: Text(strings.settingsHelpBackup),
-          children: [
-            ListTile(
-              title: Text(strings.settingsHelpBackupHint),
-            ),
-          ],
+          children: [ListTile(title: Text(strings.settingsHelpBackupHint))],
         ),
         ExpansionTile(
           key: const ValueKey('settings-runtime'),
           title: Text(strings.runtime),
-          children: const [
-            RuntimeScreen(),
-          ],
+          children: const [RuntimeScreen()],
         ),
       ],
     );
@@ -1070,8 +966,7 @@ Future<T?> _settingsSheet<T>(
 }) {
   final design = AdaptiveDesign.of(context);
 
-  final desktop = MediaQuery.sizeOf(context).width >=
-      AppBreakpoint.expanded;
+  final desktop = MediaQuery.sizeOf(context).width >= AppBreakpoint.expanded;
 
   Widget surface(BuildContext sheetContext) {
     final spacing = design.spacing;
@@ -1093,9 +988,7 @@ Future<T?> _settingsSheet<T>(
                   Expanded(
                     child: Text(
                       title,
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .titleLarge,
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
@@ -1110,11 +1003,7 @@ Future<T?> _settingsSheet<T>(
                 ],
               ),
               SizedBox(height: spacing.sm),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: child,
-                ),
-              ),
+              Flexible(child: SingleChildScrollView(child: child)),
             ],
           ),
         ),
@@ -1135,14 +1024,11 @@ Future<T?> _settingsSheet<T>(
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
-          insetPadding: EdgeInsets.all(
-            design.spacing.lg,
-          ),
+          insetPadding: EdgeInsets.all(design.spacing.lg),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: AppSize.dialogWidth * design.scale,
-              maxHeight:
-                  MediaQuery.sizeOf(dialogContext).height * .8,
+              maxHeight: MediaQuery.sizeOf(dialogContext).height * .8,
             ),
             child: surface(dialogContext),
           ),
@@ -1171,9 +1057,7 @@ Future<T?> _settingsSheet<T>(
 }
 
 class _PersistenceFeedback extends StatelessWidget {
-  const _PersistenceFeedback({
-    required this.persistence,
-  });
+  const _PersistenceFeedback({required this.persistence});
 
   final AppearancePersistence persistence;
 
@@ -1190,33 +1074,28 @@ class _PersistenceFeedback extends StatelessWidget {
         }
 
         final Widget feedback = switch (status) {
-          AppearanceSaveStatus.idle =>
-            const SizedBox.shrink(),
-          AppearanceSaveStatus.saving =>
-            Text(strings.savingAppearance),
+          AppearanceSaveStatus.idle => const SizedBox.shrink(),
+          AppearanceSaveStatus.saving => Text(strings.savingAppearance),
           AppearanceSaveStatus.saved => Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppStatus(
-                label: strings.appearanceSaved,
-                tone: StatusTone.success,
-              ),
+            alignment: AlignmentDirectional.centerStart,
+            child: AppStatus(
+              label: strings.appearanceSaved,
+              tone: StatusTone.success,
             ),
+          ),
           AppearanceSaveStatus.readFailed => _failure(
-              context,
-              strings.appearanceReadFailed,
-            ),
+            context,
+            strings.appearanceReadFailed,
+          ),
           AppearanceSaveStatus.writeFailed => _failure(
-              context,
-              strings.appearanceWriteFailed,
-            ),
+            context,
+            strings.appearanceWriteFailed,
+          ),
         };
 
         return Padding(
           padding: EdgeInsets.only(top: spacing.sm),
-          child: Semantics(
-            liveRegion: true,
-            child: feedback,
-          ),
+          child: Semantics(liveRegion: true, child: feedback),
         );
       },
     );
@@ -1231,11 +1110,7 @@ class _PersistenceFeedback extends StatelessWidget {
       icon: Icons.warning_amber_rounded,
       actionLabel: strings.saveCurrentAppearance,
       onAction: () {
-        unawaited(
-          persistence.save(
-            AppearanceScope.settingsOf(context),
-          ),
-        );
+        unawaited(persistence.save(AppearanceScope.settingsOf(context)));
       },
     );
   }

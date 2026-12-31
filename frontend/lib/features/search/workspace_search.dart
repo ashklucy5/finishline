@@ -16,82 +16,50 @@ import '../workspace/application/workspace_repository.dart';
 import '../workspace/domain/workspace_record.dart';
 import '../workspace/presentation/workspace_fields.dart';
 import '../workspace/presentation/workspace_form.dart';
-import '../workspace/presentation/workspace_screen.dart'
-    show WorkspaceScreen;
+import '../workspace/presentation/workspace_screen.dart' show WorkspaceScreen;
 
 import 'search_data.dart';
 import 'search_glass.dart';
 import 'search_strings.dart';
 
 abstract final class WorkspaceSearchKeys {
-  static const surface = ValueKey<String>(
-    'workspace-search-surface',
-  );
+  static const surface = ValueKey<String>('workspace-search-surface');
 
-  static const input = ValueKey<String>(
-    'workspace-search-input',
-  );
+  static const input = ValueKey<String>('workspace-search-input');
 
-  static const close = ValueKey<String>(
-    'workspace-search-close',
-  );
+  static const close = ValueKey<String>('workspace-search-close');
 
-  static const clear = ValueKey<String>(
-    'workspace-search-clear',
-  );
+  static const clear = ValueKey<String>('workspace-search-clear');
 
-  static const results = ValueKey<String>(
-    'workspace-search-results',
-  );
+  static const results = ValueKey<String>('workspace-search-results');
 
-  static const create = ValueKey<String>(
-    'workspace-search-create',
-  );
+  static const create = ValueKey<String>('workspace-search-create');
 
-  static const more = ValueKey<String>(
-    'workspace-search-more',
-  );
+  static const more = ValueKey<String>('workspace-search-more');
 
-  static const retry = ValueKey<String>(
-    'workspace-search-retry',
-  );
+  static const retry = ValueKey<String>('workspace-search-retry');
 
-  static const loading = ValueKey<String>(
-    'workspace-search-loading',
-  );
+  static const loading = ValueKey<String>('workspace-search-loading');
 
-  static const empty = ValueKey<String>(
-    'workspace-search-empty',
-  );
+  static const empty = ValueKey<String>('workspace-search-empty');
 
-  static const inputGlass = ValueKey<String>(
-    'workspace-search-input-glass',
-  );
+  static const inputGlass = ValueKey<String>('workspace-search-input-glass');
 
-  static const handle = ValueKey<String>(
-    'workspace-search-handle',
-  );
+  static const handle = ValueKey<String>('workspace-search-handle');
 
   static ValueKey<String> hit(SearchHit item) {
-    return ValueKey<String>(
-      'workspace-search-${item.identity}',
-    );
+    return ValueKey<String>('workspace-search-${item.identity}');
   }
 
   static ValueKey<String> group(String type) {
-    return ValueKey<String>(
-      'workspace-search-group-$type',
-    );
+    return ValueKey<String>('workspace-search-group-$type');
   }
 }
 
 class WorkspaceSearchSelection {
-  const WorkspaceSearchSelection.hit(this.hit)
-      : createTitle = null;
+  const WorkspaceSearchSelection.hit(this.hit) : createTitle = null;
 
-  const WorkspaceSearchSelection.create(
-    this.createTitle,
-  ) : hit = null;
+  const WorkspaceSearchSelection.create(this.createTitle) : hit = null;
 
   final SearchHit? hit;
 
@@ -137,24 +105,17 @@ class SearchLayout {
         ? constraints.maxWidth
         : media.size.width;
 
-    final availableHeight =
-        constraints.hasBoundedHeight
-            ? constraints.maxHeight
-            : media.size.height;
+    final availableHeight = constraints.hasBoundedHeight
+        ? constraints.maxHeight
+        : media.size.height;
 
-    final bodySize =
-        theme.textTheme.bodyMedium?.fontSize ??
-            AppSpace.md;
+    final bodySize = theme.textTheme.bodyMedium?.fontSize ?? AppSpace.md;
 
-    final scaledBody = media.textScaler.scale(
-      bodySize,
-    );
+    final scaledBody = media.textScaler.scale(bodySize);
 
     final scale = scaledBody / bodySize;
 
-    final window = WindowClass.resolve(
-      availableWidth,
-    );
+    final window = WindowClass.resolve(availableWidth);
 
     final inset = switch (window) {
       WindowClass.compact => AppSpace.sm,
@@ -163,9 +124,7 @@ class SearchLayout {
       WindowClass.wide => AppSpace.lg,
     };
 
-    final gap = window == WindowClass.compact
-        ? AppSpace.xs
-        : AppSpace.sm;
+    final gap = window == WindowClass.compact ? AppSpace.xs : AppSpace.sm;
 
     final preferredWidth = math.max(
       AppSize.dialogWidth,
@@ -175,10 +134,7 @@ class SearchLayout {
     final width = desktop
         ? math.min(
             availableWidth,
-            math.min(
-              preferredWidth,
-              AppSize.readingWidth,
-            ),
+            math.min(preferredWidth, AppSize.readingWidth),
           )
         : availableWidth;
 
@@ -195,55 +151,33 @@ class SearchLayout {
     );
 
     final reservedSpace = desktop
-        ? math.min(
-            availableHeight,
-            AppSpace.section,
-          )
+        ? math.min(availableHeight, AppSpace.section)
         : keyboardOpen
-            ? 0.0
-            : math.min(
-                availableHeight,
-                WorkspaceGeometry.mobileHeaderHeight +
-                    AppSpace.md,
-              );
+        ? 0.0
+        : math.min(
+            availableHeight,
+            WorkspaceGeometry.mobileHeaderHeight + AppSpace.md,
+          );
 
-    final desiredHeight = math.max(
-      0.0,
-      availableHeight - reservedSpace,
-    );
+    final desiredHeight = math.max(0.0, availableHeight - reservedSpace);
 
     final maxHeight = math.min(
       availableHeight,
       math.max(
         desiredHeight,
-        math.min(
-          availableHeight,
-          inputHeight + rowHeight + inset * 2,
-        ),
+        math.min(availableHeight, inputHeight + rowHeight + inset * 2),
       ),
     );
 
     final minimumHeight = desktop
-        ? math.min(
-            maxHeight,
-            inputHeight +
-                rowHeight * 3 +
-                inset * 2,
-          )
-        : math.min(
-            maxHeight,
-            inputHeight +
-                rowHeight * 6 +
-                inset * 2,
-          );
+        ? math.min(maxHeight, inputHeight + rowHeight * 3 + inset * 2)
+        : math.min(maxHeight, inputHeight + rowHeight * 6 + inset * 2);
 
-    final compact = maxHeight <
-        inputHeight +
-            rowHeight +
-            inset * 2 +
-            AppSpace.md;
+    final compact =
+        maxHeight < inputHeight + rowHeight + inset * 2 + AppSpace.md;
 
-    final showShortcut = desktop &&
+    final showShortcut =
+        desktop &&
         width >= AppSize.dialogWidth &&
         scale <= WorkspaceGeometry.largeTextThreshold;
 
@@ -259,9 +193,7 @@ class SearchLayout {
   }
 }
 
-Future<WorkspaceSearchSelection?> showWorkspaceSearch(
-  BuildContext context,
-) {
+Future<WorkspaceSearchSelection?> showWorkspaceSearch(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
 
   final platform = Theme.of(context).platform;
@@ -269,19 +201,13 @@ Future<WorkspaceSearchSelection?> showWorkspaceSearch(
   final desktop = switch (platform) {
     TargetPlatform.windows ||
     TargetPlatform.macOS ||
-    TargetPlatform.linux =>
-      size.width >= AppBreakpoint.medium,
+    TargetPlatform.linux => size.width >= AppBreakpoint.medium,
     _ => false,
   };
 
-  final barrier = Theme.of(context)
-      .colorScheme
-      .scrim
-      .withValues(
-        alpha: SearchGlassTokens.barrierOpacity(
-          context,
-        ),
-      );
+  final barrier = Theme.of(context).colorScheme.scrim.withValues(
+    alpha: SearchGlassTokens.barrierOpacity(context),
+  );
 
   if (desktop) {
     return showDialog<WorkspaceSearchSelection>(
@@ -296,9 +222,7 @@ Future<WorkspaceSearchSelection?> showWorkspaceSearch(
           shadowColor: Colors.transparent,
           elevation: 0,
           insetPadding: AppSpace.panel,
-          child: WorkspaceSearch(
-            desktop: true,
-          ),
+          child: WorkspaceSearch(desktop: true),
         );
       },
     );
@@ -315,19 +239,13 @@ Future<WorkspaceSearchSelection?> showWorkspaceSearch(
     barrierColor: barrier,
     backgroundColor: Colors.transparent,
     builder: (context) {
-      final keyboard = MediaQuery.viewInsetsOf(
-        context,
-      ).bottom;
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
       return Padding(
-        padding: EdgeInsets.only(
-          bottom: keyboard,
-        ),
+        padding: EdgeInsets.only(bottom: keyboard),
         child: const SafeArea(
           top: false,
-          child: WorkspaceSearch(
-            desktop: false,
-          ),
+          child: WorkspaceSearch(desktop: false),
         ),
       );
     },
@@ -339,13 +257,9 @@ Future<void> openWorkspaceSearchSelection(
   WidgetRef ref,
   WorkspaceSearchSelection selection,
 ) async {
-  final repository = ref.read(
-    workspaceRepositoryProvider,
-  );
+  final repository = ref.read(workspaceRepositoryProvider);
 
-  final changes = ref.read(
-    workspaceChangesProvider.notifier,
-  );
+  final changes = ref.read(workspaceChangesProvider.notifier);
 
   final strings = SearchStrings.of(context);
 
@@ -353,14 +267,9 @@ Future<void> openWorkspaceSearchSelection(
 
   try {
     if (title != null && title.trim().isNotEmpty) {
-      const location = WorkspaceLocation(
-        WorkspaceKind.task,
-      );
+      const location = WorkspaceLocation(WorkspaceKind.task);
 
-      final initial = initialFields(
-        location,
-        null,
-      );
+      final initial = initialFields(location, null);
 
       initial['title'] = title.trim();
 
@@ -373,16 +282,9 @@ Future<void> openWorkspaceSearchSelection(
           initial: initial,
           submitLabel: strings.save,
           onSave: (values) async {
-            final payload = buildWorkspacePayload(
-              location,
-              null,
-              values,
-            );
+            final payload = buildWorkspacePayload(location, null, values);
 
-            await repository.create(
-              WorkspaceKind.task,
-              payload,
-            );
+            await repository.create(WorkspaceKind.task, payload);
 
             changes.changed();
           },
@@ -392,11 +294,7 @@ Future<void> openWorkspaceSearchSelection(
       if (context.mounted && saved == true) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(strings.taskCreated),
-            ),
-          );
+          ..showSnackBar(SnackBar(content: Text(strings.taskCreated)));
       }
 
       return;
@@ -409,14 +307,9 @@ Future<void> openWorkspaceSearchSelection(
     }
 
     if (hit.isTask || hit.isProject) {
-      final kind = hit.isTask
-          ? WorkspaceKind.task
-          : WorkspaceKind.project;
+      final kind = hit.isTask ? WorkspaceKind.task : WorkspaceKind.project;
 
-      final record = await repository.get(
-        kind,
-        hit.id,
-      );
+      final record = await repository.get(kind, hit.id);
 
       if (!context.mounted) {
         return;
@@ -462,18 +355,13 @@ Future<void> openWorkspaceSearchSelection(
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   strings.preview,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium,
+                  style: Theme.of(context).textTheme.labelMedium,
                 ),
-                const SizedBox(
-                  height: AppSpace.sm,
-                ),
+                const SizedBox(height: AppSpace.sm),
                 SelectableText(hit.preview),
               ],
             ),
@@ -496,11 +384,7 @@ Future<void> openWorkspaceSearchSelection(
 
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(strings.openFailed),
-        ),
-      );
+      ..showSnackBar(SnackBar(content: Text(strings.openFailed)));
   }
 }
 
@@ -530,12 +414,10 @@ class WorkspaceSearch extends ConsumerStatefulWidget {
   }
 }
 
-class _WorkspaceSearchState
-    extends ConsumerState<WorkspaceSearch> {
+class _WorkspaceSearchState extends ConsumerState<WorkspaceSearch> {
   late final WorkspaceSearchController _controller;
 
-  final TextEditingController _input =
-      TextEditingController();
+  final TextEditingController _input = TextEditingController();
 
   final FocusNode _inputFocus = FocusNode();
 
@@ -552,8 +434,7 @@ class _WorkspaceSearchState
     super.initState();
 
     _controller = WorkspaceSearchController(
-      repository: widget.repository ??
-          ref.read(searchRepositoryProvider),
+      repository: widget.repository ?? ref.read(searchRepositoryProvider),
       debounce: widget.debounce,
     );
 
@@ -571,13 +452,9 @@ class _WorkspaceSearchState
       return;
     }
 
-    final activeIds = _controller.hits
-        .map((item) => item.identity)
-        .toSet();
+    final activeIds = _controller.hits.map((item) => item.identity).toSet();
 
-    _anchors.removeWhere(
-      (key, value) => !activeIds.contains(key),
-    );
+    _anchors.removeWhere((key, value) => !activeIds.contains(key));
 
     setState(() {});
   }
@@ -634,30 +511,23 @@ class _WorkspaceSearchState
 
     _closing = true;
 
-    Navigator.of(context).pop(
-      WorkspaceSearchSelection.hit(hit),
-    );
+    Navigator.of(context).pop(WorkspaceSearchSelection.hit(hit));
   }
 
   void _create() {
-    if (_closing ||
-        !_controller.canCreate ||
-        !mounted) {
+    if (_closing || !_controller.canCreate || !mounted) {
       return;
     }
 
     _closing = true;
 
-    Navigator.of(context).pop(
-      WorkspaceSearchSelection.create(
-        _controller.query,
-      ),
-    );
+    Navigator.of(
+      context,
+    ).pop(WorkspaceSearchSelection.create(_controller.query));
   }
 
   void _activate() {
-    if (_controller.loading ||
-        _controller.loadingMore) {
+    if (_controller.loading || _controller.loadingMore) {
       return;
     }
 
@@ -669,8 +539,7 @@ class _WorkspaceSearchState
       return;
     }
 
-    if (_controller.createSelected &&
-        _controller.problem == null) {
+    if (_controller.createSelected && _controller.problem == null) {
       _create();
     }
   }
@@ -703,10 +572,7 @@ class _WorkspaceSearchState
     });
   }
 
-  KeyEventResult _key(
-    FocusNode node,
-    KeyEvent event,
-  ) {
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
@@ -717,31 +583,26 @@ class _WorkspaceSearchState
       return KeyEventResult.ignored;
     }
 
-    if (event.logicalKey ==
-        LogicalKeyboardKey.escape) {
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
       _close();
 
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey ==
-        LogicalKeyboardKey.arrowDown) {
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
       _move(1);
 
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey ==
-        LogicalKeyboardKey.arrowUp) {
+    if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
       _move(-1);
 
       return KeyEventResult.handled;
     }
 
-    if (event.logicalKey ==
-            LogicalKeyboardKey.enter ||
-        event.logicalKey ==
-            LogicalKeyboardKey.numpadEnter) {
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
       if (event is KeyDownEvent) {
         _activate();
       }
@@ -752,10 +613,7 @@ class _WorkspaceSearchState
     return KeyEventResult.ignored;
   }
 
-  String _problemText(
-    SearchProblem problem,
-    SearchStrings strings,
-  ) {
+  String _problemText(SearchProblem problem, SearchStrings strings) {
     return switch (problem) {
       SearchProblem.unavailable => strings.unavailable,
       SearchProblem.invalid => strings.invalidQuery,
@@ -813,16 +671,11 @@ class _WorkspaceSearchState
                     filled: false,
                     hintText: strings.hint,
                     hintMaxLines: 1,
-                    hintStyle: theme.textTheme.bodyMedium
-                        ?.copyWith(
-                      color:
-                          theme.colorScheme.onSurfaceVariant,
+                    hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                     isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(
-                      vertical: layout.gap,
-                    ),
+                    contentPadding: EdgeInsets.symmetric(vertical: layout.gap),
                   ),
                 ),
               ),
@@ -832,29 +685,19 @@ class _WorkspaceSearchState
                 key: WorkspaceSearchKeys.clear,
                 tooltip: strings.clear,
                 onPressed: _clear,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: AppSize.iconSmall,
-                ),
+                icon: const Icon(Icons.close_rounded, size: AppSize.iconSmall),
               ),
             if (layout.showShortcut)
               Padding(
-                padding: EdgeInsets.only(
-                  right: layout.inset,
-                ),
-                child: _ShortcutBadge(
-                  label: strings.shortcut,
-                ),
+                padding: EdgeInsets.only(right: layout.inset),
+                child: _ShortcutBadge(label: strings.shortcut),
               )
             else if (!hasText)
               IconButton(
                 key: WorkspaceSearchKeys.close,
                 tooltip: strings.close,
                 onPressed: _close,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: AppSize.iconSmall,
-                ),
+                icon: const Icon(Icons.close_rounded, size: AppSize.iconSmall),
               ),
           ],
         ),
@@ -871,7 +714,7 @@ class _WorkspaceSearchState
   }) {
     final theme = Theme.of(context);
 
-    final colors = WorkspaceColors.of(context);
+    final colors = theme.colorScheme;
 
     final strings = SearchStrings.of(context);
 
@@ -881,11 +724,7 @@ class _WorkspaceSearchState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: AppSize.noticeIcon,
-            color: colors.green,
-          ),
+          Icon(icon, size: AppSize.noticeIcon, color: colors.primary),
           const SizedBox(height: AppSpace.sm),
           Text(
             title,
@@ -909,10 +748,7 @@ class _WorkspaceSearchState
             TextButton.icon(
               key: WorkspaceSearchKeys.retry,
               onPressed: _controller.retry,
-              icon: const Icon(
-                Icons.refresh_rounded,
-                size: AppSize.icon,
-              ),
+              icon: const Icon(Icons.refresh_rounded, size: AppSize.icon),
               label: Text(strings.retry),
             ),
           ],
@@ -981,11 +817,7 @@ class _WorkspaceSearchState
       if (task != null) {
         final project = data.projectName(task);
 
-        final due = taskDeadlineLabel(
-          context,
-          task,
-          relative: false,
-        );
+        final due = taskDeadlineLabel(context, task, relative: false);
 
         final status = strings.status(task.status);
 
@@ -1002,13 +834,10 @@ class _WorkspaceSearchState
 
       if (project != null) {
         final count = data.tasks.where((task) {
-          return !task.archived &&
-              data.projectId(task) == item.id;
+          return !task.archived && data.projectId(task) == item.id;
         }).length;
 
-        final status = strings.status(
-          project.status,
-        );
+        final status = strings.status(project.status);
 
         return [
           strings.taskCount(count),
@@ -1029,17 +858,13 @@ class _WorkspaceSearchState
   ) {
     final theme = Theme.of(context);
 
-    final colors = WorkspaceColors.of(context);
+    final colors = theme.colorScheme;
 
     final selected = index == _controller.selected;
 
     final strings = SearchStrings.of(context);
 
-    final metadata = _metadata(
-      context,
-      hit,
-      data,
-    );
+    final metadata = _metadata(context, hit, data);
 
     final icon = switch (hit.type) {
       'task' => Icons.check_box_outline_blank_rounded,
@@ -1049,10 +874,7 @@ class _WorkspaceSearchState
       _ => Icons.search_rounded,
     };
 
-    final anchor = _anchors.putIfAbsent(
-      hit.identity,
-      () => GlobalKey(),
-    );
+    final anchor = _anchors.putIfAbsent(hit.identity, () => GlobalKey());
 
     final content = Material(
       key: WorkspaceSearchKeys.hit(hit),
@@ -1066,7 +888,7 @@ class _WorkspaceSearchState
             _controller.select(index);
           }
         },
-        hoverColor: colors.green.withValues(
+        hoverColor: colors.primary.withValues(
           alpha: WorkspaceGeometry.hoverOpacity,
         ),
         child: ConstrainedBox(
@@ -1088,28 +910,20 @@ class _WorkspaceSearchState
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SearchHighlightedText(
-                        text: hit.title.isEmpty
-                            ? hit.preview
-                            : hit.title,
+                        text: hit.title.isEmpty ? hit.preview : hit.title,
                         query: _controller.query,
                       ),
-                      if (metadata.isNotEmpty &&
-                          metadata != hit.title) ...[
-                        const SizedBox(
-                          height: AppSpace.xxs,
-                        ),
+                      if (metadata.isNotEmpty && metadata != hit.title) ...[
+                        const SizedBox(height: AppSpace.xxs),
                         Text(
                           metadata,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(
-                            color: theme.colorScheme
-                                .onSurfaceVariant,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -1118,10 +932,7 @@ class _WorkspaceSearchState
                 ),
                 if (selected && layout.showShortcut) ...[
                   SizedBox(width: layout.gap),
-                  _ShortcutBadge(
-                    label: strings.enter,
-                    enter: true,
-                  ),
+                  _ShortcutBadge(label: strings.enter, enter: true),
                 ],
               ],
             ),
@@ -1136,19 +947,13 @@ class _WorkspaceSearchState
         selected: selected,
         button: true,
         child: selected
-            ? SearchGlass(
-                role: SearchGlassRole.selection,
-                child: content,
-              )
+            ? SearchGlass(role: SearchGlassRole.selection, child: content)
             : content,
       ),
     );
   }
 
-  Widget _createAction(
-    BuildContext context,
-    SearchStrings strings,
-  ) {
+  Widget _createAction(BuildContext context, SearchStrings strings) {
     final selected = _controller.createSelected;
 
     final content = Material(
@@ -1160,9 +965,7 @@ class _WorkspaceSearchState
         onTap: _create,
         onHover: (hovering) {
           if (hovering && widget.desktop) {
-            _controller.select(
-              _controller.orderedHits.length,
-            );
+            _controller.select(_controller.orderedHits.length);
           }
         },
         child: ConstrainedBox(
@@ -1182,14 +985,10 @@ class _WorkspaceSearchState
                 const SizedBox(width: AppSpace.sm),
                 Expanded(
                   child: Text(
-                    strings.createTask(
-                      _controller.query,
-                    ),
+                    strings.createTask(_controller.query),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
               ],
@@ -1205,10 +1004,7 @@ class _WorkspaceSearchState
         selected: selected,
         button: true,
         child: selected
-            ? SearchGlass(
-                role: SearchGlassRole.selection,
-                child: content,
-              )
+            ? SearchGlass(role: SearchGlassRole.selection, child: content)
             : content,
       ),
     );
@@ -1218,9 +1014,7 @@ class _WorkspaceSearchState
     final colors = WorkspaceColors.of(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.sm,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
       child: Divider(
         color: colors.separator,
         height: AppSpace.xs,
@@ -1252,9 +1046,7 @@ class _WorkspaceSearchState
           key: WorkspaceSearchKeys.loading,
           padding: AppSpace.panel,
           child: Center(
-            child: CircularProgressIndicator(
-              semanticsLabel: strings.searching,
-            ),
+            child: CircularProgressIndicator(semanticsLabel: strings.searching),
           ),
         ),
       ];
@@ -1262,14 +1054,14 @@ class _WorkspaceSearchState
 
     final problem = _controller.problem;
 
-    if (problem != null &&
-        _controller.hits.isEmpty) {
+    if (problem != null && _controller.hits.isEmpty) {
       return [
         _message(
           context,
           icon: Icons.info_outline_rounded,
           title: _problemText(problem, strings),
-          retry: problem == SearchProblem.failed ||
+          retry:
+              problem == SearchProblem.failed ||
               problem == SearchProblem.unavailable,
         ),
       ];
@@ -1292,9 +1084,7 @@ class _WorkspaceSearchState
 
     for (final group in _controller.groups) {
       if (children.isNotEmpty) {
-        children.add(
-          _divider(context),
-        );
+        children.add(_divider(context));
       }
 
       children.add(
@@ -1307,15 +1097,7 @@ class _WorkspaceSearchState
       );
 
       for (final hit in group.items) {
-        children.add(
-          _result(
-            context,
-            hit,
-            index,
-            data,
-            layout,
-          ),
-        );
+        children.add(_result(context, hit, index, data, layout));
 
         index++;
       }
@@ -1326,15 +1108,13 @@ class _WorkspaceSearchState
         Center(
           child: TextButton(
             key: WorkspaceSearchKeys.more,
-            onPressed: _controller.loadingMore
-                ? null
-                : _controller.loadMore,
+            onPressed: _controller.loadingMore ? null : _controller.loadMore,
             child: Text(
               _controller.loadingMore
                   ? strings.searching
                   : problem == null
-                      ? strings.showMore
-                      : strings.retry,
+                  ? strings.showMore
+                  : strings.retry,
             ),
           ),
         ),
@@ -1344,15 +1124,8 @@ class _WorkspaceSearchState
     if (_controller.canCreate) {
       children.addAll([
         _divider(context),
-        _heading(
-          context,
-          title: strings.action,
-          type: 'action',
-        ),
-        _createAction(
-          context,
-          strings,
-        ),
+        _heading(context, title: strings.action, type: 'action'),
+        _createAction(context, strings),
       ]);
     }
 
@@ -1368,13 +1141,10 @@ class _WorkspaceSearchState
         width: AppSize.desktopControl,
         height: AppSpace.xxs,
         decoration: BoxDecoration(
-          color: theme.colorScheme.onSurfaceVariant
-              .withValues(
+          color: theme.colorScheme.onSurfaceVariant.withValues(
             alpha: WorkspaceGeometry.reflectionOpacity,
           ),
-          borderRadius: BorderRadius.circular(
-            AppRadius.pill,
-          ),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
       ),
     );
@@ -1384,7 +1154,8 @@ class _WorkspaceSearchState
   Widget build(BuildContext context) {
     final strings = SearchStrings.of(context);
 
-    final data = widget.workspace ??
+    final data =
+        widget.workspace ??
         (widget.loadWorkspace
             ? ref.watch(taskWorkspaceProvider).asData?.value
             : null);
@@ -1397,23 +1168,13 @@ class _WorkspaceSearchState
           desktop: widget.desktop,
         );
 
-        if (layout.width <= 0 ||
-            layout.maxHeight <= 0) {
+        if (layout.width <= 0 || layout.maxHeight <= 0) {
           return const SizedBox.shrink();
         }
 
-        final results = _results(
-          context,
-          strings,
-          data,
-          layout,
-        );
+        final results = _results(context, strings, data, layout);
 
-        final input = _inputBar(
-          context,
-          strings,
-          layout,
-        );
+        final input = _inputBar(context, strings, layout);
 
         final header = [
           if (!widget.desktop) ...[
@@ -1427,15 +1188,11 @@ class _WorkspaceSearchState
         final resultList = SingleChildScrollView(
           key: WorkspaceSearchKeys.results,
           controller: _scroll,
-          keyboardDismissBehavior:
-              ScrollViewKeyboardDismissBehavior.onDrag,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (layout.compact) ...header,
-              ...results,
-            ],
+            children: [if (layout.compact) ...header, ...results],
           ),
         );
 
@@ -1443,15 +1200,13 @@ class _WorkspaceSearchState
             ? resultList
             : Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ...header,
                   Flexible(
                     child: Scrollbar(
                       controller: _scroll,
-                      thumbVisibility: widget.desktop &&
-                          _controller.hasMore,
+                      thumbVisibility: widget.desktop && _controller.hasMore,
                       child: resultList,
                     ),
                   ),
@@ -1469,9 +1224,7 @@ class _WorkspaceSearchState
               key: WorkspaceSearchKeys.surface,
               role: SearchGlassRole.palette,
               mobile: !widget.desktop,
-              padding: EdgeInsets.all(
-                layout.inset,
-              ),
+              padding: EdgeInsets.all(layout.inset),
               child: body,
             ),
           ),
@@ -1496,22 +1249,21 @@ class SearchHighlightedText extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final colors = WorkspaceColors.of(context);
+    final colors = theme.colorScheme;
 
     final style = theme.textTheme.bodyMedium?.copyWith(
       fontWeight: FontWeight.w500,
       color: theme.colorScheme.onSurface,
     );
 
-    final terms = query
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((term) => term.isNotEmpty)
-        .toSet()
-        .toList()
-      ..sort(
-        (a, b) => b.length.compareTo(a.length),
-      );
+    final terms =
+        query
+            .trim()
+            .split(RegExp(r'\s+'))
+            .where((term) => term.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort((a, b) => b.length.compareTo(a.length));
 
     if (terms.isEmpty) {
       return Text(
@@ -1534,24 +1286,14 @@ class SearchHighlightedText extends StatelessWidget {
 
     for (final match in expression.allMatches(text)) {
       if (match.start > cursor) {
-        spans.add(
-          TextSpan(
-            text: text.substring(
-              cursor,
-              match.start,
-            ),
-          ),
-        );
+        spans.add(TextSpan(text: text.substring(cursor, match.start)));
       }
 
       spans.add(
         TextSpan(
-          text: text.substring(
-            match.start,
-            match.end,
-          ),
+          text: text.substring(match.start, match.end),
           style: TextStyle(
-            backgroundColor: colors.green.withValues(
+            backgroundColor: colors.primary.withValues(
               alpha: SearchGlassTokens.highlightAlpha,
             ),
             fontWeight: FontWeight.w600,
@@ -1563,18 +1305,11 @@ class SearchHighlightedText extends StatelessWidget {
     }
 
     if (cursor < text.length) {
-      spans.add(
-        TextSpan(
-          text: text.substring(cursor),
-        ),
-      );
+      spans.add(TextSpan(text: text.substring(cursor)));
     }
 
     return Text.rich(
-      TextSpan(
-        style: style,
-        children: spans,
-      ),
+      TextSpan(style: style, children: spans),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
     );
@@ -1582,10 +1317,7 @@ class SearchHighlightedText extends StatelessWidget {
 }
 
 class _ShortcutBadge extends StatelessWidget {
-  const _ShortcutBadge({
-    required this.label,
-    this.enter = false,
-  });
+  const _ShortcutBadge({required this.label, this.enter = false});
 
   final String label;
 

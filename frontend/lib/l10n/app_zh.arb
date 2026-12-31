@@ -1,4 +1,11 @@
 {
+  "paletteSelected": "已选择",
+  "paletteApply": "应用主题",
+  "paletteGlacierLime": "冰川青柠",
+  "paletteArcticBlue": "北极蓝",
+  "paletteIrisViolet": "鸢尾紫",
+  "paletteTitanium": "钛银",
+
       "recExportTitle": "导出加密备份",
   "recRestoreTitle": "恢复便携式备份",
   "recSwitchProfile": "切换配置文件",

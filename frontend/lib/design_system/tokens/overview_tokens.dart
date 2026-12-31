@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../adaptive/adaptive_design.dart';
 import 'colors.dart';
-import 'workspace_colors.dart';
 
 abstract final class OverviewGeometry {
   static const double maximumWidth = 1560;
@@ -171,12 +170,7 @@ abstract final class OverviewGeometry {
     final design = AdaptiveDesign.of(context);
 
     if (!design.desktop) {
-      return design.dimension(
-        68,
-        76,
-        minimum: 64,
-        maximum: 84,
-      );
+      return design.dimension(68, 76, minimum: 64, maximum: 84);
     }
 
     return design.dimension(
@@ -197,21 +191,15 @@ abstract final class OverviewGeometry {
   }
 
   static double scheduleHeight(BuildContext context) {
-    return AdaptiveDesign.of(context).dimension(
-      64,
-      desktopScheduleHeight,
-      minimum: 60,
-      maximum: 82,
-    );
+    return AdaptiveDesign.of(
+      context,
+    ).dimension(64, desktopScheduleHeight, minimum: 60, maximum: 82);
   }
 
   static double checkboxWidth(BuildContext context) {
-    return AdaptiveDesign.of(context).dimension(
-      28,
-      32,
-      minimum: 26,
-      maximum: 38,
-    );
+    return AdaptiveDesign.of(
+      context,
+    ).dimension(28, 32, minimum: 26, maximum: 38);
   }
 
   static double checkboxSize(BuildContext context) {
@@ -219,40 +207,21 @@ abstract final class OverviewGeometry {
   }
 
   static double dividerInset(BuildContext context) {
-    return AdaptiveDesign.of(context).space(
-      32,
-      36,
-    );
+    return AdaptiveDesign.of(context).space(32, 36);
   }
 
-  static double buttonWidth(
-    BuildContext context, {
-    required bool emphasized,
-  }) {
+  static double buttonWidth(BuildContext context, {required bool emphasized}) {
     final design = AdaptiveDesign.of(context);
 
     if (emphasized) {
-      return design.dimension(
-        160,
-        176,
-        minimum: 138,
-        maximum: 202,
-      );
+      return design.dimension(160, 176, minimum: 138, maximum: 202);
     }
 
-    final preferred = design.dimension(
-      128,
-      156,
-      minimum: 108,
-      maximum: 182,
-    );
+    final preferred = design.dimension(128, 156, minimum: 108, maximum: 182);
 
     final available = design.viewport.width * .38;
 
-    return preferred.clamp(
-      100.0,
-      available.clamp(100.0, 182.0),
-    ).toDouble();
+    return preferred.clamp(100.0, available.clamp(100.0, 182.0)).toDouble();
   }
 
   static double buttonHeight(BuildContext context) {
@@ -264,9 +233,7 @@ abstract final class OverviewGeometry {
 
     final dark = Theme.of(context).brightness == Brightness.dark;
 
-    return dark
-        ? design.radius(13, 15)
-        : design.radius(22, 24);
+    return dark ? design.radius(13, 15) : design.radius(22, 24);
   }
 
   static double projectIcon(BuildContext context) {
@@ -285,9 +252,7 @@ abstract final class OverviewGeometry {
     return AdaptiveDesign.of(context).icons.button;
   }
 
-  static double indicatorLabelWidth(
-    BuildContext context,
-  ) {
+  static double indicatorLabelWidth(BuildContext context) {
     return AdaptiveDesign.of(context).dimension(
       compactIndicatorWidth,
       indicatorWidth,
@@ -408,9 +373,7 @@ abstract final class OverviewTypography {
     return _style(
       context,
       size: AdaptiveDesign.of(context).typography.heroTitle,
-      weight: dark
-          ? FontWeight.w700
-          : FontWeight.w500,
+      weight: dark ? FontWeight.w700 : FontWeight.w500,
       height: headingHeight,
       tracking: titleTracking,
     );
@@ -431,9 +394,7 @@ abstract final class OverviewTypography {
     return _style(
       context,
       size: AdaptiveDesign.of(context).typography.sectionHeading,
-      weight: dark
-          ? FontWeight.w600
-          : FontWeight.w500,
+      weight: dark ? FontWeight.w600 : FontWeight.w500,
       tracking: titleTracking,
       height: headingHeight,
     );
@@ -609,19 +570,10 @@ class OverviewColors {
   );
 
   static OverviewColors of(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? dark
-        : light;
+    return Theme.of(context).brightness == Brightness.dark ? dark : light;
   }
 
-  static Color projectProgress(
-    BuildContext context,
-    int index,
-  ) {
-    final palette = WorkspaceColors.of(context);
-
-    return Theme.of(context).brightness == Brightness.dark
-        ? palette.projectOne
-        : palette.projectColor(index);
+  static Color projectProgress(BuildContext context, int index) {
+    return AppColors.of(context).accent;
   }
 }
