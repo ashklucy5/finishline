@@ -1,3 +1,4 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -44,6 +45,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   PlanningMap? _version;
   PlanningMap? _comparison;
   PlanningMap? _proposal;
+
+  late AppLocalizations _copy;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _copy = context.l10n;
+  }
 
   String? _strategy;
   String? _projectTitle;
@@ -130,8 +139,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       if (mounted) {
         setState(() {
           _error =
-              'Native operation could not be completed or verified. '
-              'Refresh before retrying. $error';
+              _copy.deepNativeOperationCouldNotBeCompleted(_copy.deepError(error));
         });
       }
     } finally {
@@ -173,9 +181,8 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         final timezone = project.optionalText('timezone');
 
         if (supportedTimeZone(timezone) == null) {
-          throw const FormatException(
-            'The project time zone is invalid. '
-            'Select a valid time zone in the project settings.',
+          throw FormatException(
+            _copy.deepTheProjectTimeZoneIsInvalid,
           );
         }
 
@@ -324,15 +331,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   Future<void> _changeZone() async {
     final values = await showPlanningDialog(
       context,
-      title: 'Planning time zone',
+      title: _copy.deepPlanningTimeZone,
       message:
-          'Use an explicit IANA time zone. Calendar boundaries and '
-          'availability will be calculated in the Go runtime.',
-      confirmLabel: 'Change time zone',
+          _copy.deepUseAnExplicitIANATimeZone,
+      confirmLabel: _copy.deepChangeTimeZone,
       fields: [
         PlanningField(
           key: 'timezone',
-          label: 'Time zone',
+          label: _copy.deepTimeZone,
           initial: _zone,
           hint: 'Asia/Tokyo',
         ),
@@ -379,51 +385,50 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   Future<void> _editRule([PlanningMap? rule]) async {
     final value = await showPlanningDialog(
       context,
-      title: rule == null ? 'Add working hours' : 'Edit working hours',
+      title: rule == null ? _copy.deepAddWorkingHours : _copy.deepEditWorkingHours,
       message:
-          'This recurring rule affects native planning capacity. '
-          'Existing commitments will not be moved.',
-      confirmLabel: 'Save working hours',
+          _copy.deepThisRecurringRuleAffectsNativePlanning,
+      confirmLabel: _copy.deepSaveWorkingHours,
       fields: [
         PlanningField(
           key: 'weekday',
-          label: 'Weekday',
+          label: _copy.deepWeekday,
           initial: rule == null
               ? '${DateTime.parse(_planDate).weekday % 7}'
               : '${rule.number('weekday')}',
           options: {
             for (var index = 0; index < planningWeekdays.length; index++)
-              '$index': planningWeekdays[index],
+              '$index': _copy.deepTerm(planningWeekdays[index]),
           },
         ),
         PlanningField(
           key: 'start_time',
-          label: 'Start time',
+          label: _copy.deepStartTime,
           initial: rule?.text('start_time') ?? '09:00',
           hint: 'HH:mm',
         ),
         PlanningField(
           key: 'end_time',
-          label: 'End time',
+          label: _copy.deepEndTime,
           initial: rule?.text('end_time') ?? '17:00',
           hint: 'HH:mm',
         ),
         PlanningField(
           key: 'timezone',
-          label: 'Time zone',
+          label: _copy.deepTimeZone,
           initial: rule?.text('timezone') ?? _zone,
         ),
         PlanningField(
           key: 'effective_from',
-          label: 'Effective from',
+          label: _copy.deepEffectiveFrom,
           initial: rule?.text('effective_from') ?? _planDate,
           hint: 'YYYY-MM-DD',
         ),
         PlanningField(
           key: 'effective_until',
-          label: 'Effective until',
+          label: _copy.deepEffectiveUntil,
           initial: rule?.optionalText('effective_until') ?? '',
-          hint: 'YYYY-MM-DD or empty',
+          hint: _copy.deepYYYYMMDDOrEmpty,
           required: false,
         ),
       ],
@@ -446,18 +451,17 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           ? null
           : value['effective_until'],
       'confirmed': true,
-    }, 'Working hours saved.');
+    }, _copy.deepWorkingHoursSaved);
   }
 
   Future<void> _archiveRule(PlanningMap rule) async {
     final result = await showPlanningDialog(
       context,
-      title: 'Archive working hours?',
+      title: _copy.deepArchiveWorkingHours,
       message:
-          'This rule will no longer contribute to future planning '
-          'capacity. Existing commitments remain unchanged.',
+          _copy.deepThisRuleWillNoLongerContribute,
       fields: const [],
-      confirmLabel: 'Archive rule',
+      confirmLabel: _copy.deepArchiveRule,
     );
 
     if (result == null || !mounted) {
@@ -469,44 +473,42 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       'id': rule.text('id'),
       'revision': rule.number('revision'),
       'confirmed': true,
-    }, 'Working hours archived.');
+    }, _copy.deepWorkingHoursArchived);
   }
 
   Future<void> _editBlock([PlanningMap? block]) async {
     final value = await showPlanningDialog(
       context,
-      title: block == null ? 'Add calendar block' : 'Edit calendar block',
+      title: block == null ? _copy.deepAddCalendarBlock : _copy.deepEditCalendarBlock,
       message:
-          'Times use the displayed time zone. Enter YYYY-MM-DD HH:mm, '
-          'or RFC3339 with an explicit offset. Existing commitments '
-          'will not automatically move.',
-      confirmLabel: 'Save calendar block',
+          _copy.deepTimesUseTheDisplayedTimeZone,
+      confirmLabel: _copy.deepSaveCalendarBlock,
       fields: [
         PlanningField(
           key: 'title',
-          label: 'Title',
+          label: _copy.deepTitle,
           initial: block?.text('title') ?? '',
         ),
         PlanningField(
           key: 'description',
-          label: 'Description',
+          label: _copy.deepDescription,
           initial: block?.optionalText('description') ?? '',
           required: false,
         ),
         PlanningField(
           key: 'kind',
-          label: 'Type',
+          label: _copy.deepType,
           initial: block?.text('kind') ?? 'external_commitment',
-          options: planningBlockKinds,
+          options: planningBlockKinds.map((code, text) => MapEntry(code, _copy.deepTerm(text))),
         ),
         PlanningField(
           key: 'start',
-          label: 'Start',
+          label: _copy.deepStart,
           initial: block?.text('start_edit') ?? '$_planDate 09:00',
         ),
         PlanningField(
           key: 'end',
-          label: 'End',
+          label: _copy.deepEnd,
           initial: block?.text('end_edit') ?? '$_planDate 10:00',
         ),
       ],
@@ -523,18 +525,17 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       'revision': block?.number('revision') ?? 0,
       'timezone': _zone,
       'confirmed': true,
-    }, 'Calendar block saved.');
+    }, _copy.deepCalendarBlockSaved);
   }
 
   Future<void> _archiveBlock(PlanningMap block) async {
     final result = await showPlanningDialog(
       context,
-      title: 'Archive calendar block?',
+      title: _copy.deepArchiveCalendarBlock,
       message:
-          '"${block.text('title')}" will be removed from the active '
-          'calendar. Existing task commitments will not change.',
+          _copy.deepRemoveBlockMessage(displayValue(block.text('title'))),
       fields: const [],
-      confirmLabel: 'Archive block',
+      confirmLabel: _copy.deepArchiveBlock,
     );
 
     if (result == null || !mounted) {
@@ -547,30 +548,28 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       'revision': block.number('revision'),
       'timezone': _zone,
       'confirmed': true,
-    }, 'Calendar block archived.');
+    }, _copy.deepCalendarBlockArchived);
   }
 
   Future<void> _resolveCommitment(PlanningMap entry) async {
     final result = await showPlanningDialog(
       context,
-      title: 'Resolve commitment',
+      title: _copy.deepResolveCommitment,
       message:
-          '${entry.text('title')}\n'
-          '${planningIntervalLabel(entry.object('interval'))}\n\n'
-          'This changes the commitment record, not the task completion status.',
-      confirmLabel: 'Confirm resolution',
-      fields: const [
+          _copy.deepResolveCommitmentMessage(displayValue(entry.text('title')), displayValue(_copy.planningIntervalText(entry.object('interval')))),
+      confirmLabel: _copy.deepConfirmResolution,
+      fields: [
         PlanningField(
           key: 'status',
-          label: 'Outcome',
+          label: _copy.deepOutcome,
           initial: 'cancelled',
           options: {
-            'cancelled': 'Cancelled',
-            'missed': 'Missed',
-            'fulfilled': 'Fulfilled',
+            'cancelled': _copy.deepCancelled,
+            'missed': _copy.deepMissed,
+            'fulfilled': _copy.deepFulfilled,
           },
         ),
-        PlanningField(key: 'reason', label: 'Reason'),
+        PlanningField(key: 'reason', label: _copy.deepReason),
       ],
     );
 
@@ -584,32 +583,28 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       'status': result['status'],
       'reason': result['reason'],
       'confirmed': true,
-    }, 'Commitment resolution recorded.');
+    }, _copy.deepCommitmentResolutionRecorded);
   }
 
   Future<void> _postponeCommitment(PlanningMap entry) async {
     final result = await showPlanningDialog(
       context,
-      title: 'Postpone commitment',
+      title: _copy.deepPostponeCommitment,
       message:
-          'Current reservation:\n'
-          '${planningIntervalLabel(entry.object('interval'))}\n\n'
-          'Enter the explicitly selected new time using RFC3339 '
-          'with its UTC offset. This is a manual scheduling decision, '
-          'not an automatically generated plan.',
-      confirmLabel: 'Confirm postponement',
+          _copy.deepPostponeMessage(displayValue(_copy.planningIntervalText(entry.object('interval')))),
+      confirmLabel: _copy.deepConfirmPostponement,
       fields: [
         PlanningField(
           key: 'start',
-          label: 'New start',
+          label: _copy.deepNewStart,
           initial: entry.text('start_edit'),
         ),
         PlanningField(
           key: 'end',
-          label: 'New end',
+          label: _copy.deepNewEnd,
           initial: entry.text('end_edit'),
         ),
-        const PlanningField(key: 'reason', label: 'Reason for postponement'),
+        PlanningField(key: 'reason', label: _copy.deepReasonForPostponement),
       ],
     );
 
@@ -627,7 +622,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         !offsetPattern.hasMatch(start) ||
         !offsetPattern.hasMatch(end)) {
       setState(() {
-        _error = 'Enter valid RFC3339 timestamps with explicit offsets.';
+        _error = _copy.deepEnterValidRFC3339TimestampsWithExplicit;
       });
 
       return;
@@ -643,7 +638,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         'timezone': _zone,
         'confirmed': true,
       },
-      'Commitment postponed. Previous reservation preserved in history.',
+      _copy.deepCommitmentPostponedPreviousReservationPreservedIn,
     );
   }
 
@@ -651,24 +646,24 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
     return [
       PlanningField(
         key: 'start',
-        label: 'Earliest start',
+        label: _copy.deepEarliestStart,
         initial: _preferences.start,
-        hint: 'YYYY-MM-DD HH:mm or empty',
+        hint: _copy.deepYYYYMMDDHHMmOr,
         required: false,
       ),
       PlanningField(
         key: 'max_focus_minutes',
-        label: 'Maximum focus minutes',
+        label: _copy.deepMaximumFocusMinutes,
         initial: '${_preferences.maxFocusMinutes}',
       ),
       PlanningField(
         key: 'buffer_before_minutes',
-        label: 'Preparation minutes',
+        label: _copy.deepPreparationMinutes,
         initial: '${_preferences.bufferBeforeMinutes}',
       ),
       PlanningField(
         key: 'break_after_minutes',
-        label: 'Recovery minutes',
+        label: _copy.deepRecoveryMinutes,
         initial: '${_preferences.breakAfterMinutes}',
       ),
     ];
@@ -677,13 +672,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
   Future<void> _generate() async {
     final values = await showPlanningDialog(
       context,
-      title: 'Generate schedule preview',
+      title: _copy.deepGenerateSchedulePreview,
       message:
-          'Zero disables each focus preference. An empty start uses '
-          'the selected day or approximately 15 minutes from now. '
-          'This saves a historical preview only; it does not create '
-          'commitments.',
-      confirmLabel: 'Generate and save preview',
+          _copy.deepZeroDisablesEachFocusPreferenceAn,
+      confirmLabel: _copy.deepGenerateAndSavePreview,
       fields: _preferenceFields(),
     );
 
@@ -710,7 +702,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         _proposal = null;
         _strategy = null;
         _section = PlanningSection.schedule;
-        _notice = 'Schedule preview saved. No commitments changed.';
+        _notice = _copy.deepSchedulePreviewSavedNoCommitmentsChanged;
       });
 
       await _refreshHistory(repository);
@@ -747,16 +739,11 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
     final result = await showPlanningDialog(
       context,
-      title: 'Confirm task commitment',
+      title: _copy.deepConfirmTaskCommitment,
       message:
-          '${decision.text('title')}\n'
-          '${planningIntervalLabel(block)}\n\n'
-          'Reserve this work interval from schedule version '
-          '${version.number('version')}. Preparation and recovery '
-          'intervals remain planning guidance, not separate bookings. '
-          'The native engine will revalidate the saved slot.',
+          _copy.deepConfirmReservationMessage(displayValue(decision.text('title')), displayValue(_copy.planningIntervalText(block)), displayValue(version.number('version'))),
       fields: const [],
-      confirmLabel: 'Confirm commitment',
+      confirmLabel: _copy.deepConfirmCommitment,
     );
 
     if (result == null || !mounted) {
@@ -776,7 +763,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         'version': version.number('version'),
       },
       'confirmed': true,
-    }, 'Task commitment confirmed.');
+    }, _copy.deepTaskCommitmentConfirmed);
   }
 
   Future<void> _reviewMissed(PlanningMap decision) async {
@@ -788,17 +775,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
     final values = await showPlanningDialog(
       context,
-      title: 'Review missed work',
+      title: _copy.deepReviewMissedWork,
       message:
-          '${decision.text('title')}\n\n'
-          'Confirm that the historical allocation has ended and '
-          'unfinished work remains. Enter the remaining effort yourself. '
-          'The system will not infer it from elapsed time.',
-      confirmLabel: 'Generate alternatives',
+          _copy.deepReviewMissedMessage(displayValue(decision.text('title'))),
+      confirmLabel: _copy.deepGenerateAlternatives,
       fields: [
-        const PlanningField(
+        PlanningField(
           key: 'remaining_minutes',
-          label: 'Confirmed remaining minutes',
+          label: _copy.deepConfirmedRemainingMinutes,
         ),
         ..._preferenceFields(),
       ],
@@ -814,7 +798,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       final remaining = int.tryParse(values['remaining_minutes'] ?? '');
 
       if (remaining == null || remaining < 1) {
-        throw const FormatException('A positive remaining effort is required.');
+        throw FormatException(_copy.deepAPositiveRemainingEffortIsRequired);
       }
 
       final proposal = await repository.request('planning.proposal.create', {
@@ -835,7 +819,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         _strategy = null;
         _preferences = preferences;
         _section = PlanningSection.schedule;
-        _notice = 'Alternatives saved for review. No work moved.';
+        _notice = _copy.deepAlternativesSavedForReviewNoWork;
       });
 
       await _refreshHistory(repository);
@@ -874,26 +858,22 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
     final values = await showPlanningDialog(
       context,
-      title: 'Approve alternative schedule',
+      title: _copy.deepApproveAlternativeSchedule,
       message:
-          'Strategy: ${planningReason(candidate.text('strategy'))}\n'
-          'Baseline: ${proposal.number('baseline')}\n\n'
-          '${incomplete ? 'Some work remains unscheduled. Explicit acknowledgement is required.\n\n' : ''}'
-          'Approval creates an accepted schedule version. Existing '
-          'calendar appointments and task commitments are not moved.',
-      confirmLabel: 'Approve reviewed alternative',
+          _copy.deepApproveAlternativeMessage(displayValue(_copy.planningReasonText(candidate.text('strategy'))), displayValue(proposal.number('baseline')), displayValue(incomplete ? _copy.deepSomeWorkRemainsUnscheduledExplicitAcknowledgement : '')),
+      confirmLabel: _copy.deepApproveReviewedAlternative,
       fields: [
-        const PlanningField(
+        PlanningField(
           key: 'reason',
-          label: 'Reason for selecting this alternative',
+          label: _copy.deepReasonForSelectingThisAlternative,
         ),
 
         if (incomplete)
-          const PlanningField(
+          PlanningField(
             key: 'accept_incomplete',
-            label: 'Accept incomplete schedule',
+            label: _copy.deepAcceptIncompleteSchedule,
             initial: 'no',
-            options: {'no': 'No', 'yes': 'Yes, acknowledge unscheduled work'},
+            options: {'no': _copy.deepNo, 'yes': _copy.deepYesAcknowledgeUnscheduledWork},
           ),
       ],
     );
@@ -904,7 +884,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
     if (incomplete && values['accept_incomplete'] != 'yes') {
       setState(() {
-        _error = 'Incomplete work must be explicitly acknowledged.';
+        _error = _copy.deepIncompleteWorkMustBeExplicitlyAcknowledged;
       });
 
       return;
@@ -927,8 +907,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       final approvedVersion = approved.number('version');
 
       _markChanged(
-        'Schedule version $approvedVersion approved. '
-        'No existing commitments were moved.',
+        _copy.deepScheduleApproved(displayValue(approvedVersion)),
       );
 
       setState(() {
@@ -965,26 +944,25 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
     final options = {
       for (final version in versions)
-        '${version.number('version')}': 'Version ${version.number('version')}',
+        '${version.number('version')}': _copy.deepVersionNumber(displayValue(version.number('version'))),
     };
 
     final result = await showPlanningDialog(
       context,
-      title: 'Compare schedule versions',
+      title: _copy.deepCompareScheduleVersions,
       message:
-          'Compare exact historical allocations without changing '
-          'the current schedule.',
-      confirmLabel: 'Compare',
+          _copy.deepCompareExactHistoricalAllocationsWithoutChanging,
+      confirmLabel: _copy.deepCompare,
       fields: [
         PlanningField(
           key: 'baseline',
-          label: 'Baseline',
+          label: _copy.deepBaseline,
           initial: '${versions[1].number('version')}',
           options: options,
         ),
         PlanningField(
           key: 'target',
-          label: 'Target',
+          label: _copy.deepTarget,
           initial: '${versions[0].number('version')}',
           options: options,
         ),
@@ -1017,9 +995,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
     final day = _day;
 
     if (calendar == null || day == null) {
-      return const AppNotice(
-        title: 'Calendar unavailable',
-        message: 'Refresh to load the native calendar.',
+      return AppNotice(
+        title: _copy.deepCalendarUnavailable,
+        message: _copy.deepRefreshToLoadTheNativeCalendar,
         icon: Icons.calendar_month_outlined,
       );
     }
@@ -1044,19 +1022,18 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PlanningPanel(
-                title: day.text('date'),
+                title: _copy.calendarDisplay(day.text('date')),
                 action: AppButton(
-                  label: 'Add block',
+                  label: _copy.deepAddBlock,
                   icon: Icons.add,
                   onPressed: _busy ? null : () => _editBlock(),
                 ),
                 children: [
                   if (entries.isEmpty)
-                    const AppNotice(
-                      title: 'No active reservations',
+                    AppNotice(
+                      title: _copy.deepNoActiveReservations,
                       message:
-                          'No calendar blocks or active task commitments '
-                          'were found for this date.',
+                          _copy.deepNoCalendarBlocksOrActiveTask,
                       icon: Icons.event_available_outlined,
                     )
                   else
@@ -1095,15 +1072,15 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
               const SizedBox(height: AppSpace.md),
 
               PlanningPanel(
-                title: 'Availability',
+                title: _copy.deepAvailability,
                 action: AppIconButton(
                   icon: Icons.add,
-                  label: 'Add working hours',
+                  label: _copy.deepAddWorkingHours,
                   onPressed: _busy ? null : () => _editRule(),
                 ),
                 children: [
                   if (rules.isEmpty)
-                    const Text('No recurring working hours configured.')
+                    Text(_copy.deepNoRecurringWorkingHoursConfigured)
                   else
                     PlanningPagedList(
                       count: rules.length,
@@ -1119,7 +1096,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                     ),
 
                   AppButton(
-                    label: 'Add working hours',
+                    label: _copy.deepAddWorkingHours,
                     variant: AppButtonVariant.secondary,
                     onPressed: _busy ? null : () => _editRule(),
                   ),
@@ -1151,62 +1128,56 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlanningPanel(
-          title: 'Rescheduling review',
+          title: _copy.deepReschedulingReview,
           children: [
             AppStatus(
-              label: alreadyApproved ? 'Previously approved' : 'Saved proposal',
+              label: alreadyApproved ? _copy.deepPreviouslyApproved : _copy.deepSavedProposal,
               tone: alreadyApproved ? StatusTone.success : StatusTone.warning,
             ),
 
             PlanningMetrics(
               values: {
-                'Baseline': '${proposal.number('baseline')}',
-                'Remaining work': planningDuration(
+                _copy.deepBaseline: '${proposal.number('baseline')}',
+                _copy.deepRemainingWork: _copy.deepDuration(
                   impact.number('remaining_ms'),
                 ),
-                'Affected tasks': '${impact.number('affected_tasks')}',
+                _copy.deepAffectedTasks: '${impact.number('affected_tasks')}',
               },
             ),
 
             Text(
-              'Missed allocation: '
-              '${planningIntervalLabel(impact.object('missed_block'))}',
+              _copy.deepMissedAllocation(displayValue(_copy.planningIntervalText(impact.object('missed_block')))),
             ),
 
             if (impact.flag('graph_revision_changed'))
-              const Text(
-                'The dependency graph has changed since the baseline.',
+              Text(
+                _copy.deepTheDependencyGraphHasChangedSince,
               ),
 
             if (impact.flag('deadline_impossible'))
-              const AppStatus(
-                label: 'Historical deadline cannot be met',
+              AppStatus(
+                label: _copy.deepHistoricalDeadlineCannotBeMet,
                 tone: StatusTone.error,
               ),
 
             if (impact.flag('remaining_exceeds_historical_capacity'))
-              const AppStatus(
-                label: 'Remaining work exceeds historical capacity',
+              AppStatus(
+                label: _copy.deepRemainingWorkExceedsHistoricalCapacity,
                 tone: StatusTone.warning,
               ),
 
             if (!proposal.flag('risk_available'))
               Text(
-                'Deadline risk is incomplete. '
-                '${proposal.number('missing_risk_estimates')} '
-                'remaining estimates are missing.',
+                _copy.deepMissingRiskCount(displayValue(proposal.number('missing_risk_estimates'))),
               ),
 
             for (final risk in proposal.rows('risks'))
               Text(
-                '${risk.text('title')}: '
-                '${planningReason(risk.text('status'))}'
-                '${risk['slack_ms'] is int ? ' · ${planningDuration(risk.number('slack_ms'))} slack' : ''}',
+                _copy.deepRiskSummary(displayValue(risk.text('title')), displayValue(_copy.planningReasonText(risk.text('status'))), displayValue(risk['slack_ms'] is int ? _copy.deepSlackTime(displayValue(_copy.deepDuration(risk.number('slack_ms')))) : '')),
               ),
 
             Text(
-              'Dependency-only deadline margins are optimistic scenarios, '
-              'not calendar completion guarantees.',
+              _copy.deepDependencyOnlyDeadlineMarginsAreOptimistic,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -1215,7 +1186,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         const SizedBox(height: AppSpace.md),
 
         PlanningPanel(
-          title: 'Compare alternatives',
+          title: _copy.deepCompareAlternatives,
           children: [
             Wrap(
               spacing: AppSpace.sm,
@@ -1224,7 +1195,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                 for (final item in candidates)
                   ChoiceChip(
                     selected: _strategy == item.text('strategy'),
-                    label: Text(planningReason(item.text('strategy'))),
+                    label: Text(_copy.planningReasonText(item.text('strategy'))),
                     onSelected: _busy
                         ? null
                         : (_) => setState(() {
@@ -1235,29 +1206,29 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             ),
 
             if (candidate == null)
-              const Text('Select an alternative to inspect its changes.')
+              Text(_copy.deepSelectAnAlternativeToInspectIts)
             else ...[
               PlanningMetrics(
                 values: {
-                  'Known remaining': planningDuration(
+                  _copy.deepKnownRemaining: _copy.deepDuration(
                     candidate.number('known_remaining_ms'),
                   ),
-                  'Unallocated work': planningDuration(
+                  _copy.deepUnallocatedWork: _copy.deepDuration(
                     candidate.number('known_unscheduled_ms'),
                   ),
-                  'Unknown estimates':
+                  _copy.deepUnknownEstimates:
                       '${candidate.number('unknown_remaining_tasks')}',
                 },
               ),
 
               if (candidate.flag('incomplete'))
-                const AppStatus(
-                  label: 'Incomplete alternative',
+                AppStatus(
+                  label: _copy.deepIncompleteAlternative,
                   tone: StatusTone.warning,
                 ),
 
               for (final review in candidate.rows('reviews'))
-                Text(planningReason(review.text('kind'))),
+                Text(_copy.planningReasonText(review.text('kind'))),
 
               PlanningComparisonView(
                 comparison: candidate.object('comparison'),
@@ -1267,14 +1238,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
               if (!alreadyApproved)
                 AppButton(
-                  label: 'Approve alternative',
+                  label: _copy.deepApproveAlternative,
                   icon: Icons.check_outlined,
                   onPressed: _busy ? null : _approve,
                 ),
             ],
 
             AppButton(
-              label: 'Close review without approval',
+              label: _copy.deepCloseReviewWithoutApproval,
               variant: AppButtonVariant.secondary,
               onPressed: _busy
                   ? null
@@ -1282,7 +1253,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                       _proposal = null;
                       _strategy = null;
                       _notice =
-                          'Review closed. No approval or commitment change.';
+                          _copy.deepReviewClosedNoApprovalOrCommitment;
                     }),
             ),
           ],
@@ -1293,11 +1264,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
   Widget _scheduleView() {
     if (_projectId == null) {
-      return const AppNotice(
-        title: 'Select a project',
+      return AppNotice(
+        title: _copy.deepSelectAProject,
         message:
-            'Choose a project in the Project Map, then open Planning '
-            'to generate its schedule.',
+            _copy.deepChooseAProjectInTheProject,
         icon: Icons.account_tree_outlined,
       );
     }
@@ -1309,17 +1279,16 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlanningPanel(
-          title: _projectTitle ?? 'Project planning',
+          title: _projectTitle ?? _copy.deepProjectPlanning,
           children: [
-            Text('$_planDate · $_zone'),
+            Text('${_copy.calendarDisplay(_planDate)} · $_zone'),
 
-            const Text(
-              'Proposals do not reserve time. Confirm individual work '
-              'allocations after reviewing the native feasibility report.',
+            Text(
+              _copy.deepProposalsDoNotReserveTimeConfirm,
             ),
 
             AppButton(
-              label: 'Generate schedule',
+              label: _copy.deepGenerateSchedule,
               icon: Icons.auto_awesome_outlined,
               onPressed: _busy || _day == null ? null : _generate,
             ),
@@ -1337,11 +1306,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
           )
         else if (version != null) ...[
           PlanningPanel(
-            title: 'Schedule version ${version.number('version')}',
+            title: _copy.deepScheduleVersionLabel(displayValue(version.number('version'))),
             children: [
-              const Text(
-                'Historical allocation snapshot. Any new commitment '
-                'requires native validation against current constraints.',
+              Text(
+                _copy.deepHistoricalAllocationSnapshotAnyNewCommitment,
               ),
             ],
           ),
@@ -1355,10 +1323,10 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             onMissed: _busy ? null : _reviewMissed,
           ),
         ] else
-          const AppNotice(
-            title: 'No schedule selected',
+          AppNotice(
+            title: _copy.deepNoScheduleSelected,
             message:
-                'Generate a new preview or open a saved version from History.',
+                _copy.deepGenerateANewPreviewOrOpen,
             icon: Icons.view_timeline_outlined,
           ),
       ],
@@ -1369,9 +1337,9 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
     final history = _history;
 
     if (_projectId == null || history == null) {
-      return const AppNotice(
-        title: 'No project history selected',
-        message: 'Choose a project and planning date.',
+      return AppNotice(
+        title: _copy.deepNoProjectHistorySelected,
+        message: _copy.deepChooseAProjectAndPlanningDate,
         icon: Icons.history,
       );
     }
@@ -1384,15 +1352,15 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlanningPanel(
-          title: 'Schedule versions',
+          title: _copy.deepScheduleVersions,
           action: AppButton(
-            label: 'Compare',
+            label: _copy.deepCompare,
             variant: AppButtonVariant.secondary,
             onPressed: _busy || versions.length < 2 ? null : _compareVersions,
           ),
           children: [
             if (versions.isEmpty)
-              const Text('No saved schedule versions for this date.'),
+              Text(_copy.deepNoSavedScheduleVersionsForThis),
 
             for (final version in versions)
               GlassSurface(
@@ -1401,14 +1369,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Version ${version.number('version')}',
+                      _copy.deepVersionNumber(displayValue(version.number('version'))),
                       style: Theme.of(context).textTheme.titleSmall,
                     ),
 
                     AppStatus(
                       label: version.flag('approved')
-                          ? 'Approved rescheduling'
-                          : 'Saved version',
+                          ? _copy.deepApprovedRescheduling
+                          : _copy.deepSavedVersion,
                       tone: version.flag('approved')
                           ? StatusTone.success
                           : StatusTone.neutral,
@@ -1417,8 +1385,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                     const SizedBox(height: AppSpace.xs),
 
                     Text(
-                      '${version.number('scheduled')} scheduled · '
-                      '${version.number('unscheduled')} unscheduled',
+                      _copy.deepScheduledCounts(displayValue(version.number('scheduled')), displayValue(version.number('unscheduled'))),
                     ),
 
                     if (version.optionalText('approval_reason')
@@ -1428,7 +1395,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                     const SizedBox(height: AppSpace.sm),
 
                     AppButton(
-                      label: 'Open version',
+                      label: _copy.deepOpenVersion,
                       variant: AppButtonVariant.secondary,
                       onPressed: _busy
                           ? null
@@ -1443,14 +1410,14 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
               runSpacing: AppSpace.sm,
               children: [
                 AppButton(
-                  label: 'Latest versions',
+                  label: _copy.deepLatestVersions,
                   variant: AppButtonVariant.secondary,
                   onPressed: _busy ? null : () => _run(_refreshHistory),
                 ),
 
                 if (next > 0)
                   AppButton(
-                    label: 'Older versions',
+                    label: _copy.deepOlderVersions,
                     variant: AppButtonVariant.secondary,
                     onPressed: _busy
                         ? null
@@ -1467,19 +1434,18 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
         const SizedBox(height: AppSpace.md),
 
         PlanningPanel(
-          title: 'Rescheduling proposals',
+          title: _copy.deepReschedulingProposals,
           children: [
             if (history.flag('history_incomplete'))
-              const AppNotice(
-                title: 'Partial approval history',
+              AppNotice(
+                title: _copy.deepPartialApprovalHistory,
                 message:
-                    'The native history scan is bounded. '
-                    'Additional historical events may exist.',
+                    _copy.deepTheNativeHistoryScanIsBounded,
                 icon: Icons.info_outline,
               ),
 
             if (proposals.isEmpty)
-              const Text('No proposals in the returned history.'),
+              Text(_copy.deepNoProposalsInTheReturnedHistory),
 
             PlanningPagedList(
               count: proposals.length,
@@ -1490,17 +1456,17 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Baseline version ${item.number('baseline')}'),
+                      Text(_copy.deepBaselineVersion(displayValue(item.number('baseline')))),
 
                       if (item['approved_version'] case final int approved)
-                        Text('Approved as version $approved')
+                        Text(_copy.deepApprovedVersion(displayValue(approved)))
                       else
-                        const Text('Saved proposal'),
+                        Text(_copy.deepSavedProposal),
 
                       const SizedBox(height: AppSpace.sm),
 
                       AppButton(
-                        label: 'Open review',
+                        label: _copy.deepOpenReview,
                         variant: AppButtonVariant.secondary,
                         onPressed: _busy
                             ? null
@@ -1547,30 +1513,30 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
             if (!widget.embedded)
               AppIconButton(
                 icon: Icons.arrow_back,
-                label: 'Back to workspace',
+                label: _copy.deepBackToWorkspace,
                 onPressed: _busy
                     ? null
                     : () => Navigator.of(context).maybePop(),
               ),
 
             Text(
-              widget.embedded ? 'Plan' : 'Planning',
+              widget.embedded ? _copy.deepPlan : _copy.deepPlanning,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
 
             AppIconButton(
               icon: Icons.refresh,
-              label: 'Refresh planning',
+              label: _copy.deepRefreshPlanning,
               onPressed: _busy ? null : () => _run(_refreshData),
             ),
           ],
         ),
 
         AppSectionTabs<PlanningSection>(
-          options: const {
-            PlanningSection.calendar: 'Calendar',
-            PlanningSection.schedule: 'Schedule',
-            PlanningSection.history: 'History',
+          options: {
+            PlanningSection.calendar: _copy.deepCalendar,
+            PlanningSection.schedule: _copy.deepSchedule,
+            PlanningSection.history: _copy.deepHistory,
           },
           selected: _section,
           onSelected: _busy
@@ -1595,12 +1561,12 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   children: [
                     AppIconButton(
                       icon: Icons.chevron_left,
-                      label: 'Previous period',
+                      label: _copy.deepPreviousPeriod,
                       onPressed: _busy ? null : () => _moveDate(-1),
                     ),
 
                     AppButton(
-                      label: _date.isEmpty ? 'Select date' : _date,
+                      label: _date.isEmpty ? _copy.deepSelectDate : _copy.calendarDisplay(_date),
                       icon: Icons.calendar_today_outlined,
                       variant: AppButtonVariant.secondary,
                       onPressed: _busy ? null : _selectDate,
@@ -1608,12 +1574,12 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
                     AppIconButton(
                       icon: Icons.chevron_right,
-                      label: 'Next period',
+                      label: _copy.deepNextPeriod,
                       onPressed: _busy ? null : () => _moveDate(1),
                     ),
 
                     AppButton(
-                      label: 'Today',
+                      label: _copy.deepToday,
                       variant: AppButtonVariant.secondary,
                       onPressed: _busy ? null : () => _changePeriod(date: ''),
                     ),
@@ -1635,13 +1601,13 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                   children: [
                     ChoiceChip(
                       selected: _days == 1,
-                      label: const Text('Day'),
+                      label: Text(_copy.deepDay),
                       onSelected: _busy ? null : (_) => _changePeriod(days: 1),
                     ),
 
                     ChoiceChip(
                       selected: _days == 7,
-                      label: const Text('7 days'),
+                      label: Text(_copy.deep7Days),
                       onSelected: _busy ? null : (_) => _changePeriod(days: 7),
                     ),
                   ],
@@ -1650,16 +1616,16 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
                 const SizedBox(height: AppSpace.md),
 
                 if (_busy) ...[
-                  const AppLoading(label: 'Updating planning workspace'),
+                  AppLoading(label: _copy.deepUpdatingPlanningWorkspace),
                   const SizedBox(height: AppSpace.md),
                 ],
 
                 if (_error case final error?) ...[
                   AppNotice(
-                    title: 'Planning needs attention',
+                    title: _copy.deepPlanningNeedsAttention,
                     message: error,
                     icon: Icons.error_outline,
-                    actionLabel: 'Refresh',
+                    actionLabel: _copy.deepRefresh,
                     onAction: _busy ? null : () => _run(_refreshData),
                   ),
                   const SizedBox(height: AppSpace.md),
@@ -1667,7 +1633,7 @@ class _PlanningScreenState extends ConsumerState<PlanningScreen> {
 
                 if (_notice case final notice?) ...[
                   AppNotice(
-                    title: 'Planning updated',
+                    title: _copy.deepPlanningUpdated,
                     message: notice,
                     icon: Icons.check_circle_outline,
                   ),

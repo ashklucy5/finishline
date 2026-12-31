@@ -1,3 +1,4 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../design_system/components/controls.dart';
@@ -41,18 +42,18 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Analyze capture locally',
+        title: context.l10n.deepAnalyzeCaptureLocally,
         repository: repository,
-        fields: const [
+        fields: [
           WorkspaceField(
             'timezone',
-            'Time zone',
+            context.l10n.deepTimeZone,
             required: true,
-            hint: 'Explicit IANA time zone',
+            hint: context.l10n.deepExplicitIANATimeZone,
           ),
         ],
         initial: {'timezone': _zone},
-        submitLabel: 'Analyze',
+        submitLabel: context.l10n.deepAnalyze,
         onSave: (values) async {
           final zone = values['timezone'] as String;
 
@@ -115,13 +116,13 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Review project objective',
+        title: context.l10n.deepReviewProjectObjective,
         repository: repository,
-        fields: const [
+        fields: [
           titleField,
           WorkspaceField(
             'playbook_id',
-            'Project structure',
+            context.l10n.deepProjectStructure,
             type: WorkspaceFieldType.choice,
             choices: [
               'thesis-project',
@@ -133,54 +134,53 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
           ),
           WorkspaceField(
             'scope',
-            'Scope',
+            context.l10n.deepScope,
             type: WorkspaceFieldType.multiline,
             required: true,
           ),
           WorkspaceField(
             'done',
-            'Definition of done',
+            context.l10n.deepDefinitionOfDone,
             type: WorkspaceFieldType.multiline,
             required: true,
           ),
           WorkspaceField(
             'progress',
-            'Current progress',
+            context.l10n.deepCurrentProgress,
             type: WorkspaceFieldType.multiline,
           ),
           WorkspaceField(
             'constraints',
-            'Constraints',
+            context.l10n.deepConstraints,
             type: WorkspaceFieldType.multiline,
           ),
           WorkspaceField(
             'target_date',
-            'Target date',
+            context.l10n.deepTargetDate,
             type: WorkspaceFieldType.date,
           ),
           WorkspaceField(
             'custom_tasks',
-            'Custom outline tasks',
+            context.l10n.deepCustomOutlineTasks,
             type: WorkspaceFieldType.multiline,
             hint:
-                'For a new custom outline, '
-                'enter one task per line.',
+                context.l10n.deepForANewCustomOutlineEnter,
           ),
           WorkspaceField(
             'max_focus_minutes',
-            'Maximum focus block (minutes)',
+            context.l10n.deepMaximumFocusBlockMinutes,
             type: WorkspaceFieldType.integer,
             initial: 0,
           ),
           WorkspaceField(
             'buffer_before_minutes',
-            'Preparation buffer (minutes)',
+            context.l10n.deepPreparationBufferMinutes,
             type: WorkspaceFieldType.integer,
             initial: 0,
           ),
           WorkspaceField(
             'break_after_minutes',
-            'Recovery break (minutes)',
+            context.l10n.deepRecoveryBreakMinutes,
             type: WorkspaceFieldType.integer,
             initial: 0,
           ),
@@ -192,7 +192,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
           ...?previous,
           'custom_tasks': customLines.join('\n'),
         },
-        submitLabel: 'Generate reviewed preview',
+        submitLabel: context.l10n.deepGenerateReviewedPreview,
         onSave: (values) async {
           final playbook = values['playbook_id'] as String;
 
@@ -236,9 +236,8 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
                 .toList();
 
             if (titles.isEmpty) {
-              throw const FormatException(
-                'Enter at least one task '
-                'for the custom outline.',
+              throw FormatException(
+                context.l10n.deepEnterAtLeastOneTaskFor,
               );
             }
 
@@ -283,7 +282,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Review clarification answers',
+        title: context.l10n.deepReviewClarificationAnswers,
         repository: repository,
         fields: [
           for (var index = 0; index < requirements.length; index++)
@@ -292,15 +291,14 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
               '${requirements[index]['prompt'] ?? requirements[index]['key']}',
               type: WorkspaceFieldType.multiline,
               hint:
-                  'Expected '
-                  '${requirements[index]['value_type']}',
+                  context.l10n.deepExpectedValue(context.l10n.deepCode(displayValue(requirements[index]['value_type']))),
             ),
         ],
         initial: {
           for (var index = 0; index < requirements.length; index++)
             'answer_$index': existing[requirements[index]['key']],
         },
-        submitLabel: 'Review answers',
+        submitLabel: context.l10n.deepReviewAnswers,
         onSave: (values) async {
           final answers = <String, Object?>{};
 
@@ -340,27 +338,27 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Estimate ${requiredString(task, 'title')}',
+        title: context.l10n.deepEstimateTask(displayValue(requiredString(task, 'title'))),
         repository: repository,
-        fields: const [
+        fields: [
           WorkspaceField(
             'optimistic_minutes',
-            'Optimistic (minutes)',
+            context.l10n.deepOptimisticMinutes,
             type: WorkspaceFieldType.integer,
           ),
           WorkspaceField(
             'likely_minutes',
-            'Likely (minutes)',
+            context.l10n.deepLikelyMinutes,
             type: WorkspaceFieldType.integer,
           ),
           WorkspaceField(
             'pessimistic_minutes',
-            'Pessimistic (minutes)',
+            context.l10n.deepPessimisticMinutes,
             type: WorkspaceFieldType.integer,
           ),
           WorkspaceField(
             'life_area_id',
-            'Life area',
+            context.l10n.deepLifeArea,
             type: WorkspaceFieldType.relation,
             relation: WorkspaceKind.lifeArea,
           ),
@@ -370,7 +368,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
           ...existingRange,
           'life_area_id': lifeAreas[key],
         },
-        submitLabel: 'Review estimate',
+        submitLabel: context.l10n.deepReviewEstimate,
         onSave: (values) async {
           final minimum = values['optimistic_minutes'] as int?;
 
@@ -380,9 +378,8 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
 
           if ((minimum != null || maximum != null) &&
               (minimum == null || likely == null || maximum == null)) {
-            throw const FormatException(
-              'A duration range requires '
-              'all three estimates.',
+            throw FormatException(
+              context.l10n.deepADurationRangeRequiresAllThree,
             );
           }
 
@@ -425,30 +422,29 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Edit reviewed project outline',
+        title: context.l10n.deepEditReviewedProjectOutline,
         repository: repository,
         fields: [
           for (var index = 0; index < items.length; index++) ...[
             WorkspaceField(
               'keep_$index',
-              'Keep ${items[index]['title']}',
+              context.l10n.deepKeepTask(displayValue(items[index]['title'])),
               type: WorkspaceFieldType.boolean,
               initial: true,
             ),
-            WorkspaceField('title_$index', 'Title', required: true),
+            WorkspaceField('title_$index', context.l10n.deepTitle, required: true),
             WorkspaceField(
               'description_$index',
-              'Description',
+              context.l10n.deepDescription,
               type: WorkspaceFieldType.multiline,
             ),
           ],
-          const WorkspaceField(
+          WorkspaceField(
             'additional_tasks',
-            'Additional tasks',
+            context.l10n.deepAdditionalTasks,
             type: WorkspaceFieldType.multiline,
             hint:
-                'One task per line. Removed tasks '
-                'lose their reviewed edges.',
+                context.l10n.deepOneTaskPerLineRemovedTasks,
           ),
         ],
         initial: {
@@ -457,7 +453,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
             'description_$index': items[index]['description'],
           },
         },
-        submitLabel: 'Review edited outline',
+        submitLabel: context.l10n.deepReviewEditedOutline,
         onSave: (values) async {
           final retained = <JsonObject>[
             for (var index = 0; index < items.length; index++)
@@ -574,45 +570,45 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: index == null ? 'Add dependency' : 'Edit dependency',
+        title: index == null ? context.l10n.deepAddDependency : context.l10n.deepEditDependency,
         repository: repository,
         fields: [
           WorkspaceField(
             'predecessor',
-            'Predecessor',
+            context.l10n.deepPredecessor,
             type: WorkspaceFieldType.choice,
             choices: taskIds,
             required: true,
           ),
           WorkspaceField(
             'successor',
-            'Successor',
+            context.l10n.deepSuccessor,
             type: WorkspaceFieldType.choice,
             choices: taskIds,
             required: true,
           ),
-          const WorkspaceField(
+          WorkspaceField(
             'type',
-            'Relationship',
+            context.l10n.deepRelationship,
             type: WorkspaceFieldType.choice,
             choices: dependencyTypes,
             initial: 'finish_to_start',
             required: true,
           ),
-          const WorkspaceField(
+          WorkspaceField(
             'lag_minutes',
-            'Lag (minutes)',
+            context.l10n.deepLagMinutes,
             type: WorkspaceFieldType.integer,
             initial: 0,
           ),
-          const WorkspaceField(
+          WorkspaceField(
             'reason',
-            'Reason',
+            context.l10n.deepReason,
             type: WorkspaceFieldType.multiline,
           ),
         ],
         initial: initial,
-        submitLabel: 'Review dependencies',
+        submitLabel: context.l10n.deepReviewDependencies,
         onSave: (values) async {
           final edited = [...edges];
 
@@ -639,10 +635,10 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Remove dependency from the proposal?',
+        title: context.l10n.deepRemoveDependencyFromTheProposal,
         repository: repository,
         fields: const [],
-        submitLabel: 'Review removal',
+        submitLabel: context.l10n.deepReviewRemoval,
         onSave: (_) async {
           final edited = [...edges]..removeAt(index);
 
@@ -660,10 +656,10 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     final approved = await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Approve creation of the reviewed project?',
+        title: context.l10n.deepApproveCreationOfTheReviewedProject,
         repository: repository,
         fields: const [],
-        submitLabel: 'Approve and create project',
+        submitLabel: context.l10n.deepApproveAndCreateProject,
         onSave: (_) async {
           await repository.approveCapture(review);
         },
@@ -707,22 +703,20 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Interpretation'),
+        _sectionTitle(context.l10n.deepInterpretation),
         const SizedBox(height: AppSpace.sm),
-        Text('Type: ${humanize('${candidate['kind']}')}'),
-        Text('Confidence: ${candidate['confidence']}'),
-        Text('Reason: ${candidate['reason_code']}'),
+        Text(context.l10n.deepCaptureType(displayValue(context.l10n.deepCode('${candidate['kind']}')))),
+        Text(context.l10n.deepCaptureConfidence(displayValue(candidate['confidence']))),
+        Text(context.l10n.deepCaptureReason(context.l10n.deepCode(displayValue(candidate['reason_code'])))),
         if (candidate['title'] != null)
-          Text('Suggested title: ${candidate['title']}'),
+          Text(context.l10n.deepSuggestedTitleLabel(displayValue(candidate['title']))),
         if (preview['deadline_at'] != null)
           Text(
-            'Extracted deadline: '
-            '${preview['deadline_at']}',
+            context.l10n.deepExtractedDeadline(displayValue(preview['deadline_at'])),
           ),
         if (preview['effort_minutes'] != null)
           Text(
-            'Extracted effort: '
-            '${preview['effort_minutes']} minutes',
+            context.l10n.deepExtractedEffort(displayValue(preview['effort_minutes'])),
           ),
         for (final fact in _items(preview['facts']))
           Padding(
@@ -734,21 +728,21 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
             ),
           ),
         const SizedBox(height: AppSpace.md),
-        _sectionTitle('Similar records'),
+        _sectionTitle(context.l10n.deepSimilarRecords),
         if (matches.isEmpty)
           Text(
             analysis['duplicate_state'] == 'checked'
-                ? 'No similar records returned.'
-                : 'Duplicate search was not completed.',
+                ? context.l10n.deepNoSimilarRecordsReturned
+                : context.l10n.deepDuplicateSearchWasNotCompleted,
           ),
         for (final match in matches)
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text('${match['title']}'),
-            subtitle: Text('${match['entity_type']}'),
+            subtitle: Text(context.l10n.deepCode(displayValue(match['entity_type']))),
           ),
         for (final issue in (preview['issues'] as List? ?? const []))
-          Text('$issue'),
+          Text(context.l10n.deepTerm(displayValue(issue))),
         for (final question in _items(preview['questions']))
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.sm),
@@ -756,14 +750,13 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
           ),
         const SizedBox(height: AppSpace.md),
         Text(
-          'Capacity assessment: '
-          '${analysis['capacity_state']}',
+          context.l10n.deepCapacityAssessment(context.l10n.deepCode(displayValue(analysis['capacity_state']))),
         ),
         const SizedBox(height: AppSpace.md),
         Align(
           alignment: Alignment.centerLeft,
           child: AppButton(
-            label: _review == null ? 'Review project' : 'Edit objective',
+            label: _review == null ? context.l10n.deepReviewProject : context.l10n.deepEditObjective,
             onPressed: _editReview,
           ),
         ),
@@ -775,7 +768,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Clarification'),
+        _sectionTitle(context.l10n.deepClarification),
         for (final question in review.questions)
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.sm),
@@ -785,7 +778,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
                 Text('${question['prompt']}'),
                 Text('${question['reason']}'),
                 if (question['blocks_scope'] == true)
-                  const Text('Required before approval'),
+                  Text(context.l10n.deepRequiredBeforeApproval),
               ],
             ),
           ),
@@ -804,13 +797,11 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
 
     if (range is Map && range['likely_minutes'] != null) {
       estimate =
-          '${range['optimistic_minutes']}–'
-          '${range['pessimistic_minutes']} minutes '
-          '(${range['likely_minutes']} likely)';
+          context.l10n.deepEffortRange(displayValue(range['optimistic_minutes']), displayValue(range['pessimistic_minutes']), displayValue(range['likely_minutes']));
     } else if (likely != null) {
-      estimate = '$likely minutes';
+      estimate = context.l10n.deepMinutesLabel(displayValue(likely));
     } else {
-      estimate = 'Estimate not supplied';
+      estimate = context.l10n.deepEstimateNotSupplied;
     }
 
     return ListTile(
@@ -819,7 +810,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
       subtitle: Text(estimate),
       trailing: AppIconButton(
         icon: Icons.schedule_outlined,
-        label: 'Review task estimate',
+        label: context.l10n.deepReviewTaskEstimate,
         onPressed: () {
           _editEstimate(review, task);
         },
@@ -831,7 +822,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Dependencies'),
+        _sectionTitle(context.l10n.deepDependencies),
         for (var index = 0; index < edges.length; index++)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -845,14 +836,14 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
               children: [
                 AppIconButton(
                   icon: Icons.edit_outlined,
-                  label: 'Edit dependency',
+                  label: context.l10n.deepEditDependency,
                   onPressed: () {
                     _editDependency(review, index: index);
                   },
                 ),
                 AppIconButton(
                   icon: Icons.close,
-                  label: 'Remove dependency',
+                  label: context.l10n.deepRemoveDependency,
                   onPressed: () {
                     _removeDependency(review, index);
                   },
@@ -862,7 +853,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
           ),
         Align(
           alignment: Alignment.centerLeft,
-          child: _action('Add dependency', () => _editDependency(review)),
+          child: _action(context.l10n.deepAddDependency, () => _editDependency(review)),
         ),
       ],
     );
@@ -882,17 +873,17 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Reviewed proposal'),
+        _sectionTitle(context.l10n.deepReviewedProposal),
         const SizedBox(height: AppSpace.sm),
         Text(requiredString(jsonObject(review.proposal['objective']), 'title')),
-        const Text('Preview only. No project has been created.'),
+        Text(context.l10n.deepPreviewOnlyNoProjectHasBeen),
         const SizedBox(height: AppSpace.md),
         Wrap(
           spacing: AppSpace.sm,
           runSpacing: AppSpace.sm,
           children: [
-            _action('Clarify inputs', () => _editAnswers(review)),
-            _action('Edit outline', () => _editOutline(review)),
+            _action(context.l10n.deepClarifyInputs, () => _editAnswers(review)),
+            _action(context.l10n.deepEditOutline, () => _editOutline(review)),
           ],
         ),
         if (review.questions.isNotEmpty) ...[
@@ -901,7 +892,7 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
         ],
         const SizedBox(height: AppSpace.md),
         if (_items(review.proposal['milestones']).isNotEmpty) ...[
-          _sectionTitle('Milestones'),
+          _sectionTitle(context.l10n.deepMilestones),
           for (final milestone in _items(review.proposal['milestones']))
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -909,41 +900,38 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
             ),
           const SizedBox(height: AppSpace.md),
         ],
-        _sectionTitle('Tasks and estimates'),
+        _sectionTitle(context.l10n.deepTasksAndEstimates),
         for (final task in review.tasks) _taskContent(review, task),
         Text(
-          'Known workload: '
-          '${plan['known_work_minutes']} minutes',
+          context.l10n.deepKnownWorkload(displayValue(plan['known_work_minutes'])),
         ),
         if (plan['critical_path_minutes'] != null)
           Text(
-            'Dependency-only critical path: '
-            '${plan['critical_path_minutes']} minutes',
+            context.l10n.deepDependencyCriticalPath(displayValue(plan['critical_path_minutes'])),
           ),
         Text(
-          'Tasks without estimates: '
-          '${(plan['missing_estimates'] as List? ?? const []).length}',
+          context.l10n.deepMissingEstimateCount(displayValue((plan['missing_estimates'] as List? ?? const []).length)),
         ),
         const SizedBox(height: AppSpace.md),
         _dependencyContent(review, edges),
         const SizedBox(height: AppSpace.md),
-        Text('Capacity: ${review.report['capacity_state']}'),
+        Text(context.l10n.deepCapacityLabel(context.l10n.deepCode(displayValue(review.report['capacity_state'])))),
         if (schedule != null) ...[
-          Text('Schedule assessment: ${schedule['state']}'),
-          Text('Placed tasks: ${schedule['placed_tasks']}'),
-          Text('Unplaced tasks: ${schedule['unplaced_tasks']}'),
+          Text(context.l10n.deepScheduleAssessment(context.l10n.deepCode(displayValue(schedule['state'])))),
+          Text(context.l10n.deepPlacedCount(displayValue(schedule['placed_tasks']))),
+          Text(context.l10n.deepUnplacedCount(displayValue(schedule['unplaced_tasks']))),
         ],
         for (final notice in (plan['notices'] as List? ?? const []))
           Padding(
             padding: const EdgeInsets.only(top: AppSpace.xs),
             child: Text(
-              '$notice',
+              context.l10n.deepTerm(displayValue(notice)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
         const SizedBox(height: AppSpace.lg),
         AppButton(
-          label: 'Approve reviewed project',
+          label: context.l10n.deepApproveReviewedProject,
           icon: Icons.check,
           onPressed:
               review.needsClarification ||
@@ -959,11 +947,10 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
   Widget build(BuildContext context) {
     if (!repository.supports('capture.analyze') ||
         !repository.supports('capture.review')) {
-      return const AppNotice(
-        title: 'Native compiler unavailable',
+      return AppNotice(
+        title: context.l10n.deepNativeCompilerUnavailable,
         message:
-            'Install the current FINISHLINE '
-            'native library.',
+            context.l10n.deepInstallTheCurrentFINISHLINENativeLibrary,
       );
     }
 
@@ -971,12 +958,12 @@ class _CaptureReviewScreenState extends State<CaptureReviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Idea compiler', style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.deepIdeaCompiler, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpace.sm),
           Align(
             alignment: Alignment.centerLeft,
             child: AppButton(
-              label: _analysis == null ? 'Analyze capture' : 'Analyze again',
+              label: _analysis == null ? context.l10n.deepAnalyzeCapture : context.l10n.deepAnalyzeAgain,
               onPressed: _analyze,
             ),
           ),

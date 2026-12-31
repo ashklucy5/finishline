@@ -992,5 +992,1304 @@
   "evidenceUpdated": "Evidence updated {value}",
   "@evidenceUpdated": {"placeholders":{"value":{"type":"String"}}},
   "taskProgress": "{value}% complete",
-  "@taskProgress": {"placeholders":{"value":{"type":"int"}}}
+  "@taskProgress": {"placeholders":{"value":{"type":"int"}}},
+  "deepBack": "Back",
+  "deepCreateRecord": "Create {v0}",
+  "@deepCreateRecord": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepEditRecord": "Edit {v0}",
+  "@deepEditRecord": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepChangeStatus": "Change status",
+  "deepStatus": "Status",
+  "deepAttachRecord": "Attach {v0}",
+  "@deepAttachRecord": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepAttachTag": "Attach tag",
+  "deepRemoveFromTask": "Remove {v0} from this task?",
+  "@deepRemoveFromTask": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepRemoveTag": "Remove tag",
+  "deepEdit": "Edit",
+  "deepArchive": "Archive",
+  "deepArchiveThisRecord": "Archive this record?",
+  "deepRestore": "Restore",
+  "deepRestoreThisRecord": "Restore this record?",
+  "deepTasks": "Tasks",
+  "deepMilestones": "Milestones",
+  "deepDeliverables": "Deliverables",
+  "deepGoals": "Goals",
+  "deepMetrics": "Metrics",
+  "deepRecordMeasurement": "Record measurement",
+  "deepMeasuredValue": "Measured value",
+  "deepSaveMeasurement": "Save measurement",
+  "deepSubtasks": "Subtasks",
+  "deepDependencies": "Dependencies",
+  "deepDefinitionOfDone": "Definition of done",
+  "deepTags": "Tags",
+  "deepRecurrence": "Recurrence",
+  "deepReviewCompletion": "Review completion",
+  "deepCompleteCriterion": "Complete criterion",
+  "deepCompletionEvidence": "Completion evidence",
+  "deepWaiveCriterion": "Waive criterion",
+  "deepReasonForWaiver": "Reason for waiver",
+  "deepReopenCriterion": "Reopen criterion",
+  "deepReopenThisCriterion": "Reopen this criterion?",
+  "deepRemoveDependency": "Remove dependency",
+  "deepRemoveThisDependency": "Remove this dependency?",
+  "deepPause": "Pause",
+  "deepPauseRecurringTasks": "Pause recurring tasks?",
+  "deepResume": "Resume",
+  "deepResumeRecurringTasks": "Resume recurring tasks?",
+  "deepStopSeries": "Stop series",
+  "deepStopThisRecurrenceSeries": "Stop this recurrence series?",
+  "deepMarkProcessed": "Mark processed",
+  "deepMarkThisCaptureProcessedWithoutCreating": "Mark this capture processed without creating a project?",
+  "deepBackToRecords": "Back to {v0}",
+  "@deepBackToRecords": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepStandaloneNoProjectMap": "Standalone · No project map",
+  "deepCurrentMeasurementWithUnit": "Current: {v0} {v1}",
+  "@deepCurrentMeasurementWithUnit": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepProgressPercent": "Progress: {v0}%",
+  "@deepProgressPercent": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCaptureTimestamp": "Captured: {v0}",
+  "@deepCaptureTimestamp": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCaptureSource": "Source: {v0}",
+  "@deepCaptureSource": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepMoreActions": "More actions",
+  "deepNativeOperationUnavailable": "Native operation unavailable",
+  "deepInstallTheUpdatedFINISHLINENativeLibrary": "Install the updated FINISHLINE native library.",
+  "deepRefresh": "Refresh",
+  "deepCaptureIdea": "Capture idea",
+  "deepAllTasks": "All tasks",
+  "deepReady": "Ready",
+  "deepInProgress": "In progress",
+  "deepOnHold": "On hold",
+  "deepCompleted": "Completed",
+  "deepCancelled": "Cancelled",
+  "deepIncludeArchived": "Include archived",
+  "deepLoadingLocalRecords": "Loading local records",
+  "deepUnableToLoadRecords": "Unable to load records",
+  "deepRetry": "Retry",
+  "deepNothingHereYet": "Nothing here yet",
+  "deepCreateARecordToBegin": "Create a record to begin.",
+  "deepArchived": "Archived",
+  "deepPreviousPage": "Previous page",
+  "deepPageNumber": "Page {v0}",
+  "@deepPageNumber": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepNextPage": "Next page",
+  "deepAnExplanationIsRequired": "An explanation is required.",
+  "deepReviewingCompletionCriteria": "Reviewing completion criteria",
+  "deepCompletionReviewUnavailable": "Completion review unavailable",
+  "deepCompleteTaskPrompt": "Complete {v0}?",
+  "@deepCompleteTaskPrompt": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCompletionProgress": "{v0} of {v1} required criteria completed.",
+  "@deepCompletionProgress": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepExplainTheCompletionException": "Explain the completion exception",
+  "deepCompletionRejected": "Completion rejected",
+  "deepSavingCompletion": "Saving completion",
+  "deepConfirmCompletion": "Confirm completion",
+  "deepConfirmWithExceptions": "Confirm with exceptions",
+  "deepCancel": "Cancel",
+  "deepSave": "Save",
+  "deepFieldRequired": "{v0} is required.",
+  "@deepFieldRequired": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepEnterAWholeNumber": "Enter a whole number.",
+  "deepEnterAFiniteNumber": "Enter a finite number.",
+  "deepWeekdaysMustBeNumbersFrom0": "Weekdays must be numbers from 0 to 6.",
+  "deepEachWeekdayMayBeSelectedOnly": "Each weekday may be selected only once.",
+  "deepRelationAction": "{v0} {v1}",
+  "@deepRelationAction": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepChangeRelation": "Change {v0}",
+  "@deepChangeRelation": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepAnalyzeCaptureLocally": "Analyze capture locally",
+  "deepTimeZone": "Time zone",
+  "deepExplicitIANATimeZone": "Explicit IANA time zone",
+  "deepAnalyze": "Analyze",
+  "deepReviewProjectObjective": "Review project objective",
+  "deepProjectStructure": "Project structure",
+  "deepScope": "Scope",
+  "deepCurrentProgress": "Current progress",
+  "deepConstraints": "Constraints",
+  "deepTargetDate": "Target date",
+  "deepCustomOutlineTasks": "Custom outline tasks",
+  "deepForANewCustomOutlineEnter": "For a new custom outline, enter one task per line.",
+  "deepMaximumFocusBlockMinutes": "Maximum focus block (minutes)",
+  "deepPreparationBufferMinutes": "Preparation buffer (minutes)",
+  "deepRecoveryBreakMinutes": "Recovery break (minutes)",
+  "deepGenerateReviewedPreview": "Generate reviewed preview",
+  "deepEnterAtLeastOneTaskFor": "Enter at least one task for the custom outline.",
+  "deepReviewClarificationAnswers": "Review clarification answers",
+  "deepExpectedValue": "Expected {v0}",
+  "@deepExpectedValue": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepReviewAnswers": "Review answers",
+  "deepEstimateTask": "Estimate {v0}",
+  "@deepEstimateTask": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepOptimisticMinutes": "Optimistic (minutes)",
+  "deepLikelyMinutes": "Likely (minutes)",
+  "deepPessimisticMinutes": "Pessimistic (minutes)",
+  "deepLifeArea": "Life area",
+  "deepReviewEstimate": "Review estimate",
+  "deepADurationRangeRequiresAllThree": "A duration range requires all three estimates.",
+  "deepEditReviewedProjectOutline": "Edit reviewed project outline",
+  "deepKeepTask": "Keep {v0}",
+  "@deepKeepTask": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepTitle": "Title",
+  "deepDescription": "Description",
+  "deepAdditionalTasks": "Additional tasks",
+  "deepOneTaskPerLineRemovedTasks": "One task per line. Removed tasks lose their reviewed edges.",
+  "deepReviewEditedOutline": "Review edited outline",
+  "deepAddDependency": "Add dependency",
+  "deepEditDependency": "Edit dependency",
+  "deepPredecessor": "Predecessor",
+  "deepSuccessor": "Successor",
+  "deepRelationship": "Relationship",
+  "deepLagMinutes": "Lag (minutes)",
+  "deepReason": "Reason",
+  "deepReviewDependencies": "Review dependencies",
+  "deepRemoveDependencyFromTheProposal": "Remove dependency from the proposal?",
+  "deepReviewRemoval": "Review removal",
+  "deepApproveCreationOfTheReviewedProject": "Approve creation of the reviewed project?",
+  "deepApproveAndCreateProject": "Approve and create project",
+  "deepInterpretation": "Interpretation",
+  "deepCaptureType": "Type: {v0}",
+  "@deepCaptureType": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCaptureConfidence": "Confidence: {v0}",
+  "@deepCaptureConfidence": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCaptureReason": "Reason: {v0}",
+  "@deepCaptureReason": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepSuggestedTitleLabel": "Suggested title: {v0}",
+  "@deepSuggestedTitleLabel": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepExtractedDeadline": "Extracted deadline: {v0}",
+  "@deepExtractedDeadline": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepExtractedEffort": "Extracted effort: {v0} minutes",
+  "@deepExtractedEffort": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepSimilarRecords": "Similar records",
+  "deepNoSimilarRecordsReturned": "No similar records returned.",
+  "deepDuplicateSearchWasNotCompleted": "Duplicate search was not completed.",
+  "deepCapacityAssessment": "Capacity assessment: {v0}",
+  "@deepCapacityAssessment": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepReviewProject": "Review project",
+  "deepEditObjective": "Edit objective",
+  "deepClarification": "Clarification",
+  "deepRequiredBeforeApproval": "Required before approval",
+  "deepEffortRange": "{v0}–{v1} minutes ({v2} likely)",
+  "@deepEffortRange": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "deepMinutesLabel": "{v0} minutes",
+  "@deepMinutesLabel": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepEstimateNotSupplied": "Estimate not supplied",
+  "deepReviewTaskEstimate": "Review task estimate",
+  "deepReviewedProposal": "Reviewed proposal",
+  "deepPreviewOnlyNoProjectHasBeen": "Preview only. No project has been created.",
+  "deepClarifyInputs": "Clarify inputs",
+  "deepEditOutline": "Edit outline",
+  "deepTasksAndEstimates": "Tasks and estimates",
+  "deepKnownWorkload": "Known workload: {v0} minutes",
+  "@deepKnownWorkload": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepDependencyCriticalPath": "Dependency-only critical path: {v0} minutes",
+  "@deepDependencyCriticalPath": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepMissingEstimateCount": "Tasks without estimates: {v0}",
+  "@deepMissingEstimateCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCapacityLabel": "Capacity: {v0}",
+  "@deepCapacityLabel": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepScheduleAssessment": "Schedule assessment: {v0}",
+  "@deepScheduleAssessment": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepPlacedCount": "Placed tasks: {v0}",
+  "@deepPlacedCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepUnplacedCount": "Unplaced tasks: {v0}",
+  "@deepUnplacedCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepApproveReviewedProject": "Approve reviewed project",
+  "deepNativeCompilerUnavailable": "Native compiler unavailable",
+  "deepInstallTheCurrentFINISHLINENativeLibrary": "Install the current FINISHLINE native library.",
+  "deepIdeaCompiler": "Idea compiler",
+  "deepAnalyzeCapture": "Analyze capture",
+  "deepAnalyzeAgain": "Analyze again",
+  "deepNativeOperationCouldNotBeCompleted": "Native operation could not be completed or verified. Refresh before retrying. {v0}",
+  "@deepNativeOperationCouldNotBeCompleted": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepTheProjectTimeZoneIsInvalid": "The project time zone is invalid. Select a valid time zone in the project settings.",
+  "deepPlanningTimeZone": "Planning time zone",
+  "deepUseAnExplicitIANATimeZone": "Use an explicit IANA time zone. Calendar boundaries and availability will be calculated in the Go runtime.",
+  "deepChangeTimeZone": "Change time zone",
+  "deepAddWorkingHours": "Add working hours",
+  "deepEditWorkingHours": "Edit working hours",
+  "deepThisRecurringRuleAffectsNativePlanning": "This recurring rule affects native planning capacity. Existing commitments will not be moved.",
+  "deepSaveWorkingHours": "Save working hours",
+  "deepWeekday": "Weekday",
+  "deepStartTime": "Start time",
+  "deepEndTime": "End time",
+  "deepEffectiveFrom": "Effective from",
+  "deepEffectiveUntil": "Effective until",
+  "deepYYYYMMDDOrEmpty": "YYYY-MM-DD or empty",
+  "deepWorkingHoursSaved": "Working hours saved.",
+  "deepArchiveWorkingHours": "Archive working hours?",
+  "deepThisRuleWillNoLongerContribute": "This rule will no longer contribute to future planning capacity. Existing commitments remain unchanged.",
+  "deepArchiveRule": "Archive rule",
+  "deepWorkingHoursArchived": "Working hours archived.",
+  "deepAddCalendarBlock": "Add calendar block",
+  "deepEditCalendarBlock": "Edit calendar block",
+  "deepTimesUseTheDisplayedTimeZone": "Times use the displayed time zone. Enter YYYY-MM-DD HH:mm, or RFC3339 with an explicit offset. Existing commitments will not automatically move.",
+  "deepSaveCalendarBlock": "Save calendar block",
+  "deepType": "Type",
+  "deepStart": "Start",
+  "deepEnd": "End",
+  "deepCalendarBlockSaved": "Calendar block saved.",
+  "deepArchiveCalendarBlock": "Archive calendar block?",
+  "deepRemoveBlockMessage": "\"{v0}\" will be removed from the active calendar. Existing task commitments will not change.",
+  "@deepRemoveBlockMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepArchiveBlock": "Archive block",
+  "deepCalendarBlockArchived": "Calendar block archived.",
+  "deepResolveCommitment": "Resolve commitment",
+  "deepResolveCommitmentMessage": "{v0}\n{v1}\n\nThis changes the commitment record, not the task completion status.",
+  "@deepResolveCommitmentMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepConfirmResolution": "Confirm resolution",
+  "deepOutcome": "Outcome",
+  "deepMissed": "Missed",
+  "deepFulfilled": "Fulfilled",
+  "deepCommitmentResolutionRecorded": "Commitment resolution recorded.",
+  "deepPostponeCommitment": "Postpone commitment",
+  "deepPostponeMessage": "Current reservation:\n{v0}\n\nEnter the explicitly selected new time using RFC3339 with its UTC offset. This is a manual scheduling decision, not an automatically generated plan.",
+  "@deepPostponeMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepConfirmPostponement": "Confirm postponement",
+  "deepNewStart": "New start",
+  "deepNewEnd": "New end",
+  "deepReasonForPostponement": "Reason for postponement",
+  "deepEnterValidRFC3339TimestampsWithExplicit": "Enter valid RFC3339 timestamps with explicit offsets.",
+  "deepCommitmentPostponedPreviousReservationPreservedIn": "Commitment postponed. Previous reservation preserved in history.",
+  "deepEarliestStart": "Earliest start",
+  "deepYYYYMMDDHHMmOr": "YYYY-MM-DD HH:mm or empty",
+  "deepMaximumFocusMinutes": "Maximum focus minutes",
+  "deepPreparationMinutes": "Preparation minutes",
+  "deepRecoveryMinutes": "Recovery minutes",
+  "deepGenerateSchedulePreview": "Generate schedule preview",
+  "deepZeroDisablesEachFocusPreferenceAn": "Zero disables each focus preference. An empty start uses the selected day or approximately 15 minutes from now. This saves a historical preview only; it does not create commitments.",
+  "deepGenerateAndSavePreview": "Generate and save preview",
+  "deepSchedulePreviewSavedNoCommitmentsChanged": "Schedule preview saved. No commitments changed.",
+  "deepConfirmTaskCommitment": "Confirm task commitment",
+  "deepConfirmReservationMessage": "{v0}\n{v1}\n\nReserve this work interval from schedule version {v2}. Preparation and recovery intervals remain planning guidance, not separate bookings. The native engine will revalidate the saved slot.",
+  "@deepConfirmReservationMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "deepConfirmCommitment": "Confirm commitment",
+  "deepTaskCommitmentConfirmed": "Task commitment confirmed.",
+  "deepReviewMissedWork": "Review missed work",
+  "deepReviewMissedMessage": "{v0}\n\nConfirm that the historical allocation has ended and unfinished work remains. Enter the remaining effort yourself. The system will not infer it from elapsed time.",
+  "@deepReviewMissedMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepGenerateAlternatives": "Generate alternatives",
+  "deepConfirmedRemainingMinutes": "Confirmed remaining minutes",
+  "deepAPositiveRemainingEffortIsRequired": "A positive remaining effort is required.",
+  "deepAlternativesSavedForReviewNoWork": "Alternatives saved for review. No work moved.",
+  "deepApproveAlternativeSchedule": "Approve alternative schedule",
+  "deepApproveAlternativeMessage": "Strategy: {v0}\nBaseline: {v1}\n\n{v2}Approval creates an accepted schedule version. Existing calendar appointments and task commitments are not moved.",
+  "@deepApproveAlternativeMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "deepApproveReviewedAlternative": "Approve reviewed alternative",
+  "deepReasonForSelectingThisAlternative": "Reason for selecting this alternative",
+  "deepAcceptIncompleteSchedule": "Accept incomplete schedule",
+  "deepNo": "No",
+  "deepYesAcknowledgeUnscheduledWork": "Yes, acknowledge unscheduled work",
+  "deepIncompleteWorkMustBeExplicitlyAcknowledged": "Incomplete work must be explicitly acknowledged.",
+  "deepScheduleApproved": "Schedule version {v0} approved. No existing commitments were moved.",
+  "@deepScheduleApproved": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepVersionNumber": "Version {v0}",
+  "@deepVersionNumber": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCompareScheduleVersions": "Compare schedule versions",
+  "deepCompareExactHistoricalAllocationsWithoutChanging": "Compare exact historical allocations without changing the current schedule.",
+  "deepCompare": "Compare",
+  "deepBaseline": "Baseline",
+  "deepTarget": "Target",
+  "deepCalendarUnavailable": "Calendar unavailable",
+  "deepRefreshToLoadTheNativeCalendar": "Refresh to load the native calendar.",
+  "deepAddBlock": "Add block",
+  "deepNoActiveReservations": "No active reservations",
+  "deepNoCalendarBlocksOrActiveTask": "No calendar blocks or active task commitments were found for this date.",
+  "deepAvailability": "Availability",
+  "deepNoRecurringWorkingHoursConfigured": "No recurring working hours configured.",
+  "deepReschedulingReview": "Rescheduling review",
+  "deepPreviouslyApproved": "Previously approved",
+  "deepSavedProposal": "Saved proposal",
+  "deepRemainingWork": "Remaining work",
+  "deepAffectedTasks": "Affected tasks",
+  "deepMissedAllocation": "Missed allocation: {v0}",
+  "@deepMissedAllocation": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepTheDependencyGraphHasChangedSince": "The dependency graph has changed since the baseline.",
+  "deepHistoricalDeadlineCannotBeMet": "Historical deadline cannot be met",
+  "deepRemainingWorkExceedsHistoricalCapacity": "Remaining work exceeds historical capacity",
+  "deepMissingRiskCount": "Deadline risk is incomplete. {v0} remaining estimates are missing.",
+  "@deepMissingRiskCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepRiskSummary": "{v0}: {v1}{v2}",
+  "@deepRiskSummary": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "deepDependencyOnlyDeadlineMarginsAreOptimistic": "Dependency-only deadline margins are optimistic scenarios, not calendar completion guarantees.",
+  "deepCompareAlternatives": "Compare alternatives",
+  "deepSelectAnAlternativeToInspectIts": "Select an alternative to inspect its changes.",
+  "deepKnownRemaining": "Known remaining",
+  "deepUnallocatedWork": "Unallocated work",
+  "deepUnknownEstimates": "Unknown estimates",
+  "deepIncompleteAlternative": "Incomplete alternative",
+  "deepApproveAlternative": "Approve alternative",
+  "deepCloseReviewWithoutApproval": "Close review without approval",
+  "deepReviewClosedNoApprovalOrCommitment": "Review closed. No approval or commitment change.",
+  "deepSelectAProject": "Select a project",
+  "deepChooseAProjectInTheProject": "Choose a project in the Project Map, then open Planning to generate its schedule.",
+  "deepProjectPlanning": "Project planning",
+  "deepProposalsDoNotReserveTimeConfirm": "Proposals do not reserve time. Confirm individual work allocations after reviewing the native feasibility report.",
+  "deepGenerateSchedule": "Generate schedule",
+  "deepScheduleVersionLabel": "Schedule version {v0}",
+  "@deepScheduleVersionLabel": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepHistoricalAllocationSnapshotAnyNewCommitment": "Historical allocation snapshot. Any new commitment requires native validation against current constraints.",
+  "deepNoScheduleSelected": "No schedule selected",
+  "deepGenerateANewPreviewOrOpen": "Generate a new preview or open a saved version from History.",
+  "deepNoProjectHistorySelected": "No project history selected",
+  "deepChooseAProjectAndPlanningDate": "Choose a project and planning date.",
+  "deepScheduleVersions": "Schedule versions",
+  "deepNoSavedScheduleVersionsForThis": "No saved schedule versions for this date.",
+  "deepApprovedRescheduling": "Approved rescheduling",
+  "deepSavedVersion": "Saved version",
+  "deepScheduledCounts": "{v0} scheduled · {v1} unscheduled",
+  "@deepScheduledCounts": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepOpenVersion": "Open version",
+  "deepLatestVersions": "Latest versions",
+  "deepOlderVersions": "Older versions",
+  "deepReschedulingProposals": "Rescheduling proposals",
+  "deepPartialApprovalHistory": "Partial approval history",
+  "deepTheNativeHistoryScanIsBounded": "The native history scan is bounded. Additional historical events may exist.",
+  "deepNoProposalsInTheReturnedHistory": "No proposals in the returned history.",
+  "deepBaselineVersion": "Baseline version {v0}",
+  "@deepBaselineVersion": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepApprovedVersion": "Approved as version {v0}",
+  "@deepApprovedVersion": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepOpenReview": "Open review",
+  "deepBackToWorkspace": "Back to workspace",
+  "deepPlan": "Plan",
+  "deepPlanning": "Planning",
+  "deepRefreshPlanning": "Refresh planning",
+  "deepCalendar": "Calendar",
+  "deepSchedule": "Schedule",
+  "deepHistory": "History",
+  "deepPreviousPeriod": "Previous period",
+  "deepSelectDate": "Select date",
+  "deepNextPeriod": "Next period",
+  "deepToday": "Today",
+  "deepDay": "Day",
+  "deep7Days": "7 days",
+  "deepUpdatingPlanningWorkspace": "Updating planning workspace",
+  "deepPlanningNeedsAttention": "Planning needs attention",
+  "deepPlanningUpdated": "Planning updated",
+  "deepCapacity": "Capacity",
+  "deepAvailabilityNotConfigured": "Availability not configured",
+  "deepAddYourWorkingHoursBeforeGenerating": "Add your working hours before generating a schedule. No available time is assumed.",
+  "deepWorkingTime": "Working time",
+  "deepCalendarFree": "Calendar-free",
+  "deepUnreserved": "Unreserved",
+  "deepRemainingToday": "Remaining today",
+  "deepProportionOfWorkingTimeReserved": "Proportion of working time reserved",
+  "deepReservedTime": "{v0} occupied or reserved",
+  "@deepReservedTime": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepNoWorkingHoursApplyToThis": "No working hours apply to this date.",
+  "deepFreeTime": "{v0} free",
+  "@deepFreeTime": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCommitted": "Committed",
+  "deepOverlappingReservation": "Overlapping reservation",
+  "deepReservationActions": "Reservation actions",
+  "deepPostpone": "Postpone",
+  "deepResolve": "Resolve",
+  "deepEffectiveDates": "{v0} → {v1}",
+  "@deepEffectiveDates": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepArchiveWorkingHours2": "Archive working hours",
+  "deepShowMoreCount": "Show more ({v0} of {v1})",
+  "@deepShowMoreCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepFeasibility": "Feasibility",
+  "deepUnscheduledWorkRemains": "Unscheduled work remains",
+  "deepNoUnscheduledEligibleWorkReported": "No unscheduled eligible work reported",
+  "deepAllocatedWork": "Allocated work",
+  "deepFreeCapacity": "Free capacity",
+  "deepPreparation": "Preparation",
+  "deepRecovery": "Recovery",
+  "deepRemaining": "Remaining",
+  "deepScheduled": "Scheduled",
+  "deepUnscheduled": "Unscheduled",
+  "deepExcluded": "Excluded",
+  "deepZeroDuration": "Zero duration",
+  "deepGraphVersion": "Graph revision {v0} · {v1}",
+  "@deepGraphVersion": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepTaskAllocations": "Task allocations",
+  "deepNoTaskAllocationsInThisSchedule": "No task allocations in this schedule.",
+  "deepPreparationInterval": "Preparation: {v0}",
+  "@deepPreparationInterval": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepRecoveryInterval": "Recovery: {v0}",
+  "@deepRecoveryInterval": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepDeadlineLabel": "Deadline: {v0}",
+  "@deepDeadlineLabel": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepFindingsAndAlternatives": "Findings and alternatives",
+  "deepTaskNotPresent": "Task not present",
+  "deepPlanComparison": "Plan comparison",
+  "deepVersionComparison": "Version {v0} → {v1}",
+  "@deepVersionComparison": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepBefore": "Before",
+  "deepAfter": "After",
+  "deepWorkDifference": "Work difference",
+  "deepChangedTasks": "Changed tasks",
+  "deepPreviouslyUnscheduled": "Previously unscheduled",
+  "deepNowUnscheduled": "Now unscheduled",
+  "deepNoTaskLevelAllocationDifferences": "No task-level allocation differences.",
+  "deepStartDifference": "Start difference: {v0}",
+  "@deepStartDifference": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepPriority15": "Priority (1–5)",
+  "deepStartDate": "Start date",
+  "deepName": "Name",
+  "deepClassificationColor": "Classification color",
+  "deepOptional": "Optional",
+  "deepOrder": "Order",
+  "deepDesiredOutcome": "Desired outcome",
+  "deepSuccessCriteria": "Success criteria",
+  "deepMetricName": "Metric name",
+  "deepDirection": "Direction",
+  "deepTargetValue": "Target value",
+  "deepCurrentMeasurement": "Current measurement",
+  "deepBaselineValue": "Baseline value",
+  "deepUnit": "Unit",
+  "deepAcceptableMinimum": "Acceptable minimum",
+  "deepAcceptableMaximum": "Acceptable maximum",
+  "deepTargetDateAndTime": "Target date and time",
+  "deepSequence": "Sequence",
+  "deepAcceptanceCriteria": "Acceptance criteria",
+  "deepMilestone": "Milestone",
+  "deepTaskType": "Task type",
+  "deepProject": "Project",
+  "deepParentTask": "Parent task",
+  "deepMinimumEffortMinutes": "Minimum effort (minutes)",
+  "deepLikelyEffortMinutes": "Likely effort (minutes)",
+  "deepMaximumEffortMinutes": "Maximum effort (minutes)",
+  "deepDeadlineType": "Deadline type",
+  "deepDueDate": "Due date",
+  "deepDueDateAndTime": "Due date and time",
+  "deepFlexibleUntil": "Flexible until",
+  "deepRequiredForCompletion": "Required for completion",
+  "deepPosition": "Position",
+  "deepPredecessorTask": "Predecessor task",
+  "deepSuccessorTask": "Successor task",
+  "deepTagName": "Tag name",
+  "deepFrequency": "Frequency",
+  "deepInterval": "Interval",
+  "deepWeekdays": "Weekdays",
+  "deepWeeklyRules0Sun1Mon": "Weekly rules: 0=Sun, 1=Mon, …, 6=Sat",
+  "deepDayOfMonth": "Day of month",
+  "deepMonthlyRulesOnly": "Monthly rules only",
+  "deepLocalTime": "Local time",
+  "deepEndDate": "End date",
+  "deepMaximumOccurrences": "Maximum occurrences",
+  "deepIdeaOrThought": "Idea or thought",
+  "deepProjects": "Projects",
+  "deepLifeAreas": "Life areas",
+  "deepInbox": "Inbox",
+  "deepTaskDependency": "Task dependency",
+  "deepRecurring": "Recurring",
+  "deepProject2": "project",
+  "deepLifeArea2": "life area",
+  "deepTask": "task",
+  "deepMilestone2": "milestone",
+  "deepTag": "tag",
+  "deepGoals2": "goals",
+  "deepMetrics2": "metrics",
+  "deepMilestones2": "milestones",
+  "deepDeliverables2": "deliverables",
+  "deepInbox2": "inbox",
+  "deepDefinitionOfDone2": "definition of done",
+  "deepDependencies2": "dependencies",
+  "deepRecurrence2": "recurrence",
+  "deepMinimumEffort": "Minimum effort",
+  "deepLikelyEffort": "Likely effort",
+  "deepMaximumEffort": "Maximum effort",
+  "deepSelect": "Select",
+  "deepSelectOrCreate": "Select or create",
+  "deepOngoing": "Ongoing",
+  "deepSunday": "Sunday",
+  "deepMonday": "Monday",
+  "deepTuesday": "Tuesday",
+  "deepWednesday": "Wednesday",
+  "deepThursday": "Thursday",
+  "deepFriday": "Friday",
+  "deepSaturday": "Saturday",
+  "deepAppointment": "Appointment",
+  "deepProtectedTime": "Protected time",
+  "deepBreak": "Break",
+  "deepUnavailable": "Unavailable",
+  "deepNotAllocated": "Not allocated",
+  "deepAllocated": "Allocated",
+  "deepAlreadyCommitted": "Already committed",
+  "deepRemainingEffortUnknown": "Remaining effort unknown",
+  "deepPreparationRequired": "Preparation required",
+  "deepEstimateRequired": "Estimate required",
+  "deepBlockedByDependencies": "Blocked by dependencies",
+  "deepExceedsFocusDurationLimit": "Exceeds focus duration limit",
+  "deepInsufficientPreparationOrRecoveryTime": "Insufficient preparation or recovery time",
+  "deepInsufficientCapacity": "Insufficient capacity",
+  "deepPriorityFirst": "Priority first",
+  "deepDeadlineFirst": "Deadline first",
+  "deepAffectedWorkFirst": "Affected work first",
+  "deepActive": "Active",
+  "deepDraft": "Draft",
+  "deepPlanned": "Planned",
+  "deepPaused": "Paused",
+  "deepAccepted": "Accepted",
+  "deepRejected": "Rejected",
+  "deepProcessed": "Processed",
+  "deepWaived": "Waived",
+  "deepOpen": "Open",
+  "deepHard": "Hard",
+  "deepFlexible": "Flexible",
+  "deepTask2": "Task",
+  "deepHabit": "Habit",
+  "deepEvent": "Event",
+  "deepIncrease": "Increase",
+  "deepDecrease": "Decrease",
+  "deepMaintain": "Maintain",
+  "deepDaily": "Daily",
+  "deepWeekly": "Weekly",
+  "deepMonthly": "Monthly",
+  "deepFinishToStart": "Finish to start",
+  "deepStartToStart": "Start to start",
+  "deepFinishToFinish": "Finish to finish",
+  "deepStartToFinish": "Start to finish",
+  "deepThesisProject": "Thesis-project",
+  "deepSoftwareProject": "Software-project",
+  "deepJobSearch": "Job-search",
+  "deepCustom": "Custom",
+  "deepComplete": "Complete",
+  "deepWaive": "Waive",
+  "deepReopen": "Reopen",
+  "deepRemove": "Remove",
+  "deepStop": "Stop",
+  "deepProcess": "Process",
+  "deepManual": "Manual",
+  "deepWithinRange": "Within range",
+  "deepAboveRange": "Above range",
+  "deepBelowRange": "Below range",
+  "deepAtRisk": "At risk",
+  "deepBlocked": "Blocked",
+  "deepUnknown": "Unknown",
+  "deepRisk": "Risk",
+  "deepCritical": "Critical",
+  "deepLate": "Late",
+  "deepFeasible": "Feasible",
+  "deepInfeasible": "Infeasible",
+  "deepPartial": "Partial",
+  "deepUnallocated": "Unallocated",
+  "deepUnchanged": "Unchanged",
+  "deepAdded": "Added",
+  "deepRemoved": "Removed",
+  "deepChanged": "Changed",
+  "deepPending": "Pending",
+  "deepNotConfigured": "Not configured",
+  "deepConfigured": "Configured",
+  "deepNotAssessed": "Not assessed",
+  "deepAvailable": "Available",
+  "deepYes": "Yes",
+  "deepGoal": "Goal",
+  "deepIdea": "Idea",
+  "deepNote": "Note",
+  "deepCapture": "Capture",
+  "deepText": "Text",
+  "deepNumber": "Number",
+  "deepDate": "Date",
+  "deepString": "String",
+  "deepBoolean": "Boolean",
+  "deepSelectATimeZone": "Select a time zone.",
+  "deepSelectASupportedTimeZone": "Select a supported time zone.",
+  "deepEnterADateInYearMonth": "Enter a date in year-month-day order.",
+  "deepEnterAValidCalendarDate": "Enter a valid calendar date.",
+  "deepThisCalendarDateDoesNotExist": "This calendar date does not exist.",
+  "deepEnterADateOptionallyFollowedBy": "Enter a date, optionally followed by a time such as 09:30.",
+  "deepEnterAValidTime": "Enter a valid time.",
+  "deepTheTimeOffsetIsInvalid": "The time offset is invalid.",
+  "deepChooseASpecificTime": "Choose a specific time.",
+  "deepTheSelectedDateAndTimeAre": "The selected date and time are invalid.",
+  "deepThisTimeDoesNotExistBecause": "This time does not exist because the clocks change. Choose another time.",
+  "deepThisTimeOccursTwiceBecauseThe": "This time occurs twice because the clocks change. Choose another time or provide an explicit offset.",
+  "deepTheSelectedTimeIsOutsideThe": "The selected time is outside the supported range.",
+  "deepEffortCannotBeNegative": "Effort cannot be negative.",
+  "deepProvideAllThreeEffortEstimatesOr": "Provide all three effort estimates, or only the likely effort.",
+  "deepEffortMustBeOrderedMinimumLikely": "Effort must be ordered: minimum ≤ likely ≤ maximum.",
+  "deepChooseEitherADateOnlyDeadline": "Choose either a date-only deadline or a specific time.",
+  "deepSetADueDateOrClear": "Set a due date or clear the deadline fields.",
+  "deepAHardDeadlineCannotHaveA": "A hard deadline cannot have a flexible adjustment boundary.",
+  "deepFlexibleUntilCannotBeEarlierThan": "Flexible until cannot be earlier than the due date.",
+  "deepPlanningDurationsMustBeBetween0": "Planning durations must be between 0 and 1440 minutes",
+  "deepTheRecordChangedOrConflictsWith": "The record changed or conflicts with an existing record. Reload and review the current state before trying again.",
+  "deepTheSubmittedValuesAreInvalidReview": "The submitted values are invalid. Review the fields and constraints.",
+  "deepTheCurrentStateDoesNotAllow": "The current state does not allow this operation.",
+  "deepTheRecordNoLongerExistsOr": "The record no longer exists or is unavailable.",
+  "deepUpdateTheNativeFINISHLINELibraryTo": "Update the native FINISHLINE library to use this operation.",
+  "deepTheLocalConnectionChangedReloadBefore": "The local connection changed. Reload before retrying.",
+  "deepTheOperationCouldNotBeCompleted": "The operation could not be completed.",
+  "deepEnterNonNegativeWholeMinutesOr": "Enter non-negative whole minutes, or exact hours such as 1.5 or 1h 30m.",
+  "deepSomeWorkRemainsUnscheduledExplicitAcknowledgement": "Some work remains unscheduled. Explicit acknowledgement is required.\n\n",
+  "deepSlackTime": " · {v0} slack",
+  "@deepSlackTime": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepChooseTime": "Choose time",
+  "deepChooseDate": "Choose date",
+  "deepChooseADateAndTime": "Choose a date and time.",
+  "deepDateOnlyMeansEndOfDay": "Date only means end of day.",
+  "deepDateOnlyMeansStartOfDay": "Date only means start of day.",
+  "deepMin": "min",
+  "deepHr": "hr",
+  "deep15Or1h30m": "1.5 or 1h 30m",
+  "deepStartStart": "Start → Start",
+  "deepStartFinish": "Start → Finish",
+  "deepFinishFinish": "Finish → Finish",
+  "deepFinishStart": "Finish → Start",
+  "deepLocallyEligible": "Locally eligible",
+  "deepStartBlocked": "Start blocked",
+  "deepTimingUnverified": "Timing unverified",
+  "deepNoTasksToAnalyse": "No tasks to analyse",
+  "deepCriticalPathNeedsEffortEstimates": "Critical path needs effort estimates",
+  "deepParentTaskEffortNeedsClarification": "Parent-task effort needs clarification",
+  "deepCriticalPathUnavailable": "Critical path unavailable",
+  "deepViewAllDependencies": "View all dependencies",
+  "deepClose": "Close",
+  "deepLinkLag": "{v0} · {v1} min lag",
+  "@deepLinkLag": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepLocalDependencyEvidenceOnlyExternalPrerequisites": "Local dependency evidence only. External prerequisites and calendar availability are not verified by this map.",
+  "deepRestoreAutomaticPosition": "Restore automatic position",
+  "deepMoveNode": "Move node",
+  "deepSelectingPosition": "Selecting position",
+  "deepNoLocalDependents": "No local dependents",
+  "deepDependents": "Dependents",
+  "deepNoLocalPrerequisites": "No local prerequisites",
+  "deepPrerequisites": "Prerequisites",
+  "deepDependencyCount": "Dependencies ({v0})",
+  "@deepDependencyCount": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepDependencyLagTimingIsUnverified": "Dependency lag timing is unverified",
+  "deepCompletionIsDependencyBlocked": "Completion is dependency-blocked",
+  "deepBaselineFloat": "{v0} min baseline float",
+  "@deepBaselineFloat": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCriticalTask": "Critical task",
+  "deepTaskDetails": "Task details",
+  "deepEditTask": "Edit task",
+  "deepStartFocus": "Start focus",
+  "deepEstimatedEffort": "{v0} estimated",
+  "@deepEstimatedEffort": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepEstimateNotProvided": "Estimate not provided",
+  "deepRenameTask": "Rename task",
+  "deepProjectMap": "Project map",
+  "deepCreateProject": "Create project",
+  "deepCreateTask": "Create task",
+  "deepNoProjectsYet": "No projects yet",
+  "deepCreateAProjectThenAddOr": "Create a project, then add or assign tasks to it.",
+  "deepNoTasksYet": "No tasks yet",
+  "deepAddATaskToBeginThis": "Add a task to begin this project map.",
+  "deepLoadingProjects": "Loading projects",
+  "deepLoadingProjectMap": "Loading project map",
+  "deepProjectsUnavailable": "Projects unavailable",
+  "deepTheLocalProjectListCouldNot": "The local project list could not be loaded.",
+  "deepProjectMapUnavailable": "Project map unavailable",
+  "deepTheProjectDependenciesCouldNotBe": "The project dependencies could not be loaded.",
+  "deepRefreshMap": "Refresh map",
+  "deepChangeProject": "Change project",
+  "deepPreviousProjects": "Previous projects",
+  "deepMoreProjects": "More projects",
+  "deepFindTask": "Find task",
+  "deepSearchTasks": "Search tasks",
+  "deepNoMatchingTasks": "No matching tasks",
+  "deepMapOptions": "Map options",
+  "deepFitGraph": "Fit graph",
+  "deepCenterSelectedTask": "Center selected task",
+  "deepZoomIn": "Zoom in",
+  "deepZoomOut": "Zoom out",
+  "deepResetZoom": "Reset zoom",
+  "deepManageWorkspace": "Manage workspace",
+  "deepShowMap": "Show map",
+  "deepProjectMilestones": "Project milestones",
+  "deepNoMilestones": "No milestones",
+  "deepCriticalPath": "Critical path",
+  "deepCriticalPathOnly": "Critical path only",
+  "deepShowAllTasks": "Show all tasks",
+  "deepTheCriticalPathIsUnavailableFor": "The critical path is unavailable for this project.",
+  "deepSomeEquivalentPathsWereOmitted": "Some equivalent paths were omitted.",
+  "deepSavePosition": "Save position",
+  "deepChooseANewNodePosition": "Choose a new node position",
+  "deepChooseAPositionAwayFromOther": "Choose a position away from other nodes.",
+  "deepGraphPositionSaved": "Graph position saved",
+  "deepAutomaticLayoutRestored": "Automatic layout restored",
+  "deepPositionCouldNotBeSavedLayout": "Position could not be saved. Layout refreshed.",
+  "deepCreationIsNotAvailableInThis": "Creation is not available in this runtime.",
+  "deepTaskSavedWithoutAProjectFind": "Task saved without a project. Find it in Tasks.",
+  "deepTaskEditingRequiresAnUpdatedLocal": "Task editing requires an updated local runtime.",
+  "deepTheTaskChangedReviewTheUpdated": "The task changed. Review the updated map.",
+  "deepTaskRenamed": "Task renamed",
+  "deepTaskUpdated": "Task updated",
+  "deepFocusIsUnavailableReviewTheCurrent": "Focus is unavailable. Review the current session.",
+  "deepPlannedFocusMinutes": "Planned focus minutes",
+  "deepProjectDependencyGraphUseTaskSearch": "Project dependency graph. Use task search to select a task. Arrow keys pan, Home centers the task and F fits the graph.",
+  "deepMinuteDuration": "{v0} min",
+  "@deepMinuteDuration": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepFocusTaskMessage": "Focus on {v0}. Ending a session does not complete the task.",
+  "@deepFocusTaskMessage": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepCriticalMinutes": "Baseline dependency path: {v0} min",
+  "@deepCriticalMinutes": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepPathUpdated": "Path updated.",
+  "deepCouldNotSaveThisPath": "Could not save this path.",
+  "deepTheProjectChangedPleaseTryAgain": "The project changed. Please try again.",
+  "deepEditProgressPath": "Edit progress path",
+  "deepTheseTasksWouldFormALoop": "These tasks would form a loop. Choose another task.",
+  "deepThisPathWouldFormALoop": "This path would form a loop.",
+  "deepProgressPath": "Progress path",
+  "deepWhichTaskDidYouWorkOn": "Which task did you work on before this one?",
+  "deepPreviousTask": "Previous · {v0}",
+  "@deepPreviousTask": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepAutomatic": "Automatic",
+  "deepDisconnect": "Disconnect",
+  "deepTheseTasksAreAlreadyLinked": "These tasks are already linked.",
+  "deepThisWouldCreateADependencyCycle": "This would create a dependency cycle.",
+  "deepChooseADifferentTask": "Choose a different task.",
+  "deepDisconnectTasks": "Disconnect tasks?",
+  "deepBothTasksWillRemainThisRemoves": "Both tasks will remain. This removes the dependency and may change readiness.",
+  "deepHighlightPath": "Highlight path",
+  "deepAutomaticRoute": "Automatic route",
+  "deepVia": "Via ",
+  "deepConnectOrEditLinks": "Connect or edit links",
+  "deepAddPrerequisite": "Add prerequisite",
+  "deepAddSuccessor": "Add successor",
+  "deepDisconnectTasks2": "Disconnect tasks",
+  "deepConnectTasks": "Connect tasks",
+  "deepLagInMinutes": "Lag in minutes",
+  "deepEnterZeroOrAPositiveWhole": "Enter zero or a positive whole number",
+  "deepHourDuration": "{v0} h",
+  "@deepHourDuration": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepMixedDuration": "{v0} h {v1} min",
+  "@deepMixedDuration": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepWholeHourEstimate": "{v0}h ({v1} min)",
+  "@deepWholeHourEstimate": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepMixedEstimate": "{v0}h {v1}m ({v2} min)",
+  "@deepMixedEstimate": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      },
+      "v2": {
+        "type": "String"
+      }
+    }
+  },
+  "deepRecurrenceSeries": "{v0} series",
+  "@deepRecurrenceSeries": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      }
+    }
+  },
+  "deepChildSection": "{v0} · {v1}",
+  "@deepChildSection": {
+    "placeholders": {
+      "v0": {
+        "type": "String"
+      },
+      "v1": {
+        "type": "String"
+      }
+    }
+  },
+  "deepReopened": "Reopened",
+  "deepNotStarted": "Not started",
+  "deepNotSet": "Not set",
+  "deepDismissed": "Dismissed",
+  "deepConfirmed": "Confirmed",
+  "deepDeliverable": "Deliverable",
+  "deepUncertain": "Uncertain",
+  "deepOverdue": "Overdue",
+  "deepOnTrack": "On track",
+  "deepWithinCapacity": "Within capacity",
+  "deepInsufficient": "Insufficient",
+  "deepNotEvaluated": "Not evaluated",
+  "deepPartialAllocation": "Partial allocation",
+  "deepDeadlineMissed": "Deadline missed",
+  "deepNotApplicable": "Not applicable"
 }

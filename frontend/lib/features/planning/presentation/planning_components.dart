@@ -1,3 +1,4 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../design_system/components/controls.dart';
@@ -113,37 +114,36 @@ class PlanningCapacity extends StatelessWidget {
         : (reserved / working).clamp(0.0, 1.0).toDouble();
 
     return PlanningPanel(
-      title: 'Capacity',
+      title: context.l10n.deepCapacity,
       children: [
         if (!configured)
-          const AppNotice(
-            title: 'Availability not configured',
+          AppNotice(
+            title: context.l10n.deepAvailabilityNotConfigured,
             message:
-                'Add your working hours before generating a schedule. '
-                'No available time is assumed.',
+                context.l10n.deepAddYourWorkingHoursBeforeGenerating,
             icon: Icons.schedule_outlined,
           )
         else ...[
           PlanningMetrics(
             values: {
-              'Working time': planningDuration(working),
-              'Calendar-free': planningDuration(calendarFree),
-              'Unreserved': planningDuration(unreserved),
-              'Remaining today': planningDuration(future),
+              context.l10n.deepWorkingTime: context.l10n.deepDuration(working),
+              context.l10n.deepCalendarFree: context.l10n.deepDuration(calendarFree),
+              context.l10n.deepUnreserved: context.l10n.deepDuration(unreserved),
+              context.l10n.deepRemainingToday: context.l10n.deepDuration(future),
             },
           ),
           Semantics(
-            label: 'Proportion of working time reserved',
+            label: context.l10n.deepProportionOfWorkingTimeReserved,
             child: LinearProgressIndicator(
               value: utilization,
               borderRadius: AppRadius.controlBorder,
             ),
           ),
           Text(
-            '${planningDuration(reserved)} occupied or reserved',
+            context.l10n.deepReservedTime(displayValue(context.l10n.deepDuration(reserved))),
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          if (working == 0) const Text('No working hours apply to this date.'),
+          if (working == 0) Text(context.l10n.deepNoWorkingHoursApplyToThis),
         ],
       ],
     );
@@ -177,9 +177,9 @@ class PlanningDaySelector extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(days[index].text('date')),
+                    Text(context.l10n.calendarDisplay(days[index].text('date'))),
                     Text(
-                      '${planningDuration(days[index].number('unreserved_ms'))} free',
+                      context.l10n.deepFreeTime(displayValue(context.l10n.deepDuration(days[index].number('unreserved_ms')))),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -238,7 +238,7 @@ class PlanningEntryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  planningIntervalLabel(entry.object('interval')),
+                  context.l10n.planningIntervalText(entry.object('interval')),
                   style: text.labelLarge?.copyWith(color: colors.accent),
                 ),
 
@@ -254,15 +254,14 @@ class PlanningEntryTile extends StatelessWidget {
                   children: [
                     AppStatus(
                       label: commitment
-                          ? 'Committed'
-                          : planningBlockKinds[entry.text('kind')] ??
-                                planningReason(entry.text('kind')),
+                          ? context.l10n.deepCommitted
+                          : context.l10n.deepBlock(entry.text('kind')),
                       tone: commitment ? StatusTone.active : StatusTone.neutral,
                     ),
 
                     if (overlap)
-                      const AppStatus(
-                        label: 'Overlapping reservation',
+                      AppStatus(
+                        label: context.l10n.deepOverlappingReservation,
                         tone: StatusTone.warning,
                       ),
                   ],
@@ -279,7 +278,7 @@ class PlanningEntryTile extends StatelessWidget {
 
           if (manual || commitment)
             PopupMenuButton<_PlanningEntryAction>(
-              tooltip: 'Reservation actions',
+              tooltip: context.l10n.deepReservationActions,
               onSelected: (action) {
                 switch (action) {
                   case _PlanningEntryAction.edit:
@@ -297,28 +296,28 @@ class PlanningEntryTile extends StatelessWidget {
                   PopupMenuItem(
                     value: _PlanningEntryAction.edit,
                     enabled: onEdit != null,
-                    child: const Text('Edit'),
+                    child: Text(context.l10n.deepEdit),
                   ),
 
                 if (manual)
                   PopupMenuItem(
                     value: _PlanningEntryAction.archive,
                     enabled: onArchive != null,
-                    child: const Text('Archive'),
+                    child: Text(context.l10n.deepArchive),
                   ),
 
                 if (commitment)
                   PopupMenuItem(
                     value: _PlanningEntryAction.postpone,
                     enabled: onPostpone != null,
-                    child: const Text('Postpone'),
+                    child: Text(context.l10n.deepPostpone),
                   ),
 
                 if (commitment)
                   PopupMenuItem(
                     value: _PlanningEntryAction.resolve,
                     enabled: onResolve != null,
-                    child: const Text('Resolve'),
+                    child: Text(context.l10n.deepResolve),
                   ),
               ],
             ),
@@ -352,7 +351,7 @@ class PlanningRuleTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            planningWeekdays[weekday],
+            context.l10n.deepTerm(planningWeekdays[weekday]),
             style: Theme.of(context).textTheme.titleSmall,
           ),
 
@@ -366,8 +365,7 @@ class PlanningRuleTile extends StatelessWidget {
           ),
 
           Text(
-            '${rule.text('effective_from')} → '
-            '${rule.optionalText('effective_until') ?? 'Ongoing'}',
+            context.l10n.deepEffectiveDates(context.l10n.calendarDisplay(rule.text('effective_from')), context.l10n.calendarDisplay(rule.optionalText('effective_until') ?? context.l10n.deepOngoing)),
           ),
 
           const SizedBox(height: AppSpace.sm),
@@ -377,13 +375,13 @@ class PlanningRuleTile extends StatelessWidget {
             children: [
               AppIconButton(
                 icon: Icons.edit_outlined,
-                label: 'Edit working hours',
+                label: context.l10n.deepEditWorkingHours,
                 onPressed: onEdit,
               ),
 
               AppIconButton(
                 icon: Icons.archive_outlined,
-                label: 'Archive working hours',
+                label: context.l10n.deepArchiveWorkingHours2,
                 onPressed: onArchive,
               ),
             ],
@@ -430,7 +428,7 @@ class _PlanningPagedListState extends State<PlanningPagedList> {
           const SizedBox(height: AppSpace.md),
 
           AppButton(
-            label: 'Show more ($count of ${widget.count})',
+            label: context.l10n.deepShowMoreCount(displayValue(count), displayValue(widget.count)),
             variant: AppButtonVariant.secondary,
             onPressed: () => setState(() {
               _visible += _pageSize;
@@ -467,42 +465,41 @@ class PlanningSnapshotView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PlanningPanel(
-          title: 'Feasibility',
+          title: context.l10n.deepFeasibility,
           children: [
             AppStatus(
               label: unscheduled > 0
-                  ? 'Unscheduled work remains'
-                  : 'No unscheduled eligible work reported',
+                  ? context.l10n.deepUnscheduledWorkRemains
+                  : context.l10n.deepNoUnscheduledEligibleWorkReported,
               tone: unscheduled > 0 ? StatusTone.warning : StatusTone.neutral,
             ),
 
-            Text(planningIntervalLabel(snapshot.object('horizon'))),
+            Text(context.l10n.planningIntervalText(snapshot.object('horizon'))),
 
             PlanningMetrics(
               values: {
-                'Allocated work': planningDuration(
+                context.l10n.deepAllocatedWork: context.l10n.deepDuration(
                   feasibility.number('work_ms'),
                 ),
-                'Free capacity': planningDuration(
+                context.l10n.deepFreeCapacity: context.l10n.deepDuration(
                   feasibility.number('available_ms'),
                 ),
-                'Preparation': planningDuration(
+                context.l10n.deepPreparation: context.l10n.deepDuration(
                   feasibility.number('preparation_ms'),
                 ),
-                'Recovery': planningDuration(feasibility.number('recovery_ms')),
-                'Remaining': planningDuration(
+                context.l10n.deepRecovery: context.l10n.deepDuration(feasibility.number('recovery_ms')),
+                context.l10n.deepRemaining: context.l10n.deepDuration(
                   feasibility.number('remaining_ms'),
                 ),
-                'Scheduled': '${feasibility.number('scheduled')}',
-                'Unscheduled': '$unscheduled',
-                'Excluded': '${feasibility.number('excluded')}',
-                'Zero duration': '${feasibility.number('zero_duration')}',
+                context.l10n.deepScheduled: '${feasibility.number('scheduled')}',
+                context.l10n.deepUnscheduled: '$unscheduled',
+                context.l10n.deepExcluded: '${feasibility.number('excluded')}',
+                context.l10n.deepZeroDuration: '${feasibility.number('zero_duration')}',
               },
             ),
 
             Text(
-              'Graph revision ${snapshot.number('graph_revision')} · '
-              '${snapshot.text('algorithm_version')}',
+              context.l10n.deepGraphVersion(displayValue(snapshot.number('graph_revision')), displayValue(snapshot.text('algorithm_version'))),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
@@ -511,10 +508,10 @@ class PlanningSnapshotView extends StatelessWidget {
         const SizedBox(height: AppSpace.md),
 
         PlanningPanel(
-          title: 'Task allocations',
+          title: context.l10n.deepTaskAllocations,
           children: [
             if (decisions.isEmpty)
-              const Text('No task allocations in this schedule.')
+              Text(context.l10n.deepNoTaskAllocationsInThisSchedule)
             else
               PlanningPagedList(
                 key: ObjectKey(snapshot),
@@ -549,7 +546,7 @@ class PlanningSnapshotView extends StatelessWidget {
                         const SizedBox(height: AppSpace.xs),
 
                         AppStatus(
-                          label: planningReason(decision.text('reason')),
+                          label: context.l10n.planningReasonText(decision.text('reason')),
                           tone: block == null
                               ? StatusTone.neutral
                               : StatusTone.active,
@@ -557,25 +554,25 @@ class PlanningSnapshotView extends StatelessWidget {
 
                         const SizedBox(height: AppSpace.sm),
 
-                        Text(planningIntervalLabel(block)),
+                        Text(context.l10n.planningIntervalText(block)),
 
                         if (preparation != null)
                           Text(
-                            'Preparation: ${planningIntervalLabel(preparation)}',
+                            context.l10n.deepPreparationInterval(displayValue(context.l10n.planningIntervalText(preparation))),
                           ),
 
                         if (recovery != null)
-                          Text('Recovery: ${planningIntervalLabel(recovery)}'),
+                          Text(context.l10n.deepRecoveryInterval(displayValue(context.l10n.planningIntervalText(recovery)))),
 
                         if (decision.optionalText('effective_deadline')
                             case final deadline?)
-                          Text('Deadline: $deadline'),
+                          Text(context.l10n.deepDeadlineLabel(displayValue(deadline))),
 
                         if (futureBlock && onCommit != null) ...[
                           const SizedBox(height: AppSpace.sm),
 
                           AppButton(
-                            label: 'Confirm commitment',
+                            label: context.l10n.deepConfirmCommitment,
                             icon: Icons.event_available_outlined,
                             onPressed: () => onCommit!(decision),
                           ),
@@ -585,7 +582,7 @@ class PlanningSnapshotView extends StatelessWidget {
                           const SizedBox(height: AppSpace.sm),
 
                           AppButton(
-                            label: 'Review missed work',
+                            label: context.l10n.deepReviewMissedWork,
                             variant: AppButtonVariant.secondary,
                             onPressed: () => onMissed!(decision),
                           ),
@@ -602,7 +599,7 @@ class PlanningSnapshotView extends StatelessWidget {
           const SizedBox(height: AppSpace.md),
 
           PlanningPanel(
-            title: 'Findings and alternatives',
+            title: context.l10n.deepFindingsAndAlternatives,
             children: [
               PlanningPagedList(
                 count: findings.length,
@@ -620,13 +617,13 @@ class PlanningSnapshotView extends StatelessWidget {
 
                         const SizedBox(height: AppSpace.xs),
 
-                        Text(planningReason(finding.text('reason'))),
+                        Text(context.l10n.planningReasonText(finding.text('reason'))),
 
-                        Text(finding.text('detail')),
+                        Text(context.l10n.deepTerm(finding.text('detail'))),
 
                         const SizedBox(height: AppSpace.sm),
 
-                        Text(finding.text('suggestion')),
+                        Text(context.l10n.deepTerm(finding.text('suggestion'))),
                       ],
                     ),
                   );
@@ -655,19 +652,19 @@ class PlanningComparisonView extends StatelessWidget {
           const SizedBox(height: AppSpace.xs),
 
           if (value == null)
-            const Text('Task not present')
+            Text(context.l10n.deepTaskNotPresent)
           else ...[
-            Text(planningReason(value.text('state'))),
+            Text(context.l10n.planningReasonText(value.text('state'))),
 
-            Text(planningIntervalLabel(value.optionalObject('block'))),
+            Text(context.l10n.planningIntervalText(value.optionalObject('block'))),
 
-            Text(planningReason(value.text('reason'))),
+            Text(context.l10n.planningReasonText(value.text('reason'))),
 
             if (value.optionalObject('preparation') case final preparation?)
-              Text('Preparation: ${planningIntervalLabel(preparation)}'),
+              Text(context.l10n.deepPreparationInterval(displayValue(context.l10n.planningIntervalText(preparation)))),
 
             if (value.optionalObject('recovery') case final recovery?)
-              Text('Recovery: ${planningIntervalLabel(recovery)}'),
+              Text(context.l10n.deepRecoveryInterval(displayValue(context.l10n.planningIntervalText(recovery)))),
           ],
         ],
       ),
@@ -682,26 +679,25 @@ class PlanningComparisonView extends StatelessWidget {
     final changes = comparison.rows('changes');
 
     return PlanningPanel(
-      title: 'Plan comparison',
+      title: context.l10n.deepPlanComparison,
       children: [
         Text(
-          'Version ${comparison.number('baseline')} → '
-          '${comparison.number('target')}',
+          context.l10n.deepVersionComparison(displayValue(comparison.number('baseline')), displayValue(comparison.number('target'))),
         ),
 
         PlanningMetrics(
           values: {
-            'Before': planningDuration(before.number('work_ms')),
-            'After': planningDuration(after.number('work_ms')),
-            'Work difference': planningDuration(delta.number('work_ms')),
-            'Changed tasks': '${changes.length}',
-            'Previously unscheduled': '${before.number('unscheduled')}',
-            'Now unscheduled': '${after.number('unscheduled')}',
+            context.l10n.deepBefore: context.l10n.deepDuration(before.number('work_ms')),
+            context.l10n.deepAfter: context.l10n.deepDuration(after.number('work_ms')),
+            context.l10n.deepWorkDifference: context.l10n.deepDuration(delta.number('work_ms')),
+            context.l10n.deepChangedTasks: '${changes.length}',
+            context.l10n.deepPreviouslyUnscheduled: '${before.number('unscheduled')}',
+            context.l10n.deepNowUnscheduled: '${after.number('unscheduled')}',
           },
         ),
 
         if (changes.isEmpty)
-          const Text('No task-level allocation differences.')
+          Text(context.l10n.deepNoTaskLevelAllocationDifferences)
         else
           PlanningPagedList(
             key: ObjectKey(comparison),
@@ -728,9 +724,9 @@ class PlanningComparisonView extends StatelessWidget {
 
                     AdaptiveLayout(
                       builder: (context, windowClass) {
-                        final old = _record(context, 'Before', previous);
+                        final old = _record(context, context.l10n.deepBefore, previous);
 
-                        final next = _record(context, 'After', proposed);
+                        final next = _record(context, context.l10n.deepAfter, proposed);
 
                         if (windowClass == WindowClass.compact) {
                           return Column(
@@ -756,7 +752,7 @@ class PlanningComparisonView extends StatelessWidget {
 
                     if (change['start_delta_ms'] case final int value) ...[
                       const SizedBox(height: AppSpace.sm),
-                      Text('Start difference: ${planningDuration(value)}'),
+                      Text(context.l10n.deepStartDifference(displayValue(context.l10n.deepDuration(value)))),
                     ],
                   ],
                 ),

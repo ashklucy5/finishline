@@ -1,3 +1,4 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/configuration/time_zone_preferences.dart';
@@ -185,7 +186,7 @@ class _AppDateInputState extends State<AppDateInput> {
     final selected = await showTimePicker(
       context: context,
       initialTime: initial,
-      helpText: 'Choose time',
+      helpText: context.l10n.deepChooseTime,
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
@@ -208,7 +209,7 @@ class _AppDateInputState extends State<AppDateInput> {
     final text = _raw.trim();
 
     if (text.isEmpty) {
-      return widget.required ? '${widget.label} is required.' : null;
+      return widget.required ? context.l10n.deepFieldRequired(widget.label) : null;
     }
 
     try {
@@ -225,7 +226,7 @@ class _AppDateInputState extends State<AppDateInput> {
 
       return null;
     } on FormatException catch (error) {
-      return error.message;
+      return context.l10n.deepTerm(error.message);
     }
   }
 
@@ -233,12 +234,12 @@ class _AppDateInputState extends State<AppDateInput> {
     if (!_includesTime) return null;
 
     if (!widget.allowDateOnly) {
-      return 'Choose a date and time.';
+      return context.l10n.deepChooseADateAndTime;
     }
 
     return widget.endOfDay
-        ? 'Date only means end of day.'
-        : 'Date only means start of day.';
+        ? context.l10n.deepDateOnlyMeansEndOfDay
+        : context.l10n.deepDateOnlyMeansStartOfDay;
   }
 
   @override
@@ -256,14 +257,14 @@ class _AppDateInputState extends State<AppDateInput> {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: 'Choose date',
+              tooltip: context.l10n.deepChooseDate,
               icon: const Icon(Icons.calendar_month_outlined),
               onPressed: widget.enabled ? _pickDate : null,
             ),
 
             if (_includesTime)
               IconButton(
-                tooltip: 'Choose time',
+                tooltip: context.l10n.deepChooseTime,
                 icon: const Icon(Icons.schedule_outlined),
                 onPressed: widget.enabled ? _pickTime : null,
               ),

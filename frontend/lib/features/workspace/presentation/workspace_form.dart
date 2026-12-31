@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/configuration/time_zone_preferences.dart';
-import '../../../core/native/workspace_api.dart';
 
 import '../../../design_system/adaptive/adaptive_design.dart';
 import '../../../design_system/components/controls.dart';
@@ -12,7 +12,6 @@ import '../../../design_system/components/date_input.dart';
 import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/components/feedback.dart';
 import '../../../design_system/components/overlays.dart';
-import '../../../design_system/localization/localization_extension.dart';
 
 import '../../tasks/presentation/task_editor_components.dart';
 
@@ -55,7 +54,7 @@ class WorkspaceForm extends StatefulWidget {
     required this.onSave,
     this.initial = const {},
     this.projectId,
-    this.submitLabel = 'Save',
+    this.submitLabel,
   });
 
   final String title;
@@ -68,7 +67,7 @@ class WorkspaceForm extends StatefulWidget {
 
   final String? projectId;
 
-  final String submitLabel;
+  final String? submitLabel;
 
   final Future<void> Function(JsonObject) onSave;
 
@@ -484,7 +483,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     if (text.isEmpty) {
       if (field.required) {
         throw FormatException(
-          '${field.label} is required.',
+          context.l10n.deepFieldRequired(displayValue(context.l10n.deepTerm(field.label))),
         );
       }
 
@@ -505,8 +504,8 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     return switch (field.type) {
       WorkspaceFieldType.integer =>
         int.tryParse(text) ??
-            (throw const FormatException(
-              'Enter a whole number.',
+            (throw FormatException(
+              context.l10n.deepEnterAWholeNumber,
             )),
 
       WorkspaceFieldType.decimal =>
@@ -544,8 +543,8 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     final parsed = double.tryParse(value);
 
     if (parsed == null || !parsed.isFinite) {
-      throw const FormatException(
-        'Enter a finite number.',
+      throw FormatException(
+        context.l10n.deepEnterAFiniteNumber,
       );
     }
 
@@ -559,8 +558,8 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       );
 
       if (day == null || day < 0 || day > 6) {
-        throw const FormatException(
-          'Weekdays must be numbers from 0 to 6.',
+        throw FormatException(
+          context.l10n.deepWeekdaysMustBeNumbersFrom0,
         );
       }
 
@@ -568,8 +567,8 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
     }).toList();
 
     if (result.toSet().length != result.length) {
-      throw const FormatException(
-        'Each weekday may be selected only once.',
+      throw FormatException(
+        context.l10n.deepEachWeekdayMayBeSelectedOnly,
       );
     }
 
@@ -763,7 +762,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       }
     } on FormatException catch (error) {
       setState(() {
-        _error = error.message;
+        _error = context.l10n.deepTerm(error.message);
       });
 
       return;
@@ -803,7 +802,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       setState(() {
         _busy = false;
 
-        _error = workspaceErrorMessage(error);
+        _error = context.l10n.deepError(error);
       });
     }
   }
@@ -835,15 +834,14 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
 
     final label = knownName ??
         (value == null
-            ? '${canCreate ? 'Select or create' : 'Select'} '
-                '${field.label.toLowerCase()}'
-            : 'Change ${field.label.toLowerCase()}');
+            ? context.l10n.deepRelationAction(canCreate ? strings.deepSelectOrCreate : strings.deepSelect, displayValue(context.l10n.deepTerm(field.label).toLowerCase()))
+            : context.l10n.deepChangeRelation(displayValue(context.l10n.deepTerm(field.label).toLowerCase())));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          field.label,
+          context.l10n.deepTerm(field.label),
           style: Theme.of(context)
               .textTheme
               .labelLarge,
@@ -876,7 +874,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
               AppIconButton(
                 icon: Icons.close,
                 label: strings.taskEditorClearRelation(
-                  field.label,
+                  context.l10n.deepTerm(field.label),
                 ),
                 onPressed: _busy
                     ? null
@@ -937,14 +935,14 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       initialValue: value?.toString(),
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: field.label,
+        labelText: context.l10n.deepTerm(field.label),
       ),
       items: [
         for (final choice in field.choices)
           DropdownMenuItem(
             value: choice,
             child: Text(
-              humanize(choice),
+              context.l10n.deepCode(choice),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -1001,8 +999,8 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
               ? TextInputType.multiline
               : TextInputType.text,
       decoration: InputDecoration(
-        labelText: field.label,
-        hintText: field.hint,
+        labelText: context.l10n.deepTerm(field.label),
+        hintText: field.hint == null ? null : context.l10n.deepTerm(field.hint!),
       ),
       onChanged: (value) {
         _values[field.key] = value;
@@ -1013,7 +1011,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
 
           return null;
         } on FormatException catch (error) {
-          return error.message;
+          return context.l10n.deepTerm(error.message);
         }
       },
     );
@@ -1126,7 +1124,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
             ? '${field.key}:$_timeZone'
             : field.key,
       ),
-      label: field.label,
+      label: context.l10n.deepTerm(field.label),
       initialValue: calendarInstant
           ? calendarInstantDate(value)
           : value,
@@ -1237,7 +1235,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
         children: [
           _zonePicker(
             field.key,
-            label: field.label,
+            label: context.l10n.deepTerm(field.label),
             required: field.required,
           ),
 
@@ -1255,10 +1253,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
         field.type == WorkspaceFieldType.integer) {
       return AppEffortInput(
         key: ValueKey(field.key),
-        label: field.label.replaceFirst(
-          ' (minutes)',
-          '',
-        ),
+        label: context.l10n.deepTerm(field.label.replaceFirst(' (minutes)', '')),
         initialMinutes: value as int?,
         enabled: !_busy,
         onChanged: (minutes) {
@@ -1282,7 +1277,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
       WorkspaceFieldType.boolean =>
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(field.label),
+          title: Text(context.l10n.deepTerm(field.label)),
           value: value == true,
           onChanged: _busy
               ? null
@@ -1439,7 +1434,7 @@ class _WorkspaceFormState extends State<WorkspaceForm> {
                   ),
 
                   AppButton(
-                    label: widget.submitLabel,
+                    label: widget.submitLabel ?? strings.save,
                     onPressed: _submit,
                   ),
                 ],
@@ -1551,11 +1546,11 @@ Future<WorkspaceRecord?> createWorkspaceRecord(
 
   final title = task
       ? strings.newTask
-      : 'Create ${recordKindName(location.kind)}';
+      : context.l10n.deepCreateRecord(context.l10n.deepTerm(recordKindName(location.kind)));
 
   final submitLabel = task
       ? strings.createTask
-      : 'Create ${recordKindName(location.kind)}';
+      : context.l10n.deepCreateRecord(context.l10n.deepTerm(recordKindName(location.kind)));
 
   final saved = await workspaceOverlay<bool>(
     context,
@@ -1719,7 +1714,7 @@ class _WorkspaceRecordPickerState
       WorkspaceKind.lifeArea => strings.taskEditorLifeArea,
       WorkspaceKind.milestone =>
         strings.taskEditorMilestone,
-      _ => recordKindName(widget.location.kind),
+      _ => strings.deepTerm(recordKindName(widget.location.kind)),
     };
   }
 
@@ -1738,7 +1733,7 @@ class _WorkspaceRecordPickerState
       'archived' => strings.taskEditorArchived,
       'active' => strings.globalSearchActive,
       'inbox' => strings.inbox,
-      _ => humanize(status),
+      _ => context.l10n.deepCode(status),
     };
   }
 
@@ -1755,7 +1750,7 @@ class _WorkspaceRecordPickerState
     final createLabel =
         widget.location.kind == WorkspaceKind.project
             ? strings.createProject
-            : '${strings.create} $kind';
+            : context.l10n.deepRelationAction(displayValue(strings.create), displayValue(kind));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1814,9 +1809,7 @@ class _WorkspaceRecordPickerState
             if (snapshot.hasError) {
               return AppNotice(
                 title: strings.planUnavailable,
-                message: workspaceErrorMessage(
-                  snapshot.error,
-                ),
+                message: context.l10n.deepError(snapshot.error),
                 actionLabel: strings.retry,
                 onAction: () => _move(_page),
               );
@@ -1852,7 +1845,7 @@ class _WorkspaceRecordPickerState
 
                 for (final record in records)
                   ListTile(
-                    title: Text(record.title),
+                    title: Text(context.l10n.recordTitle(record)),
                     subtitle: record.status == null
                         ? null
                         : Text(

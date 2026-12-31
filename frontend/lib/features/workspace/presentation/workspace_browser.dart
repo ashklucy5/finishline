@@ -1,11 +1,10 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/configuration/time_zone_preferences.dart';
-import '../../../core/native/workspace_api.dart';
 import '../../../core/time/calendar_time.dart';
 import '../../../design_system/components/controls.dart';
-import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/components/feedback.dart';
 import '../../../design_system/components/section_navigation.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
@@ -83,7 +82,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
               children: [
                 for (final kind in roots) ...[
                   AppButton(
-                    label: kind.label,
+                    label: context.l10n.deepTerm(kind.label),
                     variant: kind == root
                         ? AppButtonVariant.primary
                         : AppButtonVariant.secondary,
@@ -101,7 +100,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: AppButton(
-                label: 'Back',
+                label: context.l10n.deepBack,
                 icon: Icons.arrow_back,
                 variant: AppButtonVariant.secondary,
                 onPressed: () => setState(() => _locations.removeLast()),
@@ -203,8 +202,8 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       context,
       WorkspaceForm(
         title: record == null
-            ? 'Create ${recordKindName(location.kind)}'
-            : 'Edit ${recordKindName(location.kind)}',
+            ? context.l10n.deepCreateRecord(context.l10n.deepTerm(recordKindName(location.kind)))
+            : context.l10n.deepEditRecord(context.l10n.deepTerm(recordKindName(location.kind))),
         repository: currentRepository,
         fields: fields,
         initial: initialFields(location, record),
@@ -261,7 +260,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
         repository: currentRepository,
         fields: fields,
         initial: initial,
-        submitLabel: submitLabel ?? humanize(operation),
+        submitLabel: submitLabel ?? context.l10n.deepCode(operation),
         onSave: (values) async {
           await currentRepository.perform(record, operation, {
             ...additional,
@@ -284,12 +283,12 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     final saved = await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Change status',
+        title: context.l10n.deepChangeStatus,
         repository: currentRepository,
         fields: [
           WorkspaceField(
             'status',
-            'Status',
+            context.l10n.deepStatus,
             type: WorkspaceFieldType.choice,
             choices: lifecycleStatuses(record.kind),
             required: true,
@@ -331,10 +330,10 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     final saved = await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Attach ${selected.title}',
+        title: context.l10n.deepAttachRecord(displayValue(selected.title)),
         repository: currentRepository,
         fields: const [],
-        submitLabel: 'Attach tag',
+        submitLabel: context.l10n.deepAttachTag,
         onSave: (_) async {
           await currentRepository.api.call('tag.link', {
             'task_id': location.parentId,
@@ -357,10 +356,10 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     final saved = await workspaceOverlay<bool>(
       context,
       WorkspaceForm(
-        title: 'Remove ${record.title} from this task?',
+        title: context.l10n.deepRemoveFromTask(displayValue(record.title)),
         repository: currentRepository,
         fields: const [],
-        submitLabel: 'Remove tag',
+        submitLabel: context.l10n.deepRemoveTag,
         onSave: (_) async {
           await currentRepository.api.call('tag.unlink', {
             'task_id': location.parentId,
@@ -410,7 +409,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
       WorkspaceLocation(
         child,
         parentId: record.id,
-        parentTitle: record.title,
+        parentTitle: context.l10n.recordTitle(record),
         projectId: record.kind == WorkspaceKind.project
             ? record.id
             : record.value('project_id') as String?,
@@ -426,75 +425,75 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
 
     return [
       if (!record.archived && repository.supports('$prefix.update'))
-        _button('Edit', () => _edit(record), icon: Icons.edit_outlined),
+        _button(context.l10n.deepEdit, () => _edit(record), icon: Icons.edit_outlined),
 
       if (!record.archived &&
           lifecycleStatuses(kind).isNotEmpty &&
           repository.supports('$prefix.change_status'))
-        _button('Change status', () => _status(record)),
+        _button(context.l10n.deepChangeStatus, () => _status(record)),
 
       if (!record.archived && repository.supports('$prefix.archive'))
         _button(
-          'Archive',
-          () => _operation(record, 'archive', 'Archive this record?'),
+          context.l10n.deepArchive,
+          () => _operation(record, 'archive', context.l10n.deepArchiveThisRecord),
         ),
 
       if (record.archived && repository.supports('$prefix.restore'))
         _button(
-          'Restore',
-          () => _operation(record, 'restore', 'Restore this record?'),
+          context.l10n.deepRestore,
+          () => _operation(record, 'restore', context.l10n.deepRestoreThisRecord),
         ),
 
       if (kind == WorkspaceKind.project) ...[
         _button(
-          'Tasks',
+          context.l10n.deepTasks,
           () => _children(record, WorkspaceKind.task, taskFilter: 'project_id'),
         ),
 
-        _button('Milestones', () => _children(record, WorkspaceKind.milestone)),
+        _button(context.l10n.deepMilestones, () => _children(record, WorkspaceKind.milestone)),
 
         _button(
-          'Deliverables',
+          context.l10n.deepDeliverables,
           () => _children(record, WorkspaceKind.deliverable),
         ),
       ],
 
       if (kind == WorkspaceKind.lifeArea) ...[
-        _button('Goals', () => _children(record, WorkspaceKind.goal)),
+        _button(context.l10n.deepGoals, () => _children(record, WorkspaceKind.goal)),
 
         _button(
-          'Tasks',
+          context.l10n.deepTasks,
           () =>
               _children(record, WorkspaceKind.task, taskFilter: 'life_area_id'),
         ),
       ],
 
       if (kind == WorkspaceKind.goal)
-        _button('Metrics', () => _children(record, WorkspaceKind.metric)),
+        _button(context.l10n.deepMetrics, () => _children(record, WorkspaceKind.metric)),
 
       if (kind == WorkspaceKind.metric &&
           repository.supports('goal_metric.measure'))
         _button(
-          'Record measurement',
+          context.l10n.deepRecordMeasurement,
           () => _operation(
             record,
             'measure',
-            'Record measurement',
-            fields: const [
+            context.l10n.deepRecordMeasurement,
+            fields: [
               WorkspaceField(
                 'value',
-                'Measured value',
+                context.l10n.deepMeasuredValue,
                 type: WorkspaceFieldType.decimal,
                 required: true,
               ),
             ],
-            submitLabel: 'Save measurement',
+            submitLabel: context.l10n.deepSaveMeasurement,
           ),
         ),
 
       if (kind == WorkspaceKind.task) ...[
         _button(
-          'Subtasks',
+          context.l10n.deepSubtasks,
           () => _children(
             record,
             WorkspaceKind.task,
@@ -503,43 +502,43 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
         ),
 
         _button(
-          'Dependencies',
+          context.l10n.deepDependencies,
           () => _children(record, WorkspaceKind.dependency),
         ),
 
         _button(
-          'Definition of done',
+          context.l10n.deepDefinitionOfDone,
           () => _children(record, WorkspaceKind.definition),
         ),
 
         _button(
-          'Tags',
+          context.l10n.deepTags,
           () => _children(record, WorkspaceKind.tag, attachedTags: true),
         ),
 
         _button(
-          'Recurrence',
+          context.l10n.deepRecurrence,
           () => _children(record, WorkspaceKind.recurrence),
         ),
 
         if (!record.archived &&
             record.status != 'completed' &&
             repository.supports('task.complete'))
-          _button('Review completion', () => _reviewCompletion(record)),
+          _button(context.l10n.deepReviewCompletion, () => _reviewCompletion(record)),
       ],
 
       if (kind == WorkspaceKind.definition) ...[
         if (record.status == 'open') ...[
           _button(
-            'Complete criterion',
+            context.l10n.deepCompleteCriterion,
             () => _operation(
               record,
               'complete',
-              'Complete criterion',
-              fields: const [
+              context.l10n.deepCompleteCriterion,
+              fields: [
                 WorkspaceField(
                   'evidence',
-                  'Completion evidence',
+                  context.l10n.deepCompletionEvidence,
                   type: WorkspaceFieldType.multiline,
                 ),
               ],
@@ -547,15 +546,15 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
           ),
 
           _button(
-            'Waive criterion',
+            context.l10n.deepWaiveCriterion,
             () => _operation(
               record,
               'waive',
-              'Waive criterion',
-              fields: const [
+              context.l10n.deepWaiveCriterion,
+              fields: [
                 WorkspaceField(
                   'reason',
-                  'Reason for waiver',
+                  context.l10n.deepReasonForWaiver,
                   type: WorkspaceFieldType.multiline,
                   required: true,
                 ),
@@ -564,50 +563,50 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
           ),
         ] else
           _button(
-            'Reopen criterion',
-            () => _operation(record, 'reopen', 'Reopen this criterion?'),
+            context.l10n.deepReopenCriterion,
+            () => _operation(record, 'reopen', context.l10n.deepReopenThisCriterion),
           ),
       ],
 
       if (kind == WorkspaceKind.dependency &&
           repository.supports('dependency.remove'))
         _button(
-          'Remove dependency',
-          () => _operation(record, 'remove', 'Remove this dependency?'),
+          context.l10n.deepRemoveDependency,
+          () => _operation(record, 'remove', context.l10n.deepRemoveThisDependency),
         ),
 
       if (kind == WorkspaceKind.recurrence) ...[
         if (record.status == 'active')
           _button(
-            'Pause',
-            () => _operation(record, 'pause', 'Pause recurring tasks?'),
+            context.l10n.deepPause,
+            () => _operation(record, 'pause', context.l10n.deepPauseRecurringTasks),
           ),
 
         if (record.status == 'paused')
           _button(
-            'Resume',
-            () => _operation(record, 'resume', 'Resume recurring tasks?'),
+            context.l10n.deepResume,
+            () => _operation(record, 'resume', context.l10n.deepResumeRecurringTasks),
           ),
 
         if (record.status == 'active' || record.status == 'paused')
           _button(
-            'Stop series',
-            () => _operation(record, 'stop', 'Stop this recurrence series?'),
+            context.l10n.deepStopSeries,
+            () => _operation(record, 'stop', context.l10n.deepStopThisRecurrenceSeries),
           ),
       ],
 
       if (kind == WorkspaceKind.capture && record.status == 'inbox')
         _button(
-          'Mark processed',
+          context.l10n.deepMarkProcessed,
           () => _operation(
             record,
             'process',
-            'Mark this capture processed without creating a project?',
+            context.l10n.deepMarkThisCaptureProcessedWithoutCreating,
           ),
         ),
 
       if (location.attachedTags)
-        _button('Remove tag', () => _detachTag(record)),
+        _button(context.l10n.deepRemoveTag, () => _detachTag(record)),
     ];
   }
 
@@ -617,9 +616,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     final primary = actions
         .where(
           (action) =>
-              action.label == 'Edit' ||
-              action.label == 'Review completion' ||
-              action.label == 'Change status',
+              action.label == context.l10n.deepEdit ||
+              action.label == context.l10n.deepReviewCompletion ||
+              action.label == context.l10n.deepChangeStatus,
         )
         .toList();
 
@@ -633,7 +632,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
         Align(
           alignment: Alignment.centerLeft,
           child: _button(
-            'Back to ${location.kind.label.toLowerCase()}',
+            context.l10n.deepBackToRecords(context.l10n.deepTerm(location.kind.label).toLowerCase()),
             () => setState(() => _selected = null),
             icon: Icons.arrow_back,
           ),
@@ -647,14 +646,14 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                record.title,
+                context.l10n.recordTitle(record),
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
 
               if (record.status != null || record.archived) ...[
                 const SizedBox(height: AppSpace.xs),
 
-                Text(humanize(record.archived ? 'archived' : record.status!)),
+                Text(context.l10n.deepCode(record.archived ? 'archived' : record.status!)),
               ],
 
               if (primary.isNotEmpty) ...[
@@ -697,11 +696,8 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                                 children: [
                                   Text(
                                     field.key.startsWith('estimate.')
-                                        ? field.label.replaceFirst(
-                                            ' (minutes)',
-                                            '',
-                                          )
-                                        : field.label,
+                                        ? context.l10n.deepTerm(field.label.replaceFirst(' (minutes)', ''))
+                                        : context.l10n.deepTerm(field.label),
                                     style: Theme.of(
                                       context,
                                     ).textTheme.labelMedium,
@@ -720,13 +716,13 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                                   else
                                     Text(
                                       switch (record.value(field.key)) {
-                                        null => 'Standalone · No project map',
+                                        null => context.l10n.deepStandaloneNoProjectMap,
 
                                         final int minutes
                                             when field.key.startsWith(
                                               'estimate.',
                                             ) =>
-                                          effortSummary(minutes),
+                                          context.l10n.deepEffort(minutes),
 
                                         final String value
                                             when field.type ==
@@ -742,6 +738,9 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                                             value,
                                           ),
 
+                                        final String value when field.type == WorkspaceFieldType.choice =>
+                                          context.l10n.deepCode(value),
+                                        final bool value => value ? context.l10n.deepYes : context.l10n.deepNo,
                                         final value => '$value',
                                       },
                                       style: Theme.of(
@@ -761,26 +760,24 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                 const SizedBox(height: AppSpace.md),
 
                 Text(
-                  'Current: ${record.value('current_value')} '
-                  '${record.value('unit') ?? ''}',
+                  context.l10n.deepCurrentMeasurementWithUnit(displayValue(record.value('current_value')), displayValue(record.value('unit') ?? '')),
                 ),
 
                 if (record.value('progress_percentage') != null)
                   Text(
-                    'Progress: '
-                    '${record.value('progress_percentage')}%',
+                    context.l10n.deepProgressPercent(displayValue(record.value('progress_percentage'))),
                   ),
 
                 if (record.value('maintain_state') != null)
-                  Text(humanize('${record.value('maintain_state')}')),
+                  Text(context.l10n.deepCode('${record.value('maintain_state')}')),
               ],
 
               if (record.kind == WorkspaceKind.capture) ...[
                 const SizedBox(height: AppSpace.md),
 
-                Text('Captured: ${record.value('captured_at')}'),
+                Text(context.l10n.deepCaptureTimestamp(displayValue(record.value('captured_at')))),
 
-                Text('Source: ${record.value('source')}'),
+                Text(context.l10n.deepCaptureSource(context.l10n.deepCode(displayValue(record.value('source'))))),
               ],
 
               const SizedBox(height: AppSpace.lg),
@@ -790,7 +787,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                   key: PageStorageKey(
                     'task-actions-${record.kind.name}-${record.id}',
                   ),
-                  title: 'More actions',
+                  title: context.l10n.deepMoreActions,
                   icon: Icons.more_horiz,
                   child: Wrap(
                     spacing: AppSpace.xs,
@@ -861,10 +858,10 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
     }
 
     if (!repository.supports(listAction)) {
-      return const Center(
+      return Center(
         child: AppNotice(
-          title: 'Native operation unavailable',
-          message: 'Install the updated FINISHLINE native library.',
+          title: context.l10n.deepNativeOperationUnavailable,
+          message: context.l10n.deepInstallTheUpdatedFINISHLINENativeLibrary,
         ),
       );
     }
@@ -896,7 +893,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
               runSpacing: AppSpace.sm,
               children: [
                 Text(
-                  location.title,
+                  context.l10n.deepLocation(location.kind.label, location.parentTitle),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
 
@@ -905,22 +902,22 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                   children: [
                     AppIconButton(
                       icon: Icons.refresh,
-                      label: 'Refresh',
+                      label: context.l10n.deepRefresh,
                       onPressed: loading ? null : _refresh,
                     ),
 
                     if (location.attachedTags &&
                         repository.supports('tag.link'))
                       AppButton(
-                        label: 'Attach tag',
+                        label: context.l10n.deepAttachTag,
                         icon: Icons.add,
                         onPressed: _attachTag,
                       )
                     else if (repository.supports(createAction))
                       AppButton(
                         label: location.kind == WorkspaceKind.capture
-                            ? 'Capture idea'
-                            : 'Create ${recordKindName(location.kind)}',
+                            ? context.l10n.deepCaptureIdea
+                            : context.l10n.deepCreateRecord(context.l10n.deepTerm(recordKindName(location.kind))),
                         icon: Icons.add,
                         onPressed: () => _edit(),
                       ),
@@ -931,13 +928,13 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
 
             if (location.kind == WorkspaceKind.task)
               AppSectionTabs<String>(
-                options: const {
-                  'all': 'All tasks',
-                  'ready': 'Ready',
-                  'in_progress': 'In progress',
-                  'on_hold': 'On hold',
-                  'completed': 'Completed',
-                  'cancelled': 'Cancelled',
+                options: {
+                  'all': context.l10n.deepAllTasks,
+                  'ready': context.l10n.deepReady,
+                  'in_progress': context.l10n.deepInProgress,
+                  'on_hold': context.l10n.deepOnHold,
+                  'completed': context.l10n.deepCompleted,
+                  'cancelled': context.l10n.deepCancelled,
                 },
                 selected: _taskStatus,
                 onSelected: (status) => setState(() {
@@ -951,7 +948,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilterChip(
-                  label: const Text('Include archived'),
+                  label: Text(context.l10n.deepIncludeArchived),
                   selected: _includeArchived,
                   onSelected: (value) => setState(() {
                     _includeArchived = value;
@@ -964,18 +961,18 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
             const SizedBox(height: AppSpace.md),
 
             if (loading)
-              const AppLoading(label: 'Loading local records')
+              AppLoading(label: context.l10n.deepLoadingLocalRecords)
             else if (snapshot.hasError)
               AppNotice(
-                title: 'Unable to load records',
-                message: workspaceErrorMessage(snapshot.error),
-                actionLabel: 'Retry',
+                title: context.l10n.deepUnableToLoadRecords,
+                message: context.l10n.deepError(snapshot.error),
+                actionLabel: context.l10n.deepRetry,
                 onAction: _refresh,
               )
             else if (page == null || page.records.isEmpty)
-              const AppNotice(
-                title: 'Nothing here yet',
-                message: 'Create a record to begin.',
+              AppNotice(
+                title: context.l10n.deepNothingHereYet,
+                message: context.l10n.deepCreateARecordToBegin,
               )
             else
               for (final record in page.records)
@@ -986,15 +983,15 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                     padding: EdgeInsets.zero,
                     child: ListTile(
                       title: Text(
-                        record.title,
+                        context.l10n.recordTitle(record),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       subtitle: record.archived
-                          ? const Text('Archived')
+                          ? Text(context.l10n.deepArchived)
                           : record.status == null
                           ? null
-                          : Text(humanize(record.status!)),
+                          : Text(context.l10n.deepCode(record.status!)),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => setState(() => _selected = record),
                     ),
@@ -1011,7 +1008,7 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                   children: [
                     AppIconButton(
                       icon: Icons.chevron_left,
-                      label: 'Previous page',
+                      label: context.l10n.deepPreviousPage,
                       onPressed: _page == 0
                           ? null
                           : () => setState(() {
@@ -1020,11 +1017,11 @@ class _WorkspaceBrowserState extends ConsumerState<_WorkspaceBrowser> {
                             }),
                     ),
 
-                    Text('Page ${_page + 1}'),
+                    Text(context.l10n.deepPageNumber(displayValue(_page + 1))),
 
                     AppIconButton(
                       icon: Icons.chevron_right,
-                      label: 'Next page',
+                      label: context.l10n.deepNextPage,
                       onPressed: page.hasMore
                           ? () => setState(() {
                               _page++;
@@ -1081,7 +1078,7 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
 
     if (mode == 'with_exceptions' && _explanation.text.trim().isEmpty) {
       setState(() {
-        _error = 'An explanation is required.';
+        _error = context.l10n.deepAnExplanationIsRequired;
       });
 
       return;
@@ -1108,7 +1105,7 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
 
       setState(() {
         _busy = false;
-        _error = workspaceErrorMessage(error);
+        _error = context.l10n.deepError(error);
       });
     }
   }
@@ -1121,13 +1118,13 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
         future: _review,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const AppLoading(label: 'Reviewing completion criteria');
+            return AppLoading(label: context.l10n.deepReviewingCompletionCriteria);
           }
 
           if (snapshot.hasError) {
             return AppNotice(
-              title: 'Completion review unavailable',
-              message: workspaceErrorMessage(snapshot.error),
+              title: context.l10n.deepCompletionReviewUnavailable,
+              message: context.l10n.deepError(snapshot.error),
             );
           }
 
@@ -1138,22 +1135,21 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Complete ${widget.task.title}?',
+                context.l10n.deepCompleteTaskPrompt(displayValue(widget.task.title)),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
 
               const SizedBox(height: AppSpace.md),
 
               Text(
-                '${review['completed_required_items']} of '
-                '${review['required_items']} required criteria completed.',
+                context.l10n.deepCompletionProgress(displayValue(review['completed_required_items']), displayValue(review['required_items'])),
               ),
 
               const SizedBox(height: AppSpace.md),
 
               if (review['can_complete_with_exceptions'] == true) ...[
                 AppTextField(
-                  label: 'Explain the completion exception',
+                  label: context.l10n.deepExplainTheCompletionException,
                   controller: _explanation,
                   enabled: !_busy,
                 ),
@@ -1162,10 +1158,10 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
               ],
 
               if (_error != null)
-                AppNotice(title: 'Completion rejected', message: _error!),
+                AppNotice(title: context.l10n.deepCompletionRejected, message: _error!),
 
               if (_busy)
-                const AppLoading(label: 'Saving completion')
+                AppLoading(label: context.l10n.deepSavingCompletion)
               else
                 Wrap(
                   spacing: AppSpace.sm,
@@ -1173,18 +1169,18 @@ class _TaskCompletionReviewState extends State<_TaskCompletionReview> {
                   children: [
                     if (review['can_complete_normally'] == true)
                       AppButton(
-                        label: 'Confirm completion',
+                        label: context.l10n.deepConfirmCompletion,
                         onPressed: () => _complete('normal'),
                       ),
 
                     if (review['can_complete_with_exceptions'] == true)
                       AppButton(
-                        label: 'Confirm with exceptions',
+                        label: context.l10n.deepConfirmWithExceptions,
                         onPressed: () => _complete('with_exceptions'),
                       ),
 
                     AppButton(
-                      label: 'Cancel',
+                      label: context.l10n.deepCancel,
                       variant: AppButtonVariant.secondary,
                       onPressed: () {
                         Navigator.of(context).pop(false);

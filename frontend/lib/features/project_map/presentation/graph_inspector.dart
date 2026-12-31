@@ -1,7 +1,7 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../design_system/components/controls.dart';
-import '../../../design_system/components/effort_input.dart';
 import '../../../design_system/surfaces/glass_surface.dart';
 import '../../../design_system/tokens/colors.dart';
 import '../../../design_system/tokens/geometry.dart';
@@ -82,7 +82,7 @@ class GraphInspector extends StatelessWidget {
               if (onRename != null)
                 AppIconButton(
                   icon: Icons.edit_outlined,
-                  label: 'Rename task',
+                  label: context.l10n.deepRenameTask,
                   onPressed: busy ? null : onRename,
                 ),
             ],
@@ -93,15 +93,15 @@ class GraphInspector extends StatelessWidget {
 
           _EvidenceLine(
             icon: graphNodeIcon(task),
-            label: task.stateLabel,
+            label: context.l10n.deepTerm(task.stateLabel),
             color: color,
           ),
 
           _EvidenceLine(
             icon: Icons.schedule_rounded,
             label: task.estimateMinutes == null
-                ? 'Estimate not provided'
-                : '${effortSummary(task.estimateMinutes!)} estimated',
+                ? context.l10n.deepEstimateNotProvided
+                : context.l10n.deepEstimatedEffort(displayValue(context.l10n.deepEffort(task.estimateMinutes!))),
           ),
 
           if (onStartFocus != null) ...[
@@ -109,7 +109,7 @@ class GraphInspector extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: AppButton(
-                label: 'Start focus',
+                label: context.l10n.deepStartFocus,
                 emphasized: true,
                 icon: AppIcons.play,
                 onPressed: busy ? null : onStartFocus,
@@ -124,12 +124,12 @@ class GraphInspector extends StatelessWidget {
                 if (onEdit != null)
                   TextButton(
                     onPressed: busy ? null : onEdit,
-                    child: const Text('Edit task'),
+                    child: Text(context.l10n.deepEditTask),
                   ),
                 if (onOpenTask != null)
                   TextButton(
                     onPressed: busy ? null : onOpenTask,
-                    child: const Text('Task details'),
+                    child: Text(context.l10n.deepTaskDetails),
                   ),
               ],
             ),
@@ -137,47 +137,47 @@ class GraphInspector extends StatelessWidget {
           if (task.critical)
             _EvidenceLine(
               icon: Icons.account_tree_outlined,
-              label: 'Critical task',
+              label: context.l10n.deepCriticalTask,
               color: colors.accent,
             ),
 
           if (task.floatMinutes != null)
             _EvidenceLine(
               icon: Icons.timeline_rounded,
-              label: '${task.floatMinutes} min baseline float',
+              label: context.l10n.deepBaselineFloat(displayValue(task.floatMinutes)),
             ),
 
           if (task.finishBlocked)
-            const _EvidenceLine(
+            _EvidenceLine(
               icon: Icons.lock_clock_outlined,
-              label: 'Completion is dependency-blocked',
+              label: context.l10n.deepCompletionIsDependencyBlocked,
             ),
 
           if (task.timingUnverified)
-            const _EvidenceLine(
+            _EvidenceLine(
               icon: Icons.info_outline,
-              label: 'Dependency lag timing is unverified',
+              label: context.l10n.deepDependencyLagTimingIsUnverified,
             ),
 
           ExpansionTile(
             key: PageStorageKey('map-dependencies-${task.id}'),
             tilePadding: EdgeInsets.zero,
             title: Text(
-              'Dependencies (${incoming.length + outgoing.length})',
+              context.l10n.deepDependencyCount(displayValue(incoming.length + outgoing.length)),
               style: text.titleSmall,
             ),
             children: [
               if (milestone != null) ...[
                 const Divider(),
-                Text('Milestone', style: text.labelLarge),
+                Text(context.l10n.deepMilestone, style: text.labelLarge),
                 const SizedBox(height: AppSpace.xs),
                 Text(milestone.title, style: text.bodyMedium),
-                Text(graphLabel(milestone.status), style: text.bodySmall),
+                Text(context.l10n.deepCode(milestone.status), style: text.bodySmall),
               ],
 
               if (parent != null) ...[
                 const Divider(),
-                Text('Parent task', style: text.labelLarge),
+                Text(context.l10n.deepParentTask, style: text.labelLarge),
                 TextButton(
                   onPressed: () => onTaskSelected(parent.id),
                   child: Text(parent.title),
@@ -187,8 +187,8 @@ class GraphInspector extends StatelessWidget {
               const Divider(),
 
               _DependencySection(
-                heading: 'Prerequisites',
-                emptyMessage: 'No local prerequisites',
+                heading: context.l10n.deepPrerequisites,
+                emptyMessage: context.l10n.deepNoLocalPrerequisites,
                 edges: incoming,
                 graph: graph,
                 incoming: true,
@@ -198,8 +198,8 @@ class GraphInspector extends StatelessWidget {
               const SizedBox(height: AppSpace.md),
 
               _DependencySection(
-                heading: 'Dependents',
-                emptyMessage: 'No local dependents',
+                heading: context.l10n.deepDependents,
+                emptyMessage: context.l10n.deepNoLocalDependents,
                 edges: outgoing,
                 graph: graph,
                 incoming: false,
@@ -210,7 +210,7 @@ class GraphInspector extends StatelessWidget {
 
               if (graph.layoutAvailable) ...[
                 AppButton(
-                  label: moving ? 'Selecting position' : 'Move node',
+                  label: moving ? context.l10n.deepSelectingPosition : context.l10n.deepMoveNode,
                   icon: Icons.open_with_rounded,
                   variant: AppButtonVariant.secondary,
                   onPressed: moving || busy ? null : onMove,
@@ -219,7 +219,7 @@ class GraphInspector extends StatelessWidget {
                 if (task.savedPosition != null)
                   TextButton(
                     onPressed: busy || moving ? null : onUnpin,
-                    child: const Text('Restore automatic position'),
+                    child: Text(context.l10n.deepRestoreAutomaticPosition),
                   ),
               ],
             ],
@@ -228,8 +228,7 @@ class GraphInspector extends StatelessWidget {
           const SizedBox(height: AppSpace.sm),
 
           Text(
-            'Local dependency evidence only. External prerequisites '
-            'and calendar availability are not verified by this map.',
+            context.l10n.deepLocalDependencyEvidenceOnlyExternalPrerequisites,
             style: text.bodySmall,
           ),
         ],
@@ -312,13 +311,13 @@ class _DependencySection extends StatelessWidget {
                       ),
                       Text(
                         edge.lagMinutes == 0
-                            ? edge.label
-                            : '${edge.label} · ${edge.lagMinutes} min lag',
+                            ? context.l10n.deepTerm(edge.label)
+                            : context.l10n.deepLinkLag(displayValue(context.l10n.deepTerm(edge.label)), displayValue(edge.lagMinutes)),
                         style: text.bodySmall,
                       ),
                       if (edge.blocked)
                         Text(
-                          graphLabel(edge.reasonCode),
+                          context.l10n.deepCode(edge.reasonCode),
                           style: text.bodySmall,
                         ),
                     ],
@@ -345,7 +344,7 @@ class _DependencySection extends StatelessWidget {
                       return ListTile(
                         title: Text(graph.tasksById[id]!.title),
                         subtitle: Text(
-                          '${edge.label} · ${edge.lagMinutes} min lag',
+                          context.l10n.deepLinkLag(displayValue(context.l10n.deepTerm(edge.label)), displayValue(edge.lagMinutes)),
                         ),
                         onTap: () {
                           Navigator.pop(context);
@@ -358,12 +357,12 @@ class _DependencySection extends StatelessWidget {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Close'),
+                    child: Text(context.l10n.deepClose),
                   ),
                 ],
               ),
             ),
-            child: const Text('View all dependencies'),
+            child: Text(context.l10n.deepViewAllDependencies),
           ),
       ],
     );

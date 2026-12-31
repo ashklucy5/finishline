@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/native/workspace_api.dart';
 
 import '../../../design_system/components/feedback.dart';
 import '../../../design_system/tokens/colors.dart';
@@ -126,7 +126,9 @@ class _ProjectMapScreenState extends ConsumerState<ProjectMapScreen> {
 
       _refresh();
     } catch (error) {
-      _message(workspaceErrorMessage(error));
+      if (mounted) {
+        _message(context.l10n.deepError(error));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -897,7 +899,9 @@ class _ProjectGraphWorkspaceState
         _message(rename ? strings.renamed : strings.updated);
       }
     } catch (error) {
-      _message(workspaceErrorMessage(error));
+      if (mounted) {
+        _message(context.l10n.deepError(error));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -952,7 +956,9 @@ class _ProjectGraphWorkspaceState
         ),
       );
     } catch (error) {
-      _message(workspaceErrorMessage(error));
+      if (mounted) {
+        _message(context.l10n.deepError(error));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -1083,7 +1089,9 @@ class _ProjectGraphWorkspaceState
         _message(strings.focusUnavailable);
       }
     } catch (error) {
-      _message(workspaceErrorMessage(error));
+      if (mounted) {
+        _message(context.l10n.deepError(error));
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -1354,14 +1362,14 @@ class _ProjectGraphWorkspaceState
 
   final _via = <String, String>{};
 
-  String _tr(String en, String zh) => MapStrings.of(context).chinese ? zh : en;
+  AppLocalizations get _mapCopy => context.l10n;
 
   String _taskStatus(String value) => switch (value) {
-    'ready' => _tr('Ready', '待开始'),
-    'in_progress' => _tr('In progress', '进行中'),
-    'completed' => _tr('Completed', '已完成'),
-    'on_hold' => _tr('On hold', '已暂停'),
-    'cancelled' => _tr('Cancelled', '已取消'),
+    'ready' => _mapCopy.deepReady,
+    'in_progress' => _mapCopy.deepInProgress,
+    'completed' => _mapCopy.deepCompleted,
+    'on_hold' => _mapCopy.deepOnHold,
+    'cancelled' => _mapCopy.deepCancelled,
     _ => MapStrings.of(context).unavailable,
   };
 
@@ -1401,7 +1409,9 @@ class _ProjectGraphWorkspaceState
       }
     } catch (error) {
       if (mounted) {
-        _message(workspaceErrorMessage(error));
+        if (mounted) {
+        _message(context.l10n.deepError(error));
+      }
         ref.invalidate(projectGraphProvider(graph.projectId));
       }
     } finally {
@@ -1432,7 +1442,7 @@ class _ProjectGraphWorkspaceState
       final confirmed = await _ask(
         record.title,
         '${_taskStatus(task.status)} → ${_taskStatus(next)}',
-        _tr('Change status', '更改状态'),
+        _mapCopy.deepChangeStatus,
       );
       if (!mounted || !confirmed) return false;
       await repository.changeStatus(record, next);
@@ -1441,10 +1451,10 @@ class _ProjectGraphWorkspaceState
   }
 
   String _relation(String type) => switch (type) {
-    'start_to_start' => _tr('Start → Start', '开始 → 开始'),
-    'finish_to_finish' => _tr('Finish → Finish', '完成 → 完成'),
-    'start_to_finish' => _tr('Start → Finish', '开始 → 完成'),
-    _ => _tr('Finish → Start', '完成 → 开始'),
+    'start_to_start' => _mapCopy.deepStartStart,
+    'finish_to_finish' => _mapCopy.deepFinishFinish,
+    'start_to_finish' => _mapCopy.deepStartFinish,
+    _ => _mapCopy.deepFinishStart,
   };
 
   String _linkName(GraphDependency edge) =>
@@ -1484,12 +1494,9 @@ class _ProjectGraphWorkspaceState
         final reason = MapTrace.invalidLink(snapshot, from, to);
         if (reason != null) {
           _message(switch (reason) {
-            'duplicate' => _tr('These tasks are already linked.', '这两个任务已连接。'),
-            'cycle' => _tr(
-              'This would create a dependency cycle.',
-              '此连接将形成循环依赖。',
-            ),
-            _ => _tr('Choose a different task.', '请选择其他任务。'),
+            'duplicate' => _mapCopy.deepTheseTasksAreAlreadyLinked,
+            'cycle' => _mapCopy.deepThisWouldCreateADependencyCycle,
+            _ => _mapCopy.deepChooseADifferentTask,
           });
           return false;
         }
@@ -1529,9 +1536,9 @@ class _ProjectGraphWorkspaceState
           '${snapshot.tasksById[from]!.title} → ${snapshot.tasksById[to]!.title}';
       if (remove) {
         final ok = await _ask(
-          _tr('Disconnect tasks?', '断开任务连接？'),
-          '$names\n\n${_tr('Both tasks will remain. This removes the dependency and may change readiness.', '保留两个任务。移除此依赖可能会改变任务的可开始状态。')}',
-          _tr('Disconnect', '断开连接'),
+          _mapCopy.deepDisconnectTasks,
+          '$names\n\n${_mapCopy.deepBothTasksWillRemainThisRemoves}',
+          _mapCopy.deepDisconnect,
         );
         if (!mounted || !ok) return false;
         if (graph != snapshot) {
@@ -1587,7 +1594,7 @@ class _ProjectGraphWorkspaceState
       _ => ['ready', 'in_progress', 'on_hold', 'completed', 'cancelled'],
     };
     final tint = MapPalette.of(context);
-    final menuTitle = _tr('Change status', '更改状态');
+    final menuTitle = _mapCopy.deepChangeStatus;
     final statusLabel =
         task.state == GraphNodeState.blocked ||
             task.state == GraphNodeState.uncertain
@@ -1646,20 +1653,20 @@ class _ProjectGraphWorkspaceState
           PopupMenuButton<String>(
             key: const ValueKey('map-choose-path'),
             enabled: enabled,
-            tooltip: _tr('Highlight path', '高亮路径'),
+            tooltip: _mapCopy.deepHighlightPath,
             icon: const Icon(Icons.route_outlined, size: 20),
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
                 value: '',
                 checked: !_via.containsKey(task.id),
-                child: Text(_tr('Automatic route', '自动选择路径')),
+                child: Text(_mapCopy.deepAutomaticRoute),
               ),
               for (final edge in incoming)
                 CheckedPopupMenuItem(
                   value: edge.from,
                   checked: _via[task.id] == edge.from,
                   child: Text(
-                    _tr('Via ', '经过 ') + graph.tasksById[edge.from]!.title,
+                    _mapCopy.deepVia + graph.tasksById[edge.from]!.title,
                   ),
                 ),
             ],
@@ -1677,7 +1684,7 @@ class _ProjectGraphWorkspaceState
           PopupMenuButton<String>(
             key: const ValueKey('map-connect'),
             enabled: enabled,
-            tooltip: _tr('Connect or edit links', '连接或编辑依赖'),
+            tooltip: _mapCopy.deepConnectOrEditLinks,
             icon: const Icon(Icons.add_link_rounded, size: 21),
             onSelected: (choice) {
               if (choice == 'before' || choice == 'after') {
@@ -1689,11 +1696,11 @@ class _ProjectGraphWorkspaceState
             itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'before',
-                child: Text(_tr('Add prerequisite', '添加前置任务')),
+                child: Text(_mapCopy.deepAddPrerequisite),
               ),
               PopupMenuItem(
                 value: 'after',
-                child: Text(_tr('Add successor', '添加后续任务')),
+                child: Text(_mapCopy.deepAddSuccessor),
               ),
               if (touching.isNotEmpty) const PopupMenuDivider(),
               for (var i = 0; i < touching.length; i++)
@@ -1706,7 +1713,7 @@ class _ProjectGraphWorkspaceState
           PopupMenuButton<GraphDependency>(
             key: const ValueKey('map-disconnect'),
             enabled: enabled && touching.isNotEmpty,
-            tooltip: _tr('Disconnect tasks', '断开任务连接'),
+            tooltip: _mapCopy.deepDisconnectTasks2,
             icon: const Icon(Icons.link_off_rounded, size: 20),
             onSelected: (edge) => _editLink(task, edge: edge, remove: true),
             itemBuilder: (_) => [
@@ -2111,13 +2118,12 @@ class _LinkDialogState extends State<_LinkDialog> {
   @override
   Widget build(BuildContext context) {
     final strings = MapStrings.of(context);
-    final zh = strings.chinese;
     return AlertDialog(
       scrollable: true,
       title: Text(
         widget.existing == null
-            ? (zh ? '连接任务' : 'Connect tasks')
-            : (zh ? '编辑依赖' : 'Edit dependency'),
+            ? (context.l10n.deepConnectTasks)
+            : (context.l10n.deepEditDependency),
       ),
       content: SizedBox(
         width: 390,
@@ -2145,9 +2151,9 @@ class _LinkDialogState extends State<_LinkDialog> {
               controller: _lag,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: zh ? '延迟时间（分钟）' : 'Lag in minutes',
+                labelText: context.l10n.deepLagInMinutes,
                 errorText: _invalid
-                    ? (zh ? '请输入非负整数' : 'Enter zero or a positive whole number')
+                    ? (context.l10n.deepEnterZeroOrAPositiveWhole)
                     : null,
               ),
             ),
@@ -2168,7 +2174,7 @@ class _LinkDialogState extends State<_LinkDialog> {
             }
             Navigator.pop(context, (type: _type, lag: lag));
           },
-          child: Text(zh ? '保存' : 'Save'),
+          child: Text(context.l10n.deepSave),
         ),
       ],
     );

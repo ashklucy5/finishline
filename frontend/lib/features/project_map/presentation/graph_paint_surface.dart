@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/native/work_trail.dart';
@@ -84,9 +85,7 @@ class _GraphPaintSurfaceState extends State<GraphPaintSurface>
 
   ProjectGraph get _graph => widget.layout.graph;
 
-  String _tr(String english, String chinese) {
-    return MapStrings.of(context).chinese ? chinese : english;
-  }
+  AppLocalizations get _mapCopy => context.l10n;
 
   bool get _canAnimate {
     return _foreground &&
@@ -216,13 +215,13 @@ class _GraphPaintSurfaceState extends State<GraphPaintSurface>
         _historyUnavailable = false;
       });
 
-      _message(_tr('Path updated.', '路径已更新。'));
+      _message(_mapCopy.deepPathUpdated);
     } catch (_) {
       if (!mounted) {
         return;
       }
 
-      _message(_tr('Could not save this path.', '无法保存此路径。'));
+      _message(_mapCopy.deepCouldNotSaveThisPath);
     } finally {
       if (mounted) {
         setState(() {
@@ -330,7 +329,7 @@ class _GraphPaintSurfaceState extends State<GraphPaintSurface>
     }
 
     if (!identical(snapshot, _trail)) {
-      _message(_tr('The project changed. Please try again.', '项目已更改，请重试。'));
+      _message(_mapCopy.deepTheProjectChangedPleaseTryAgain);
 
       return;
     }
@@ -558,7 +557,7 @@ class _GraphPaintSurfaceState extends State<GraphPaintSurface>
     final size = mobile ? 44.0 : 42.0;
 
     return Tooltip(
-      message: _tr('Edit progress path', '编辑进度路径'),
+      message: _mapCopy.deepEditProgressPath,
       child: SizedBox.square(
         key: const ValueKey('map-progress-control'),
         dimension: size,
@@ -1113,9 +1112,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
 
   String? _error;
 
-  String _tr(String english, String chinese) {
-    return MapStrings.of(context).chinese ? chinese : english;
-  }
+  AppLocalizations get _mapCopy => context.l10n;
 
   String get _taskId => widget.task.id;
 
@@ -1169,11 +1166,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
       Navigator.of(context).pop(next);
     } on StateError {
       setState(() {
-        _error = _tr(
-          'These tasks would form a loop. '
-              'Choose another task.',
-          '这些任务会形成循环，请选择其他任务。',
-        );
+        _error = _mapCopy.deepTheseTasksWouldFormALoop;
       });
     }
   }
@@ -1185,7 +1178,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
       Navigator.of(context).pop(next);
     } on StateError {
       setState(() {
-        _error = _tr('This path would form a loop.', '此路径会形成循环。');
+        _error = _mapCopy.deepThisPathWouldFormALoop;
       });
     }
   }
@@ -1266,7 +1259,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                       children: [
                         Expanded(
                           child: Text(
-                            _tr('Progress path', '进度路径'),
+                            _mapCopy.deepProgressPath,
                             style: theme.textTheme.titleLarge,
                           ),
                         ),
@@ -1293,11 +1286,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                     const SizedBox(height: 8),
 
                     Text(
-                      _tr(
-                        'Which task did you work '
-                            'on before this one?',
-                        '在此任务之前，你处理的是哪个任务？',
-                      ),
+                      _mapCopy.deepWhichTaskDidYouWorkOn,
                       style: theme.textTheme.bodyMedium,
                     ),
 
@@ -1305,12 +1294,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                       const SizedBox(height: 10),
 
                       Text(
-                        _tr(
-                          'Previous · '
-                              '${currentPrevious.title}',
-                          '上一个任务 · '
-                              '${currentPrevious.title}',
-                        ),
+                        _mapCopy.deepPreviousTask(displayValue(currentPrevious.title)),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall,
@@ -1325,7 +1309,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search_rounded),
-                        hintText: _tr('Search tasks', '搜索任务'),
+                        hintText: _mapCopy.deepSearchTasks,
                         suffixIcon: _query.isEmpty
                             ? null
                             : IconButton(
@@ -1354,13 +1338,13 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                             Icons.auto_awesome_outlined,
                             size: 18,
                           ),
-                          label: Text(_tr('Automatic', '自动')),
+                          label: Text(_mapCopy.deepAutomatic),
                         ),
 
                         TextButton.icon(
                           onPressed: previousId == null ? null : _disconnect,
                           icon: const Icon(Icons.link_off_rounded, size: 18),
-                          label: Text(_tr('Disconnect', '断开')),
+                          label: Text(_mapCopy.deepDisconnect),
                         ),
                       ],
                     ),
@@ -1385,7 +1369,7 @@ class _ProgressPathPickerState extends State<_ProgressPathPicker> {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Center(
-                    child: Text(_tr('No matching tasks', '没有匹配的任务')),
+                    child: Text(_mapCopy.deepNoMatchingTasks),
                   ),
                 ),
               )

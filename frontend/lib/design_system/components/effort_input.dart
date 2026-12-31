@@ -1,3 +1,4 @@
+import 'package:finishline/design_system/localization/deep_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/geometry.dart';
@@ -143,7 +144,7 @@ class _AppEffortInputState extends State<AppEffortInput> {
       widget.onChanged(minutes);
     } on FormatException catch (error) {
       setState(() {
-        _unitError = error.message;
+        _unitError = context.l10n.deepTerm(error.message);
       });
     }
   }
@@ -172,16 +173,16 @@ class _AppEffortInputState extends State<AppEffortInput> {
           : TextInputType.text,
       decoration: InputDecoration(
         labelText: widget.label,
-        hintText: _unit == EffortUnit.minutes ? '90' : '1.5 or 1h 30m',
+        hintText: _unit == EffortUnit.minutes ? '90' : context.l10n.deep15Or1h30m,
         errorText: _unitError,
         suffixIcon: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<EffortUnit>(
               value: _unit,
-              items: const [
-                DropdownMenuItem(value: EffortUnit.minutes, child: Text('min')),
-                DropdownMenuItem(value: EffortUnit.hours, child: Text('hr')),
+              items: [
+                DropdownMenuItem(value: EffortUnit.minutes, child: Text(context.l10n.deepMin)),
+                DropdownMenuItem(value: EffortUnit.hours, child: Text(context.l10n.deepHr)),
               ],
               onChanged: widget.enabled ? _changeUnit : null,
             ),
@@ -195,7 +196,7 @@ class _AppEffortInputState extends State<AppEffortInput> {
 
           return null;
         } on FormatException catch (error) {
-          return error.message;
+          return context.l10n.deepTerm(error.message);
         }
       },
     );
