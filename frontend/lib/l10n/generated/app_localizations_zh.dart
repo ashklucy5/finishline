@@ -9,6 +9,457 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get recExportTitle => '导出加密备份';
+
+  @override
+  String get recRestoreTitle => '恢复便携式备份';
+
+  @override
+  String get recSwitchProfile => '切换配置文件';
+
+  @override
+  String get recPassword => '备份密码';
+
+  @override
+  String get recKey => '恢复密钥';
+
+  @override
+  String get recHideCredential => '隐藏凭据';
+
+  @override
+  String get recShowCredential => '显示凭据';
+
+  @override
+  String get recGeneratePassword => '生成密码';
+
+  @override
+  String get recCopyPassword => '复制密码';
+
+  @override
+  String get recConfirmPassword => '确认备份密码';
+
+  @override
+  String get recPasswordMismatch => '两次输入的密码不一致。';
+
+  @override
+  String get recInvalidPassword => '请输入长度为 12 至 1024 个 UTF-8 字节的备份密码。';
+
+  @override
+  String get recInvalidKey => '请输入长度为 1 至 1024 个 UTF-8 字节的恢复密钥。';
+
+  @override
+  String get recPasswordAdvice =>
+      '请使用独立的备份密码，并将密码与备份文件分开保存。FINISHLINE 无法找回遗忘的备份密码。';
+
+  @override
+  String get recPasswordGenerationFailed => '暂时无法生成密码，请手动输入备份密码。';
+
+  @override
+  String get recPasswordCopied => '密码已复制。请妥善保存并清空剪贴板。';
+
+  @override
+  String get recClipboardFailed => '剪贴板暂不可用，请手动保存密码。';
+
+  @override
+  String get recProfileLoadFailed => '无法打开配置文件列表。';
+
+  @override
+  String get recNoProfiles => '未找到现有配置文件。';
+
+  @override
+  String get recOriginalProfile => '原始配置文件';
+
+  @override
+  String get recRecoveredProfile => '已恢复的配置文件';
+
+  @override
+  String get recActiveProfile => '当前正在使用';
+
+  @override
+  String get recExportDescription => '创建包含当前数据库及附件的便携式加密备份。';
+
+  @override
+  String get recRestoreDescription => '当前配置文件将被保留。完成操作后必须重新启动 FINISHLINE。';
+
+  @override
+  String get recExportConsent => '我已了解，恢复备份时必须提供备份密码。';
+
+  @override
+  String get recRestoreConsent => '我已了解，重新启动后 FINISHLINE 将打开所选配置文件。';
+
+  @override
+  String get recVerifying => '正在验证本地数据，请勿关闭应用。';
+
+  @override
+  String get recUnavailable => '操作暂不可用';
+
+  @override
+  String get recNotice => '恢复与备份';
+
+  @override
+  String get recRestartRequired => '请完全关闭 FINISHLINE 后重新启动。切换配置文件时请勿使用热重启。';
+
+  @override
+  String get recCloseApplication => '关闭 FINISHLINE';
+
+  @override
+  String get recCreateBackup => '创建备份';
+
+  @override
+  String get recChooseRestore => '选择备份并恢复';
+
+  @override
+  String get recExportSuccess => '加密备份已导出并通过验证。';
+
+  @override
+  String get recExportCancelled => '已取消导出，当前配置文件未发生变化。';
+
+  @override
+  String get recCleanupFailed => '无法删除本地加密临时副本。';
+
+  @override
+  String get recCancelled => '已取消恢复。';
+
+  @override
+  String get recDisconnectFailed => '无法安全停止本地运行环境，请关闭 FINISHLINE 后重试。';
+
+  @override
+  String get recRestoreSuccess => '备份已恢复并通过验证，原配置文件已保留。';
+
+  @override
+  String get recActivationSuccess => '所选配置文件已通过验证并启用。';
+
+  @override
+  String get recInvalidExport => '备份服务返回了无效的导出结果。';
+
+  @override
+  String get recDestinationExists => '请选择新的备份文件名，现有文件不会被覆盖。';
+
+  @override
+  String get recWorkspaceUnavailable => '专用恢复工作区暂不可用。';
+
+  @override
+  String get recRestoreFailed => '无法恢复所选备份。';
+
+  @override
+  String get recActivationFailed => '无法打开所选配置文件。';
+
+  @override
+  String get recProfileBusy => '本地配置文件正在使用中。';
+
+  @override
+  String get recVerificationFailed => '恢复或配置文件验证失败。';
+
+  @override
+  String get recActivationSaveFailed => '无法保存配置文件的启用状态。';
+
+  @override
+  String get recProfileFailed => '配置文件操作失败。';
+
+  @override
+  String get recInvalidInput => '恢复信息无效。';
+
+  @override
+  String get recUnsupported => '当前平台暂不支持配置文件恢复。';
+
+  @override
+  String get objTitle => 'AI 辅助目标规划';
+
+  @override
+  String get objDescription => '创建本地草稿，检查即将共享的信息，并明确批准拟议的工作内容。';
+
+  @override
+  String get objRuntimeRequired => '请连接更新后的本地运行环境以使用目标评估功能。';
+
+  @override
+  String get objCreate => '创建目标草稿';
+
+  @override
+  String get objOutcome => '预期成果';
+
+  @override
+  String get objContext => '补充背景信息';
+
+  @override
+  String get objShareContext => '允许共享补充背景信息';
+
+  @override
+  String get objShareContextDescription =>
+      '关闭后，补充背景信息仅保存在本地。之后请求 AI 服务时仍会包含目标标题。';
+
+  @override
+  String objTimeZone(String zone) {
+    return '时区：$zone';
+  }
+
+  @override
+  String get objSaveDraft => '保存本地草稿';
+
+  @override
+  String get objOutcomeRequired => '请输入预期成果。';
+
+  @override
+  String get objConfirmApi => '确认 API 请求';
+
+  @override
+  String get objApiDescription => '继续前请检查服务商账户的实际状态。仅持有 API 密钥并不代表可以免费调用模型。';
+
+  @override
+  String get objProvider => '服务商';
+
+  @override
+  String get objModel => '已验证的免费模型标识符';
+
+  @override
+  String get objRequests => '已确认的剩余免费请求次数';
+
+  @override
+  String get objValidity => '已确认的剩余有效时间';
+
+  @override
+  String get objMaximumValidity => '最长 15 分钟';
+
+  @override
+  String get objConsent => '我刚刚核实了当前免费额度及模型资格，确认不会产生超额费用，并同意发送已经检查的目标数据。';
+
+  @override
+  String get objEvaluate => '确认并评估';
+
+  @override
+  String get objInvalidAllocation => '请输入当前有效且已验证的免费额度。';
+
+  @override
+  String get objInvalidOpenRouter => '请选择经过验证且以 :free 结尾的 OpenRouter 模型。';
+
+  @override
+  String get objRejectTitle => '拒绝目标草稿';
+
+  @override
+  String get objRejectDescription => '此草稿将被拒绝，不会创建正式项目或任务。';
+
+  @override
+  String get objReason => '原因';
+
+  @override
+  String get objConfirmRejection => '确认拒绝';
+
+  @override
+  String get objSaved => '目标已保存到本地。';
+
+  @override
+  String get objProviderRequired => '请先添加 API 密钥并启用服务商。';
+
+  @override
+  String get objEvaluationReceived => '已收到评估结果，请审查方案。';
+
+  @override
+  String objApproveTitle(String route) {
+    return '批准“$route”吗？';
+  }
+
+  @override
+  String get objApprovalDescription =>
+      '本地引擎将在创建正式项目工作前验证已审查的方案、修订版本及所选路径。批准操作不会再次发起 AI 请求。';
+
+  @override
+  String get objApprove => '批准方案';
+
+  @override
+  String get objApproved => '方案已批准并提交。';
+
+  @override
+  String get objRejected => '目标已拒绝。';
+
+  @override
+  String get objReviewSharing => '共享前检查数据';
+
+  @override
+  String get objReviewSharingDescription =>
+      '本次目标评估仅会发送此处显示的服务商请求数据。API 评估为可选操作。';
+
+  @override
+  String get objSharedData => '即将共享的数据';
+
+  @override
+  String get objProposedOutcome => '建议成果';
+
+  @override
+  String objEvidence(String evidence) {
+    return '完成依据：$evidence';
+  }
+
+  @override
+  String get objActions => '建议行动';
+
+  @override
+  String get objRisks => '风险';
+
+  @override
+  String get objRoutes => '可选执行路径';
+
+  @override
+  String get objApproveRoute => '批准此路径';
+
+  @override
+  String get objProposalDetails => '完整方案详情';
+
+  @override
+  String get objBack => '返回目标列表';
+
+  @override
+  String objRevision(String revision) {
+    return '修订版本 $revision';
+  }
+
+  @override
+  String get objReviewAllowance => '检查 API 额度并评估';
+
+  @override
+  String get objRejectDraft => '拒绝草稿';
+
+  @override
+  String get objProjectCreated => '项目工作已创建';
+
+  @override
+  String get objProjectDescription => '请打开项目图谱或工作区查看已批准的工作。';
+
+  @override
+  String get objLoading => '正在加载本地目标';
+
+  @override
+  String get objUnavailable => '目标暂不可用';
+
+  @override
+  String get objEmpty => '暂无已保存的目标';
+
+  @override
+  String get objEmptyDescription => '需要 AI 辅助规划时，可以先创建一个目标。';
+
+  @override
+  String get objPreviousPage => '上一页';
+
+  @override
+  String get objNextPage => '下一页';
+
+  @override
+  String objPage(int number) {
+    return '第 $number 页';
+  }
+
+  @override
+  String get objProcessing => '正在处理目标操作';
+
+  @override
+  String get objReload => '重新加载当前状态';
+
+  @override
+  String get objStatusOpen => '待处理';
+
+  @override
+  String get objStatusApproved => '已批准';
+
+  @override
+  String get objStatusRejected => '已拒绝';
+
+  @override
+  String get objStatusDraft => '草稿';
+
+  @override
+  String objTradeoff(String label, String value) {
+    return '$label：$value';
+  }
+
+  @override
+  String get objTradeoffTime => '时间';
+
+  @override
+  String get objTradeoffCost => '成本';
+
+  @override
+  String get objTradeoffRisk => '风险';
+
+  @override
+  String get objTradeoffEffort => '工作量';
+
+  @override
+  String get objTradeoffQuality => '质量';
+
+  @override
+  String get objTradeoffComplexity => '复杂度';
+
+  @override
+  String get objTradeoffSpeed => '速度';
+
+  @override
+  String get reassessTitle => '目标重新评估';
+
+  @override
+  String get reassessDescription => '检查符合条件的项目变更或即将到来的截止日期。AI 建议不会自动修改已批准的项目。';
+
+  @override
+  String get reassessReview => '查看已批准的目标';
+
+  @override
+  String get reassessSharingSaved => '共享偏好已保存。';
+
+  @override
+  String get reassessReceived => '已收到建议，已批准的项目未发生变化。';
+
+  @override
+  String get reassessEmpty => '暂无已批准的目标。';
+
+  @override
+  String get reassessModel => '符合条件的免费模型';
+
+  @override
+  String get reassessRemaining => '剩余免费请求次数';
+
+  @override
+  String get reassessConsent => '我已检查上述信息、所选模型和可用的免费额度，并授权此次服务商请求。';
+
+  @override
+  String get reassessRequest => '请求建议';
+
+  @override
+  String get reassessShareTasks => '共享手动修改的任务信息';
+
+  @override
+  String get reassessShareDeadline => '共享目标截止日期';
+
+  @override
+  String get reassessSaveSharing => '保存共享偏好';
+
+  @override
+  String get reassessManual => '检查手动变更';
+
+  @override
+  String get reassessDeadline => '检查截止日期';
+
+  @override
+  String get reassessRefresh => '刷新评估资格';
+
+  @override
+  String get reassessUnavailable => '当前没有符合条件的变更或即将到来的截止日期。';
+
+  @override
+  String get reassessInformation => '即将发送的信息';
+
+  @override
+  String get reassessPrevious => '上次建议';
+
+  @override
+  String get reassessPreviousDescription => '仅作为建议保存，不会更新已批准的项目。';
+
+  @override
+  String get reassessInvalidResponse => '目标服务返回了无效的响应。';
+
+  @override
+  String get reassessInvalidAllocation => '请提供有效且已确认的免费额度。';
+
+  @override
+  String get reassessInvalidModel => '请选择以 :free 结尾的 OpenRouter 模型。';
+
+  @override
   String get settingsDateTime => '日期与时间';
 
   @override

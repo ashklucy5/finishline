@@ -98,6 +98,876 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @recExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export encrypted backup'**
+  String get recExportTitle;
+
+  /// No description provided for @recRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore portable backup'**
+  String get recRestoreTitle;
+
+  /// No description provided for @recSwitchProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch profile'**
+  String get recSwitchProfile;
+
+  /// No description provided for @recPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get recPassword;
+
+  /// No description provided for @recKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key'**
+  String get recKey;
+
+  /// No description provided for @recHideCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide credential'**
+  String get recHideCredential;
+
+  /// No description provided for @recShowCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Show credential'**
+  String get recShowCredential;
+
+  /// No description provided for @recGeneratePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate password'**
+  String get recGeneratePassword;
+
+  /// No description provided for @recCopyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get recCopyPassword;
+
+  /// No description provided for @recConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm backup password'**
+  String get recConfirmPassword;
+
+  /// No description provided for @recPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get recPasswordMismatch;
+
+  /// No description provided for @recInvalidPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a backup password containing 12 to 1024 UTF-8 bytes.'**
+  String get recInvalidPassword;
+
+  /// No description provided for @recInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a recovery key containing 1 to 1024 UTF-8 bytes.'**
+  String get recInvalidKey;
+
+  /// No description provided for @recPasswordAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an independent backup password. Keep it separately from the archive. FINISHLINE cannot recover a forgotten backup password.'**
+  String get recPasswordAdvice;
+
+  /// No description provided for @recPasswordGenerationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password generation unavailable. Enter your own backup password.'**
+  String get recPasswordGenerationFailed;
+
+  /// No description provided for @recPasswordCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Password copied. Save it securely and clear your clipboard.'**
+  String get recPasswordCopied;
+
+  /// No description provided for @recClipboardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard unavailable. Save the password manually.'**
+  String get recClipboardFailed;
+
+  /// No description provided for @recProfileLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile catalogue could not be opened.'**
+  String get recProfileLoadFailed;
+
+  /// No description provided for @recNoProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'No existing profiles were found.'**
+  String get recNoProfiles;
+
+  /// No description provided for @recOriginalProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Original profile'**
+  String get recOriginalProfile;
+
+  /// No description provided for @recRecoveredProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered profile'**
+  String get recRecoveredProfile;
+
+  /// No description provided for @recActiveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently active'**
+  String get recActiveProfile;
+
+  /// No description provided for @recExportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a portable encrypted archive of the current database and attachments.'**
+  String get recExportDescription;
+
+  /// No description provided for @recRestoreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The current profile will be retained. FINISHLINE must restart after this operation.'**
+  String get recRestoreDescription;
+
+  /// No description provided for @recExportConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand the backup password is required for recovery.'**
+  String get recExportConsent;
+
+  /// No description provided for @recRestoreConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that FINISHLINE will open the selected profile after restarting.'**
+  String get recRestoreConsent;
+
+  /// No description provided for @recVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying local data. Do not close the application.'**
+  String get recVerifying;
+
+  /// No description provided for @recUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation unavailable'**
+  String get recUnavailable;
+
+  /// No description provided for @recNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery and backup'**
+  String get recNotice;
+
+  /// No description provided for @recRestartRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Close FINISHLINE completely and launch it again. Do not use hot restart to change profiles.'**
+  String get recRestartRequired;
+
+  /// No description provided for @recCloseApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Close FINISHLINE'**
+  String get recCloseApplication;
+
+  /// No description provided for @recCreateBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get recCreateBackup;
+
+  /// No description provided for @recChooseRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup and restore'**
+  String get recChooseRestore;
+
+  /// No description provided for @recExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted backup was exported and verified.'**
+  String get recExportSuccess;
+
+  /// No description provided for @recExportCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Export cancelled. The current profile was unchanged.'**
+  String get recExportCancelled;
+
+  /// No description provided for @recCleanupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'A private encrypted staging copy could not be removed.'**
+  String get recCleanupFailed;
+
+  /// No description provided for @recCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery cancelled.'**
+  String get recCancelled;
+
+  /// No description provided for @recDisconnectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local runtime could not be stopped safely. Close FINISHLINE and try again.'**
+  String get recDisconnectFailed;
+
+  /// No description provided for @recRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored and verified. The previous profile has been preserved.'**
+  String get recRestoreSuccess;
+
+  /// No description provided for @recActivationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected profile was verified and activated.'**
+  String get recActivationSuccess;
+
+  /// No description provided for @recInvalidExport.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup service returned an invalid export.'**
+  String get recInvalidExport;
+
+  /// No description provided for @recDestinationExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new backup filename. Existing files will not be overwritten.'**
+  String get recDestinationExists;
+
+  /// No description provided for @recWorkspaceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The private recovery workspace is unavailable.'**
+  String get recWorkspaceUnavailable;
+
+  /// No description provided for @recRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected backup could not be restored.'**
+  String get recRestoreFailed;
+
+  /// No description provided for @recActivationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected profile could not be opened.'**
+  String get recActivationFailed;
+
+  /// No description provided for @recProfileBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The local profile is currently in use.'**
+  String get recProfileBusy;
+
+  /// No description provided for @recVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery or profile verification failed.'**
+  String get recVerificationFailed;
+
+  /// No description provided for @recActivationSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile activation could not be saved.'**
+  String get recActivationSaveFailed;
+
+  /// No description provided for @recProfileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile operation failed.'**
+  String get recProfileFailed;
+
+  /// No description provided for @recInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'The recovery input is invalid.'**
+  String get recInvalidInput;
+
+  /// No description provided for @recUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile recovery is unavailable on this platform.'**
+  String get recUnsupported;
+
+  /// No description provided for @objTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI-assisted objectives'**
+  String get objTitle;
+
+  /// No description provided for @objDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a local draft, review the information to be shared, and explicitly approve any proposed work.'**
+  String get objDescription;
+
+  /// No description provided for @objRuntimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the updated native runtime to access objective evaluation.'**
+  String get objRuntimeRequired;
+
+  /// No description provided for @objCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create objective draft'**
+  String get objCreate;
+
+  /// No description provided for @objOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Intended outcome'**
+  String get objOutcome;
+
+  /// No description provided for @objContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional context'**
+  String get objContext;
+
+  /// No description provided for @objShareContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow sharing additional context'**
+  String get objShareContext;
+
+  /// No description provided for @objShareContextDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Off keeps the additional context local. The objective title is included if you later request AI.'**
+  String get objShareContextDescription;
+
+  /// No description provided for @objTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone: {zone}'**
+  String objTimeZone(String zone);
+
+  /// No description provided for @objSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save local draft'**
+  String get objSaveDraft;
+
+  /// No description provided for @objOutcomeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the intended outcome.'**
+  String get objOutcomeRequired;
+
+  /// No description provided for @objConfirmApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm API request'**
+  String get objConfirmApi;
+
+  /// No description provided for @objApiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your actual provider account before continuing. An API key alone does not establish free inference eligibility.'**
+  String get objApiDescription;
+
+  /// No description provided for @objProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get objProvider;
+
+  /// No description provided for @objModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified free model identifier'**
+  String get objModel;
+
+  /// No description provided for @objRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed remaining free requests'**
+  String get objRequests;
+
+  /// No description provided for @objValidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed remaining validity'**
+  String get objValidity;
+
+  /// No description provided for @objMaximumValidity.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 15 minutes'**
+  String get objMaximumValidity;
+
+  /// No description provided for @objConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I checked the current free allowance and model eligibility just now, confirmed there is no paid overage, and consent to sending the reviewed objective data.'**
+  String get objConsent;
+
+  /// No description provided for @objEvaluate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and evaluate'**
+  String get objEvaluate;
+
+  /// No description provided for @objInvalidAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a current, verified free allocation.'**
+  String get objInvalidAllocation;
+
+  /// No description provided for @objInvalidOpenRouter.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a verified OpenRouter :free model.'**
+  String get objInvalidOpenRouter;
+
+  /// No description provided for @objRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject objective draft'**
+  String get objRejectTitle;
+
+  /// No description provided for @objRejectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft will be rejected. No new canonical project or tasks will be created.'**
+  String get objRejectDescription;
+
+  /// No description provided for @objReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get objReason;
+
+  /// No description provided for @objConfirmRejection.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm rejection'**
+  String get objConfirmRejection;
+
+  /// No description provided for @objSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Objective saved locally.'**
+  String get objSaved;
+
+  /// No description provided for @objProviderRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key and enable a provider first.'**
+  String get objProviderRequired;
+
+  /// No description provided for @objEvaluationReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Evaluation received. Review the proposal.'**
+  String get objEvaluationReceived;
+
+  /// No description provided for @objApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {route}?'**
+  String objApproveTitle(String route);
+
+  /// No description provided for @objApprovalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The native engine will validate the reviewed proposal, revision and selected route before creating canonical project work. Approval does not make another AI request.'**
+  String get objApprovalDescription;
+
+  /// No description provided for @objApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve proposal'**
+  String get objApprove;
+
+  /// No description provided for @objApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal approved and committed.'**
+  String get objApproved;
+
+  /// No description provided for @objRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Objective rejected.'**
+  String get objRejected;
+
+  /// No description provided for @objReviewSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Review data before sharing'**
+  String get objReviewSharing;
+
+  /// No description provided for @objReviewSharingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the provider-facing data shown here will be included from this reviewed objective. API evaluation is optional.'**
+  String get objReviewSharingDescription;
+
+  /// No description provided for @objSharedData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data to be shared'**
+  String get objSharedData;
+
+  /// No description provided for @objProposedOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed outcome'**
+  String get objProposedOutcome;
+
+  /// No description provided for @objEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion evidence: {evidence}'**
+  String objEvidence(String evidence);
+
+  /// No description provided for @objActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed actions'**
+  String get objActions;
+
+  /// No description provided for @objRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Risks'**
+  String get objRisks;
+
+  /// No description provided for @objRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Available routes'**
+  String get objRoutes;
+
+  /// No description provided for @objApproveRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this route'**
+  String get objApproveRoute;
+
+  /// No description provided for @objProposalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete proposal details'**
+  String get objProposalDetails;
+
+  /// No description provided for @objBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to objectives'**
+  String get objBack;
+
+  /// No description provided for @objRevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {revision}'**
+  String objRevision(String revision);
+
+  /// No description provided for @objReviewAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'Review API allowance and evaluate'**
+  String get objReviewAllowance;
+
+  /// No description provided for @objRejectDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject draft'**
+  String get objRejectDraft;
+
+  /// No description provided for @objProjectCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Project work created'**
+  String get objProjectCreated;
+
+  /// No description provided for @objProjectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the project map or workspace to review the approved work.'**
+  String get objProjectDescription;
+
+  /// No description provided for @objLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading local objectives'**
+  String get objLoading;
+
+  /// No description provided for @objUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives unavailable'**
+  String get objUnavailable;
+
+  /// No description provided for @objEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved objectives'**
+  String get objEmpty;
+
+  /// No description provided for @objEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an objective when you want optional AI-assisted planning.'**
+  String get objEmptyDescription;
+
+  /// No description provided for @objPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get objPreviousPage;
+
+  /// No description provided for @objNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get objNextPage;
+
+  /// No description provided for @objPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {number}'**
+  String objPage(int number);
+
+  /// No description provided for @objProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Completing objective operation'**
+  String get objProcessing;
+
+  /// No description provided for @objReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload current state'**
+  String get objReload;
+
+  /// No description provided for @objStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get objStatusOpen;
+
+  /// No description provided for @objStatusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get objStatusApproved;
+
+  /// No description provided for @objStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get objStatusRejected;
+
+  /// No description provided for @objStatusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get objStatusDraft;
+
+  /// No description provided for @objTradeoff.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String objTradeoff(String label, String value);
+
+  /// No description provided for @objTradeoffTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get objTradeoffTime;
+
+  /// No description provided for @objTradeoffCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get objTradeoffCost;
+
+  /// No description provided for @objTradeoffRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk'**
+  String get objTradeoffRisk;
+
+  /// No description provided for @objTradeoffEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort'**
+  String get objTradeoffEffort;
+
+  /// No description provided for @objTradeoffQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get objTradeoffQuality;
+
+  /// No description provided for @objTradeoffComplexity.
+  ///
+  /// In en, this message translates to:
+  /// **'Complexity'**
+  String get objTradeoffComplexity;
+
+  /// No description provided for @objTradeoffSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get objTradeoffSpeed;
+
+  /// No description provided for @reassessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Objective reassessment'**
+  String get reassessTitle;
+
+  /// No description provided for @reassessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review eligible project changes or approaching deadlines. AI suggestions never modify approved projects automatically.'**
+  String get reassessDescription;
+
+  /// No description provided for @reassessReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review approved objectives'**
+  String get reassessReview;
+
+  /// No description provided for @reassessSharingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing preferences saved.'**
+  String get reassessSharingSaved;
+
+  /// No description provided for @reassessReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion received. The approved project has not been changed.'**
+  String get reassessReceived;
+
+  /// No description provided for @reassessEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No approved objectives are available.'**
+  String get reassessEmpty;
+
+  /// No description provided for @reassessModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible free model'**
+  String get reassessModel;
+
+  /// No description provided for @reassessRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining free requests'**
+  String get reassessRemaining;
+
+  /// No description provided for @reassessConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I reviewed the information above, checked the selected model and my available free allocation, and authorize this provider request.'**
+  String get reassessConsent;
+
+  /// No description provided for @reassessRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request suggestion'**
+  String get reassessRequest;
+
+  /// No description provided for @reassessShareTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Share manually changed task facts'**
+  String get reassessShareTasks;
+
+  /// No description provided for @reassessShareDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the objective deadline'**
+  String get reassessShareDeadline;
+
+  /// No description provided for @reassessSaveSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Save sharing preferences'**
+  String get reassessSaveSharing;
+
+  /// No description provided for @reassessManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Review manual changes'**
+  String get reassessManual;
+
+  /// No description provided for @reassessDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Review deadline'**
+  String get reassessDeadline;
+
+  /// No description provided for @reassessRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh eligibility'**
+  String get reassessRefresh;
+
+  /// No description provided for @reassessUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No eligible changes or approaching deadlines are currently available.'**
+  String get reassessUnavailable;
+
+  /// No description provided for @reassessInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Information to be sent'**
+  String get reassessInformation;
+
+  /// No description provided for @reassessPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous suggestion'**
+  String get reassessPrevious;
+
+  /// No description provided for @reassessPreviousDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a suggestion only. This does not update the approved project.'**
+  String get reassessPreviousDescription;
+
+  /// No description provided for @reassessInvalidResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The objective service returned an invalid response.'**
+  String get reassessInvalidResponse;
+
+  /// No description provided for @reassessInvalidAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide a valid confirmed free allocation.'**
+  String get reassessInvalidAllocation;
+
+  /// No description provided for @reassessInvalidModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an OpenRouter model ending in :free.'**
+  String get reassessInvalidModel;
+
   /// No description provided for @settingsDateTime.
   ///
   /// In en, this message translates to:

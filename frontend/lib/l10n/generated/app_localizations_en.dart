@@ -9,6 +9,500 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get recExportTitle => 'Export encrypted backup';
+
+  @override
+  String get recRestoreTitle => 'Restore portable backup';
+
+  @override
+  String get recSwitchProfile => 'Switch profile';
+
+  @override
+  String get recPassword => 'Backup password';
+
+  @override
+  String get recKey => 'Recovery key';
+
+  @override
+  String get recHideCredential => 'Hide credential';
+
+  @override
+  String get recShowCredential => 'Show credential';
+
+  @override
+  String get recGeneratePassword => 'Generate password';
+
+  @override
+  String get recCopyPassword => 'Copy password';
+
+  @override
+  String get recConfirmPassword => 'Confirm backup password';
+
+  @override
+  String get recPasswordMismatch => 'The passwords do not match.';
+
+  @override
+  String get recInvalidPassword =>
+      'Enter a backup password containing 12 to 1024 UTF-8 bytes.';
+
+  @override
+  String get recInvalidKey =>
+      'Enter a recovery key containing 1 to 1024 UTF-8 bytes.';
+
+  @override
+  String get recPasswordAdvice =>
+      'Use an independent backup password. Keep it separately from the archive. FINISHLINE cannot recover a forgotten backup password.';
+
+  @override
+  String get recPasswordGenerationFailed =>
+      'Password generation unavailable. Enter your own backup password.';
+
+  @override
+  String get recPasswordCopied =>
+      'Password copied. Save it securely and clear your clipboard.';
+
+  @override
+  String get recClipboardFailed =>
+      'Clipboard unavailable. Save the password manually.';
+
+  @override
+  String get recProfileLoadFailed =>
+      'The profile catalogue could not be opened.';
+
+  @override
+  String get recNoProfiles => 'No existing profiles were found.';
+
+  @override
+  String get recOriginalProfile => 'Original profile';
+
+  @override
+  String get recRecoveredProfile => 'Recovered profile';
+
+  @override
+  String get recActiveProfile => 'Currently active';
+
+  @override
+  String get recExportDescription =>
+      'Create a portable encrypted archive of the current database and attachments.';
+
+  @override
+  String get recRestoreDescription =>
+      'The current profile will be retained. FINISHLINE must restart after this operation.';
+
+  @override
+  String get recExportConsent =>
+      'I understand the backup password is required for recovery.';
+
+  @override
+  String get recRestoreConsent =>
+      'I understand that FINISHLINE will open the selected profile after restarting.';
+
+  @override
+  String get recVerifying =>
+      'Verifying local data. Do not close the application.';
+
+  @override
+  String get recUnavailable => 'Operation unavailable';
+
+  @override
+  String get recNotice => 'Recovery and backup';
+
+  @override
+  String get recRestartRequired =>
+      'Close FINISHLINE completely and launch it again. Do not use hot restart to change profiles.';
+
+  @override
+  String get recCloseApplication => 'Close FINISHLINE';
+
+  @override
+  String get recCreateBackup => 'Create backup';
+
+  @override
+  String get recChooseRestore => 'Choose backup and restore';
+
+  @override
+  String get recExportSuccess =>
+      'The encrypted backup was exported and verified.';
+
+  @override
+  String get recExportCancelled =>
+      'Export cancelled. The current profile was unchanged.';
+
+  @override
+  String get recCleanupFailed =>
+      'A private encrypted staging copy could not be removed.';
+
+  @override
+  String get recCancelled => 'Recovery cancelled.';
+
+  @override
+  String get recDisconnectFailed =>
+      'The local runtime could not be stopped safely. Close FINISHLINE and try again.';
+
+  @override
+  String get recRestoreSuccess =>
+      'Backup restored and verified. The previous profile has been preserved.';
+
+  @override
+  String get recActivationSuccess =>
+      'The selected profile was verified and activated.';
+
+  @override
+  String get recInvalidExport =>
+      'The backup service returned an invalid export.';
+
+  @override
+  String get recDestinationExists =>
+      'Choose a new backup filename. Existing files will not be overwritten.';
+
+  @override
+  String get recWorkspaceUnavailable =>
+      'The private recovery workspace is unavailable.';
+
+  @override
+  String get recRestoreFailed => 'The selected backup could not be restored.';
+
+  @override
+  String get recActivationFailed => 'The selected profile could not be opened.';
+
+  @override
+  String get recProfileBusy => 'The local profile is currently in use.';
+
+  @override
+  String get recVerificationFailed =>
+      'Recovery or profile verification failed.';
+
+  @override
+  String get recActivationSaveFailed =>
+      'Profile activation could not be saved.';
+
+  @override
+  String get recProfileFailed => 'The profile operation failed.';
+
+  @override
+  String get recInvalidInput => 'The recovery input is invalid.';
+
+  @override
+  String get recUnsupported =>
+      'Profile recovery is unavailable on this platform.';
+
+  @override
+  String get objTitle => 'AI-assisted objectives';
+
+  @override
+  String get objDescription =>
+      'Create a local draft, review the information to be shared, and explicitly approve any proposed work.';
+
+  @override
+  String get objRuntimeRequired =>
+      'Connect the updated native runtime to access objective evaluation.';
+
+  @override
+  String get objCreate => 'Create objective draft';
+
+  @override
+  String get objOutcome => 'Intended outcome';
+
+  @override
+  String get objContext => 'Additional context';
+
+  @override
+  String get objShareContext => 'Allow sharing additional context';
+
+  @override
+  String get objShareContextDescription =>
+      'Off keeps the additional context local. The objective title is included if you later request AI.';
+
+  @override
+  String objTimeZone(String zone) {
+    return 'Time zone: $zone';
+  }
+
+  @override
+  String get objSaveDraft => 'Save local draft';
+
+  @override
+  String get objOutcomeRequired => 'Enter the intended outcome.';
+
+  @override
+  String get objConfirmApi => 'Confirm API request';
+
+  @override
+  String get objApiDescription =>
+      'Check your actual provider account before continuing. An API key alone does not establish free inference eligibility.';
+
+  @override
+  String get objProvider => 'Provider';
+
+  @override
+  String get objModel => 'Verified free model identifier';
+
+  @override
+  String get objRequests => 'Confirmed remaining free requests';
+
+  @override
+  String get objValidity => 'Confirmed remaining validity';
+
+  @override
+  String get objMaximumValidity => 'Maximum 15 minutes';
+
+  @override
+  String get objConsent =>
+      'I checked the current free allowance and model eligibility just now, confirmed there is no paid overage, and consent to sending the reviewed objective data.';
+
+  @override
+  String get objEvaluate => 'Confirm and evaluate';
+
+  @override
+  String get objInvalidAllocation =>
+      'Enter a current, verified free allocation.';
+
+  @override
+  String get objInvalidOpenRouter =>
+      'Select a verified OpenRouter :free model.';
+
+  @override
+  String get objRejectTitle => 'Reject objective draft';
+
+  @override
+  String get objRejectDescription =>
+      'The draft will be rejected. No new canonical project or tasks will be created.';
+
+  @override
+  String get objReason => 'Reason';
+
+  @override
+  String get objConfirmRejection => 'Confirm rejection';
+
+  @override
+  String get objSaved => 'Objective saved locally.';
+
+  @override
+  String get objProviderRequired =>
+      'Add an API key and enable a provider first.';
+
+  @override
+  String get objEvaluationReceived =>
+      'Evaluation received. Review the proposal.';
+
+  @override
+  String objApproveTitle(String route) {
+    return 'Approve $route?';
+  }
+
+  @override
+  String get objApprovalDescription =>
+      'The native engine will validate the reviewed proposal, revision and selected route before creating canonical project work. Approval does not make another AI request.';
+
+  @override
+  String get objApprove => 'Approve proposal';
+
+  @override
+  String get objApproved => 'Proposal approved and committed.';
+
+  @override
+  String get objRejected => 'Objective rejected.';
+
+  @override
+  String get objReviewSharing => 'Review data before sharing';
+
+  @override
+  String get objReviewSharingDescription =>
+      'Only the provider-facing data shown here will be included from this reviewed objective. API evaluation is optional.';
+
+  @override
+  String get objSharedData => 'Data to be shared';
+
+  @override
+  String get objProposedOutcome => 'Proposed outcome';
+
+  @override
+  String objEvidence(String evidence) {
+    return 'Completion evidence: $evidence';
+  }
+
+  @override
+  String get objActions => 'Proposed actions';
+
+  @override
+  String get objRisks => 'Risks';
+
+  @override
+  String get objRoutes => 'Available routes';
+
+  @override
+  String get objApproveRoute => 'Approve this route';
+
+  @override
+  String get objProposalDetails => 'Complete proposal details';
+
+  @override
+  String get objBack => 'Back to objectives';
+
+  @override
+  String objRevision(String revision) {
+    return 'Revision $revision';
+  }
+
+  @override
+  String get objReviewAllowance => 'Review API allowance and evaluate';
+
+  @override
+  String get objRejectDraft => 'Reject draft';
+
+  @override
+  String get objProjectCreated => 'Project work created';
+
+  @override
+  String get objProjectDescription =>
+      'Open the project map or workspace to review the approved work.';
+
+  @override
+  String get objLoading => 'Loading local objectives';
+
+  @override
+  String get objUnavailable => 'Objectives unavailable';
+
+  @override
+  String get objEmpty => 'No saved objectives';
+
+  @override
+  String get objEmptyDescription =>
+      'Create an objective when you want optional AI-assisted planning.';
+
+  @override
+  String get objPreviousPage => 'Previous page';
+
+  @override
+  String get objNextPage => 'Next page';
+
+  @override
+  String objPage(int number) {
+    return 'Page $number';
+  }
+
+  @override
+  String get objProcessing => 'Completing objective operation';
+
+  @override
+  String get objReload => 'Reload current state';
+
+  @override
+  String get objStatusOpen => 'Open';
+
+  @override
+  String get objStatusApproved => 'Approved';
+
+  @override
+  String get objStatusRejected => 'Rejected';
+
+  @override
+  String get objStatusDraft => 'Draft';
+
+  @override
+  String objTradeoff(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String get objTradeoffTime => 'Time';
+
+  @override
+  String get objTradeoffCost => 'Cost';
+
+  @override
+  String get objTradeoffRisk => 'Risk';
+
+  @override
+  String get objTradeoffEffort => 'Effort';
+
+  @override
+  String get objTradeoffQuality => 'Quality';
+
+  @override
+  String get objTradeoffComplexity => 'Complexity';
+
+  @override
+  String get objTradeoffSpeed => 'Speed';
+
+  @override
+  String get reassessTitle => 'Objective reassessment';
+
+  @override
+  String get reassessDescription =>
+      'Review eligible project changes or approaching deadlines. AI suggestions never modify approved projects automatically.';
+
+  @override
+  String get reassessReview => 'Review approved objectives';
+
+  @override
+  String get reassessSharingSaved => 'Sharing preferences saved.';
+
+  @override
+  String get reassessReceived =>
+      'Suggestion received. The approved project has not been changed.';
+
+  @override
+  String get reassessEmpty => 'No approved objectives are available.';
+
+  @override
+  String get reassessModel => 'Eligible free model';
+
+  @override
+  String get reassessRemaining => 'Remaining free requests';
+
+  @override
+  String get reassessConsent =>
+      'I reviewed the information above, checked the selected model and my available free allocation, and authorize this provider request.';
+
+  @override
+  String get reassessRequest => 'Request suggestion';
+
+  @override
+  String get reassessShareTasks => 'Share manually changed task facts';
+
+  @override
+  String get reassessShareDeadline => 'Share the objective deadline';
+
+  @override
+  String get reassessSaveSharing => 'Save sharing preferences';
+
+  @override
+  String get reassessManual => 'Review manual changes';
+
+  @override
+  String get reassessDeadline => 'Review deadline';
+
+  @override
+  String get reassessRefresh => 'Refresh eligibility';
+
+  @override
+  String get reassessUnavailable =>
+      'No eligible changes or approaching deadlines are currently available.';
+
+  @override
+  String get reassessInformation => 'Information to be sent';
+
+  @override
+  String get reassessPrevious => 'Previous suggestion';
+
+  @override
+  String get reassessPreviousDescription =>
+      'Saved as a suggestion only. This does not update the approved project.';
+
+  @override
+  String get reassessInvalidResponse =>
+      'The objective service returned an invalid response.';
+
+  @override
+  String get reassessInvalidAllocation =>
+      'Provide a valid confirmed free allocation.';
+
+  @override
+  String get reassessInvalidModel =>
+      'Select an OpenRouter model ending in :free.';
+
+  @override
   String get settingsDateTime => 'Date & time';
 
   @override

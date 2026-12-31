@@ -7,9 +7,22 @@ import '../../core/native/workspace_api.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/overlays.dart';
 import '../../design_system/components/select.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 import 'followup_grant.dart';
+import 'settings_components.dart';
+
+enum _FollowupNotice {
+  sharingSaved,
+  received,
+}
+
+enum _FollowupFailure {
+  invalidResponse,
+  allocation,
+  model,
+}
 
 class ObjectiveFollowupPanel extends ConsumerWidget {
   const ObjectiveFollowupPanel({super.key});
@@ -17,6 +30,7 @@ class ObjectiveFollowupPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final api = ref.watch(workspaceApiProvider);
+    final l = context.l10n;
 
     return GlassSurface(
       role: GlassRole.elevated,
@@ -24,22 +38,19 @@ class ObjectiveFollowupPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Objective reassessment',
+            l.reassessTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
 
           const SizedBox(height: AppSpace.sm),
 
-          const Text(
-            'Review eligible project changes or approaching '
-            'deadlines. AI suggestions never modify approved '
-            'projects automatically.',
-          ),
+          Text(l.reassessDescription),
 
           const SizedBox(height: AppSpace.md),
 
           AppButton(
-            label: 'Review approved objectives',
+            key: const ValueKey('followup-open'),
+            label: l.reassessReview,
             icon: Icons.insights_outlined,
             onPressed: api.supports('objective.followup.list')
                 ? () {
@@ -61,38 +72,32 @@ class _FollowupDialog extends ConsumerStatefulWidget {
   const _FollowupDialog();
 
   @override
-  ConsumerState<_FollowupDialog> createState() => _FollowupDialogState();
+  ConsumerState<_FollowupDialog> createState() =>
+      _FollowupDialogState();
 }
 
-class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
+class _FollowupDialogState
+    extends ConsumerState<_FollowupDialog> {
   static const _pageSize = 20;
 
   final _model = TextEditingController();
-
   final _remaining = TextEditingController();
 
   List<Map<String, Object?>> _items = [];
-
   Map<String, Object?>? _review;
 
   String? _selected;
-
-  String? _error;
-
-  String? _message;
+  Object? _error;
+  _FollowupNotice? _notice;
 
   String _provider = 'openrouter';
 
   int _offset = 0;
 
   bool _hasMore = false;
-
   bool _busy = false;
-
   bool _shareTasks = false;
-
   bool _shareDeadline = false;
-
   bool _consented = false;
 
   bool get _sharingChanged {
@@ -102,8 +107,10 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
       return false;
     }
 
-    return _shareTasks != (review['share_task_changes'] == true) ||
-        _shareDeadline != (review['share_deadline'] == true);
+    return _shareTasks !=
+            (review['share_task_changes'] == true) ||
+        _shareDeadline !=
+            (review['share_deadline'] == true);
   }
 
   @override
@@ -121,15 +128,49 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
     super.dispose();
   }
 
+  String _errorText(Object error) {
+    final l = context.l10n;
+
+    if (error is _FollowupFailure) {
+      return switch (error) {
+        _FollowupFailure.invalidResponse =>
+          l.reassessInvalidResponse,
+        _FollowupFailure.allocation =>
+          l.reassessInvalidAllocation,
+        _FollowupFailure.model =>
+          l.reassessInvalidModel,
+      };
+    }
+
+    return localizedSettingsError(context, error);
+  }
+
+  String _noticeText(_FollowupNotice notice) {
+    final l = context.l10n;
+
+    return switch (notice) {
+      _FollowupNotice.sharingSaved =>
+        l.reassessSharingSaved,
+      _FollowupNotice.received =>
+        l.reassessReceived,
+    };
+  }
+
   Map<String, Object?> _object(Object? value) {
     if (value is! Map) {
-      throw const FormatException('Invalid objective response.');
+      throw _FollowupFailure.invalidResponse;
+    }
+
+    if (value.keys.any((key) => key is! String)) {
+      throw _FollowupFailure.invalidResponse;
     }
 
     return Map<String, Object?>.from(value);
   }
 
-  Future<void> _run(Future<void> Function(WorkspaceApi api) action) async {
+  Future<void> _run(
+    Future<void> Function(WorkspaceApi api) action,
+  ) async {
     if (_busy) {
       return;
     }
@@ -139,7 +180,7 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
     setState(() {
       _busy = true;
       _error = null;
-      _message = null;
+      _notice = null;
     });
 
     try {
@@ -147,7 +188,7 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error = workspaceErrorMessage(error);
+          _error = error;
         });
       }
     } finally {
@@ -162,16 +203,31 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
   Future<void> _loadPage(int offset) {
     return _run((api) async {
       final response = _object(
-        await api.call('objective.followup.list', {
-          'limit': _pageSize,
-          'offset': offset,
-        }),
+        await api.call(
+          'objective.followup.list',
+          {
+            'limit': _pageSize,
+            'offset': offset,
+          },
+        ),
       );
 
       final items = response['items'];
 
       if (items is! List) {
-        throw const FormatException('Invalid approved objective catalogue.');
+        throw _FollowupFailure.invalidResponse;
+      }
+
+      final records = [
+        for (final item in items) _object(item),
+      ];
+
+      if (records.any(
+        (record) =>
+            record['id'] is! String ||
+            record['title'] is! String,
+      )) {
+        throw _FollowupFailure.invalidResponse;
       }
 
       if (!mounted) {
@@ -182,9 +238,9 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         _selected = null;
         _review = null;
         _offset = offset;
-        _items = [for (final item in items) _object(item)];
-
+        _items = records;
         _hasMore = response['has_more'] == true;
+        _consented = false;
       });
     });
   }
@@ -192,7 +248,13 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
   Future<void> _open(String id) {
     return _run((api) async {
       final review = _object(
-        await api.call('objective.followup.review', {'id': id, 'kind': ''}),
+        await api.call(
+          'objective.followup.review',
+          {
+            'id': id,
+            'kind': '',
+          },
+        ),
       );
 
       if (!mounted) {
@@ -208,49 +270,80 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
 
   void _applyReview(Map<String, Object?> review) {
     _review = review;
-
     _shareTasks = review['share_task_changes'] == true;
-
     _shareDeadline = review['share_deadline'] == true;
-
     _consented = false;
   }
 
   Future<void> _saveSharing() {
+    if (_busy ||
+        !_sharingChanged ||
+        _review == null ||
+        _selected == null) {
+      return Future<void>.value();
+    }
+
     return _run((api) async {
       final current = _review!;
 
-      await api.call('objective.followup.sharing', {
-        'id': _selected!,
-        'revision': current['revision'],
-        'share_task_changes': _shareTasks,
-        'share_deadline': _shareDeadline,
-        'confirmed': true,
+      await api.call(
+        'objective.followup.sharing',
+        {
+          'id': _selected!,
+          'revision': current['revision'],
+          'share_task_changes': _shareTasks,
+          'share_deadline': _shareDeadline,
+          'confirmed': true,
+        },
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _consented = false;
+        _review = {
+          ...current,
+          'shared_input': null,
+        };
       });
 
       final refreshed = _object(
-        await api.call('objective.followup.review', {
-          'id': _selected!,
-          'kind': '',
-        }),
+        await api.call(
+          'objective.followup.review',
+          {
+            'id': _selected!,
+            'kind': '',
+          },
+        ),
       );
 
       if (mounted) {
         setState(() {
           _applyReview(refreshed);
-          _message = 'Sharing preferences saved.';
+          _notice = _FollowupNotice.sharingSaved;
         });
       }
     });
   }
 
   Future<void> _reviewKind(String kind) {
+    if (_busy ||
+        _sharingChanged ||
+        _selected == null) {
+      return Future<void>.value();
+    }
+
     return _run((api) async {
       final result = _object(
-        await api.call('objective.followup.review', {
-          'id': _selected!,
-          'kind': kind,
-        }),
+        await api.call(
+          'objective.followup.review',
+          {
+            'id': _selected!,
+            'kind': kind,
+          },
+        ),
       );
 
       if (mounted) {
@@ -262,52 +355,76 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
   }
 
   Future<void> _evaluate() {
-    if (_sharingChanged || !_consented) {
+    final current = _review;
+
+    if (_busy ||
+        _sharingChanged ||
+        !_consented ||
+        current == null ||
+        current['shared_input'] == null ||
+        _selected == null) {
       return Future<void>.value();
     }
 
     return _run((api) async {
-      final current = _review!;
+      late final Map<String, Object?> grant;
 
-      final grant = FollowupGrant.create(
-        provider: _provider,
-        model: _model.text,
-        remainingRequests: _remaining.text,
-        confirmed: _consented,
-        checkedAt: DateTime.now(),
-      );
+      try {
+        grant = FollowupGrant.create(
+          provider: _provider,
+          model: _model.text,
+          remainingRequests: _remaining.text,
+          confirmed: _consented,
+          checkedAt: DateTime.now(),
+        );
+      } on FormatException {
+        if (_provider == 'openrouter' &&
+            _model.text.trim().isNotEmpty &&
+            !_model.text.trim().endsWith(':free')) {
+          throw _FollowupFailure.model;
+        }
+
+        throw _FollowupFailure.allocation;
+      }
 
       setState(() {
         _consented = false;
       });
 
-      await api.call('objective.followup.evaluate', {
-        'id': _selected!,
-        'revision': current['revision'],
-        'kind': current['kind'],
-        'request_digest': current['request_digest'],
-        'confirmed': true,
-        'grant': grant,
-      });
+      await api.call(
+        'objective.followup.evaluate',
+        {
+          'id': _selected!,
+          'revision': current['revision'],
+          'kind': current['kind'],
+          'request_digest': current['request_digest'],
+          'confirmed': true,
+          'grant': grant,
+        },
+      );
 
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _message =
-            'Suggestion received. '
-            'The approved project has not been changed.';
+        _notice = _FollowupNotice.received;
 
-        // Discard the previous consent and reviewed request.
-        _review = {...current, 'shared_input': null};
+        // The request has already been consumed.
+        _review = {
+          ...current,
+          'shared_input': null,
+        };
       });
 
       final result = _object(
-        await api.call('objective.followup.review', {
-          'id': _selected!,
-          'kind': '',
-        }),
+        await api.call(
+          'objective.followup.review',
+          {
+            'id': _selected!,
+            'kind': '',
+          },
+        ),
       );
 
       if (mounted) {
@@ -319,53 +436,75 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
   }
 
   Widget _catalogue() {
-    if (_items.isEmpty && !_busy) {
-      return const Text('No approved objectives are available.');
-    }
+    final l = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_items.isEmpty && !_busy && _error == null)
+          Text(l.reassessEmpty),
+
         for (final item in _items)
           ListTile(
+            key: ValueKey(
+              'followup-record-${item['id']}',
+            ),
             contentPadding: EdgeInsets.zero,
             title: Text(item['title'] as String),
             trailing: const Icon(Icons.chevron_right),
-            onTap: _busy ? null : () => _open(item['id'] as String),
+            onTap: _busy
+                ? null
+                : () => _open(item['id'] as String),
           ),
 
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: AppSpace.sm,
-          runSpacing: AppSpace.sm,
-          children: [
-            AppButton(
-              label: 'Previous',
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy || _offset == 0
-                  ? null
-                  : () => _loadPage(_offset - _pageSize),
-            ),
+        if (_items.isNotEmpty || _offset > 0 || _hasMore)
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: AppSpace.sm,
+            runSpacing: AppSpace.sm,
+            children: [
+              AppButton(
+                label: l.planPrevious,
+                variant: AppButtonVariant.secondary,
+                onPressed: _busy || _offset == 0
+                    ? null
+                    : () => _loadPage(
+                          _offset - _pageSize,
+                        ),
+              ),
 
-            AppButton(
-              label: 'Next',
-              variant: AppButtonVariant.secondary,
-              onPressed: _busy || !_hasMore
-                  ? null
-                  : () => _loadPage(_offset + _pageSize),
-            ),
-          ],
-        ),
+              AppButton(
+                label: l.planNext,
+                variant: AppButtonVariant.secondary,
+                onPressed: _busy || !_hasMore
+                    ? null
+                    : () => _loadPage(
+                          _offset + _pageSize,
+                        ),
+              ),
+            ],
+          ),
+
+        if (_error != null && _items.isEmpty)
+          AppButton(
+            label: l.retry,
+            variant: AppButtonVariant.secondary,
+            onPressed: _busy
+                ? null
+                : () => _loadPage(_offset),
+          ),
       ],
     );
   }
 
   Widget _grantFields() {
+    final l = context.l10n;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSelect<String>(
-          label: 'Provider',
+          label: l.objProvider,
           value: _provider,
           options: FollowupGrant.providers,
           onChanged: (value) {
@@ -376,6 +515,7 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
             setState(() {
               _provider = value;
               _consented = false;
+              _error = null;
             });
           },
         ),
@@ -383,28 +523,34 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         const SizedBox(height: AppSpace.sm),
 
         TextField(
+          key: const ValueKey('followup-model'),
           controller: _model,
           enabled: !_busy,
-          decoration: const InputDecoration(labelText: 'Eligible free model'),
-          onChanged: (_) {
-            setState(() {
-              _consented = false;
-            });
-          },
-        ),
-
-        const SizedBox(height: AppSpace.sm),
-
-        TextField(
-          controller: _remaining,
-          enabled: !_busy,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Remaining free requests',
+          decoration: InputDecoration(
+            labelText: l.reassessModel,
           ),
           onChanged: (_) {
             setState(() {
               _consented = false;
+              _error = null;
+            });
+          },
+        ),
+
+        const SizedBox(height: AppSpace.sm),
+
+        TextField(
+          key: const ValueKey('followup-remaining'),
+          controller: _remaining,
+          enabled: !_busy,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: l.reassessRemaining,
+          ),
+          onChanged: (_) {
+            setState(() {
+              _consented = false;
+              _error = null;
             });
           },
         ),
@@ -412,13 +558,10 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         const SizedBox(height: AppSpace.sm),
 
         CheckboxListTile(
+          key: const ValueKey('followup-consent'),
           contentPadding: EdgeInsets.zero,
           value: _consented,
-          title: const Text(
-            'I reviewed the information above, checked '
-            'the selected model and my available free allocation, '
-            'and authorize this provider request.',
-          ),
+          title: Text(l.reassessConsent),
           onChanged: _busy || _sharingChanged
               ? null
               : (value) {
@@ -431,16 +574,23 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         const SizedBox(height: AppSpace.sm),
 
         AppButton(
-          label: 'Request suggestion',
-          onPressed: _busy || !_consented || _sharingChanged ? null : _evaluate,
+          key: const ValueKey('followup-request'),
+          label: l.reassessRequest,
+          onPressed: _busy ||
+                  !_consented ||
+                  _sharingChanged
+              ? null
+              : _evaluate,
         ),
       ],
     );
   }
 
   Widget _objective() {
-    final review = _review!;
+    final l = context.l10n;
+    final theme = Theme.of(context).textTheme;
 
+    final review = _review!;
     final sharedInput = review['shared_input'];
     final suggestion = review['last_suggestion'];
 
@@ -448,24 +598,27 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppButton(
-          label: 'Back to objectives',
+          label: l.objBack,
           icon: Icons.arrow_back,
           variant: AppButtonVariant.secondary,
-          onPressed: _busy ? null : () => _loadPage(_offset),
+          onPressed: _busy
+              ? null
+              : () => _loadPage(_offset),
         ),
 
         const SizedBox(height: AppSpace.md),
 
         Text(
-          review['title'] as String,
-          style: Theme.of(context).textTheme.titleMedium,
+          '${review['title'] ?? l.unknown}',
+          style: theme.titleMedium,
         ),
 
         const SizedBox(height: AppSpace.md),
 
         SwitchListTile(
+          key: const ValueKey('followup-share-tasks'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Share manually changed task facts'),
+          title: Text(l.reassessShareTasks),
           value: _shareTasks,
           onChanged: _busy
               ? null
@@ -478,8 +631,9 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         ),
 
         SwitchListTile(
+          key: const ValueKey('followup-share-deadline'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('Share the objective deadline'),
+          title: Text(l.reassessShareDeadline),
           value: _shareDeadline,
           onChanged: _busy
               ? null
@@ -492,9 +646,12 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         ),
 
         AppButton(
-          label: 'Save sharing preferences',
+          key: const ValueKey('followup-save-sharing'),
+          label: l.reassessSaveSharing,
           variant: AppButtonVariant.secondary,
-          onPressed: !_busy && _sharingChanged ? _saveSharing : null,
+          onPressed: !_busy && _sharingChanged
+              ? _saveSharing
+              : null,
         ),
 
         const SizedBox(height: AppSpace.md),
@@ -504,10 +661,10 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
           runSpacing: AppSpace.sm,
           children: [
             AppButton(
-              label: 'Review manual changes',
+              key: const ValueKey('followup-review-manual'),
+              label: l.reassessManual,
               variant: AppButtonVariant.secondary,
-              onPressed:
-                  _busy ||
+              onPressed: _busy ||
                       _sharingChanged ||
                       review['manual_reassessment'] != true
                   ? null
@@ -515,10 +672,10 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
             ),
 
             AppButton(
-              label: 'Review deadline',
+              key: const ValueKey('followup-review-deadline'),
+              label: l.reassessDeadline,
               variant: AppButtonVariant.secondary,
-              onPressed:
-                  _busy ||
+              onPressed: _busy ||
                       _sharingChanged ||
                       review['deadline_suggestion'] != true
                   ? null
@@ -526,7 +683,7 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
             ),
 
             AppButton(
-              label: 'Refresh eligibility',
+              label: l.reassessRefresh,
               variant: AppButtonVariant.secondary,
               onPressed: _busy || _sharingChanged
                   ? null
@@ -538,11 +695,12 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         if (review['manual_reassessment'] != true &&
             review['deadline_suggestion'] != true)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.sm),
+            padding: const EdgeInsets.only(
+              top: AppSpace.sm,
+            ),
             child: Text(
-              'No eligible changes or approaching deadlines '
-              'are currently available.',
-              style: Theme.of(context).textTheme.bodySmall,
+              l.reassessUnavailable,
+              style: theme.bodySmall,
             ),
           ),
 
@@ -550,15 +708,16 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
           const SizedBox(height: AppSpace.lg),
 
           Text(
-            'Information to be sent',
-            style: Theme.of(context).textTheme.titleMedium,
+            l.reassessInformation,
+            style: theme.titleMedium,
           ),
 
           const SizedBox(height: AppSpace.sm),
 
           SelectableText(
-            const JsonEncoder.withIndent('  ').convert(sharedInput),
-            style: Theme.of(context).textTheme.bodySmall,
+            const JsonEncoder.withIndent('  ')
+                .convert(sharedInput),
+            style: theme.bodySmall,
           ),
 
           const SizedBox(height: AppSpace.md),
@@ -570,22 +729,20 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
           const SizedBox(height: AppSpace.lg),
 
           Text(
-            'Previous suggestion',
-            style: Theme.of(context).textTheme.titleMedium,
+            l.reassessPrevious,
+            style: theme.titleMedium,
           ),
 
           const SizedBox(height: AppSpace.sm),
 
-          const Text(
-            'Saved as a suggestion only. '
-            'This does not update the approved project.',
-          ),
+          Text(l.reassessPreviousDescription),
 
           const SizedBox(height: AppSpace.sm),
 
           SelectableText(
-            const JsonEncoder.withIndent('  ').convert(suggestion),
-            style: Theme.of(context).textTheme.bodySmall,
+            const JsonEncoder.withIndent('  ')
+                .convert(suggestion),
+            style: theme.bodySmall,
           ),
         ],
       ],
@@ -594,6 +751,10 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final error = _error;
+    final notice = _notice;
+
     return PopScope<void>(
       canPop: !_busy,
       child: Column(
@@ -601,7 +762,7 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Objective reassessment',
+            l.reassessTitle,
             style: Theme.of(context).textTheme.titleLarge,
           ),
 
@@ -609,19 +770,21 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
 
           if (_busy) ...[
             const LinearProgressIndicator(),
-
             const SizedBox(height: AppSpace.md),
           ],
 
-          if (_error != null) ...[
-            Text(_error!),
-
+          if (error != null) ...[
+            SettingsError(
+              message: _errorText(error),
+            ),
             const SizedBox(height: AppSpace.sm),
           ],
 
-          if (_message != null) ...[
-            Text(_message!),
-
+          if (notice != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(_noticeText(notice)),
+            ),
             const SizedBox(height: AppSpace.sm),
           ],
 
@@ -633,9 +796,11 @@ class _FollowupDialogState extends ConsumerState<_FollowupDialog> {
           const SizedBox(height: AppSpace.md),
 
           AppButton(
-            label: 'Close',
+            label: l.close,
             variant: AppButtonVariant.secondary,
-            onPressed: _busy ? null : () => Navigator.of(context).pop(),
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).pop(),
           ),
         ],
       ),
