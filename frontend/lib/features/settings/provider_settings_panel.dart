@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/native/workspace_api.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/feedback.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../workspace/domain/workspace_record.dart';
 import 'management_repository.dart';
 import 'settings_components.dart';
+
+enum _ProviderNotice {
+  verified,
+  removed,
+  orderSaved,
+}
 
 class ProviderSettingsPanel extends ConsumerStatefulWidget {
   const ProviderSettingsPanel({super.key});
@@ -17,20 +23,24 @@ class ProviderSettingsPanel extends ConsumerStatefulWidget {
       _ProviderSettingsPanelState();
 }
 
-class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
+class _ProviderSettingsPanelState
+    extends ConsumerState<ProviderSettingsPanel> {
   ManagementRepository? _repository;
   Future<JsonObject>? _future;
 
   bool _busy = false;
+  bool _verificationFailed = false;
 
-  String? _notice;
-  String? _error;
+  _ProviderNotice? _notice;
+  String? _verifiedProvider;
+  Object? _error;
 
   void _reload(ManagementRepository repository) {
     setState(() {
       _future = repository.providers();
       _error = null;
       _notice = null;
+      _verificationFailed = false;
     });
   }
 
@@ -50,7 +60,9 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
       ),
     );
 
-    if (!mounted || saved != true || !identical(_repository, repository)) {
+    if (!mounted ||
+        saved != true ||
+        !identical(_repository, repository)) {
       return;
     }
 
@@ -60,8 +72,8 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
   Future<void> _run(
     ManagementRepository repository,
     Future<JsonObject> Function() operation, {
-    required String success,
-    bool verification = false,
+    required _ProviderNotice success,
+    String? verificationProvider,
   }) async {
     if (_busy) return;
 
@@ -69,21 +81,24 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
       _busy = true;
       _notice = null;
       _error = null;
+      _verificationFailed = false;
     });
 
     try {
       final result = await operation();
 
-      if (!mounted || !identical(_repository, repository)) {
+      if (!mounted ||
+          !identical(_repository, repository)) {
         return;
       }
 
       setState(() {
-        if (verification) {
+        if (verificationProvider != null) {
           if (result['authenticated'] == true) {
             _notice = success;
+            _verifiedProvider = verificationProvider;
           } else {
-            _error = 'The provider did not confirm authentication.';
+            _verificationFailed = true;
           }
         } else {
           _future = Future.value(result);
@@ -91,10 +106,9 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
         }
       });
     } catch (error) {
-      if (mounted && identical(_repository, repository)) {
-        setState(() {
-          _error = workspaceErrorMessage(error);
-        });
+      if (mounted &&
+          identical(_repository, repository)) {
+        setState(() => _error = error);
       }
     } finally {
       if (mounted) {
@@ -103,44 +117,60 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
     }
   }
 
-  Future<void> _verify(ManagementRepository repository, String provider) async {
+  Future<void> _verify(
+    ManagementRepository repository,
+    String provider,
+  ) async {
+    final l = context.l10n;
+
     final confirmed = await confirmSettingsAction(
       context,
-      title: 'Verify ${providerName(provider)}?',
-      message:
-          'FINISHLINE will contact this provider using the saved '
-          'credential to check authentication. '
-          'No objective or task content will be submitted, '
-          'and no inference request will be made.',
-      confirmLabel: 'Verify credential',
+      title: l.settingsVerifyProvider(
+        providerName(provider),
+      ),
+      message: l.settingsVerifyProviderDescription,
+      confirmLabel: l.settingsVerifyCredential,
     );
 
-    if (!mounted || !confirmed) return;
+    if (!mounted ||
+        !confirmed ||
+        !identical(_repository, repository)) {
+      return;
+    }
 
     await _run(
       repository,
       () => repository.verifyCredential(provider),
-      success: '${providerName(provider)} authentication verified.',
-      verification: true,
+      success: _ProviderNotice.verified,
+      verificationProvider: provider,
     );
   }
 
-  Future<void> _delete(ManagementRepository repository, String provider) async {
+  Future<void> _delete(
+    ManagementRepository repository,
+    String provider,
+  ) async {
+    final l = context.l10n;
+
     final confirmed = await confirmSettingsAction(
       context,
-      title: 'Remove ${providerName(provider)} key?',
-      message:
-          'The locally saved credential will be removed. '
-          'Existing projects and tasks will not be affected.',
-      confirmLabel: 'Remove key',
+      title: l.settingsRemoveProviderKey(
+        providerName(provider),
+      ),
+      message: l.settingsRemoveProviderDescription,
+      confirmLabel: l.settingsRemoveKey,
     );
 
-    if (!mounted || !confirmed) return;
+    if (!mounted ||
+        !confirmed ||
+        !identical(_repository, repository)) {
+      return;
+    }
 
     await _run(
       repository,
       () => repository.deleteCredential(provider),
-      success: 'Provider credential removed.',
+      success: _ProviderNotice.removed,
     );
   }
 
@@ -148,42 +178,65 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
     ManagementRepository repository,
     JsonObject configuration,
   ) async {
-    final entries = managementRecords(configuration['providers']);
+    final entries = managementRecords(
+      configuration['providers'],
+    );
 
     final available = [
-      for (final entry in entries) entry['provider'] as String,
+      for (final entry in entries)
+        entry['provider'] as String,
     ];
 
-    final current = (configuration['order'] as List).cast<String>().toList();
+    final current = (configuration['order'] as List)
+        .cast<String>()
+        .toList();
 
     final order = await settingsOverlay<List<String>>(
       context,
-      _ProviderOrderDialog(available: available, initial: current),
+      _ProviderOrderDialog(
+        available: available,
+        initial: current,
+      ),
     );
 
-    if (!mounted || order == null) return;
+    if (!mounted ||
+        order == null ||
+        !identical(_repository, repository)) {
+      return;
+    }
 
     await _run(
       repository,
       () => repository.setProviderOrder(order),
-      success: 'Provider order saved.',
+      success: _ProviderNotice.orderSaved,
     );
   }
 
-  Widget _provider(ManagementRepository repository, JsonObject entry) {
+  Widget _provider(
+    ManagementRepository repository,
+    JsonObject entry,
+  ) {
+    final l = context.l10n;
+
     final provider = entry['provider'] as String;
     final configured = entry['configured'] == true;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.md),
+      padding: const EdgeInsets.only(
+        bottom: AppSpace.md,
+      ),
       child: SettingsSection(
         title: providerName(provider),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AppStatus(
-              label: configured ? 'Credential saved' : 'Not configured',
-              tone: configured ? StatusTone.success : StatusTone.neutral,
+              label: configured
+                  ? l.settingsCredentialSaved
+                  : l.settingsNotConfigured,
+              tone: configured
+                  ? StatusTone.success
+                  : StatusTone.neutral,
             ),
             const SizedBox(height: AppSpace.sm),
             Wrap(
@@ -191,31 +244,50 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
               runSpacing: AppSpace.sm,
               children: [
                 AppButton(
-                  label: configured ? 'Replace key' : 'Add API key',
+                  label: configured
+                      ? l.settingsReplaceKey
+                      : l.settingsAddApiKey,
                   icon: Icons.key_outlined,
                   onPressed:
-                      _busy || !repository.supports('settings.provider.save')
+                      _busy ||
+                          !repository.supports(
+                            'settings.provider.save',
+                          )
                       ? null
-                      : () => _key(repository, provider, configured),
+                      : () => _key(
+                          repository,
+                          provider,
+                          configured,
+                        ),
                 ),
                 if (configured) ...[
                   AppButton(
-                    label: 'Verify',
+                    label: l.settingsVerify,
                     variant: AppButtonVariant.secondary,
                     onPressed:
                         _busy ||
-                            !repository.supports('settings.provider.verify')
+                            !repository.supports(
+                              'settings.provider.verify',
+                            )
                         ? null
-                        : () => _verify(repository, provider),
+                        : () => _verify(
+                            repository,
+                            provider,
+                          ),
                   ),
                   AppButton(
-                    label: 'Remove key',
+                    label: l.settingsRemoveKey,
                     variant: AppButtonVariant.secondary,
                     onPressed:
                         _busy ||
-                            !repository.supports('settings.provider.delete')
+                            !repository.supports(
+                              'settings.provider.delete',
+                            )
                         ? null
-                        : () => _delete(repository, provider),
+                        : () => _delete(
+                            repository,
+                            provider,
+                          ),
                   ),
                 ],
               ],
@@ -228,98 +300,152 @@ class _ProviderSettingsPanelState extends ConsumerState<ProviderSettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final repository = ref.watch(managementRepositoryProvider);
+    final l = context.l10n;
+
+    final repository = ref.watch(
+      managementRepositoryProvider,
+    );
 
     if (!identical(repository, _repository)) {
       _repository = repository;
-      _future = repository.supports('settings.provider.list')
+
+      _future = repository.supports(
+        'settings.provider.list',
+      )
           ? repository.providers()
           : null;
+
       _notice = null;
       _error = null;
+      _verifiedProvider = null;
+      _verificationFailed = false;
     }
 
+    final notice = switch (_notice) {
+      _ProviderNotice.verified =>
+        l.settingsProviderVerified(
+          providerName(_verifiedProvider!),
+        ),
+      _ProviderNotice.removed =>
+        l.settingsProviderRemoved,
+      _ProviderNotice.orderSaved =>
+        l.settingsProviderOrderSaved,
+      null => null,
+    };
+
     return SettingsSection(
-      title: 'Optional AI providers',
+      title: l.settingsOptionalProviders,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'FINISHLINE works without an AI provider. '
-            'Credentials are entered manually and saved by '
-            'the native encrypted credential store.',
+            l.settingsProvidersDescription,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpace.md),
           if (_future == null)
-            const Text(
-              'Connect the updated native runtime '
-              'to configure providers.',
-            )
+            Text(l.settingsProviderRuntimeRequired)
           else
             FutureBuilder<JsonObject>(
               future: _future,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const AppLoading(label: 'Loading provider settings');
+                final l = context.l10n;
+
+                if (snapshot.connectionState !=
+                    ConnectionState.done) {
+                  return AppLoading(
+                    label: l.settingsProvidersLoading,
+                  );
                 }
 
-                if (snapshot.hasError) {
+                if (snapshot.hasError ||
+                    !snapshot.hasData) {
                   return AppNotice(
-                    title: 'Provider settings unavailable',
-                    message: workspaceErrorMessage(snapshot.error),
-                    actionLabel: 'Retry',
+                    title: l.settingsProvidersUnavailable,
+                    message: localizedSettingsError(
+                      context,
+                      snapshot.error,
+                    ),
+                    actionLabel: l.retry,
                     onAction: () => _reload(repository),
                   );
                 }
 
                 final configuration = snapshot.data!;
 
-                final providers = managementRecords(configuration['providers']);
+                final providers = managementRecords(
+                  configuration['providers'],
+                );
 
-                final order = (configuration['order'] as List).cast<String>();
+                final order =
+                    (configuration['order'] as List)
+                        .cast<String>();
 
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
                   children: [
                     for (final provider in providers)
                       _provider(repository, provider),
                     Text(
-                      'Provider fallback order',
-                      style: Theme.of(context).textTheme.titleSmall,
+                      l.settingsProviderFallbackOrder,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleSmall,
                     ),
                     const SizedBox(height: AppSpace.xs),
-                    Text(order.map(providerName).join(' → ')),
+                    Text(
+                      order.map(providerName).join(' → '),
+                    ),
                     const SizedBox(height: AppSpace.sm),
                     Text(
-                      'A provider must have a saved key and a valid '
-                      'free-account allocation before evaluation. '
-                      'The native engine retains its existing '
-                      'operation-specific provider policy.',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      l.settingsProviderFallbackDescription,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall,
                     ),
                     const SizedBox(height: AppSpace.md),
                     AppButton(
-                      label: 'Manage provider order',
+                      label: l.settingsManageProviderOrder,
                       variant: AppButtonVariant.secondary,
                       onPressed:
                           _busy ||
-                              !repository.supports('settings.provider.order')
+                              !repository.supports(
+                                'settings.provider.order',
+                              )
                           ? null
-                          : () => _order(repository, configuration),
+                          : () => _order(
+                              repository,
+                              configuration,
+                            ),
                     ),
                   ],
                 );
               },
             ),
-          if (_notice != null) ...[
+          if (notice != null) ...[
             const SizedBox(height: AppSpace.sm),
-            AppStatus(label: _notice!, tone: StatusTone.success),
+            AppStatus(
+              label: notice,
+              tone: StatusTone.success,
+            ),
           ],
-          if (_error != null) SettingsError(message: _error!),
+          if (_verificationFailed)
+            SettingsError(
+              message: l.settingsProviderAuthenticationFailed,
+            ),
+          if (_error case final error?)
+            SettingsError(
+              message: localizedSettingsError(
+                context,
+                error,
+              ),
+            ),
           if (_busy) ...[
             const SizedBox(height: AppSpace.sm),
-            const AppLoading(label: 'Completing provider operation'),
+            AppLoading(
+              label: l.settingsProviderOperation,
+            ),
           ],
         ],
       ),
@@ -339,14 +465,16 @@ class _CredentialDialog extends StatefulWidget {
   final bool replacing;
 
   @override
-  State<_CredentialDialog> createState() => _CredentialDialogState();
+  State<_CredentialDialog> createState() =>
+      _CredentialDialogState();
 }
 
 class _CredentialDialogState extends State<_CredentialDialog> {
   final _key = TextEditingController();
 
   bool _busy = false;
-  String? _error;
+  bool _empty = false;
+  Object? _error;
 
   @override
   void dispose() {
@@ -362,20 +490,29 @@ class _CredentialDialogState extends State<_CredentialDialog> {
     final value = _key.text.trim();
 
     if (value.isEmpty) {
-      setState(() => _error = 'Enter your API key.');
+      setState(() {
+        _empty = true;
+        _error = null;
+      });
+
       return;
     }
 
     FocusScope.of(context).unfocus();
+
     _key.clear();
 
     setState(() {
       _busy = true;
+      _empty = false;
       _error = null;
     });
 
     try {
-      await widget.repository.saveCredential(widget.provider, value);
+      await widget.repository.saveCredential(
+        widget.provider,
+        value,
+      );
 
       if (mounted) {
         Navigator.of(context).pop(true);
@@ -383,7 +520,7 @@ class _CredentialDialogState extends State<_CredentialDialog> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error = workspaceErrorMessage(error);
+          _error = error;
           _busy = false;
         });
       }
@@ -392,6 +529,10 @@ class _CredentialDialogState extends State<_CredentialDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
+    final provider = providerName(widget.provider);
+
     return PopScope(
       canPop: !_busy,
       child: Column(
@@ -399,8 +540,9 @@ class _CredentialDialogState extends State<_CredentialDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${widget.replacing ? 'Replace' : 'Add'} '
-            '${providerName(widget.provider)} key',
+            widget.replacing
+                ? l.settingsReplaceProviderKey(provider)
+                : l.settingsAddProviderKey(provider),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpace.md),
@@ -411,17 +553,23 @@ class _CredentialDialogState extends State<_CredentialDialog> {
             obscureText: true,
             autocorrect: false,
             enableSuggestions: false,
-            decoration: const InputDecoration(
-              labelText: 'API key',
-              prefixIcon: Icon(Icons.key_outlined),
+            decoration: InputDecoration(
+              labelText: l.settingsApiKey,
+              prefixIcon: const Icon(Icons.key_outlined),
             ),
           ),
           const SizedBox(height: AppSpace.md),
-          const Text(
-            'Saving a key does not contact the provider. '
-            'The key will not be displayed again by this interface.',
-          ),
-          if (_error != null) SettingsError(message: _error!),
+          Text(l.settingsCredentialDescription),
+          if (_empty)
+            SettingsError(
+              message: l.settingsEnterApiKey,
+            ),
+          if (_error case final error?)
+            SettingsError(
+              message: error is FormatException
+                  ? l.settingsInvalidApiKey
+                  : localizedSettingsError(context, error),
+            ),
           const SizedBox(height: AppSpace.lg),
           Wrap(
             alignment: WrapAlignment.end,
@@ -429,14 +577,16 @@ class _CredentialDialogState extends State<_CredentialDialog> {
             runSpacing: AppSpace.sm,
             children: [
               AppButton(
-                label: 'Cancel',
+                label: l.cancel,
                 variant: AppButtonVariant.secondary,
                 onPressed: _busy
                     ? null
                     : () => Navigator.of(context).pop(false),
               ),
               AppButton(
-                label: _busy ? 'Saving…' : 'Save encrypted key',
+                label: _busy
+                    ? l.settingsSaving
+                    : l.settingsSaveEncryptedKey,
                 onPressed: _busy ? null : _save,
               ),
             ],
@@ -448,16 +598,21 @@ class _CredentialDialogState extends State<_CredentialDialog> {
 }
 
 class _ProviderOrderDialog extends StatefulWidget {
-  const _ProviderOrderDialog({required this.available, required this.initial});
+  const _ProviderOrderDialog({
+    required this.available,
+    required this.initial,
+  });
 
   final List<String> available;
   final List<String> initial;
 
   @override
-  State<_ProviderOrderDialog> createState() => _ProviderOrderDialogState();
+  State<_ProviderOrderDialog> createState() =>
+      _ProviderOrderDialogState();
 }
 
-class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
+class _ProviderOrderDialogState
+    extends State<_ProviderOrderDialog> {
   late final List<String> _order;
 
   @override
@@ -470,7 +625,9 @@ class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
   void _move(int index, int delta) {
     final target = index + delta;
 
-    if (target < 0 || target >= _order.length) return;
+    if (target < 0 || target >= _order.length) {
+      return;
+    }
 
     setState(() {
       final provider = _order.removeAt(index);
@@ -480,11 +637,16 @@ class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Provider order', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          l.settingsProviderOrder,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpace.md),
         for (var index = 0; index < _order.length; index++)
           Wrap(
@@ -495,19 +657,21 @@ class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
               Wrap(
                 children: [
                   AppIconButton(
-                    label: 'Move up',
+                    label: l.settingsMoveUp,
                     icon: Icons.arrow_upward,
-                    onPressed: index == 0 ? null : () => _move(index, -1),
+                    onPressed: index == 0
+                        ? null
+                        : () => _move(index, -1),
                   ),
                   AppIconButton(
-                    label: 'Move down',
+                    label: l.settingsMoveDown,
                     icon: Icons.arrow_downward,
                     onPressed: index == _order.length - 1
                         ? null
                         : () => _move(index, 1),
                   ),
                   AppIconButton(
-                    label: 'Exclude provider',
+                    label: l.settingsExcludeProvider,
                     icon: Icons.close,
                     onPressed: () {
                       setState(() => _order.removeAt(index));
@@ -529,9 +693,7 @@ class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
             ),
         const SizedBox(height: AppSpace.md),
         Text(
-          'Removing a provider from this order does not delete its key. '
-          'To keep FINISHLINE offline, simply decline evaluation '
-          'requests or remove the saved credentials.',
+          l.settingsProviderOrderDescription,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: AppSpace.md),
@@ -543,13 +705,17 @@ class _ProviderOrderDialogState extends State<_ProviderOrderDialog> {
                 ..addAll(widget.available);
             });
           },
-          child: const Text('Restore default order'),
+          child: Text(l.settingsRestoreProviderOrder),
         ),
         AppButton(
-          label: 'Save provider order',
+          label: l.settingsSaveProviderOrder,
           onPressed: _order.isEmpty
               ? null
-              : () => Navigator.of(context).pop(List<String>.of(_order)),
+              : () {
+                  Navigator.of(context).pop(
+                    List<String>.of(_order),
+                  );
+                },
         ),
       ],
     );

@@ -1,12 +1,44 @@
 import 'package:flutter/material.dart';
 
+import '../../core/native/native_protocol.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/overlays.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 
+String localizedSettingsError(
+  BuildContext context,
+  Object? error,
+) {
+  final l = context.l10n;
+
+  if (error is NativeFailure) {
+    return switch (error.code) {
+      'conflict' => l.settingsOperationConflict,
+      'invalid_argument' => l.settingsInvalidInput,
+      'failed_precondition' =>
+        l.settingsOperationUnavailable,
+      'not_found' => l.settingsRecordUnavailable,
+      'unknown_action' => l.settingsRuntimeUpdateRequired,
+      'session_changed' => l.settingsConnectionChanged,
+      _ => l.settingsOperationFailed,
+    };
+  }
+
+  if (error is FormatException) {
+    return l.settingsInvalidInput;
+  }
+
+  return l.settingsOperationFailed;
+}
+
 class SettingsSection extends StatelessWidget {
-  const SettingsSection({super.key, required this.title, required this.child});
+  const SettingsSection({
+    super.key,
+    required this.title,
+    required this.child,
+  });
 
   final String title;
   final Widget child;
@@ -18,7 +50,10 @@ class SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpace.md),
           child,
         ],
@@ -27,10 +62,20 @@ class SettingsSection extends StatelessWidget {
   }
 }
 
-Future<T?> settingsOverlay<T>(BuildContext context, Widget child) {
-  return MediaQuery.sizeOf(context).width < AppBreakpoint.medium
-      ? AppOverlays.sheet<T>(context: context, child: child)
-      : AppOverlays.dialog<T>(context: context, child: child);
+Future<T?> settingsOverlay<T>(
+  BuildContext context,
+  Widget child,
+) {
+  return MediaQuery.sizeOf(context).width <
+          AppBreakpoint.medium
+      ? AppOverlays.sheet<T>(
+          context: context,
+          child: child,
+        )
+      : AppOverlays.dialog<T>(
+          context: context,
+          child: child,
+        );
 }
 
 Future<bool> confirmSettingsAction(
@@ -43,11 +88,16 @@ Future<bool> confirmSettingsAction(
         context,
         Builder(
           builder: (context) {
+            final l = context.l10n;
+
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
                 const SizedBox(height: AppSpace.md),
                 Text(message),
                 const SizedBox(height: AppSpace.lg),
@@ -57,13 +107,17 @@ Future<bool> confirmSettingsAction(
                   runSpacing: AppSpace.sm,
                   children: [
                     AppButton(
-                      label: 'Cancel',
+                      label: l.cancel,
                       variant: AppButtonVariant.secondary,
-                      onPressed: () => Navigator.of(context).pop(false),
+                      onPressed: () {
+                        Navigator.of(context).pop(false);
+                      },
                     ),
                     AppButton(
                       label: confirmLabel,
-                      onPressed: () => Navigator.of(context).pop(true),
+                      onPressed: () {
+                        Navigator.of(context).pop(true);
+                      },
                     ),
                   ],
                 ),
@@ -76,7 +130,10 @@ Future<bool> confirmSettingsAction(
 }
 
 class SettingsError extends StatelessWidget {
-  const SettingsError({super.key, required this.message});
+  const SettingsError({
+    super.key,
+    required this.message,
+  });
 
   final String message;
 
@@ -85,7 +142,9 @@ class SettingsError extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpace.sm,
+        ),
         child: Text(
           message,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(

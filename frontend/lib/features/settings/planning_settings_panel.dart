@@ -3,10 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/feedback.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../planning/application/planning_defaults.dart';
 import '../planning/domain/planning_data.dart';
 import 'settings_components.dart';
+
+enum _PlanningError {
+  load,
+  save,
+}
 
 class PlanningSettingsPanel extends ConsumerStatefulWidget {
   const PlanningSettingsPanel({super.key});
@@ -16,16 +22,21 @@ class PlanningSettingsPanel extends ConsumerStatefulWidget {
       _PlanningSettingsPanelState();
 }
 
-class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
+class _PlanningSettingsPanelState
+    extends ConsumerState<PlanningSettingsPanel> {
   final _focus = TextEditingController();
   final _preparation = TextEditingController();
   final _recovery = TextEditingController();
 
   final _form = GlobalKey<FormState>();
 
+  static const _minimumMinutes = 0;
+  static const _maximumMinutes = Duration.minutesPerDay;
+
   bool _busy = true;
-  String? _error;
   bool _saved = false;
+
+  _PlanningError? _error;
 
   @override
   void initState() {
@@ -45,7 +56,9 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
 
   Future<void> _load() async {
     try {
-      final value = await ref.read(planningDefaultsStoreProvider).load();
+      final value = await ref
+          .read(planningDefaultsStoreProvider)
+          .load();
 
       if (!mounted) return;
 
@@ -66,7 +79,7 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
 
       setState(() {
         _busy = false;
-        _error = 'Saved planning preferences could not be loaded.';
+        _error = _PlanningError.load;
       });
     }
   }
@@ -74,20 +87,31 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
   String? _validate(String? raw) {
     final value = int.tryParse(raw?.trim() ?? '');
 
-    if (value == null || value < 0 || value > 1440) {
-      return 'Enter minutes between 0 and 1440.';
+    if (value == null ||
+        value < _minimumMinutes ||
+        value > _maximumMinutes) {
+      return context.l10n.settingsMinuteRange(
+        _minimumMinutes,
+        _maximumMinutes,
+      );
     }
 
     return null;
   }
 
   Future<void> _save() async {
-    if (_busy || !_form.currentState!.validate()) return;
+    if (_busy || !_form.currentState!.validate()) {
+      return;
+    }
 
     final value = PlanningPreferences(
       maxFocusMinutes: int.parse(_focus.text.trim()),
-      bufferBeforeMinutes: int.parse(_preparation.text.trim()),
-      breakAfterMinutes: int.parse(_recovery.text.trim()),
+      bufferBeforeMinutes: int.parse(
+        _preparation.text.trim(),
+      ),
+      breakAfterMinutes: int.parse(
+        _recovery.text.trim(),
+      ),
     );
 
     setState(() {
@@ -97,7 +121,9 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
     });
 
     try {
-      await ref.read(planningDefaultsStoreProvider).save(value);
+      await ref
+          .read(planningDefaultsStoreProvider)
+          .save(value);
 
       if (mounted) {
         setState(() => _saved = true);
@@ -105,7 +131,7 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _error = 'Planning preferences could not be saved.';
+          _error = _PlanningError.save;
         });
       }
     } finally {
@@ -115,12 +141,18 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
     }
   }
 
-  Widget _field(String label, TextEditingController controller) {
+  Widget _field(
+    String label,
+    TextEditingController controller,
+  ) {
     return TextFormField(
       controller: controller,
       enabled: !_busy,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: label, suffixText: 'min'),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: context.l10n.settingsMinuteUnit,
+      ),
       validator: _validate,
       onChanged: (_) {
         if (_saved) {
@@ -132,34 +164,54 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
     return SettingsSection(
-      title: 'Planning defaults',
+      title: l.settingsPlanningDefaults,
       child: Form(
         key: _form,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Applied when opening a new planning workspace. '
-              'Zero leaves the corresponding preference unspecified.',
+              l.settingsPlanningDescription,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpace.md),
-            _field('Maximum focus block', _focus),
+            _field(
+              l.settingsMaximumFocus,
+              _focus,
+            ),
             const SizedBox(height: AppSpace.md),
-            _field('Preparation buffer', _preparation),
+            _field(
+              l.settingsPreparationBuffer,
+              _preparation,
+            ),
             const SizedBox(height: AppSpace.md),
-            _field('Recovery break', _recovery),
+            _field(
+              l.settingsRecoveryBreak,
+              _recovery,
+            ),
             const SizedBox(height: AppSpace.md),
-            if (_error != null) SettingsError(message: _error!),
+            if (_error case final error?)
+              SettingsError(
+                message: switch (error) {
+                  _PlanningError.load =>
+                    l.settingsPlanningLoadFailed,
+                  _PlanningError.save =>
+                    l.settingsPlanningSaveFailed,
+                },
+              ),
             if (_saved)
-              const AppStatus(
-                label: 'Planning preferences saved',
+              AppStatus(
+                label: l.settingsPlanningSaved,
                 tone: StatusTone.success,
               ),
             const SizedBox(height: AppSpace.sm),
             AppButton(
-              label: _busy ? 'Please wait…' : 'Save planning defaults',
+              label: _busy
+                  ? l.settingsPleaseWait
+                  : l.settingsPlanningSave,
               onPressed: _busy ? null : _save,
             ),
             TextButton(
@@ -170,9 +222,12 @@ class _PlanningSettingsPanelState extends ConsumerState<PlanningSettingsPanel> {
                       _preparation.text = '0';
                       _recovery.text = '0';
 
-                      setState(() => _saved = false);
+                      setState(() {
+                        _saved = false;
+                        _error = null;
+                      });
                     },
-              child: const Text('Reset fields'),
+              child: Text(l.settingsPlanningReset),
             ),
           ],
         ),

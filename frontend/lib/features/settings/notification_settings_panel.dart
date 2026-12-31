@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/feedback.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../execution/application/notification_access.dart';
 import 'settings_components.dart';
@@ -20,29 +21,31 @@ class _NotificationSettingsPanelState
   NotificationAccessStatus? _status;
 
   bool _busy = false;
-  String? _error;
+  bool _failed = false;
 
-  Future<void> _refresh({bool request = false}) async {
+  Future<void> _refresh({
+    bool request = false,
+  }) async {
     if (_busy) return;
 
     setState(() {
       _busy = true;
-      _error = null;
+      _failed = false;
     });
 
     try {
       final access = ref.read(notificationAccessProvider);
 
-      final status = request ? await access.request() : await access.status();
+      final status = request
+          ? await access.request()
+          : await access.status();
 
       if (mounted) {
         setState(() => _status = status);
       }
     } catch (_) {
       if (mounted) {
-        setState(() {
-          _error = 'Notification permission could not be checked.';
-        });
+        setState(() => _failed = true);
       }
     } finally {
       if (mounted) {
@@ -53,26 +56,27 @@ class _NotificationSettingsPanelState
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
     final access = ref.watch(notificationAccessProvider);
 
     final label = switch (_status) {
-      NotificationAccessStatus.allowed => 'Notifications allowed',
-      NotificationAccessStatus.denied => 'Notifications denied',
-      NotificationAccessStatus.unsupported => 'Platform unsupported',
-      null => 'Permission not checked',
+      NotificationAccessStatus.allowed =>
+        l.settingsNotificationsAllowed,
+      NotificationAccessStatus.denied =>
+        l.settingsNotificationsDenied,
+      NotificationAccessStatus.unsupported =>
+        l.settingsPlatformUnsupported,
+      null => l.settingsPermissionUnchecked,
     };
 
     return SettingsSection(
-      title: 'Notifications',
+      title: l.notifications,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!access.supported)
-            const Text(
-              'Native notification permissions are not available '
-              'through the current platform integration. '
-              'Local reminders remain available in FINISHLINE.',
-            )
+            Text(l.settingsNotificationUnsupported)
           else ...[
             AppStatus(
               label: label,
@@ -81,30 +85,34 @@ class _NotificationSettingsPanelState
                   : StatusTone.neutral,
             ),
             const SizedBox(height: AppSpace.md),
-            const Text(
-              'Allow Android to show reminders for scheduled '
-              'commitments and tasks.',
-            ),
+            Text(l.settingsNotificationDescription),
             const SizedBox(height: AppSpace.md),
             Wrap(
               spacing: AppSpace.sm,
               runSpacing: AppSpace.sm,
               children: [
                 AppButton(
-                  label: 'Check permission',
+                  label: l.settingsCheckPermission,
                   variant: AppButtonVariant.secondary,
-                  onPressed: _busy ? null : () => _refresh(),
+                  onPressed: _busy
+                      ? null
+                      : () => _refresh(),
                 ),
                 AppButton(
-                  label: 'Allow notifications',
+                  label: l.settingsAllowNotifications,
                   onPressed:
-                      _busy || _status == NotificationAccessStatus.allowed
+                      _busy ||
+                          _status ==
+                              NotificationAccessStatus.allowed
                       ? null
                       : () => _refresh(request: true),
                 ),
               ],
             ),
-            if (_error != null) SettingsError(message: _error!),
+            if (_failed)
+              SettingsError(
+                message: l.settingsNotificationCheckFailed,
+              ),
           ],
         ],
       ),

@@ -806,8 +806,18 @@ class _PriorityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final palette = WorkspaceColors.of(context);
+
     final height = OverviewGeometry.rowHeight(context);
+
     final checkboxWidth = OverviewGeometry.checkboxWidth(context);
+
+    final gap = OverviewGeometry.gap(context);
+
+    final horizontalInset = gap / 2;
+    final verticalInset = gap / 4;
+
+    final radius = AppRadius.controlBorder;
 
     final captionSize = _OverviewSizing.captionFont(context);
 
@@ -824,12 +834,12 @@ class _PriorityRow extends StatelessWidget {
         child: InkWell(
           key: ValueKey('overview-complete-${task.id}'),
           onTap: onComplete,
-          borderRadius: AppRadius.controlBorder,
+          borderRadius: radius,
           child: SizedBox(
             width: checkboxWidth,
             height: height,
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: Icon(
                 Icons.check_box_outline_blank_rounded,
                 size: OverviewGeometry.checkboxSize(context),
@@ -843,107 +853,138 @@ class _PriorityRow extends StatelessWidget {
       ),
     );
 
-    final title = ElectricBorder(
-      borderRadius: AppRadius.controlBorder,
-      child: InkWell(
-        onTap: onReview,
-        borderRadius: AppRadius.controlBorder,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: height),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              task.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: OverviewTypography.body(context),
-            ),
-          ),
-        ),
-      ),
+    final title = Text(
+      task.title,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: OverviewTypography.body(context),
     );
 
     final deadline = _DeadlineBadge(task: task, day: day);
 
-    return ConstrainedBox(
-      key: ValueKey('overview-priority-row-${task.id}'),
-      constraints: BoxConstraints(minHeight: height),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
+    return ElectricBorder(
+      key: ValueKey('overview-priority-border-${task.id}'),
+      borderRadius: radius,
+      color: palette.green,
+      child: ConstrainedBox(
+        key: ValueKey('overview-priority-row-${task.id}'),
+        constraints: BoxConstraints(minHeight: height),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontalInset),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
 
-          final minimumTitleWidth = scaledCaption * 5;
+              final minimumTitleWidth = scaledCaption * 5;
 
-          final minimumInlineWidth =
-              checkboxWidth +
-              AppSpace.xxs +
-              minimumTitleWidth +
-              AppSpace.xs +
-              scaledCaption * 8;
+              final minimumInlineWidth =
+                  checkboxWidth +
+                  gap / 4 +
+                  minimumTitleWidth +
+                  gap / 2 +
+                  scaledCaption * 8;
 
-          final minimumSideBySideWidth =
-              checkboxWidth + AppSpace.xxs + minimumTitleWidth;
+              final minimumSideBySideWidth =
+                  checkboxWidth + gap / 4 + minimumTitleWidth;
 
-          if (width < minimumSideBySideWidth) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpace.xxs),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  checkbox,
-                  title,
-                  if (hasDeadline) ...[
-                    const SizedBox(height: AppSpace.xxs),
-                    deadline,
-                  ],
-                ],
-              ),
-            );
-          }
-
-          if (hasDeadline && width < minimumInlineWidth) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                checkbox,
-                const SizedBox(width: AppSpace.xxs),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.xxs),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [title, deadline],
+              Widget reviewArea(Widget child) {
+                return InkWell(
+                  onTap: onReview,
+                  borderRadius: radius,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: height),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: verticalInset),
+                      child: child,
                     ),
                   ),
-                ),
-              ],
-            );
-          }
+                );
+              }
 
-          final badgeWidth =
-              (width -
-                      checkboxWidth -
-                      AppSpace.xxs -
-                      AppSpace.xs -
-                      minimumTitleWidth)
-                  .clamp(0.0, width)
-                  .toDouble();
+              if (width < minimumSideBySideWidth) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: checkbox,
+                    ),
+                    reviewArea(
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          title,
+                          if (hasDeadline) ...[
+                            SizedBox(height: gap / 4),
+                            deadline,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }
 
-          return Row(
-            children: [
-              checkbox,
-              const SizedBox(width: AppSpace.xxs),
-              Expanded(child: title),
-              if (hasDeadline) ...[
-                const SizedBox(width: AppSpace.xs),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: badgeWidth),
-                  child: deadline,
-                ),
-              ],
-            ],
-          );
-        },
+              if (hasDeadline && width < minimumInlineWidth) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    checkbox,
+                    SizedBox(width: gap / 4),
+                    Expanded(
+                      child: reviewArea(
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            title,
+                            SizedBox(height: gap / 4),
+                            deadline,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+
+              final badgeWidth =
+                  (width -
+                          checkboxWidth -
+                          gap / 4 -
+                          gap / 2 -
+                          minimumTitleWidth)
+                      .clamp(0.0, width)
+                      .toDouble();
+
+              return Row(
+                children: [
+                  checkbox,
+                  SizedBox(width: gap / 4),
+                  Expanded(
+                    child: reviewArea(
+                      Row(
+                        children: [
+                          Expanded(child: title),
+                          if (hasDeadline) ...[
+                            SizedBox(width: gap / 2),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: badgeWidth),
+                              child: deadline,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -1083,10 +1124,23 @@ class _ProjectRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final desktop = OverviewGeometry.desktop(context);
+
     final progress = item.progress;
+
     final palette = WorkspaceColors.of(context);
+
     final projectColor = palette.projectColor(index);
+
     final progressColor = OverviewColors.projectProgress(context, index);
+
+    final gap = OverviewGeometry.gap(context);
+
+    final horizontalInset = gap / 2;
+    final verticalInset = gap / 4;
+
+    final radius = AppRadius.controlBorder;
+
+    final height = OverviewGeometry.rowHeight(context);
 
     final title = Text(
       item.project.title,
@@ -1099,7 +1153,7 @@ class _ProjectRow extends StatelessWidget {
       progress == null
           ? context.l10n.overviewUnavailableValue
           : LocalizedFormat.percentage(context, progress),
-      textAlign: TextAlign.right,
+      textAlign: TextAlign.end,
       style: OverviewTypography.body(context),
     );
 
@@ -1117,65 +1171,70 @@ class _ProjectRow extends StatelessWidget {
 
     final labelWidth = OverviewGeometry.indicatorLabelWidth(context);
 
-    final gap = desktop ? AppSpace.md : AppSpace.xs;
+    final iconGap = desktop ? gap : gap / 2;
 
     return ElectricBorder(
       key: ValueKey('overview-project-border-${item.project.id}'),
-      borderRadius: AppRadius.controlBorder,
+      borderRadius: radius,
       color: projectColor,
       child: InkWell(
         onTap: onPressed,
-        borderRadius: AppRadius.controlBorder,
+        borderRadius: radius,
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: OverviewGeometry.rowHeight(context),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final minimumWidth = _OverviewSizing.projectMinimumWidth(context);
+          constraints: BoxConstraints(minHeight: height),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalInset,
+              vertical: verticalInset,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final minimumWidth = _OverviewSizing.projectMinimumWidth(
+                  context,
+                );
 
-              if (constraints.maxWidth < minimumWidth) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpace.xxs),
-                  child: Column(
+                final inlineWidth = _OverviewSizing.projectInlineWidth(context);
+
+                if (constraints.maxWidth < minimumWidth) {
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       title,
-                      const SizedBox(height: AppSpace.xxs),
+                      SizedBox(height: gap / 4),
                       indicator,
-                      const SizedBox(height: AppSpace.xxs),
+                      SizedBox(height: gap / 4),
                       percentage,
                     ],
-                  ),
-                );
-              }
+                  );
+                }
 
-              return Row(
-                children: [
-                  glyph,
-                  SizedBox(width: gap),
-                  if (desktop &&
-                      constraints.maxWidth >=
-                          _OverviewSizing.projectInlineWidth(context)) ...[
-                    Expanded(flex: 4, child: title),
-                    const SizedBox(width: AppSpace.sm),
-                    Expanded(flex: 5, child: indicator),
-                  ] else
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          title,
-                          const SizedBox(height: AppSpace.xxs),
-                          indicator,
-                        ],
+                return Row(
+                  children: [
+                    glyph,
+                    SizedBox(width: iconGap),
+                    if (desktop && constraints.maxWidth >= inlineWidth) ...[
+                      Expanded(flex: 4, child: title),
+                      SizedBox(width: gap / 2),
+                      Expanded(flex: 5, child: indicator),
+                    ] else
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            title,
+                            SizedBox(height: gap / 4),
+                            indicator,
+                          ],
+                        ),
                       ),
-                    ),
-                  SizedBox(width: labelWidth, child: percentage),
-                ],
-              );
-            },
+                    SizedBox(width: labelWidth, child: percentage),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

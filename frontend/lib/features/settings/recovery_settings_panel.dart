@@ -5,6 +5,7 @@ import '../../core/native/profile_recovery.dart';
 import '../../core/native/workspace_api.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/overlays.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../runtime/runtime_controller.dart';
@@ -13,7 +14,10 @@ import 'recovery_dialog.dart';
 class RecoverySettingsPanel extends ConsumerWidget {
   const RecoverySettingsPanel({super.key});
 
-  Future<void> _open(BuildContext context, RecoveryOperation operation) {
+  Future<void> _open(
+    BuildContext context,
+    RecoveryOperation operation,
+  ) {
     return AppOverlays.dialog<void>(
       context: context,
       dismissible: false,
@@ -23,14 +27,19 @@ class RecoverySettingsPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+
     final runtime = ref.watch(runtimeControllerProvider);
 
     final api = ref.watch(workspaceApiProvider);
 
-    final available = ProfileRecovery.supported && !runtime.busy;
+    final available =
+        ProfileRecovery.supported && !runtime.busy;
 
     final canExport =
-        available && runtime.ready && api.supports('settings.backup.export');
+        available &&
+        runtime.ready &&
+        api.supports('settings.backup.export');
 
     return GlassSurface(
       role: GlassRole.elevated,
@@ -38,58 +47,57 @@ class RecoverySettingsPanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Backup and recovery',
+            l.settingsBackupRecovery,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-
           const SizedBox(height: AppSpace.sm),
-
-          const Text(
-            'Protect your work with portable encrypted backups. '
-            'Recover into a separate profile without replacing '
-            'the existing database.',
-          ),
-
+          Text(l.settingsBackupDescription),
           const SizedBox(height: AppSpace.md),
-
           Wrap(
             spacing: AppSpace.sm,
             runSpacing: AppSpace.sm,
             children: [
               AppButton(
-                label: 'Export backup',
+                label: l.settingsExportBackup,
                 icon: Icons.file_upload_outlined,
                 onPressed: canExport
-                    ? () => _open(context, RecoveryOperation.export)
+                    ? () => _open(
+                        context,
+                        RecoveryOperation.export,
+                      )
                     : null,
               ),
-
               AppButton(
-                label: 'Restore backup',
+                label: l.settingsRestoreBackup,
                 icon: Icons.restore_outlined,
                 variant: AppButtonVariant.secondary,
                 onPressed: available
-                    ? () => _open(context, RecoveryOperation.restore)
+                    ? () => _open(
+                        context,
+                        RecoveryOperation.restore,
+                      )
                     : null,
               ),
-
               AppButton(
-                label: 'Manage profiles',
+                label: l.settingsManageProfiles,
                 icon: Icons.folder_shared_outlined,
                 variant: AppButtonVariant.secondary,
                 onPressed: available
-                    ? () => _open(context, RecoveryOperation.activate)
+                    ? () => _open(
+                        context,
+                        RecoveryOperation.activate,
+                      )
                     : null,
               ),
             ],
           ),
-
           if (!runtime.ready)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpace.sm),
+              padding: const EdgeInsets.only(
+                top: AppSpace.sm,
+              ),
               child: Text(
-                'Connect the local vault to create a backup. '
-                'Recovery remains available when disconnected.',
+                l.settingsBackupDisconnected,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

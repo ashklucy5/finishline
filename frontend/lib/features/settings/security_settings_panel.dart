@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/native/workspace_api.dart';
 import '../../design_system/components/controls.dart';
 import '../../design_system/components/feedback.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../workspace/domain/workspace_record.dart';
 import 'management_repository.dart';
@@ -17,50 +17,56 @@ class SecuritySettingsPanel extends ConsumerStatefulWidget {
       _SecuritySettingsPanelState();
 }
 
-class _SecuritySettingsPanelState extends ConsumerState<SecuritySettingsPanel> {
+class _SecuritySettingsPanelState
+    extends ConsumerState<SecuritySettingsPanel> {
   ManagementRepository? _repository;
   Future<JsonObject>? _status;
 
   bool _busy = false;
-  String? _message;
-  String? _error;
+  bool? _backupCreated;
+  Object? _error;
 
-  Future<void> _backup(ManagementRepository repository) async {
+  Future<void> _backup(
+    ManagementRepository repository,
+  ) async {
     if (_busy) return;
+
+    final l = context.l10n;
 
     final confirmed = await confirmSettingsAction(
       context,
-      title: 'Check local backup?',
-      message:
-          'FINISHLINE will use its existing automatic backup policy. '
-          'If a new recovery point is needed, it will create and verify '
-          'one before applying the configured retention policy.',
-      confirmLabel: 'Check backup',
+      title: l.settingsCheckBackupTitle,
+      message: l.settingsCheckBackupDescription,
+      confirmLabel: l.settingsCheckBackup,
     );
 
-    if (!mounted || !confirmed) return;
+    if (!mounted ||
+        !confirmed ||
+        !identical(repository, _repository)) {
+      return;
+    }
 
     setState(() {
       _busy = true;
-      _message = null;
+      _backupCreated = null;
       _error = null;
     });
 
     try {
       final result = await repository.checkBackup();
 
-      if (!mounted) return;
+      if (!mounted ||
+          !identical(repository, _repository)) {
+        return;
+      }
 
       setState(() {
-        _message = result['created'] == true
-            ? 'A new verified local backup was created.'
-            : 'No new daily backup was required.';
+        _backupCreated = result['created'] == true;
       });
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = workspaceErrorMessage(error);
-        });
+      if (mounted &&
+          identical(repository, _repository)) {
+        setState(() => _error = error);
       }
     } finally {
       if (mounted) {
@@ -71,36 +77,48 @@ class _SecuritySettingsPanelState extends ConsumerState<SecuritySettingsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final repository = ref.watch(managementRepositoryProvider);
+    final l = context.l10n;
+
+    final repository = ref.watch(
+      managementRepositoryProvider,
+    );
 
     if (!identical(_repository, repository)) {
       _repository = repository;
+
       _status = repository.supports('settings.status')
           ? repository.status()
           : null;
-      _message = null;
+
+      _backupCreated = null;
       _error = null;
     }
 
     return SettingsSection(
-      title: 'Security and recovery',
+      title: l.settingsSecurityRecovery,
       child: _status == null
-          ? const Text(
-              'Connect the updated native runtime '
-              'to access local security management.',
-            )
+          ? Text(l.settingsSecurityRuntimeRequired)
           : FutureBuilder<JsonObject>(
               future: _status,
               builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const AppLoading(label: 'Checking local services');
+                final l = context.l10n;
+
+                if (snapshot.connectionState !=
+                    ConnectionState.done) {
+                  return AppLoading(
+                    label: l.settingsCheckingServices,
+                  );
                 }
 
-                if (snapshot.hasError) {
+                if (snapshot.hasError ||
+                    !snapshot.hasData) {
                   return AppNotice(
-                    title: 'Security status unavailable',
-                    message: workspaceErrorMessage(snapshot.error),
-                    actionLabel: 'Retry',
+                    title: l.settingsSecurityUnavailable,
+                    message: localizedSettingsError(
+                      context,
+                      snapshot.error,
+                    ),
+                    actionLabel: l.retry,
                     onAction: () {
                       setState(() {
                         _status = repository.status();
@@ -111,61 +129,85 @@ class _SecuritySettingsPanelState extends ConsumerState<SecuritySettingsPanel> {
 
                 final status = snapshot.data!;
 
+                final credentialsAvailable =
+                    status['provider_credentials'] == true;
+
+                final backupAvailable =
+                    status['automatic_backup'] == true;
+
                 return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
                   children: [
-                    const AppStatus(
-                      label: 'Local runtime connected',
+                    AppStatus(
+                      label: l.settingsLocalRuntimeConnected,
                       tone: StatusTone.success,
                     ),
                     const SizedBox(height: AppSpace.md),
                     AppStatus(
-                      label: status['provider_credentials'] == true
-                          ? 'Provider credential storage available'
-                          : 'Provider credential storage unavailable',
-                      tone: status['provider_credentials'] == true
+                      label: credentialsAvailable
+                          ? l.settingsCredentialStorageAvailable
+                          : l.settingsCredentialStorageUnavailable,
+                      tone: credentialsAvailable
                           ? StatusTone.success
                           : StatusTone.warning,
                     ),
                     const SizedBox(height: AppSpace.sm),
                     AppStatus(
-                      label: status['automatic_backup'] == true
-                          ? 'Automatic backup available'
-                          : 'Automatic backup unavailable',
-                      tone: status['automatic_backup'] == true
+                      label: backupAvailable
+                          ? l.settingsAutomaticBackupAvailable
+                          : l.settingsAutomaticBackupUnavailable,
+                      tone: backupAvailable
                           ? StatusTone.success
                           : StatusTone.warning,
                     ),
                     const SizedBox(height: AppSpace.md),
                     Text(
-                      'Local recovery points are managed by the '
-                      'native backup engine.',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      l.settingsRecoveryPointsDescription,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall,
                     ),
                     const SizedBox(height: AppSpace.md),
                     AppButton(
-                      label: _busy ? 'Checking backup…' : 'Check local backup',
+                      label: _busy
+                          ? l.settingsCheckingBackup
+                          : l.settingsCheckLocalBackup,
                       icon: Icons.backup_outlined,
                       onPressed:
                           _busy ||
-                              status['automatic_backup'] != true ||
-                              !repository.supports('settings.backup.check')
+                              !backupAvailable ||
+                              !repository.supports(
+                                'settings.backup.check',
+                              )
                           ? null
                           : () => _backup(repository),
                     ),
-                    if (_message != null) ...[
+                    if (_backupCreated
+                        case final created?) ...[
                       const SizedBox(height: AppSpace.sm),
-                      AppStatus(label: _message!, tone: StatusTone.success),
+                      AppStatus(
+                        label: created
+                            ? l.settingsBackupCreated
+                            : l.settingsBackupNotRequired,
+                        tone: StatusTone.success,
+                      ),
                     ],
-                    if (_error != null) SettingsError(message: _error!),
+                    if (_error case final error?)
+                      SettingsError(
+                        message: localizedSettingsError(
+                          context,
+                          error,
+                        ),
+                      ),
                     const SizedBox(height: AppSpace.lg),
-                    const Text('Portable recovery'),
+                    Text(l.settingsPortableRecovery),
                     const SizedBox(height: AppSpace.xs),
                     Text(
-                      'Portable archive import and profile activation '
-                      'require a dedicated protected recovery flow. '
-                      'They are not yet available from this screen.',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      l.settingsPortableRecoveryDescription,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall,
                     ),
                   ],
                 );

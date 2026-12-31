@@ -7,6 +7,7 @@ import '../../design_system/components/controls.dart';
 import '../../design_system/components/date_input.dart';
 import '../../design_system/components/feedback.dart';
 import '../../design_system/components/select.dart';
+import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/surfaces/glass_surface.dart';
 import '../../design_system/tokens/geometry.dart';
 
@@ -21,8 +22,8 @@ class TimeZoneSettingsPanel extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final l = context.l10n;
     final theme = Theme.of(context);
-
     final zone = controller.effectiveZone;
 
     return GlassSurface(
@@ -30,16 +31,17 @@ class TimeZoneSettingsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Date & time', style: theme.textTheme.titleMedium),
-
+          Text(
+            l.settingsDateTime,
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpace.md),
-
           AppSelect<TimeZoneMode>(
-            label: 'Default time zone',
+            label: l.settingsDefaultTimeZone,
             value: controller.preferences.mode,
-            options: const {
-              TimeZoneMode.automatic: 'Use device time zone',
-              TimeZoneMode.manual: 'Choose manually',
+            options: {
+              TimeZoneMode.automatic: l.settingsDeviceTimeZone,
+              TimeZoneMode.manual: l.settingsManualTimeZone,
             },
             onChanged: (mode) {
               if (mode == TimeZoneMode.automatic) {
@@ -54,70 +56,71 @@ class TimeZoneSettingsPanel extends StatelessWidget {
               }
             },
           ),
-
           const SizedBox(height: AppSpace.md),
-
           if (controller.automatic) ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(Icons.public_outlined),
-
                 const SizedBox(width: AppSpace.sm),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(zone, style: theme.textTheme.titleSmall),
                       Text(
-                        '${timeZoneOffsetLabel(zone)} now',
+                        zone,
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      Text(
+                        l.settingsCurrentOffset(
+                          timeZoneOffsetLabel(zone),
+                        ),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
-
                 AppIconButton(
                   icon: Icons.refresh,
-                  label: 'Refresh device time zone',
+                  label: l.settingsRefreshTimeZone,
                   onPressed: controller.refreshing
                       ? null
                       : () {
-                          unawaited(controller.refreshDeviceZone());
+                          unawaited(
+                            controller.refreshDeviceZone(),
+                          );
                         },
                 ),
               ],
             ),
-
             if (controller.refreshing)
-              const AppLoading(label: 'Checking device time zone')
+              AppLoading(
+                label: l.settingsCheckingTimeZone,
+              )
             else if (controller.usingFallback)
-              const AppNotice(
-                title: 'Device time zone unavailable',
-                message:
-                    'UTC is being used. Select your '
-                    'preferred time zone manually if needed.',
+              AppNotice(
+                title: l.settingsTimeZoneUnavailable,
+                message: l.settingsTimeZoneFallback,
                 icon: Icons.info_outline,
               ),
           ] else
             AppTimeZoneInput(
               value: zone,
-              label: 'Preferred time zone',
+              label: l.settingsPreferredTimeZone,
               onChanged: (selected) {
-                unawaited(controller.setManualTimeZone(selected));
+                unawaited(
+                  controller.setManualTimeZone(selected),
+                );
               },
             ),
-
           const SizedBox(height: AppSpace.md),
-
           Text(
-            'New projects inherit this setting. '
-            'Existing project times and deadlines are preserved.',
+            l.settingsTimeZoneDescription,
             style: theme.textTheme.bodySmall,
           ),
-
-          _TimeZoneSaveFeedback(controller: controller),
+          _TimeZoneSaveFeedback(
+            controller: controller,
+          ),
         ],
       ),
     );
@@ -125,12 +128,15 @@ class TimeZoneSettingsPanel extends StatelessWidget {
 }
 
 class _TimeZoneSaveFeedback extends StatelessWidget {
-  const _TimeZoneSaveFeedback({required this.controller});
+  const _TimeZoneSaveFeedback({
+    required this.controller,
+  });
 
   final TimeZoneController controller;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final status = controller.saveStatus;
 
     if (status == TimeZoneSaveStatus.idle) {
@@ -138,9 +144,9 @@ class _TimeZoneSaveFeedback extends StatelessWidget {
     }
 
     if (status == TimeZoneSaveStatus.saving) {
-      return const Padding(
-        padding: EdgeInsets.only(top: AppSpace.sm),
-        child: Text('Saving time zone preference…'),
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpace.sm),
+        child: Text(l.settingsTimeZoneSaving),
       );
     }
 
@@ -148,7 +154,7 @@ class _TimeZoneSaveFeedback extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: AppSpace.sm),
         child: Text(
-          'Time zone preference saved',
+          l.settingsTimeZoneSaved,
           style: Theme.of(context).textTheme.bodySmall,
         ),
       );
@@ -157,14 +163,12 @@ class _TimeZoneSaveFeedback extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.sm),
       child: AppNotice(
-        title: 'Time zone storage unavailable',
+        title: l.settingsTimeZoneStorageUnavailable,
         message: status == TimeZoneSaveStatus.readFailed
-            ? 'The saved preference could not be loaded. '
-                  'Automatic detection is being used.'
-            : 'The preference changed for this session '
-                  'but could not be saved.',
+            ? l.settingsTimeZoneReadFailed
+            : l.settingsTimeZoneWriteFailed,
         icon: Icons.warning_amber_rounded,
-        actionLabel: 'Save current preference',
+        actionLabel: l.settingsSaveCurrentTimeZone,
         onAction: () {
           unawaited(controller.saveCurrent());
         },

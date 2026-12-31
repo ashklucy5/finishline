@@ -9,6 +9,421 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get settingsDateTime => '日期与时间';
+
+  @override
+  String get settingsDefaultTimeZone => '默认时区';
+
+  @override
+  String get settingsDeviceTimeZone => '使用设备时区';
+
+  @override
+  String get settingsManualTimeZone => '手动选择';
+
+  @override
+  String get settingsRefreshTimeZone => '刷新设备时区';
+
+  @override
+  String get settingsCheckingTimeZone => '正在检测设备时区…';
+
+  @override
+  String get settingsTimeZoneUnavailable => '无法获取设备时区';
+
+  @override
+  String get settingsTimeZoneFallback => '当前使用 UTC 时区。如有需要，请手动选择时区。';
+
+  @override
+  String get settingsPreferredTimeZone => '首选时区';
+
+  @override
+  String get settingsTimeZoneDescription => '新建项目将使用此时区。现有项目的时间安排和截止日期保持不变。';
+
+  @override
+  String get settingsTimeZoneSaving => '正在保存时区设置…';
+
+  @override
+  String get settingsTimeZoneSaved => '时区设置已保存';
+
+  @override
+  String get settingsTimeZoneStorageUnavailable => '时区设置存储暂不可用';
+
+  @override
+  String get settingsTimeZoneReadFailed => '无法读取已保存的时区设置，当前使用自动检测。';
+
+  @override
+  String get settingsTimeZoneWriteFailed => '本次时区设置已生效，但未能保存。';
+
+  @override
+  String get settingsSaveCurrentTimeZone => '保存当前设置';
+
+  @override
+  String get settingsSelectTimeZone => '选择时区';
+
+  @override
+  String get settingsSearchTimeZones => '搜索时区';
+
+  @override
+  String get settingsSearchTimeZoneHint => '城市、地区或 UTC+8';
+
+  @override
+  String get settingsNoTimeZones => '未找到匹配的时区。';
+
+  @override
+  String settingsCurrentOffset(String offset) {
+    return '当前时差为 $offset';
+  }
+
+  @override
+  String get settingsPlanningDefaults => '默认计划设置';
+
+  @override
+  String get settingsPlanningDescription => '打开新的计划工作区时应用以下设置。设为 0 表示不指定该项。';
+
+  @override
+  String get settingsMaximumFocus => '单次最长专注时长';
+
+  @override
+  String get settingsPreparationBuffer => '准备时间';
+
+  @override
+  String get settingsRecoveryBreak => '休息时间';
+
+  @override
+  String get settingsMinuteUnit => '分钟';
+
+  @override
+  String get settingsPlanningSaved => '计划设置已保存';
+
+  @override
+  String get settingsPlanningLoadFailed => '无法读取已保存的计划设置。';
+
+  @override
+  String get settingsPlanningSaveFailed => '无法保存计划设置。';
+
+  @override
+  String get settingsPlanningSave => '保存默认计划设置';
+
+  @override
+  String get settingsPlanningReset => '重置字段';
+
+  @override
+  String get settingsPleaseWait => '请稍候…';
+
+  @override
+  String settingsMinuteRange(int minimum, int maximum) {
+    return '请输入 $minimum 至 $maximum 之间的分钟数。';
+  }
+
+  @override
+  String get settingsNotificationCheckFailed => '无法检查通知权限。';
+
+  @override
+  String get settingsNotificationsAllowed => '已允许通知';
+
+  @override
+  String get settingsNotificationsDenied => '已拒绝通知';
+
+  @override
+  String get settingsPlatformUnsupported => '当前平台暂不支持';
+
+  @override
+  String get settingsPermissionUnchecked => '尚未检查通知权限';
+
+  @override
+  String get settingsNotificationUnsupported =>
+      '当前平台暂不支持通过 FINISHLINE 管理系统通知权限。你仍可在 FINISHLINE 中使用本地提醒。';
+
+  @override
+  String get settingsNotificationDescription => '允许 Android 为已安排的任务和任务承诺发送提醒。';
+
+  @override
+  String get settingsCheckPermission => '检查权限';
+
+  @override
+  String get settingsAllowNotifications => '允许通知';
+
+  @override
+  String get settingsOptionalProviders => '可选 AI 服务商';
+
+  @override
+  String get settingsProvidersDescription =>
+      '无需配置 AI 服务商也可以使用 FINISHLINE。手动输入的凭据将保存在本地加密凭据存储中。';
+
+  @override
+  String get settingsCredentialSaved => '凭据已保存';
+
+  @override
+  String get settingsNotConfigured => '尚未配置';
+
+  @override
+  String get settingsReplaceKey => '更换密钥';
+
+  @override
+  String get settingsAddApiKey => '添加 API 密钥';
+
+  @override
+  String get settingsVerify => '验证';
+
+  @override
+  String get settingsRemoveKey => '移除密钥';
+
+  @override
+  String get settingsProviderRuntimeRequired => '请连接更新后的本地运行引擎以配置 AI 服务商。';
+
+  @override
+  String get settingsProvidersLoading => '正在加载服务商设置…';
+
+  @override
+  String get settingsProvidersUnavailable => '服务商设置暂不可用';
+
+  @override
+  String get settingsProviderFallbackOrder => '服务商备用顺序';
+
+  @override
+  String get settingsProviderFallbackDescription =>
+      '服务商需要已保存的密钥和有效的免费额度才能进行评估。本地引擎将继续根据具体操作使用相应的服务商策略。';
+
+  @override
+  String get settingsManageProviderOrder => '管理服务商顺序';
+
+  @override
+  String get settingsProviderOperation => '正在处理服务商操作…';
+
+  @override
+  String get settingsProviderAuthenticationFailed => '服务商未能确认身份验证。';
+
+  @override
+  String settingsVerifyProvider(String provider) {
+    return '验证 $provider 的凭据？';
+  }
+
+  @override
+  String settingsProviderVerified(String provider) {
+    return '$provider 身份验证成功。';
+  }
+
+  @override
+  String get settingsVerifyProviderDescription =>
+      'FINISHLINE 将使用已保存的凭据连接该服务商并验证身份。不会提交目标或任务内容，也不会发起 AI 推理请求。';
+
+  @override
+  String get settingsVerifyCredential => '验证凭据';
+
+  @override
+  String settingsRemoveProviderKey(String provider) {
+    return '移除 $provider 的密钥？';
+  }
+
+  @override
+  String get settingsRemoveProviderDescription => '将删除保存在本地的凭据。现有项目和任务不会受到影响。';
+
+  @override
+  String get settingsProviderRemoved => '服务商凭据已移除。';
+
+  @override
+  String get settingsProviderOrderSaved => '服务商顺序已保存。';
+
+  @override
+  String get settingsEnterApiKey => '请输入 API 密钥。';
+
+  @override
+  String get settingsApiKey => 'API 密钥';
+
+  @override
+  String settingsAddProviderKey(String provider) {
+    return '添加 $provider 密钥';
+  }
+
+  @override
+  String settingsReplaceProviderKey(String provider) {
+    return '更换 $provider 密钥';
+  }
+
+  @override
+  String get settingsCredentialDescription => '保存密钥时不会连接服务商。保存后，此界面将不再显示该密钥。';
+
+  @override
+  String get settingsSaving => '正在保存…';
+
+  @override
+  String get settingsSaveEncryptedKey => '加密保存密钥';
+
+  @override
+  String get settingsProviderOrder => '服务商顺序';
+
+  @override
+  String get settingsMoveUp => '上移';
+
+  @override
+  String get settingsMoveDown => '下移';
+
+  @override
+  String get settingsExcludeProvider => '从列表中移除服务商';
+
+  @override
+  String get settingsProviderOrderDescription =>
+      '从此列表中移除服务商不会删除其密钥。如需保持离线使用，请拒绝 AI 评估请求或移除已保存的凭据。';
+
+  @override
+  String get settingsRestoreProviderOrder => '恢复默认顺序';
+
+  @override
+  String get settingsSaveProviderOrder => '保存服务商顺序';
+
+  @override
+  String get settingsSecurityRecovery => '安全与恢复';
+
+  @override
+  String get settingsSecurityRuntimeRequired => '请连接更新后的本地运行引擎以管理本地安全设置。';
+
+  @override
+  String get settingsCheckingServices => '正在检查本地服务…';
+
+  @override
+  String get settingsSecurityUnavailable => '安全状态暂不可用';
+
+  @override
+  String get settingsLocalRuntimeConnected => '本地运行引擎已连接';
+
+  @override
+  String get settingsCredentialStorageAvailable => '服务商凭据存储可用';
+
+  @override
+  String get settingsCredentialStorageUnavailable => '服务商凭据存储不可用';
+
+  @override
+  String get settingsAutomaticBackupAvailable => '自动备份可用';
+
+  @override
+  String get settingsAutomaticBackupUnavailable => '自动备份不可用';
+
+  @override
+  String get settingsRecoveryPointsDescription => '本地恢复点由本地备份引擎管理。';
+
+  @override
+  String get settingsCheckingBackup => '正在检查备份…';
+
+  @override
+  String get settingsCheckLocalBackup => '检查本地备份';
+
+  @override
+  String get settingsCheckBackupTitle => '检查本地备份？';
+
+  @override
+  String get settingsCheckBackupDescription =>
+      'FINISHLINE 将按照现有自动备份策略进行检查。如需新的恢复点，系统将先创建并验证恢复点，再执行已配置的备份保留策略。';
+
+  @override
+  String get settingsCheckBackup => '检查备份';
+
+  @override
+  String get settingsBackupCreated => '已创建并验证新的本地备份。';
+
+  @override
+  String get settingsBackupNotRequired => '今天无需创建新的备份。';
+
+  @override
+  String get settingsPortableRecovery => '便携式备份恢复';
+
+  @override
+  String get settingsPortableRecoveryDescription =>
+      '导入便携式备份和启用配置文件需要专门的安全恢复流程。当前页面暂不支持这些操作。';
+
+  @override
+  String get settingsBackupRecovery => '备份与恢复';
+
+  @override
+  String get settingsBackupDescription =>
+      '通过可导出的加密备份保护工作数据。恢复时将创建独立的配置文件，保留现有数据库。';
+
+  @override
+  String get settingsExportBackup => '导出备份';
+
+  @override
+  String get settingsRestoreBackup => '恢复备份';
+
+  @override
+  String get settingsManageProfiles => '管理配置文件';
+
+  @override
+  String get settingsBackupDisconnected => '请连接本地数据保管库以创建备份。断开连接时仍可进行恢复。';
+
+  @override
+  String get settingsNativeRuntime => '本地运行引擎';
+
+  @override
+  String get settingsRuntimeOpening => '正在打开本地工作区…';
+
+  @override
+  String get settingsRuntimeClosing => '正在安全关闭本地工作区…';
+
+  @override
+  String get settingsRuntimeDisconnected => '工作区已断开连接';
+
+  @override
+  String get settingsRuntimeConnectDescription => '连接本地 FINISHLINE 运行引擎。';
+
+  @override
+  String get settingsConnectRuntime => '连接本地运行引擎';
+
+  @override
+  String get settingsConnectionFailed => '连接失败';
+
+  @override
+  String get settingsWorkspaceOpenFailed => '无法打开本地工作区。';
+
+  @override
+  String get settingsRuntimeCleanup => '必须先完成运行环境清理，才能重新连接。';
+
+  @override
+  String get settingsRetryConnection => '重新连接';
+
+  @override
+  String get settingsResetConnection => '重置连接';
+
+  @override
+  String get settingsNativeRuntimeConnected => '本地运行引擎已连接';
+
+  @override
+  String get settingsProtocolVersion => '协议版本';
+
+  @override
+  String get settingsSupportedOperations => '支持的操作数量';
+
+  @override
+  String get settingsConcurrencyLimit => '后端并发上限';
+
+  @override
+  String get settingsNativeOperations => '可用的本地操作';
+
+  @override
+  String get settingsDisconnect => '断开连接';
+
+  @override
+  String get settingsOperationFailed => '操作未能完成。';
+
+  @override
+  String get settingsInvalidInput => '输入内容无效，请检查各项内容及限制条件。';
+
+  @override
+  String get settingsOperationConflict => '记录已发生变化，请重新加载并确认当前状态后重试。';
+
+  @override
+  String get settingsOperationUnavailable => '当前状态下无法执行此操作。';
+
+  @override
+  String get settingsRecordUnavailable => '该记录不存在或暂不可用。';
+
+  @override
+  String get settingsRuntimeUpdateRequired => '请更新本地 FINISHLINE 运行库后使用此功能。';
+
+  @override
+  String get settingsConnectionChanged => '本地连接已发生变化，请重新加载后重试。';
+
+  @override
+  String get settingsInvalidApiKey => '请输入有效的 API 密钥。';
+
+  @override
   String get diagnosticClosed => '已关闭';
 
   @override

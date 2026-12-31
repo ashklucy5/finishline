@@ -1,4 +1,195 @@
 {
+  "settingsDateTime": "Date & time",
+  "settingsDefaultTimeZone": "Default time zone",
+  "settingsDeviceTimeZone": "Use device time zone",
+  "settingsManualTimeZone": "Choose manually",
+  "settingsRefreshTimeZone": "Refresh device time zone",
+  "settingsCheckingTimeZone": "Checking device time zone",
+  "settingsTimeZoneUnavailable": "Device time zone unavailable",
+  "settingsTimeZoneFallback": "UTC is being used. Select your preferred time zone manually if needed.",
+  "settingsPreferredTimeZone": "Preferred time zone",
+  "settingsTimeZoneDescription": "New projects inherit this setting. Existing project times and deadlines are preserved.",
+  "settingsTimeZoneSaving": "Saving time zone preference…",
+  "settingsTimeZoneSaved": "Time zone preference saved",
+  "settingsTimeZoneStorageUnavailable": "Time zone storage unavailable",
+  "settingsTimeZoneReadFailed": "The saved preference could not be loaded. Automatic detection is being used.",
+  "settingsTimeZoneWriteFailed": "The preference changed for this session but could not be saved.",
+  "settingsSaveCurrentTimeZone": "Save current preference",
+  "settingsSelectTimeZone": "Select time zone",
+  "settingsSearchTimeZones": "Search time zones",
+  "settingsSearchTimeZoneHint": "City, region or UTC+8",
+  "settingsNoTimeZones": "No matching time zones.",
+  "settingsCurrentOffset": "{offset} now",
+  "@settingsCurrentOffset": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+
+  "settingsPlanningDefaults": "Planning defaults",
+  "settingsPlanningDescription": "Applied when opening a new planning workspace. Zero leaves the corresponding preference unspecified.",
+  "settingsMaximumFocus": "Maximum focus block",
+  "settingsPreparationBuffer": "Preparation buffer",
+  "settingsRecoveryBreak": "Recovery break",
+  "settingsMinuteUnit": "min",
+  "settingsPlanningSaved": "Planning preferences saved",
+  "settingsPlanningLoadFailed": "Saved planning preferences could not be loaded.",
+  "settingsPlanningSaveFailed": "Planning preferences could not be saved.",
+  "settingsPlanningSave": "Save planning defaults",
+  "settingsPlanningReset": "Reset fields",
+  "settingsPleaseWait": "Please wait…",
+  "settingsMinuteRange": "Enter minutes between {minimum} and {maximum}.",
+  "@settingsMinuteRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+
+  "settingsNotificationCheckFailed": "Notification permission could not be checked.",
+  "settingsNotificationsAllowed": "Notifications allowed",
+  "settingsNotificationsDenied": "Notifications denied",
+  "settingsPlatformUnsupported": "Platform unsupported",
+  "settingsPermissionUnchecked": "Permission not checked",
+  "settingsNotificationUnsupported": "Native notification permissions are not available through the current platform integration. Local reminders remain available in FINISHLINE.",
+  "settingsNotificationDescription": "Allow Android to show reminders for scheduled commitments and tasks.",
+  "settingsCheckPermission": "Check permission",
+  "settingsAllowNotifications": "Allow notifications",
+
+  "settingsOptionalProviders": "Optional AI providers",
+  "settingsProvidersDescription": "FINISHLINE works without an AI provider. Credentials are entered manually and saved by the native encrypted credential store.",
+  "settingsCredentialSaved": "Credential saved",
+  "settingsNotConfigured": "Not configured",
+  "settingsReplaceKey": "Replace key",
+  "settingsAddApiKey": "Add API key",
+  "settingsVerify": "Verify",
+  "settingsRemoveKey": "Remove key",
+  "settingsProviderRuntimeRequired": "Connect the updated native runtime to configure providers.",
+  "settingsProvidersLoading": "Loading provider settings",
+  "settingsProvidersUnavailable": "Provider settings unavailable",
+  "settingsProviderFallbackOrder": "Provider fallback order",
+  "settingsProviderFallbackDescription": "A provider must have a saved key and a valid free-account allocation before evaluation. The native engine retains its existing operation-specific provider policy.",
+  "settingsManageProviderOrder": "Manage provider order",
+  "settingsProviderOperation": "Completing provider operation",
+  "settingsProviderAuthenticationFailed": "The provider did not confirm authentication.",
+  "settingsVerifyProvider": "Verify {provider}?",
+  "@settingsVerifyProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderVerified": "{provider} authentication verified.",
+  "@settingsProviderVerified": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsVerifyProviderDescription": "FINISHLINE will contact this provider using the saved credential to check authentication. No objective or task content will be submitted, and no inference request will be made.",
+  "settingsVerifyCredential": "Verify credential",
+  "settingsRemoveProviderKey": "Remove {provider} key?",
+  "@settingsRemoveProviderKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsRemoveProviderDescription": "The locally saved credential will be removed. Existing projects and tasks will not be affected.",
+  "settingsProviderRemoved": "Provider credential removed.",
+  "settingsProviderOrderSaved": "Provider order saved.",
+  "settingsEnterApiKey": "Enter your API key.",
+  "settingsApiKey": "API key",
+  "settingsAddProviderKey": "Add {provider} key",
+  "@settingsAddProviderKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsReplaceProviderKey": "Replace {provider} key",
+  "@settingsReplaceProviderKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCredentialDescription": "Saving a key does not contact the provider. The key will not be displayed again by this interface.",
+  "settingsSaving": "Saving…",
+  "settingsSaveEncryptedKey": "Save encrypted key",
+  "settingsProviderOrder": "Provider order",
+  "settingsMoveUp": "Move up",
+  "settingsMoveDown": "Move down",
+  "settingsExcludeProvider": "Exclude provider",
+  "settingsProviderOrderDescription": "Removing a provider from this order does not delete its key. To keep FINISHLINE offline, simply decline evaluation requests or remove the saved credentials.",
+  "settingsRestoreProviderOrder": "Restore default order",
+  "settingsSaveProviderOrder": "Save provider order",
+
+  "settingsSecurityRecovery": "Security and recovery",
+  "settingsSecurityRuntimeRequired": "Connect the updated native runtime to access local security management.",
+  "settingsCheckingServices": "Checking local services",
+  "settingsSecurityUnavailable": "Security status unavailable",
+  "settingsLocalRuntimeConnected": "Local runtime connected",
+  "settingsCredentialStorageAvailable": "Provider credential storage available",
+  "settingsCredentialStorageUnavailable": "Provider credential storage unavailable",
+  "settingsAutomaticBackupAvailable": "Automatic backup available",
+  "settingsAutomaticBackupUnavailable": "Automatic backup unavailable",
+  "settingsRecoveryPointsDescription": "Local recovery points are managed by the native backup engine.",
+  "settingsCheckingBackup": "Checking backup…",
+  "settingsCheckLocalBackup": "Check local backup",
+  "settingsCheckBackupTitle": "Check local backup?",
+  "settingsCheckBackupDescription": "FINISHLINE will use its existing automatic backup policy. If a new recovery point is needed, it will create and verify one before applying the configured retention policy.",
+  "settingsCheckBackup": "Check backup",
+  "settingsBackupCreated": "A new verified local backup was created.",
+  "settingsBackupNotRequired": "No new daily backup was required.",
+  "settingsPortableRecovery": "Portable recovery",
+  "settingsPortableRecoveryDescription": "Portable archive import and profile activation require a dedicated protected recovery flow. They are not yet available from this screen.",
+
+  "settingsBackupRecovery": "Backup and recovery",
+  "settingsBackupDescription": "Protect your work with portable encrypted backups. Recover into a separate profile without replacing the existing database.",
+  "settingsExportBackup": "Export backup",
+  "settingsRestoreBackup": "Restore backup",
+  "settingsManageProfiles": "Manage profiles",
+  "settingsBackupDisconnected": "Connect the local vault to create a backup. Recovery remains available when disconnected.",
+
+  "settingsNativeRuntime": "Native runtime",
+  "settingsRuntimeOpening": "Opening local workspace…",
+  "settingsRuntimeClosing": "Closing local workspace safely…",
+  "settingsRuntimeDisconnected": "Workspace disconnected",
+  "settingsRuntimeConnectDescription": "Connect to your local FINISHLINE engine.",
+  "settingsConnectRuntime": "Connect native runtime",
+  "settingsConnectionFailed": "Connection failed",
+  "settingsWorkspaceOpenFailed": "The local workspace could not be opened.",
+  "settingsRuntimeCleanup": "Runtime cleanup must succeed before another connection can be attempted.",
+  "settingsRetryConnection": "Retry connection",
+  "settingsResetConnection": "Reset connection",
+  "settingsNativeRuntimeConnected": "Native runtime connected",
+  "settingsProtocolVersion": "Protocol version",
+  "settingsSupportedOperations": "Supported operations",
+  "settingsConcurrencyLimit": "Backend concurrency limit",
+  "settingsNativeOperations": "Available native operations",
+  "settingsDisconnect": "Disconnect",
+
+  "settingsOperationFailed": "The operation could not be completed.",
+  "settingsInvalidInput": "The submitted values are invalid. Review the fields and constraints.",
+  "settingsOperationConflict": "The record changed. Reload and review the current state before trying again.",
+  "settingsOperationUnavailable": "The current state does not allow this operation.",
+  "settingsRecordUnavailable": "The record no longer exists or is unavailable.",
+  "settingsRuntimeUpdateRequired": "Update the native FINISHLINE library to use this operation.",
+  "settingsConnectionChanged": "The local connection changed. Reload before retrying.",
+  "settingsInvalidApiKey": "Enter a valid API key.",
+
   "diagnosticClosed": "Closed",
   "diagnosticNoOpenTasks": "No open tasks",
   "diagnosticElapsedOpen": "Target passed with unfinished work",

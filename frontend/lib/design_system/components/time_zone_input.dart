@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/time/calendar_time.dart';
+import '../localization/localization_extension.dart';
 import '../tokens/geometry.dart';
 import 'controls.dart';
 import 'overlays.dart';
@@ -10,21 +11,22 @@ class AppTimeZoneInput extends StatelessWidget {
     super.key,
     required this.value,
     required this.onChanged,
-    this.label = 'Time zone',
+    this.label,
     this.enabled = true,
     this.required = true,
   });
 
   final String value;
   final ValueChanged<String> onChanged;
-  final String label;
+  final String? label;
   final bool enabled;
   final bool required;
 
   Future<void> _choose(BuildContext context) async {
     FocusScope.of(context).unfocus();
 
-    final compact = MediaQuery.sizeOf(context).width < AppBreakpoint.medium;
+    final compact =
+        MediaQuery.sizeOf(context).width < AppBreakpoint.medium;
 
     final picker = SizedBox(
       height: AppSize.dialogWidth,
@@ -32,8 +34,14 @@ class AppTimeZoneInput extends StatelessWidget {
     );
 
     final Future<String?> pending = compact
-        ? AppOverlays.sheet<String>(context: context, child: picker)
-        : AppOverlays.dialog<String>(context: context, child: picker);
+        ? AppOverlays.sheet<String>(
+            context: context,
+            child: picker,
+          )
+        : AppOverlays.dialog<String>(
+            context: context,
+            child: picker,
+          );
 
     final result = await pending;
 
@@ -44,9 +52,11 @@ class AppTimeZoneInput extends StatelessWidget {
     onChanged(result);
   }
 
-  String? get _offset {
+  String? _offset(BuildContext context) {
     try {
-      return '${timeZoneOffsetLabel(value)} now';
+      return context.l10n.settingsCurrentOffset(
+        timeZoneOffsetLabel(value),
+      );
     } on FormatException {
       return null;
     }
@@ -54,6 +64,8 @@ class AppTimeZoneInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
     return TextFormField(
       key: ValueKey(value),
       initialValue: value,
@@ -61,19 +73,21 @@ class AppTimeZoneInput extends StatelessWidget {
       enabled: enabled,
       onTap: enabled ? () => _choose(context) : null,
       decoration: InputDecoration(
-        labelText: label,
-        hintText: 'Select time zone',
-        helperText: _offset,
+        labelText: label ?? l.timeZone,
+        hintText: l.settingsSelectTimeZone,
+        helperText: _offset(context),
         suffixIcon: const Icon(Icons.expand_more),
       ),
       validator: (_) {
-        if (value.isEmpty && !required) return null;
+        if (value.isEmpty && !required) {
+          return null;
+        }
 
         try {
           projectLocation(value);
           return null;
-        } on FormatException catch (error) {
-          return error.message;
+        } on FormatException {
+          return l.planInvalidTimeZone;
         }
       },
     );
@@ -81,12 +95,15 @@ class AppTimeZoneInput extends StatelessWidget {
 }
 
 class _TimeZonePicker extends StatefulWidget {
-  const _TimeZonePicker({required this.selected});
+  const _TimeZonePicker({
+    required this.selected,
+  });
 
   final String selected;
 
   @override
-  State<_TimeZonePicker> createState() => _TimeZonePickerState();
+  State<_TimeZonePicker> createState() =>
+      _TimeZonePickerState();
 }
 
 class _TimeZonePickerState extends State<_TimeZonePicker> {
@@ -100,12 +117,18 @@ class _TimeZonePickerState extends State<_TimeZonePicker> {
 
     _zones = [
       for (final name in availableTimeZones())
-        (name: name, offset: timeZoneOffsetLabel(name)),
+        (
+          name: name,
+          offset: timeZoneOffsetLabel(name),
+        ),
     ];
   }
 
   String _searchKey(String value) {
-    return value.toLowerCase().replaceAll(RegExp(r'[\s_/:]'), '');
+    return value.toLowerCase().replaceAll(
+      RegExp(r'[\s_/:]'),
+      '',
+    );
   }
 
   String _offsetQuery(String value) {
@@ -114,7 +137,9 @@ class _TimeZonePickerState extends State<_TimeZonePicker> {
       caseSensitive: false,
     ).firstMatch(value.trim());
 
-    if (match == null) return value;
+    if (match == null) {
+      return value;
+    }
 
     final hour = match.group(2)!.padLeft(2, '0');
     final minute = match.group(3) ?? '00';
@@ -124,50 +149,54 @@ class _TimeZonePickerState extends State<_TimeZonePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+
     final query = _searchKey(_offsetQuery(_query));
 
-    final matches = _zones
-        .where((zone) {
-          return _searchKey(zone.name).contains(query) ||
-              _searchKey(zone.offset).contains(query);
-        })
-        .toList(growable: false);
+    final matches = _zones.where((zone) {
+      return _searchKey(zone.name).contains(query) ||
+          _searchKey(zone.offset).contains(query);
+    }).toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Select time zone', style: Theme.of(context).textTheme.titleLarge),
-
+        Text(
+          l.settingsSelectTimeZone,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: AppSpace.md),
-
         AppTextField(
-          label: 'Search time zones',
-          hint: 'City, region or UTC+8',
+          label: l.settingsSearchTimeZones,
+          hint: l.settingsSearchTimeZoneHint,
           prefixIcon: Icons.search,
           onChanged: (value) {
             setState(() => _query = value);
           },
         ),
-
         const SizedBox(height: AppSpace.sm),
-
         Expanded(
           child: matches.isEmpty
-              ? const Center(child: Text('No matching time zones.'))
+              ? Center(
+                  child: Text(l.settingsNoTimeZones),
+                )
               : ListView.builder(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
                   itemCount: matches.length,
                   itemBuilder: (context, index) {
                     final zone = matches[index];
-                    final selected = zone.name == widget.selected;
+                    final selected =
+                        zone.name == widget.selected;
 
                     return ListTile(
                       selected: selected,
                       title: Text(zone.name),
                       subtitle: Text(zone.offset),
                       trailing: selected
-                          ? const Icon(Icons.check_circle_outline)
+                          ? const Icon(
+                              Icons.check_circle_outline,
+                            )
                           : null,
                       onTap: () {
                         Navigator.of(context).pop(zone.name);
@@ -176,11 +205,9 @@ class _TimeZonePickerState extends State<_TimeZonePicker> {
                   },
                 ),
         ),
-
         const SizedBox(height: AppSpace.sm),
-
         AppButton(
-          label: 'Cancel',
+          label: l.cancel,
           variant: AppButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),

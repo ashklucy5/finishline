@@ -98,6 +98,792 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @settingsDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get settingsDateTime;
+
+  /// No description provided for @settingsDefaultTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Default time zone'**
+  String get settingsDefaultTimeZone;
+
+  /// No description provided for @settingsDeviceTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device time zone'**
+  String get settingsDeviceTimeZone;
+
+  /// No description provided for @settingsManualTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose manually'**
+  String get settingsManualTimeZone;
+
+  /// No description provided for @settingsRefreshTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh device time zone'**
+  String get settingsRefreshTimeZone;
+
+  /// No description provided for @settingsCheckingTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking device time zone'**
+  String get settingsCheckingTimeZone;
+
+  /// No description provided for @settingsTimeZoneUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Device time zone unavailable'**
+  String get settingsTimeZoneUnavailable;
+
+  /// No description provided for @settingsTimeZoneFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'UTC is being used. Select your preferred time zone manually if needed.'**
+  String get settingsTimeZoneFallback;
+
+  /// No description provided for @settingsPreferredTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred time zone'**
+  String get settingsPreferredTimeZone;
+
+  /// No description provided for @settingsTimeZoneDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'New projects inherit this setting. Existing project times and deadlines are preserved.'**
+  String get settingsTimeZoneDescription;
+
+  /// No description provided for @settingsTimeZoneSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving time zone preference…'**
+  String get settingsTimeZoneSaving;
+
+  /// No description provided for @settingsTimeZoneSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone preference saved'**
+  String get settingsTimeZoneSaved;
+
+  /// No description provided for @settingsTimeZoneStorageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone storage unavailable'**
+  String get settingsTimeZoneStorageUnavailable;
+
+  /// No description provided for @settingsTimeZoneReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved preference could not be loaded. Automatic detection is being used.'**
+  String get settingsTimeZoneReadFailed;
+
+  /// No description provided for @settingsTimeZoneWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The preference changed for this session but could not be saved.'**
+  String get settingsTimeZoneWriteFailed;
+
+  /// No description provided for @settingsSaveCurrentTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current preference'**
+  String get settingsSaveCurrentTimeZone;
+
+  /// No description provided for @settingsSelectTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time zone'**
+  String get settingsSelectTimeZone;
+
+  /// No description provided for @settingsSearchTimeZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Search time zones'**
+  String get settingsSearchTimeZones;
+
+  /// No description provided for @settingsSearchTimeZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'City, region or UTC+8'**
+  String get settingsSearchTimeZoneHint;
+
+  /// No description provided for @settingsNoTimeZones.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching time zones.'**
+  String get settingsNoTimeZones;
+
+  /// No description provided for @settingsCurrentOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'{offset} now'**
+  String settingsCurrentOffset(String offset);
+
+  /// No description provided for @settingsPlanningDefaults.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning defaults'**
+  String get settingsPlanningDefaults;
+
+  /// No description provided for @settingsPlanningDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied when opening a new planning workspace. Zero leaves the corresponding preference unspecified.'**
+  String get settingsPlanningDescription;
+
+  /// No description provided for @settingsMaximumFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum focus block'**
+  String get settingsMaximumFocus;
+
+  /// No description provided for @settingsPreparationBuffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation buffer'**
+  String get settingsPreparationBuffer;
+
+  /// No description provided for @settingsRecoveryBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery break'**
+  String get settingsRecoveryBreak;
+
+  /// No description provided for @settingsMinuteUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get settingsMinuteUnit;
+
+  /// No description provided for @settingsPlanningSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning preferences saved'**
+  String get settingsPlanningSaved;
+
+  /// No description provided for @settingsPlanningLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved planning preferences could not be loaded.'**
+  String get settingsPlanningLoadFailed;
+
+  /// No description provided for @settingsPlanningSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning preferences could not be saved.'**
+  String get settingsPlanningSaveFailed;
+
+  /// No description provided for @settingsPlanningSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save planning defaults'**
+  String get settingsPlanningSave;
+
+  /// No description provided for @settingsPlanningReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset fields'**
+  String get settingsPlanningReset;
+
+  /// No description provided for @settingsPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait…'**
+  String get settingsPleaseWait;
+
+  /// No description provided for @settingsMinuteRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter minutes between {minimum} and {maximum}.'**
+  String settingsMinuteRange(int minimum, int maximum);
+
+  /// No description provided for @settingsNotificationCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission could not be checked.'**
+  String get settingsNotificationCheckFailed;
+
+  /// No description provided for @settingsNotificationsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications allowed'**
+  String get settingsNotificationsAllowed;
+
+  /// No description provided for @settingsNotificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications denied'**
+  String get settingsNotificationsDenied;
+
+  /// No description provided for @settingsPlatformUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform unsupported'**
+  String get settingsPlatformUnsupported;
+
+  /// No description provided for @settingsPermissionUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission not checked'**
+  String get settingsPermissionUnchecked;
+
+  /// No description provided for @settingsNotificationUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Native notification permissions are not available through the current platform integration. Local reminders remain available in FINISHLINE.'**
+  String get settingsNotificationUnsupported;
+
+  /// No description provided for @settingsNotificationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Android to show reminders for scheduled commitments and tasks.'**
+  String get settingsNotificationDescription;
+
+  /// No description provided for @settingsCheckPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Check permission'**
+  String get settingsCheckPermission;
+
+  /// No description provided for @settingsAllowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get settingsAllowNotifications;
+
+  /// No description provided for @settingsOptionalProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional AI providers'**
+  String get settingsOptionalProviders;
+
+  /// No description provided for @settingsProvidersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHLINE works without an AI provider. Credentials are entered manually and saved by the native encrypted credential store.'**
+  String get settingsProvidersDescription;
+
+  /// No description provided for @settingsCredentialSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Credential saved'**
+  String get settingsCredentialSaved;
+
+  /// No description provided for @settingsNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get settingsNotConfigured;
+
+  /// No description provided for @settingsReplaceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace key'**
+  String get settingsReplaceKey;
+
+  /// No description provided for @settingsAddApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add API key'**
+  String get settingsAddApiKey;
+
+  /// No description provided for @settingsVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get settingsVerify;
+
+  /// No description provided for @settingsRemoveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get settingsRemoveKey;
+
+  /// No description provided for @settingsProviderRuntimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the updated native runtime to configure providers.'**
+  String get settingsProviderRuntimeRequired;
+
+  /// No description provided for @settingsProvidersLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading provider settings'**
+  String get settingsProvidersLoading;
+
+  /// No description provided for @settingsProvidersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider settings unavailable'**
+  String get settingsProvidersUnavailable;
+
+  /// No description provided for @settingsProviderFallbackOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider fallback order'**
+  String get settingsProviderFallbackOrder;
+
+  /// No description provided for @settingsProviderFallbackDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A provider must have a saved key and a valid free-account allocation before evaluation. The native engine retains its existing operation-specific provider policy.'**
+  String get settingsProviderFallbackDescription;
+
+  /// No description provided for @settingsManageProviderOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage provider order'**
+  String get settingsManageProviderOrder;
+
+  /// No description provided for @settingsProviderOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Completing provider operation'**
+  String get settingsProviderOperation;
+
+  /// No description provided for @settingsProviderAuthenticationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider did not confirm authentication.'**
+  String get settingsProviderAuthenticationFailed;
+
+  /// No description provided for @settingsVerifyProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify {provider}?'**
+  String settingsVerifyProvider(String provider);
+
+  /// No description provided for @settingsProviderVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} authentication verified.'**
+  String settingsProviderVerified(String provider);
+
+  /// No description provided for @settingsVerifyProviderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHLINE will contact this provider using the saved credential to check authentication. No objective or task content will be submitted, and no inference request will be made.'**
+  String get settingsVerifyProviderDescription;
+
+  /// No description provided for @settingsVerifyCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify credential'**
+  String get settingsVerifyCredential;
+
+  /// No description provided for @settingsRemoveProviderKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {provider} key?'**
+  String settingsRemoveProviderKey(String provider);
+
+  /// No description provided for @settingsRemoveProviderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The locally saved credential will be removed. Existing projects and tasks will not be affected.'**
+  String get settingsRemoveProviderDescription;
+
+  /// No description provided for @settingsProviderRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credential removed.'**
+  String get settingsProviderRemoved;
+
+  /// No description provided for @settingsProviderOrderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider order saved.'**
+  String get settingsProviderOrderSaved;
+
+  /// No description provided for @settingsEnterApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your API key.'**
+  String get settingsEnterApiKey;
+
+  /// No description provided for @settingsApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get settingsApiKey;
+
+  /// No description provided for @settingsAddProviderKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {provider} key'**
+  String settingsAddProviderKey(String provider);
+
+  /// No description provided for @settingsReplaceProviderKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {provider} key'**
+  String settingsReplaceProviderKey(String provider);
+
+  /// No description provided for @settingsCredentialDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving a key does not contact the provider. The key will not be displayed again by this interface.'**
+  String get settingsCredentialDescription;
+
+  /// No description provided for @settingsSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get settingsSaving;
+
+  /// No description provided for @settingsSaveEncryptedKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Save encrypted key'**
+  String get settingsSaveEncryptedKey;
+
+  /// No description provided for @settingsProviderOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider order'**
+  String get settingsProviderOrder;
+
+  /// No description provided for @settingsMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get settingsMoveUp;
+
+  /// No description provided for @settingsMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get settingsMoveDown;
+
+  /// No description provided for @settingsExcludeProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude provider'**
+  String get settingsExcludeProvider;
+
+  /// No description provided for @settingsProviderOrderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a provider from this order does not delete its key. To keep FINISHLINE offline, simply decline evaluation requests or remove the saved credentials.'**
+  String get settingsProviderOrderDescription;
+
+  /// No description provided for @settingsRestoreProviderOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore default order'**
+  String get settingsRestoreProviderOrder;
+
+  /// No description provided for @settingsSaveProviderOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Save provider order'**
+  String get settingsSaveProviderOrder;
+
+  /// No description provided for @settingsSecurityRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Security and recovery'**
+  String get settingsSecurityRecovery;
+
+  /// No description provided for @settingsSecurityRuntimeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the updated native runtime to access local security management.'**
+  String get settingsSecurityRuntimeRequired;
+
+  /// No description provided for @settingsCheckingServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking local services'**
+  String get settingsCheckingServices;
+
+  /// No description provided for @settingsSecurityUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Security status unavailable'**
+  String get settingsSecurityUnavailable;
+
+  /// No description provided for @settingsLocalRuntimeConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Local runtime connected'**
+  String get settingsLocalRuntimeConnected;
+
+  /// No description provided for @settingsCredentialStorageAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credential storage available'**
+  String get settingsCredentialStorageAvailable;
+
+  /// No description provided for @settingsCredentialStorageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider credential storage unavailable'**
+  String get settingsCredentialStorageUnavailable;
+
+  /// No description provided for @settingsAutomaticBackupAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup available'**
+  String get settingsAutomaticBackupAvailable;
+
+  /// No description provided for @settingsAutomaticBackupUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup unavailable'**
+  String get settingsAutomaticBackupUnavailable;
+
+  /// No description provided for @settingsRecoveryPointsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Local recovery points are managed by the native backup engine.'**
+  String get settingsRecoveryPointsDescription;
+
+  /// No description provided for @settingsCheckingBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking backup…'**
+  String get settingsCheckingBackup;
+
+  /// No description provided for @settingsCheckLocalBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Check local backup'**
+  String get settingsCheckLocalBackup;
+
+  /// No description provided for @settingsCheckBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check local backup?'**
+  String get settingsCheckBackupTitle;
+
+  /// No description provided for @settingsCheckBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHLINE will use its existing automatic backup policy. If a new recovery point is needed, it will create and verify one before applying the configured retention policy.'**
+  String get settingsCheckBackupDescription;
+
+  /// No description provided for @settingsCheckBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Check backup'**
+  String get settingsCheckBackup;
+
+  /// No description provided for @settingsBackupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'A new verified local backup was created.'**
+  String get settingsBackupCreated;
+
+  /// No description provided for @settingsBackupNotRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'No new daily backup was required.'**
+  String get settingsBackupNotRequired;
+
+  /// No description provided for @settingsPortableRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Portable recovery'**
+  String get settingsPortableRecovery;
+
+  /// No description provided for @settingsPortableRecoveryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Portable archive import and profile activation require a dedicated protected recovery flow. They are not yet available from this screen.'**
+  String get settingsPortableRecoveryDescription;
+
+  /// No description provided for @settingsBackupRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and recovery'**
+  String get settingsBackupRecovery;
+
+  /// No description provided for @settingsBackupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your work with portable encrypted backups. Recover into a separate profile without replacing the existing database.'**
+  String get settingsBackupDescription;
+
+  /// No description provided for @settingsExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get settingsExportBackup;
+
+  /// No description provided for @settingsRestoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore backup'**
+  String get settingsRestoreBackup;
+
+  /// No description provided for @settingsManageProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage profiles'**
+  String get settingsManageProfiles;
+
+  /// No description provided for @settingsBackupDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the local vault to create a backup. Recovery remains available when disconnected.'**
+  String get settingsBackupDisconnected;
+
+  /// No description provided for @settingsNativeRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Native runtime'**
+  String get settingsNativeRuntime;
+
+  /// No description provided for @settingsRuntimeOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening local workspace…'**
+  String get settingsRuntimeOpening;
+
+  /// No description provided for @settingsRuntimeClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing local workspace safely…'**
+  String get settingsRuntimeClosing;
+
+  /// No description provided for @settingsRuntimeDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace disconnected'**
+  String get settingsRuntimeDisconnected;
+
+  /// No description provided for @settingsRuntimeConnectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to your local FINISHLINE engine.'**
+  String get settingsRuntimeConnectDescription;
+
+  /// No description provided for @settingsConnectRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect native runtime'**
+  String get settingsConnectRuntime;
+
+  /// No description provided for @settingsConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection failed'**
+  String get settingsConnectionFailed;
+
+  /// No description provided for @settingsWorkspaceOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The local workspace could not be opened.'**
+  String get settingsWorkspaceOpenFailed;
+
+  /// No description provided for @settingsRuntimeCleanup.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime cleanup must succeed before another connection can be attempted.'**
+  String get settingsRuntimeCleanup;
+
+  /// No description provided for @settingsRetryConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry connection'**
+  String get settingsRetryConnection;
+
+  /// No description provided for @settingsResetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset connection'**
+  String get settingsResetConnection;
+
+  /// No description provided for @settingsNativeRuntimeConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Native runtime connected'**
+  String get settingsNativeRuntimeConnected;
+
+  /// No description provided for @settingsProtocolVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol version'**
+  String get settingsProtocolVersion;
+
+  /// No description provided for @settingsSupportedOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported operations'**
+  String get settingsSupportedOperations;
+
+  /// No description provided for @settingsConcurrencyLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend concurrency limit'**
+  String get settingsConcurrencyLimit;
+
+  /// No description provided for @settingsNativeOperations.
+  ///
+  /// In en, this message translates to:
+  /// **'Available native operations'**
+  String get settingsNativeOperations;
+
+  /// No description provided for @settingsDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get settingsDisconnect;
+
+  /// No description provided for @settingsOperationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation could not be completed.'**
+  String get settingsOperationFailed;
+
+  /// No description provided for @settingsInvalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'The submitted values are invalid. Review the fields and constraints.'**
+  String get settingsInvalidInput;
+
+  /// No description provided for @settingsOperationConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The record changed. Reload and review the current state before trying again.'**
+  String get settingsOperationConflict;
+
+  /// No description provided for @settingsOperationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The current state does not allow this operation.'**
+  String get settingsOperationUnavailable;
+
+  /// No description provided for @settingsRecordUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The record no longer exists or is unavailable.'**
+  String get settingsRecordUnavailable;
+
+  /// No description provided for @settingsRuntimeUpdateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the native FINISHLINE library to use this operation.'**
+  String get settingsRuntimeUpdateRequired;
+
+  /// No description provided for @settingsConnectionChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The local connection changed. Reload before retrying.'**
+  String get settingsConnectionChanged;
+
+  /// No description provided for @settingsInvalidApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid API key.'**
+  String get settingsInvalidApiKey;
+
   /// No description provided for @diagnosticClosed.
   ///
   /// In en, this message translates to:

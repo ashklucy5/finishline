@@ -9,6 +9,451 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get settingsDateTime => 'Date & time';
+
+  @override
+  String get settingsDefaultTimeZone => 'Default time zone';
+
+  @override
+  String get settingsDeviceTimeZone => 'Use device time zone';
+
+  @override
+  String get settingsManualTimeZone => 'Choose manually';
+
+  @override
+  String get settingsRefreshTimeZone => 'Refresh device time zone';
+
+  @override
+  String get settingsCheckingTimeZone => 'Checking device time zone';
+
+  @override
+  String get settingsTimeZoneUnavailable => 'Device time zone unavailable';
+
+  @override
+  String get settingsTimeZoneFallback =>
+      'UTC is being used. Select your preferred time zone manually if needed.';
+
+  @override
+  String get settingsPreferredTimeZone => 'Preferred time zone';
+
+  @override
+  String get settingsTimeZoneDescription =>
+      'New projects inherit this setting. Existing project times and deadlines are preserved.';
+
+  @override
+  String get settingsTimeZoneSaving => 'Saving time zone preference…';
+
+  @override
+  String get settingsTimeZoneSaved => 'Time zone preference saved';
+
+  @override
+  String get settingsTimeZoneStorageUnavailable =>
+      'Time zone storage unavailable';
+
+  @override
+  String get settingsTimeZoneReadFailed =>
+      'The saved preference could not be loaded. Automatic detection is being used.';
+
+  @override
+  String get settingsTimeZoneWriteFailed =>
+      'The preference changed for this session but could not be saved.';
+
+  @override
+  String get settingsSaveCurrentTimeZone => 'Save current preference';
+
+  @override
+  String get settingsSelectTimeZone => 'Select time zone';
+
+  @override
+  String get settingsSearchTimeZones => 'Search time zones';
+
+  @override
+  String get settingsSearchTimeZoneHint => 'City, region or UTC+8';
+
+  @override
+  String get settingsNoTimeZones => 'No matching time zones.';
+
+  @override
+  String settingsCurrentOffset(String offset) {
+    return '$offset now';
+  }
+
+  @override
+  String get settingsPlanningDefaults => 'Planning defaults';
+
+  @override
+  String get settingsPlanningDescription =>
+      'Applied when opening a new planning workspace. Zero leaves the corresponding preference unspecified.';
+
+  @override
+  String get settingsMaximumFocus => 'Maximum focus block';
+
+  @override
+  String get settingsPreparationBuffer => 'Preparation buffer';
+
+  @override
+  String get settingsRecoveryBreak => 'Recovery break';
+
+  @override
+  String get settingsMinuteUnit => 'min';
+
+  @override
+  String get settingsPlanningSaved => 'Planning preferences saved';
+
+  @override
+  String get settingsPlanningLoadFailed =>
+      'Saved planning preferences could not be loaded.';
+
+  @override
+  String get settingsPlanningSaveFailed =>
+      'Planning preferences could not be saved.';
+
+  @override
+  String get settingsPlanningSave => 'Save planning defaults';
+
+  @override
+  String get settingsPlanningReset => 'Reset fields';
+
+  @override
+  String get settingsPleaseWait => 'Please wait…';
+
+  @override
+  String settingsMinuteRange(int minimum, int maximum) {
+    return 'Enter minutes between $minimum and $maximum.';
+  }
+
+  @override
+  String get settingsNotificationCheckFailed =>
+      'Notification permission could not be checked.';
+
+  @override
+  String get settingsNotificationsAllowed => 'Notifications allowed';
+
+  @override
+  String get settingsNotificationsDenied => 'Notifications denied';
+
+  @override
+  String get settingsPlatformUnsupported => 'Platform unsupported';
+
+  @override
+  String get settingsPermissionUnchecked => 'Permission not checked';
+
+  @override
+  String get settingsNotificationUnsupported =>
+      'Native notification permissions are not available through the current platform integration. Local reminders remain available in FINISHLINE.';
+
+  @override
+  String get settingsNotificationDescription =>
+      'Allow Android to show reminders for scheduled commitments and tasks.';
+
+  @override
+  String get settingsCheckPermission => 'Check permission';
+
+  @override
+  String get settingsAllowNotifications => 'Allow notifications';
+
+  @override
+  String get settingsOptionalProviders => 'Optional AI providers';
+
+  @override
+  String get settingsProvidersDescription =>
+      'FINISHLINE works without an AI provider. Credentials are entered manually and saved by the native encrypted credential store.';
+
+  @override
+  String get settingsCredentialSaved => 'Credential saved';
+
+  @override
+  String get settingsNotConfigured => 'Not configured';
+
+  @override
+  String get settingsReplaceKey => 'Replace key';
+
+  @override
+  String get settingsAddApiKey => 'Add API key';
+
+  @override
+  String get settingsVerify => 'Verify';
+
+  @override
+  String get settingsRemoveKey => 'Remove key';
+
+  @override
+  String get settingsProviderRuntimeRequired =>
+      'Connect the updated native runtime to configure providers.';
+
+  @override
+  String get settingsProvidersLoading => 'Loading provider settings';
+
+  @override
+  String get settingsProvidersUnavailable => 'Provider settings unavailable';
+
+  @override
+  String get settingsProviderFallbackOrder => 'Provider fallback order';
+
+  @override
+  String get settingsProviderFallbackDescription =>
+      'A provider must have a saved key and a valid free-account allocation before evaluation. The native engine retains its existing operation-specific provider policy.';
+
+  @override
+  String get settingsManageProviderOrder => 'Manage provider order';
+
+  @override
+  String get settingsProviderOperation => 'Completing provider operation';
+
+  @override
+  String get settingsProviderAuthenticationFailed =>
+      'The provider did not confirm authentication.';
+
+  @override
+  String settingsVerifyProvider(String provider) {
+    return 'Verify $provider?';
+  }
+
+  @override
+  String settingsProviderVerified(String provider) {
+    return '$provider authentication verified.';
+  }
+
+  @override
+  String get settingsVerifyProviderDescription =>
+      'FINISHLINE will contact this provider using the saved credential to check authentication. No objective or task content will be submitted, and no inference request will be made.';
+
+  @override
+  String get settingsVerifyCredential => 'Verify credential';
+
+  @override
+  String settingsRemoveProviderKey(String provider) {
+    return 'Remove $provider key?';
+  }
+
+  @override
+  String get settingsRemoveProviderDescription =>
+      'The locally saved credential will be removed. Existing projects and tasks will not be affected.';
+
+  @override
+  String get settingsProviderRemoved => 'Provider credential removed.';
+
+  @override
+  String get settingsProviderOrderSaved => 'Provider order saved.';
+
+  @override
+  String get settingsEnterApiKey => 'Enter your API key.';
+
+  @override
+  String get settingsApiKey => 'API key';
+
+  @override
+  String settingsAddProviderKey(String provider) {
+    return 'Add $provider key';
+  }
+
+  @override
+  String settingsReplaceProviderKey(String provider) {
+    return 'Replace $provider key';
+  }
+
+  @override
+  String get settingsCredentialDescription =>
+      'Saving a key does not contact the provider. The key will not be displayed again by this interface.';
+
+  @override
+  String get settingsSaving => 'Saving…';
+
+  @override
+  String get settingsSaveEncryptedKey => 'Save encrypted key';
+
+  @override
+  String get settingsProviderOrder => 'Provider order';
+
+  @override
+  String get settingsMoveUp => 'Move up';
+
+  @override
+  String get settingsMoveDown => 'Move down';
+
+  @override
+  String get settingsExcludeProvider => 'Exclude provider';
+
+  @override
+  String get settingsProviderOrderDescription =>
+      'Removing a provider from this order does not delete its key. To keep FINISHLINE offline, simply decline evaluation requests or remove the saved credentials.';
+
+  @override
+  String get settingsRestoreProviderOrder => 'Restore default order';
+
+  @override
+  String get settingsSaveProviderOrder => 'Save provider order';
+
+  @override
+  String get settingsSecurityRecovery => 'Security and recovery';
+
+  @override
+  String get settingsSecurityRuntimeRequired =>
+      'Connect the updated native runtime to access local security management.';
+
+  @override
+  String get settingsCheckingServices => 'Checking local services';
+
+  @override
+  String get settingsSecurityUnavailable => 'Security status unavailable';
+
+  @override
+  String get settingsLocalRuntimeConnected => 'Local runtime connected';
+
+  @override
+  String get settingsCredentialStorageAvailable =>
+      'Provider credential storage available';
+
+  @override
+  String get settingsCredentialStorageUnavailable =>
+      'Provider credential storage unavailable';
+
+  @override
+  String get settingsAutomaticBackupAvailable => 'Automatic backup available';
+
+  @override
+  String get settingsAutomaticBackupUnavailable =>
+      'Automatic backup unavailable';
+
+  @override
+  String get settingsRecoveryPointsDescription =>
+      'Local recovery points are managed by the native backup engine.';
+
+  @override
+  String get settingsCheckingBackup => 'Checking backup…';
+
+  @override
+  String get settingsCheckLocalBackup => 'Check local backup';
+
+  @override
+  String get settingsCheckBackupTitle => 'Check local backup?';
+
+  @override
+  String get settingsCheckBackupDescription =>
+      'FINISHLINE will use its existing automatic backup policy. If a new recovery point is needed, it will create and verify one before applying the configured retention policy.';
+
+  @override
+  String get settingsCheckBackup => 'Check backup';
+
+  @override
+  String get settingsBackupCreated =>
+      'A new verified local backup was created.';
+
+  @override
+  String get settingsBackupNotRequired => 'No new daily backup was required.';
+
+  @override
+  String get settingsPortableRecovery => 'Portable recovery';
+
+  @override
+  String get settingsPortableRecoveryDescription =>
+      'Portable archive import and profile activation require a dedicated protected recovery flow. They are not yet available from this screen.';
+
+  @override
+  String get settingsBackupRecovery => 'Backup and recovery';
+
+  @override
+  String get settingsBackupDescription =>
+      'Protect your work with portable encrypted backups. Recover into a separate profile without replacing the existing database.';
+
+  @override
+  String get settingsExportBackup => 'Export backup';
+
+  @override
+  String get settingsRestoreBackup => 'Restore backup';
+
+  @override
+  String get settingsManageProfiles => 'Manage profiles';
+
+  @override
+  String get settingsBackupDisconnected =>
+      'Connect the local vault to create a backup. Recovery remains available when disconnected.';
+
+  @override
+  String get settingsNativeRuntime => 'Native runtime';
+
+  @override
+  String get settingsRuntimeOpening => 'Opening local workspace…';
+
+  @override
+  String get settingsRuntimeClosing => 'Closing local workspace safely…';
+
+  @override
+  String get settingsRuntimeDisconnected => 'Workspace disconnected';
+
+  @override
+  String get settingsRuntimeConnectDescription =>
+      'Connect to your local FINISHLINE engine.';
+
+  @override
+  String get settingsConnectRuntime => 'Connect native runtime';
+
+  @override
+  String get settingsConnectionFailed => 'Connection failed';
+
+  @override
+  String get settingsWorkspaceOpenFailed =>
+      'The local workspace could not be opened.';
+
+  @override
+  String get settingsRuntimeCleanup =>
+      'Runtime cleanup must succeed before another connection can be attempted.';
+
+  @override
+  String get settingsRetryConnection => 'Retry connection';
+
+  @override
+  String get settingsResetConnection => 'Reset connection';
+
+  @override
+  String get settingsNativeRuntimeConnected => 'Native runtime connected';
+
+  @override
+  String get settingsProtocolVersion => 'Protocol version';
+
+  @override
+  String get settingsSupportedOperations => 'Supported operations';
+
+  @override
+  String get settingsConcurrencyLimit => 'Backend concurrency limit';
+
+  @override
+  String get settingsNativeOperations => 'Available native operations';
+
+  @override
+  String get settingsDisconnect => 'Disconnect';
+
+  @override
+  String get settingsOperationFailed => 'The operation could not be completed.';
+
+  @override
+  String get settingsInvalidInput =>
+      'The submitted values are invalid. Review the fields and constraints.';
+
+  @override
+  String get settingsOperationConflict =>
+      'The record changed. Reload and review the current state before trying again.';
+
+  @override
+  String get settingsOperationUnavailable =>
+      'The current state does not allow this operation.';
+
+  @override
+  String get settingsRecordUnavailable =>
+      'The record no longer exists or is unavailable.';
+
+  @override
+  String get settingsRuntimeUpdateRequired =>
+      'Update the native FINISHLINE library to use this operation.';
+
+  @override
+  String get settingsConnectionChanged =>
+      'The local connection changed. Reload before retrying.';
+
+  @override
+  String get settingsInvalidApiKey => 'Enter a valid API key.';
+
+  @override
   String get diagnosticClosed => 'Closed';
 
   @override
