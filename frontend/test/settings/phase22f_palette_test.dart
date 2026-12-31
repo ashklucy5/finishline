@@ -17,6 +17,7 @@ import 'package:finishline/l10n/generated/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:finishline/design_system/tokens/geometry.dart';
 
 const englishNames = {
   ThemeFamily.glacierLime: 'Glacier Lime',
@@ -455,7 +456,10 @@ void main() {
 
             expect(rectangle.width, greaterThan(0));
 
-            expect(rectangle.height, greaterThanOrEqualTo(48));
+            expect(
+              tester.getSize(target).height,
+              greaterThanOrEqualTo(AppSize.minimumTouchTarget),
+            );
 
             expect(rectangle.left, greaterThanOrEqualTo(-.5));
 

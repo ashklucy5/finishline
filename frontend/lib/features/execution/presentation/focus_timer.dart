@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../design_system/theme/appearance.dart';
-import '../../../design_system/tokens/workspace_colors.dart';
+import '../../../design_system/tokens/colors.dart';
+import '../../../design_system/tokens/geometry.dart';
 
 import '../application/focus_controller.dart';
 import '../domain/execution_data.dart';
@@ -30,7 +31,9 @@ class FocusTimerValue {
     required int? plannedMinutes,
     required bool active,
   }) {
-    final elapsed = effort.isNegative ? Duration.zero : effort;
+    final elapsed = effort.isNegative
+        ? Duration.zero
+        : effort;
 
     if (plannedMinutes == null || plannedMinutes <= 0) {
       return FocusTimerValue(
@@ -41,19 +44,26 @@ class FocusTimerValue {
       );
     }
 
-    final planned = Duration(minutes: plannedMinutes);
+    final planned = Duration(
+      minutes: plannedMinutes,
+    );
 
-    final difference = planned.inMilliseconds - elapsed.inMilliseconds;
+    final difference =
+        planned.inMilliseconds - elapsed.inMilliseconds;
 
     final overtime = active && difference < 0;
 
     final displayed = difference > 0
-        ? Duration(seconds: (difference / 1000).ceil())
-        : Duration(milliseconds: difference.abs());
+        ? Duration(
+            seconds: (difference / 1000).ceil(),
+          )
+        : Duration(
+            milliseconds: difference.abs(),
+          );
 
-    final remainingFraction = (difference / planned.inMilliseconds)
-        .clamp(0.0, 1.0)
-        .toDouble();
+    final remainingFraction = (
+      difference / planned.inMilliseconds
+    ).clamp(0.0, 1.0).toDouble();
 
     return FocusTimerValue(
       text: overtime
@@ -100,8 +110,8 @@ class _FocusTimerState extends State<FocusTimer> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    _visible =
-        TickerMode.of(context) && ModalRoute.isCurrentOf(context) != false;
+    _visible = TickerMode.of(context) &&
+        ModalRoute.isCurrentOf(context) != false;
 
     _synchronize();
   }
@@ -125,7 +135,8 @@ class _FocusTimerState extends State<FocusTimer> {
     return _visible &&
         controller.foreground &&
         controller.ownsLease &&
-        controller.session?.status == FocusSessionStatus.running;
+        controller.session?.status ==
+            FocusSessionStatus.running;
   }
 
   void _controllerChanged() {
@@ -141,23 +152,28 @@ class _FocusTimerState extends State<FocusTimer> {
   void _synchronize() {
     if (!_running) {
       _timer?.cancel();
+
       _timer = null;
 
       return;
     }
 
-    _timer ??= Timer.periodic(ExecutionLimits.displayRefresh, (_) {
-      if (!mounted) {
-        return;
-      }
+    _timer ??= Timer.periodic(
+      ExecutionLimits.displayRefresh,
+      (_) {
+        if (!mounted) {
+          return;
+        }
 
-      if (!_running) {
-        _timer?.cancel();
-        _timer = null;
-      }
+        if (!_running) {
+          _timer?.cancel();
 
-      setState(() {});
-    });
+          _timer = null;
+        }
+
+        setState(() {});
+      },
+    );
   }
 
   @override
@@ -172,15 +188,20 @@ class _FocusTimerState extends State<FocusTimer> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
+
     final session = controller.session;
 
-    final dark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
 
-    final colors = WorkspaceColors.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    final colors = theme.extension<AppColors>();
 
     final strings = FocusStrings.of(context);
 
-    final solid = AppearanceScope.settingsOf(context).reduceTransparency;
+    final settings = AppearanceScope.settingsOf(context);
+
+    final solid = settings.reduceTransparency;
 
     final diameter = widget.diameter;
 
@@ -192,17 +213,28 @@ class _FocusTimerState extends State<FocusTimer> {
       active: session != null,
     );
 
-    final paused = session?.status == FocusSessionStatus.paused;
+    final paused =
+        session?.status == FocusSessionStatus.paused;
 
     final status = paused
         ? strings.paused
         : value.overtime
-        ? strings.overtime
-        : value.untimed
-        ? strings.elapsed
-        : strings.remaining;
+            ? strings.overtime
+            : value.untimed
+                ? strings.elapsed
+                : strings.remaining;
 
-    final textColor = dark ? const Color(0xFFF3F4F6) : const Color(0xFF242326);
+    final textColor =
+        colors?.text ?? theme.colorScheme.onSurface;
+
+    final accent = colors?.accent ??
+        settings.family.accent(theme.brightness);
+
+    final warning = colors?.warning ??
+        AppPalettes.resolve(
+          settings.family,
+          theme.brightness,
+        ).warning;
 
     return RepaintBoundary(
       key: const ValueKey('focus-timer-boundary'),
@@ -223,22 +255,28 @@ class _FocusTimerState extends State<FocusTimer> {
                   ? const []
                   : [
                       BoxShadow(
-                        color: const Color(0xFF263448).withValues(alpha: .085),
+                        color: theme.shadowColor.withValues(
+                          alpha: .085,
+                        ),
                         blurRadius: diameter * .045,
-                        offset: Offset(0, diameter * .022),
+                        offset: Offset(
+                          0,
+                          diameter * .022,
+                        ),
                       ),
                     ],
             ),
             child: CustomPaint(
               painter: FocusRingPainter(
-                accent: Theme.of(context).colorScheme.primary,
                 progress: value.progress,
+                accent: accent,
+                warning: warning,
                 dark: dark,
                 paused: paused,
                 overtime: value.overtime,
                 untimed: value.untimed,
                 solid: solid,
-                surface: Theme.of(context).scaffoldBackgroundColor,
+                surface: theme.scaffoldBackgroundColor,
               ),
               child: Material(
                 type: MaterialType.transparency,
@@ -246,6 +284,9 @@ class _FocusTimerState extends State<FocusTimer> {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: widget.onConfigure,
+                  hoverColor: accent.withValues(alpha: .045),
+                  focusColor: accent.withValues(alpha: .09),
+                  splashColor: accent.withValues(alpha: .12),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -255,10 +296,13 @@ class _FocusTimerState extends State<FocusTimer> {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             value.text,
-                            key: const ValueKey('focus-timer-value'),
+                            key: const ValueKey(
+                              'focus-timer-value',
+                            ),
                             maxLines: 1,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            style: theme.textTheme.displayLarge
+                                ?.copyWith(
                               fontSize: diameter * .232,
                               fontWeight: FontWeight.w300,
                               height: 1.08,
@@ -271,7 +315,10 @@ class _FocusTimerState extends State<FocusTimer> {
                           ),
                         ),
                       ),
-                      if (paused || value.overtime || value.untimed)
+
+                      if (paused ||
+                          value.overtime ||
+                          value.untimed)
                         Positioned(
                           left: diameter * .15,
                           right: diameter * .15,
@@ -281,16 +328,18 @@ class _FocusTimerState extends State<FocusTimer> {
                               fit: BoxFit.scaleDown,
                               child: Text(
                                 status,
-                                key: const ValueKey('focus-timer-status'),
+                                key: const ValueKey(
+                                  'focus-timer-status',
+                                ),
                                 maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: (diameter * .046)
-                                      .clamp(11.0, 17.0)
-                                      .toDouble(),
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(
                                   fontWeight: FontWeight.w500,
                                   color: value.overtime
-                                      ? colors.amber
-                                      : textColor.withValues(alpha: .68),
+                                      ? warning
+                                      : textColor.withValues(
+                                          alpha: .68,
+                                        ),
                                 ),
                               ),
                             ),
@@ -310,7 +359,6 @@ class _FocusTimerState extends State<FocusTimer> {
 
 class FocusRingPainter extends CustomPainter {
   const FocusRingPainter({
-    this.accent,
     required this.progress,
     required this.dark,
     required this.paused,
@@ -318,30 +366,98 @@ class FocusRingPainter extends CustomPainter {
     required this.untimed,
     required this.solid,
     required this.surface,
+    this.accent,
+    this.warning,
   });
 
   final double progress;
+
   final bool dark;
   final bool paused;
   final bool overtime;
   final bool untimed;
   final bool solid;
+
   final Color surface;
+
   final Color? accent;
+  final Color? warning;
+
+  Brightness get brightness {
+    return dark ? Brightness.dark : Brightness.light;
+  }
+
+  Color get resolvedAccent {
+    return accent ??
+        ThemeFamily.glacierLime.accent(brightness);
+  }
+
+  Color get resolvedWarning {
+    return warning ??
+        AppPalettes.resolve(
+          ThemeFamily.glacierLime,
+          brightness,
+        ).warning;
+  }
+
+  Color get ringColor {
+    if (overtime) {
+      return resolvedWarning;
+    }
+
+    if (paused) {
+      return Color.lerp(
+        resolvedAccent,
+        surface,
+        .35,
+      )!;
+    }
+
+    return resolvedAccent;
+  }
+
+  List<Color> get ringGradient {
+    final base = ringColor;
+
+    if (solid || overtime) {
+      return [base, base];
+    }
+
+    final bright = Color.lerp(
+      base,
+      Colors.white,
+      dark ? .20 : .13,
+    )!;
+
+    final deep = Color.lerp(
+      base,
+      Colors.black,
+      dark ? .12 : .16,
+    )!;
+
+    return [
+      base,
+      bright,
+      base,
+      deep,
+      base,
+    ];
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final diameter = size.shortestSide;
 
-    if (diameter <= 0) {
+    if (diameter <= 0 || !diameter.isFinite) {
       return;
     }
 
     final center = size.center(Offset.zero);
 
-    final stroke = (diameter * (dark ? .017 : .023))
-        .clamp(3.0, 10.0)
-        .toDouble();
+    final stroke = math.max(
+      AppStroke.focus,
+      diameter * (dark ? .017 : .023),
+    );
 
     final radius = diameter / 2 - stroke * .85;
 
@@ -349,20 +465,35 @@ class FocusRingPainter extends CustomPainter {
       return;
     }
 
-    final bounds = Rect.fromCircle(center: center, radius: radius);
+    final bounds = Rect.fromCircle(
+      center: center,
+      radius: radius,
+    );
 
-    final interior = Paint()..color = surface;
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()..color = surface,
+    );
 
-    canvas.drawCircle(center, radius, interior);
+    final trackColor = Color.lerp(
+      surface,
+      dark ? Colors.white : Colors.black,
+      dark ? .18 : .075,
+    )!;
 
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
       ..isAntiAlias = true
-      ..color = dark ? const Color(0xFF45474A) : const Color(0xFFECEEF1);
+      ..color = trackColor;
 
-    canvas.drawCircle(center, radius, track);
+    canvas.drawCircle(
+      center,
+      radius,
+      track,
+    );
 
     if (!dark && !solid) {
       final edge = Paint()
@@ -370,28 +501,38 @@ class FocusRingPainter extends CustomPainter {
         ..strokeWidth = stroke * .24
         ..color = Colors.white.withValues(alpha: .95);
 
-      canvas.drawCircle(center, radius - stroke * .33, edge);
+      canvas.drawCircle(
+        center,
+        radius - stroke * .33,
+        edge,
+      );
     }
 
-    if (untimed || progress <= 0) {
+    if (untimed ||
+        !progress.isFinite ||
+        progress <= 0) {
       return;
     }
 
-    final sweep = math.pi * 2 * progress.clamp(0.0, 1.0);
+    final sweep =
+        math.pi * 2 * progress.clamp(0.0, 1.0);
 
     final active = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
-      ..isAntiAlias = true;
+      ..isAntiAlias = true
+      ..color = ringColor;
 
-    if (overtime) {
-      active.color = dark ? const Color(0xFFF3C879) : const Color(0xFFD3A252);
-    } else {
-      final ink =
-          accent ?? (dark ? const Color(0xFFAFE581) : const Color(0xFF49752D));
-
-      active.color = paused ? Color.lerp(ink, surface, .35)! : ink;
+    if (!solid && !overtime) {
+      active.shader = SweepGradient(
+        startAngle: 0,
+        endAngle: math.pi * 2,
+        transform: const GradientRotation(
+          -math.pi / 2,
+        ),
+        colors: ringGradient,
+      ).createShader(bounds);
     }
 
     if (dark && !solid && !paused) {
@@ -399,19 +540,37 @@ class FocusRingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke * 1.25
         ..strokeCap = StrokeCap.round
-        ..color = active.color.withValues(alpha: .12)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * .8);
+        ..color = ringColor.withValues(alpha: .14)
+        ..maskFilter = MaskFilter.blur(
+          BlurStyle.normal,
+          stroke * .8,
+        );
 
-      canvas.drawArc(bounds, -math.pi / 2, sweep, false, glow);
+      canvas.drawArc(
+        bounds,
+        -math.pi / 2,
+        sweep,
+        false,
+        glow,
+      );
     }
 
-    canvas.drawArc(bounds, -math.pi / 2, sweep, false, active);
+    canvas.drawArc(
+      bounds,
+      -math.pi / 2,
+      sweep,
+      false,
+      active,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant FocusRingPainter oldDelegate) {
-    return oldDelegate.accent != accent ||
-        oldDelegate.progress != progress ||
+  bool shouldRepaint(
+    covariant FocusRingPainter oldDelegate,
+  ) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.accent != accent ||
+        oldDelegate.warning != warning ||
         oldDelegate.dark != dark ||
         oldDelegate.paused != paused ||
         oldDelegate.overtime != overtime ||
