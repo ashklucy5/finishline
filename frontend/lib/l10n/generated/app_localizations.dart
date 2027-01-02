@@ -5209,6 +5209,4236 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value}% complete'**
   String taskProgress(int value);
+
+  /// No description provided for @deepBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get deepBack;
+
+  /// No description provided for @deepCreateRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Create {v0}'**
+  String deepCreateRecord(String v0);
+
+  /// No description provided for @deepEditRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {v0}'**
+  String deepEditRecord(String v0);
+
+  /// No description provided for @deepChangeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get deepChangeStatus;
+
+  /// No description provided for @deepStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get deepStatus;
+
+  /// No description provided for @deepAttachRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach {v0}'**
+  String deepAttachRecord(String v0);
+
+  /// No description provided for @deepAttachTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach tag'**
+  String get deepAttachTag;
+
+  /// No description provided for @deepRemoveFromTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {v0} from this task?'**
+  String deepRemoveFromTask(String v0);
+
+  /// No description provided for @deepRemoveTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag'**
+  String get deepRemoveTag;
+
+  /// No description provided for @deepEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get deepEdit;
+
+  /// No description provided for @deepArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get deepArchive;
+
+  /// No description provided for @deepArchiveThisRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this record?'**
+  String get deepArchiveThisRecord;
+
+  /// No description provided for @deepRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get deepRestore;
+
+  /// No description provided for @deepRestoreThisRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this record?'**
+  String get deepRestoreThisRecord;
+
+  /// No description provided for @deepTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get deepTasks;
+
+  /// No description provided for @deepMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestones'**
+  String get deepMilestones;
+
+  /// No description provided for @deepDeliverables.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliverables'**
+  String get deepDeliverables;
+
+  /// No description provided for @deepGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get deepGoals;
+
+  /// No description provided for @deepMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics'**
+  String get deepMetrics;
+
+  /// No description provided for @deepRecordMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Record measurement'**
+  String get deepRecordMeasurement;
+
+  /// No description provided for @deepMeasuredValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured value'**
+  String get deepMeasuredValue;
+
+  /// No description provided for @deepSaveMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Save measurement'**
+  String get deepSaveMeasurement;
+
+  /// No description provided for @deepSubtasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtasks'**
+  String get deepSubtasks;
+
+  /// No description provided for @deepDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependencies'**
+  String get deepDependencies;
+
+  /// No description provided for @deepDefinitionOfDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition of done'**
+  String get deepDefinitionOfDone;
+
+  /// No description provided for @deepTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get deepTags;
+
+  /// No description provided for @deepRecurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurrence'**
+  String get deepRecurrence;
+
+  /// No description provided for @deepReviewCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Review completion'**
+  String get deepReviewCompletion;
+
+  /// No description provided for @deepCompleteCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete criterion'**
+  String get deepCompleteCriterion;
+
+  /// No description provided for @deepCompletionEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion evidence'**
+  String get deepCompletionEvidence;
+
+  /// No description provided for @deepWaiveCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive criterion'**
+  String get deepWaiveCriterion;
+
+  /// No description provided for @deepReasonForWaiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for waiver'**
+  String get deepReasonForWaiver;
+
+  /// No description provided for @deepReopenCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen criterion'**
+  String get deepReopenCriterion;
+
+  /// No description provided for @deepReopenThisCriterion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen this criterion?'**
+  String get deepReopenThisCriterion;
+
+  /// No description provided for @deepRemoveDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove dependency'**
+  String get deepRemoveDependency;
+
+  /// No description provided for @deepRemoveThisDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this dependency?'**
+  String get deepRemoveThisDependency;
+
+  /// No description provided for @deepPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get deepPause;
+
+  /// No description provided for @deepPauseRecurringTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause recurring tasks?'**
+  String get deepPauseRecurringTasks;
+
+  /// No description provided for @deepResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get deepResume;
+
+  /// No description provided for @deepResumeRecurringTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume recurring tasks?'**
+  String get deepResumeRecurringTasks;
+
+  /// No description provided for @deepStopSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop series'**
+  String get deepStopSeries;
+
+  /// No description provided for @deepStopThisRecurrenceSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this recurrence series?'**
+  String get deepStopThisRecurrenceSeries;
+
+  /// No description provided for @deepMarkProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark processed'**
+  String get deepMarkProcessed;
+
+  /// No description provided for @deepMarkThisCaptureProcessedWithoutCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this capture processed without creating a project?'**
+  String get deepMarkThisCaptureProcessedWithoutCreating;
+
+  /// No description provided for @deepBackToRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {v0}'**
+  String deepBackToRecords(String v0);
+
+  /// No description provided for @deepStandaloneNoProjectMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Standalone · No project map'**
+  String get deepStandaloneNoProjectMap;
+
+  /// No description provided for @deepCurrentMeasurementWithUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Current: {v0} {v1}'**
+  String deepCurrentMeasurementWithUnit(String v0, String v1);
+
+  /// No description provided for @deepProgressPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress: {v0}%'**
+  String deepProgressPercent(String v0);
+
+  /// No description provided for @deepCaptureTimestamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured: {v0}'**
+  String deepCaptureTimestamp(String v0);
+
+  /// No description provided for @deepCaptureSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {v0}'**
+  String deepCaptureSource(String v0);
+
+  /// No description provided for @deepMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get deepMoreActions;
+
+  /// No description provided for @deepNativeOperationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Native operation unavailable'**
+  String get deepNativeOperationUnavailable;
+
+  /// No description provided for @deepInstallTheUpdatedFINISHLINENativeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the updated FINISHLINE native library.'**
+  String get deepInstallTheUpdatedFINISHLINENativeLibrary;
+
+  /// No description provided for @deepRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get deepRefresh;
+
+  /// No description provided for @deepCaptureIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture idea'**
+  String get deepCaptureIdea;
+
+  /// No description provided for @deepAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get deepAllTasks;
+
+  /// No description provided for @deepReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get deepReady;
+
+  /// No description provided for @deepInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get deepInProgress;
+
+  /// No description provided for @deepOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold'**
+  String get deepOnHold;
+
+  /// No description provided for @deepCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get deepCompleted;
+
+  /// No description provided for @deepCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get deepCancelled;
+
+  /// No description provided for @deepIncludeArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Include archived'**
+  String get deepIncludeArchived;
+
+  /// No description provided for @deepLoadingLocalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading local records'**
+  String get deepLoadingLocalRecords;
+
+  /// No description provided for @deepUnableToLoadRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load records'**
+  String get deepUnableToLoadRecords;
+
+  /// No description provided for @deepRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get deepRetry;
+
+  /// No description provided for @deepNothingHereYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get deepNothingHereYet;
+
+  /// No description provided for @deepCreateARecordToBegin.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a record to begin.'**
+  String get deepCreateARecordToBegin;
+
+  /// No description provided for @deepArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get deepArchived;
+
+  /// No description provided for @deepPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get deepPreviousPage;
+
+  /// No description provided for @deepPageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {v0}'**
+  String deepPageNumber(String v0);
+
+  /// No description provided for @deepNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get deepNextPage;
+
+  /// No description provided for @deepAnExplanationIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An explanation is required.'**
+  String get deepAnExplanationIsRequired;
+
+  /// No description provided for @deepReviewingCompletionCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewing completion criteria'**
+  String get deepReviewingCompletionCriteria;
+
+  /// No description provided for @deepCompletionReviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion review unavailable'**
+  String get deepCompletionReviewUnavailable;
+
+  /// No description provided for @deepCompleteTaskPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {v0}?'**
+  String deepCompleteTaskPrompt(String v0);
+
+  /// No description provided for @deepCompletionProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} of {v1} required criteria completed.'**
+  String deepCompletionProgress(String v0, String v1);
+
+  /// No description provided for @deepExplainTheCompletionException.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the completion exception'**
+  String get deepExplainTheCompletionException;
+
+  /// No description provided for @deepCompletionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion rejected'**
+  String get deepCompletionRejected;
+
+  /// No description provided for @deepSavingCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving completion'**
+  String get deepSavingCompletion;
+
+  /// No description provided for @deepConfirmCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm completion'**
+  String get deepConfirmCompletion;
+
+  /// No description provided for @deepConfirmWithExceptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with exceptions'**
+  String get deepConfirmWithExceptions;
+
+  /// No description provided for @deepCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get deepCancel;
+
+  /// No description provided for @deepSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get deepSave;
+
+  /// No description provided for @deepFieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} is required.'**
+  String deepFieldRequired(String v0);
+
+  /// No description provided for @deepEnterAWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number.'**
+  String get deepEnterAWholeNumber;
+
+  /// No description provided for @deepEnterAFiniteNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a finite number.'**
+  String get deepEnterAFiniteNumber;
+
+  /// No description provided for @deepWeekdaysMustBeNumbersFrom0.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays must be numbers from 0 to 6.'**
+  String get deepWeekdaysMustBeNumbersFrom0;
+
+  /// No description provided for @deepEachWeekdayMayBeSelectedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Each weekday may be selected only once.'**
+  String get deepEachWeekdayMayBeSelectedOnly;
+
+  /// No description provided for @deepRelationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} {v1}'**
+  String deepRelationAction(String v0, String v1);
+
+  /// No description provided for @deepChangeRelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {v0}'**
+  String deepChangeRelation(String v0);
+
+  /// No description provided for @deepAnalyzeCaptureLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze capture locally'**
+  String get deepAnalyzeCaptureLocally;
+
+  /// No description provided for @deepTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get deepTimeZone;
+
+  /// No description provided for @deepExplicitIANATimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Explicit IANA time zone'**
+  String get deepExplicitIANATimeZone;
+
+  /// No description provided for @deepAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get deepAnalyze;
+
+  /// No description provided for @deepReviewProjectObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Review project objective'**
+  String get deepReviewProjectObjective;
+
+  /// No description provided for @deepProjectStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Project structure'**
+  String get deepProjectStructure;
+
+  /// No description provided for @deepScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get deepScope;
+
+  /// No description provided for @deepCurrentProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Current progress'**
+  String get deepCurrentProgress;
+
+  /// No description provided for @deepConstraints.
+  ///
+  /// In en, this message translates to:
+  /// **'Constraints'**
+  String get deepConstraints;
+
+  /// No description provided for @deepTargetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get deepTargetDate;
+
+  /// No description provided for @deepCustomOutlineTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom outline tasks'**
+  String get deepCustomOutlineTasks;
+
+  /// No description provided for @deepForANewCustomOutlineEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'For a new custom outline, enter one task per line.'**
+  String get deepForANewCustomOutlineEnter;
+
+  /// No description provided for @deepMaximumFocusBlockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum focus block (minutes)'**
+  String get deepMaximumFocusBlockMinutes;
+
+  /// No description provided for @deepPreparationBufferMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation buffer (minutes)'**
+  String get deepPreparationBufferMinutes;
+
+  /// No description provided for @deepRecoveryBreakMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery break (minutes)'**
+  String get deepRecoveryBreakMinutes;
+
+  /// No description provided for @deepGenerateReviewedPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate reviewed preview'**
+  String get deepGenerateReviewedPreview;
+
+  /// No description provided for @deepEnterAtLeastOneTaskFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least one task for the custom outline.'**
+  String get deepEnterAtLeastOneTaskFor;
+
+  /// No description provided for @deepReviewClarificationAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Review clarification answers'**
+  String get deepReviewClarificationAnswers;
+
+  /// No description provided for @deepExpectedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {v0}'**
+  String deepExpectedValue(String v0);
+
+  /// No description provided for @deepReviewAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Review answers'**
+  String get deepReviewAnswers;
+
+  /// No description provided for @deepEstimateTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate {v0}'**
+  String deepEstimateTask(String v0);
+
+  /// No description provided for @deepOptimisticMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Optimistic (minutes)'**
+  String get deepOptimisticMinutes;
+
+  /// No description provided for @deepLikelyMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely (minutes)'**
+  String get deepLikelyMinutes;
+
+  /// No description provided for @deepPessimisticMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Pessimistic (minutes)'**
+  String get deepPessimisticMinutes;
+
+  /// No description provided for @deepLifeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Life area'**
+  String get deepLifeArea;
+
+  /// No description provided for @deepReviewEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Review estimate'**
+  String get deepReviewEstimate;
+
+  /// No description provided for @deepADurationRangeRequiresAllThree.
+  ///
+  /// In en, this message translates to:
+  /// **'A duration range requires all three estimates.'**
+  String get deepADurationRangeRequiresAllThree;
+
+  /// No description provided for @deepEditReviewedProjectOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reviewed project outline'**
+  String get deepEditReviewedProjectOutline;
+
+  /// No description provided for @deepKeepTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {v0}'**
+  String deepKeepTask(String v0);
+
+  /// No description provided for @deepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get deepTitle;
+
+  /// No description provided for @deepDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get deepDescription;
+
+  /// No description provided for @deepAdditionalTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional tasks'**
+  String get deepAdditionalTasks;
+
+  /// No description provided for @deepOneTaskPerLineRemovedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'One task per line. Removed tasks lose their reviewed edges.'**
+  String get deepOneTaskPerLineRemovedTasks;
+
+  /// No description provided for @deepReviewEditedOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Review edited outline'**
+  String get deepReviewEditedOutline;
+
+  /// No description provided for @deepAddDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Add dependency'**
+  String get deepAddDependency;
+
+  /// No description provided for @deepEditDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dependency'**
+  String get deepEditDependency;
+
+  /// No description provided for @deepPredecessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Predecessor'**
+  String get deepPredecessor;
+
+  /// No description provided for @deepSuccessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Successor'**
+  String get deepSuccessor;
+
+  /// No description provided for @deepRelationship.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship'**
+  String get deepRelationship;
+
+  /// No description provided for @deepLagMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Lag (minutes)'**
+  String get deepLagMinutes;
+
+  /// No description provided for @deepReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get deepReason;
+
+  /// No description provided for @deepReviewDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Review dependencies'**
+  String get deepReviewDependencies;
+
+  /// No description provided for @deepRemoveDependencyFromTheProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove dependency from the proposal?'**
+  String get deepRemoveDependencyFromTheProposal;
+
+  /// No description provided for @deepReviewRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Review removal'**
+  String get deepReviewRemoval;
+
+  /// No description provided for @deepApproveCreationOfTheReviewedProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve creation of the reviewed project?'**
+  String get deepApproveCreationOfTheReviewedProject;
+
+  /// No description provided for @deepApproveAndCreateProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and create project'**
+  String get deepApproveAndCreateProject;
+
+  /// No description provided for @deepInterpretation.
+  ///
+  /// In en, this message translates to:
+  /// **'Interpretation'**
+  String get deepInterpretation;
+
+  /// No description provided for @deepCaptureType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type: {v0}'**
+  String deepCaptureType(String v0);
+
+  /// No description provided for @deepCaptureConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Confidence: {v0}'**
+  String deepCaptureConfidence(String v0);
+
+  /// No description provided for @deepCaptureReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {v0}'**
+  String deepCaptureReason(String v0);
+
+  /// No description provided for @deepSuggestedTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested title: {v0}'**
+  String deepSuggestedTitleLabel(String v0);
+
+  /// No description provided for @deepExtractedDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted deadline: {v0}'**
+  String deepExtractedDeadline(String v0);
+
+  /// No description provided for @deepExtractedEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracted effort: {v0} minutes'**
+  String deepExtractedEffort(String v0);
+
+  /// No description provided for @deepSimilarRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar records'**
+  String get deepSimilarRecords;
+
+  /// No description provided for @deepNoSimilarRecordsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'No similar records returned.'**
+  String get deepNoSimilarRecordsReturned;
+
+  /// No description provided for @deepDuplicateSearchWasNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate search was not completed.'**
+  String get deepDuplicateSearchWasNotCompleted;
+
+  /// No description provided for @deepCapacityAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity assessment: {v0}'**
+  String deepCapacityAssessment(String v0);
+
+  /// No description provided for @deepReviewProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Review project'**
+  String get deepReviewProject;
+
+  /// No description provided for @deepEditObjective.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit objective'**
+  String get deepEditObjective;
+
+  /// No description provided for @deepClarification.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarification'**
+  String get deepClarification;
+
+  /// No description provided for @deepRequiredBeforeApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Required before approval'**
+  String get deepRequiredBeforeApproval;
+
+  /// No description provided for @deepEffortRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}–{v1} minutes ({v2} likely)'**
+  String deepEffortRange(String v0, String v1, String v2);
+
+  /// No description provided for @deepMinutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} minutes'**
+  String deepMinutesLabel(String v0);
+
+  /// No description provided for @deepEstimateNotSupplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate not supplied'**
+  String get deepEstimateNotSupplied;
+
+  /// No description provided for @deepReviewTaskEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Review task estimate'**
+  String get deepReviewTaskEstimate;
+
+  /// No description provided for @deepReviewedProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed proposal'**
+  String get deepReviewedProposal;
+
+  /// No description provided for @deepPreviewOnlyNoProjectHasBeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. No project has been created.'**
+  String get deepPreviewOnlyNoProjectHasBeen;
+
+  /// No description provided for @deepClarifyInputs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarify inputs'**
+  String get deepClarifyInputs;
+
+  /// No description provided for @deepEditOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit outline'**
+  String get deepEditOutline;
+
+  /// No description provided for @deepTasksAndEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and estimates'**
+  String get deepTasksAndEstimates;
+
+  /// No description provided for @deepKnownWorkload.
+  ///
+  /// In en, this message translates to:
+  /// **'Known workload: {v0} minutes'**
+  String deepKnownWorkload(String v0);
+
+  /// No description provided for @deepDependencyCriticalPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency-only critical path: {v0} minutes'**
+  String deepDependencyCriticalPath(String v0);
+
+  /// No description provided for @deepMissingEstimateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks without estimates: {v0}'**
+  String deepMissingEstimateCount(String v0);
+
+  /// No description provided for @deepCapacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity: {v0}'**
+  String deepCapacityLabel(String v0);
+
+  /// No description provided for @deepScheduleAssessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule assessment: {v0}'**
+  String deepScheduleAssessment(String v0);
+
+  /// No description provided for @deepPlacedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed tasks: {v0}'**
+  String deepPlacedCount(String v0);
+
+  /// No description provided for @deepUnplacedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unplaced tasks: {v0}'**
+  String deepUnplacedCount(String v0);
+
+  /// No description provided for @deepApproveReviewedProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve reviewed project'**
+  String get deepApproveReviewedProject;
+
+  /// No description provided for @deepNativeCompilerUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Native compiler unavailable'**
+  String get deepNativeCompilerUnavailable;
+
+  /// No description provided for @deepInstallTheCurrentFINISHLINENativeLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the current FINISHLINE native library.'**
+  String get deepInstallTheCurrentFINISHLINENativeLibrary;
+
+  /// No description provided for @deepIdeaCompiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea compiler'**
+  String get deepIdeaCompiler;
+
+  /// No description provided for @deepAnalyzeCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze capture'**
+  String get deepAnalyzeCapture;
+
+  /// No description provided for @deepAnalyzeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze again'**
+  String get deepAnalyzeAgain;
+
+  /// No description provided for @deepNativeOperationCouldNotBeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Native operation could not be completed or verified. Refresh before retrying. {v0}'**
+  String deepNativeOperationCouldNotBeCompleted(String v0);
+
+  /// No description provided for @deepTheProjectTimeZoneIsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The project time zone is invalid. Select a valid time zone in the project settings.'**
+  String get deepTheProjectTimeZoneIsInvalid;
+
+  /// No description provided for @deepPlanningTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning time zone'**
+  String get deepPlanningTimeZone;
+
+  /// No description provided for @deepUseAnExplicitIANATimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an explicit IANA time zone. Calendar boundaries and availability will be calculated in the Go runtime.'**
+  String get deepUseAnExplicitIANATimeZone;
+
+  /// No description provided for @deepChangeTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Change time zone'**
+  String get deepChangeTimeZone;
+
+  /// No description provided for @deepAddWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Add working hours'**
+  String get deepAddWorkingHours;
+
+  /// No description provided for @deepEditWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit working hours'**
+  String get deepEditWorkingHours;
+
+  /// No description provided for @deepThisRecurringRuleAffectsNativePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'This recurring rule affects native planning capacity. Existing commitments will not be moved.'**
+  String get deepThisRecurringRuleAffectsNativePlanning;
+
+  /// No description provided for @deepSaveWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Save working hours'**
+  String get deepSaveWorkingHours;
+
+  /// No description provided for @deepWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get deepWeekday;
+
+  /// No description provided for @deepStartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get deepStartTime;
+
+  /// No description provided for @deepEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get deepEndTime;
+
+  /// No description provided for @deepEffectiveFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective from'**
+  String get deepEffectiveFrom;
+
+  /// No description provided for @deepEffectiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective until'**
+  String get deepEffectiveUntil;
+
+  /// No description provided for @deepYYYYMMDDOrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY-MM-DD or empty'**
+  String get deepYYYYMMDDOrEmpty;
+
+  /// No description provided for @deepWorkingHoursSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours saved.'**
+  String get deepWorkingHoursSaved;
+
+  /// No description provided for @deepArchiveWorkingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive working hours?'**
+  String get deepArchiveWorkingHours;
+
+  /// No description provided for @deepThisRuleWillNoLongerContribute.
+  ///
+  /// In en, this message translates to:
+  /// **'This rule will no longer contribute to future planning capacity. Existing commitments remain unchanged.'**
+  String get deepThisRuleWillNoLongerContribute;
+
+  /// No description provided for @deepArchiveRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive rule'**
+  String get deepArchiveRule;
+
+  /// No description provided for @deepWorkingHoursArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Working hours archived.'**
+  String get deepWorkingHoursArchived;
+
+  /// No description provided for @deepAddCalendarBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Add calendar block'**
+  String get deepAddCalendarBlock;
+
+  /// No description provided for @deepEditCalendarBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit calendar block'**
+  String get deepEditCalendarBlock;
+
+  /// No description provided for @deepTimesUseTheDisplayedTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Times use the displayed time zone. Enter YYYY-MM-DD HH:mm, or RFC3339 with an explicit offset. Existing commitments will not automatically move.'**
+  String get deepTimesUseTheDisplayedTimeZone;
+
+  /// No description provided for @deepSaveCalendarBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Save calendar block'**
+  String get deepSaveCalendarBlock;
+
+  /// No description provided for @deepType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get deepType;
+
+  /// No description provided for @deepStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get deepStart;
+
+  /// No description provided for @deepEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get deepEnd;
+
+  /// No description provided for @deepCalendarBlockSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar block saved.'**
+  String get deepCalendarBlockSaved;
+
+  /// No description provided for @deepArchiveCalendarBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive calendar block?'**
+  String get deepArchiveCalendarBlock;
+
+  /// No description provided for @deepRemoveBlockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{v0}\" will be removed from the active calendar. Existing task commitments will not change.'**
+  String deepRemoveBlockMessage(String v0);
+
+  /// No description provided for @deepArchiveBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive block'**
+  String get deepArchiveBlock;
+
+  /// No description provided for @deepCalendarBlockArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar block archived.'**
+  String get deepCalendarBlockArchived;
+
+  /// No description provided for @deepResolveCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve commitment'**
+  String get deepResolveCommitment;
+
+  /// No description provided for @deepResolveCommitmentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}\n{v1}\n\nThis changes the commitment record, not the task completion status.'**
+  String deepResolveCommitmentMessage(String v0, String v1);
+
+  /// No description provided for @deepConfirmResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm resolution'**
+  String get deepConfirmResolution;
+
+  /// No description provided for @deepOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Outcome'**
+  String get deepOutcome;
+
+  /// No description provided for @deepMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get deepMissed;
+
+  /// No description provided for @deepFulfilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Fulfilled'**
+  String get deepFulfilled;
+
+  /// No description provided for @deepCommitmentResolutionRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitment resolution recorded.'**
+  String get deepCommitmentResolutionRecorded;
+
+  /// No description provided for @deepPostponeCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone commitment'**
+  String get deepPostponeCommitment;
+
+  /// No description provided for @deepPostponeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Current reservation:\n{v0}\n\nEnter the explicitly selected new time using RFC3339 with its UTC offset. This is a manual scheduling decision, not an automatically generated plan.'**
+  String deepPostponeMessage(String v0);
+
+  /// No description provided for @deepConfirmPostponement.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm postponement'**
+  String get deepConfirmPostponement;
+
+  /// No description provided for @deepNewStart.
+  ///
+  /// In en, this message translates to:
+  /// **'New start'**
+  String get deepNewStart;
+
+  /// No description provided for @deepNewEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'New end'**
+  String get deepNewEnd;
+
+  /// No description provided for @deepReasonForPostponement.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for postponement'**
+  String get deepReasonForPostponement;
+
+  /// No description provided for @deepEnterValidRFC3339TimestampsWithExplicit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter valid RFC3339 timestamps with explicit offsets.'**
+  String get deepEnterValidRFC3339TimestampsWithExplicit;
+
+  /// No description provided for @deepCommitmentPostponedPreviousReservationPreservedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitment postponed. Previous reservation preserved in history.'**
+  String get deepCommitmentPostponedPreviousReservationPreservedIn;
+
+  /// No description provided for @deepEarliestStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest start'**
+  String get deepEarliestStart;
+
+  /// No description provided for @deepYYYYMMDDHHMmOr.
+  ///
+  /// In en, this message translates to:
+  /// **'YYYY-MM-DD HH:mm or empty'**
+  String get deepYYYYMMDDHHMmOr;
+
+  /// No description provided for @deepMaximumFocusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum focus minutes'**
+  String get deepMaximumFocusMinutes;
+
+  /// No description provided for @deepPreparationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation minutes'**
+  String get deepPreparationMinutes;
+
+  /// No description provided for @deepRecoveryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery minutes'**
+  String get deepRecoveryMinutes;
+
+  /// No description provided for @deepGenerateSchedulePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate schedule preview'**
+  String get deepGenerateSchedulePreview;
+
+  /// No description provided for @deepZeroDisablesEachFocusPreferenceAn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero disables each focus preference. An empty start uses the selected day or approximately 15 minutes from now. This saves a historical preview only; it does not create commitments.'**
+  String get deepZeroDisablesEachFocusPreferenceAn;
+
+  /// No description provided for @deepGenerateAndSavePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate and save preview'**
+  String get deepGenerateAndSavePreview;
+
+  /// No description provided for @deepSchedulePreviewSavedNoCommitmentsChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule preview saved. No commitments changed.'**
+  String get deepSchedulePreviewSavedNoCommitmentsChanged;
+
+  /// No description provided for @deepConfirmTaskCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm task commitment'**
+  String get deepConfirmTaskCommitment;
+
+  /// No description provided for @deepConfirmReservationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}\n{v1}\n\nReserve this work interval from schedule version {v2}. Preparation and recovery intervals remain planning guidance, not separate bookings. The native engine will revalidate the saved slot.'**
+  String deepConfirmReservationMessage(String v0, String v1, String v2);
+
+  /// No description provided for @deepConfirmCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm commitment'**
+  String get deepConfirmCommitment;
+
+  /// No description provided for @deepTaskCommitmentConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Task commitment confirmed.'**
+  String get deepTaskCommitmentConfirmed;
+
+  /// No description provided for @deepReviewMissedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Review missed work'**
+  String get deepReviewMissedWork;
+
+  /// No description provided for @deepReviewMissedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}\n\nConfirm that the historical allocation has ended and unfinished work remains. Enter the remaining effort yourself. The system will not infer it from elapsed time.'**
+  String deepReviewMissedMessage(String v0);
+
+  /// No description provided for @deepGenerateAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate alternatives'**
+  String get deepGenerateAlternatives;
+
+  /// No description provided for @deepConfirmedRemainingMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed remaining minutes'**
+  String get deepConfirmedRemainingMinutes;
+
+  /// No description provided for @deepAPositiveRemainingEffortIsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'A positive remaining effort is required.'**
+  String get deepAPositiveRemainingEffortIsRequired;
+
+  /// No description provided for @deepAlternativesSavedForReviewNoWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternatives saved for review. No work moved.'**
+  String get deepAlternativesSavedForReviewNoWork;
+
+  /// No description provided for @deepApproveAlternativeSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve alternative schedule'**
+  String get deepApproveAlternativeSchedule;
+
+  /// No description provided for @deepApproveAlternativeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategy: {v0}\nBaseline: {v1}\n\n{v2}Approval creates an accepted schedule version. Existing calendar appointments and task commitments are not moved.'**
+  String deepApproveAlternativeMessage(String v0, String v1, String v2);
+
+  /// No description provided for @deepApproveReviewedAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve reviewed alternative'**
+  String get deepApproveReviewedAlternative;
+
+  /// No description provided for @deepReasonForSelectingThisAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for selecting this alternative'**
+  String get deepReasonForSelectingThisAlternative;
+
+  /// No description provided for @deepAcceptIncompleteSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept incomplete schedule'**
+  String get deepAcceptIncompleteSchedule;
+
+  /// No description provided for @deepNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get deepNo;
+
+  /// No description provided for @deepYesAcknowledgeUnscheduledWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, acknowledge unscheduled work'**
+  String get deepYesAcknowledgeUnscheduledWork;
+
+  /// No description provided for @deepIncompleteWorkMustBeExplicitlyAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete work must be explicitly acknowledged.'**
+  String get deepIncompleteWorkMustBeExplicitlyAcknowledged;
+
+  /// No description provided for @deepScheduleApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule version {v0} approved. No existing commitments were moved.'**
+  String deepScheduleApproved(String v0);
+
+  /// No description provided for @deepVersionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v0}'**
+  String deepVersionNumber(String v0);
+
+  /// No description provided for @deepCompareScheduleVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare schedule versions'**
+  String get deepCompareScheduleVersions;
+
+  /// No description provided for @deepCompareExactHistoricalAllocationsWithoutChanging.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare exact historical allocations without changing the current schedule.'**
+  String get deepCompareExactHistoricalAllocationsWithoutChanging;
+
+  /// No description provided for @deepCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get deepCompare;
+
+  /// No description provided for @deepBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline'**
+  String get deepBaseline;
+
+  /// No description provided for @deepTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get deepTarget;
+
+  /// No description provided for @deepCalendarUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar unavailable'**
+  String get deepCalendarUnavailable;
+
+  /// No description provided for @deepRefreshToLoadTheNativeCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh to load the native calendar.'**
+  String get deepRefreshToLoadTheNativeCalendar;
+
+  /// No description provided for @deepAddBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Add block'**
+  String get deepAddBlock;
+
+  /// No description provided for @deepNoActiveReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'No active reservations'**
+  String get deepNoActiveReservations;
+
+  /// No description provided for @deepNoCalendarBlocksOrActiveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'No calendar blocks or active task commitments were found for this date.'**
+  String get deepNoCalendarBlocksOrActiveTask;
+
+  /// No description provided for @deepAvailability.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability'**
+  String get deepAvailability;
+
+  /// No description provided for @deepNoRecurringWorkingHoursConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'No recurring working hours configured.'**
+  String get deepNoRecurringWorkingHoursConfigured;
+
+  /// No description provided for @deepReschedulingReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduling review'**
+  String get deepReschedulingReview;
+
+  /// No description provided for @deepPreviouslyApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously approved'**
+  String get deepPreviouslyApproved;
+
+  /// No description provided for @deepSavedProposal.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved proposal'**
+  String get deepSavedProposal;
+
+  /// No description provided for @deepRemainingWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining work'**
+  String get deepRemainingWork;
+
+  /// No description provided for @deepAffectedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected tasks'**
+  String get deepAffectedTasks;
+
+  /// No description provided for @deepMissedAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed allocation: {v0}'**
+  String deepMissedAllocation(String v0);
+
+  /// No description provided for @deepTheDependencyGraphHasChangedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'The dependency graph has changed since the baseline.'**
+  String get deepTheDependencyGraphHasChangedSince;
+
+  /// No description provided for @deepHistoricalDeadlineCannotBeMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical deadline cannot be met'**
+  String get deepHistoricalDeadlineCannotBeMet;
+
+  /// No description provided for @deepRemainingWorkExceedsHistoricalCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining work exceeds historical capacity'**
+  String get deepRemainingWorkExceedsHistoricalCapacity;
+
+  /// No description provided for @deepMissingRiskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline risk is incomplete. {v0} remaining estimates are missing.'**
+  String deepMissingRiskCount(String v0);
+
+  /// No description provided for @deepRiskSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}: {v1}{v2}'**
+  String deepRiskSummary(String v0, String v1, String v2);
+
+  /// No description provided for @deepDependencyOnlyDeadlineMarginsAreOptimistic.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency-only deadline margins are optimistic scenarios, not calendar completion guarantees.'**
+  String get deepDependencyOnlyDeadlineMarginsAreOptimistic;
+
+  /// No description provided for @deepCompareAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare alternatives'**
+  String get deepCompareAlternatives;
+
+  /// No description provided for @deepSelectAnAlternativeToInspectIts.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an alternative to inspect its changes.'**
+  String get deepSelectAnAlternativeToInspectIts;
+
+  /// No description provided for @deepKnownRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Known remaining'**
+  String get deepKnownRemaining;
+
+  /// No description provided for @deepUnallocatedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Unallocated work'**
+  String get deepUnallocatedWork;
+
+  /// No description provided for @deepUnknownEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown estimates'**
+  String get deepUnknownEstimates;
+
+  /// No description provided for @deepIncompleteAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete alternative'**
+  String get deepIncompleteAlternative;
+
+  /// No description provided for @deepApproveAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve alternative'**
+  String get deepApproveAlternative;
+
+  /// No description provided for @deepCloseReviewWithoutApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Close review without approval'**
+  String get deepCloseReviewWithoutApproval;
+
+  /// No description provided for @deepReviewClosedNoApprovalOrCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Review closed. No approval or commitment change.'**
+  String get deepReviewClosedNoApprovalOrCommitment;
+
+  /// No description provided for @deepSelectAProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a project'**
+  String get deepSelectAProject;
+
+  /// No description provided for @deepChooseAProjectInTheProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project in the Project Map, then open Planning to generate its schedule.'**
+  String get deepChooseAProjectInTheProject;
+
+  /// No description provided for @deepProjectPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Project planning'**
+  String get deepProjectPlanning;
+
+  /// No description provided for @deepProposalsDoNotReserveTimeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposals do not reserve time. Confirm individual work allocations after reviewing the native feasibility report.'**
+  String get deepProposalsDoNotReserveTimeConfirm;
+
+  /// No description provided for @deepGenerateSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate schedule'**
+  String get deepGenerateSchedule;
+
+  /// No description provided for @deepScheduleVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule version {v0}'**
+  String deepScheduleVersionLabel(String v0);
+
+  /// No description provided for @deepHistoricalAllocationSnapshotAnyNewCommitment.
+  ///
+  /// In en, this message translates to:
+  /// **'Historical allocation snapshot. Any new commitment requires native validation against current constraints.'**
+  String get deepHistoricalAllocationSnapshotAnyNewCommitment;
+
+  /// No description provided for @deepNoScheduleSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No schedule selected'**
+  String get deepNoScheduleSelected;
+
+  /// No description provided for @deepGenerateANewPreviewOrOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a new preview or open a saved version from History.'**
+  String get deepGenerateANewPreviewOrOpen;
+
+  /// No description provided for @deepNoProjectHistorySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No project history selected'**
+  String get deepNoProjectHistorySelected;
+
+  /// No description provided for @deepChooseAProjectAndPlanningDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a project and planning date.'**
+  String get deepChooseAProjectAndPlanningDate;
+
+  /// No description provided for @deepScheduleVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule versions'**
+  String get deepScheduleVersions;
+
+  /// No description provided for @deepNoSavedScheduleVersionsForThis.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved schedule versions for this date.'**
+  String get deepNoSavedScheduleVersionsForThis;
+
+  /// No description provided for @deepApprovedRescheduling.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved rescheduling'**
+  String get deepApprovedRescheduling;
+
+  /// No description provided for @deepSavedVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved version'**
+  String get deepSavedVersion;
+
+  /// No description provided for @deepScheduledCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} scheduled · {v1} unscheduled'**
+  String deepScheduledCounts(String v0, String v1);
+
+  /// No description provided for @deepOpenVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Open version'**
+  String get deepOpenVersion;
+
+  /// No description provided for @deepLatestVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest versions'**
+  String get deepLatestVersions;
+
+  /// No description provided for @deepOlderVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Older versions'**
+  String get deepOlderVersions;
+
+  /// No description provided for @deepReschedulingProposals.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescheduling proposals'**
+  String get deepReschedulingProposals;
+
+  /// No description provided for @deepPartialApprovalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial approval history'**
+  String get deepPartialApprovalHistory;
+
+  /// No description provided for @deepTheNativeHistoryScanIsBounded.
+  ///
+  /// In en, this message translates to:
+  /// **'The native history scan is bounded. Additional historical events may exist.'**
+  String get deepTheNativeHistoryScanIsBounded;
+
+  /// No description provided for @deepNoProposalsInTheReturnedHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No proposals in the returned history.'**
+  String get deepNoProposalsInTheReturnedHistory;
+
+  /// No description provided for @deepBaselineVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline version {v0}'**
+  String deepBaselineVersion(String v0);
+
+  /// No description provided for @deepApprovedVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved as version {v0}'**
+  String deepApprovedVersion(String v0);
+
+  /// No description provided for @deepOpenReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Open review'**
+  String get deepOpenReview;
+
+  /// No description provided for @deepBackToWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to workspace'**
+  String get deepBackToWorkspace;
+
+  /// No description provided for @deepPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get deepPlan;
+
+  /// No description provided for @deepPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get deepPlanning;
+
+  /// No description provided for @deepRefreshPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh planning'**
+  String get deepRefreshPlanning;
+
+  /// No description provided for @deepCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get deepCalendar;
+
+  /// No description provided for @deepSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get deepSchedule;
+
+  /// No description provided for @deepHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get deepHistory;
+
+  /// No description provided for @deepPreviousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get deepPreviousPeriod;
+
+  /// No description provided for @deepSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get deepSelectDate;
+
+  /// No description provided for @deepNextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get deepNextPeriod;
+
+  /// No description provided for @deepToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get deepToday;
+
+  /// No description provided for @deepDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get deepDay;
+
+  /// No description provided for @deep7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get deep7Days;
+
+  /// No description provided for @deepUpdatingPlanningWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating planning workspace'**
+  String get deepUpdatingPlanningWorkspace;
+
+  /// No description provided for @deepPlanningNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning needs attention'**
+  String get deepPlanningNeedsAttention;
+
+  /// No description provided for @deepPlanningUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning updated'**
+  String get deepPlanningUpdated;
+
+  /// No description provided for @deepCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity'**
+  String get deepCapacity;
+
+  /// No description provided for @deepAvailabilityNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability not configured'**
+  String get deepAvailabilityNotConfigured;
+
+  /// No description provided for @deepAddYourWorkingHoursBeforeGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your working hours before generating a schedule. No available time is assumed.'**
+  String get deepAddYourWorkingHoursBeforeGenerating;
+
+  /// No description provided for @deepWorkingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Working time'**
+  String get deepWorkingTime;
+
+  /// No description provided for @deepCalendarFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar-free'**
+  String get deepCalendarFree;
+
+  /// No description provided for @deepUnreserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreserved'**
+  String get deepUnreserved;
+
+  /// No description provided for @deepRemainingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining today'**
+  String get deepRemainingToday;
+
+  /// No description provided for @deepProportionOfWorkingTimeReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Proportion of working time reserved'**
+  String get deepProportionOfWorkingTimeReserved;
+
+  /// No description provided for @deepReservedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} occupied or reserved'**
+  String deepReservedTime(String v0);
+
+  /// No description provided for @deepNoWorkingHoursApplyToThis.
+  ///
+  /// In en, this message translates to:
+  /// **'No working hours apply to this date.'**
+  String get deepNoWorkingHoursApplyToThis;
+
+  /// No description provided for @deepFreeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} free'**
+  String deepFreeTime(String v0);
+
+  /// No description provided for @deepCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get deepCommitted;
+
+  /// No description provided for @deepOverlappingReservation.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlapping reservation'**
+  String get deepOverlappingReservation;
+
+  /// No description provided for @deepReservationActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation actions'**
+  String get deepReservationActions;
+
+  /// No description provided for @deepPostpone.
+  ///
+  /// In en, this message translates to:
+  /// **'Postpone'**
+  String get deepPostpone;
+
+  /// No description provided for @deepResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get deepResolve;
+
+  /// No description provided for @deepEffectiveDates.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} → {v1}'**
+  String deepEffectiveDates(String v0, String v1);
+
+  /// No description provided for @deepArchiveWorkingHours2.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive working hours'**
+  String get deepArchiveWorkingHours2;
+
+  /// No description provided for @deepShowMoreCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more ({v0} of {v1})'**
+  String deepShowMoreCount(String v0, String v1);
+
+  /// No description provided for @deepFeasibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Feasibility'**
+  String get deepFeasibility;
+
+  /// No description provided for @deepUnscheduledWorkRemains.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled work remains'**
+  String get deepUnscheduledWorkRemains;
+
+  /// No description provided for @deepNoUnscheduledEligibleWorkReported.
+  ///
+  /// In en, this message translates to:
+  /// **'No unscheduled eligible work reported'**
+  String get deepNoUnscheduledEligibleWorkReported;
+
+  /// No description provided for @deepAllocatedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated work'**
+  String get deepAllocatedWork;
+
+  /// No description provided for @deepFreeCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Free capacity'**
+  String get deepFreeCapacity;
+
+  /// No description provided for @deepPreparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation'**
+  String get deepPreparation;
+
+  /// No description provided for @deepRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get deepRecovery;
+
+  /// No description provided for @deepRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get deepRemaining;
+
+  /// No description provided for @deepScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get deepScheduled;
+
+  /// No description provided for @deepUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Unscheduled'**
+  String get deepUnscheduled;
+
+  /// No description provided for @deepExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get deepExcluded;
+
+  /// No description provided for @deepZeroDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero duration'**
+  String get deepZeroDuration;
+
+  /// No description provided for @deepGraphVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph revision {v0} · {v1}'**
+  String deepGraphVersion(String v0, String v1);
+
+  /// No description provided for @deepTaskAllocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Task allocations'**
+  String get deepTaskAllocations;
+
+  /// No description provided for @deepNoTaskAllocationsInThisSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No task allocations in this schedule.'**
+  String get deepNoTaskAllocationsInThisSchedule;
+
+  /// No description provided for @deepPreparationInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation: {v0}'**
+  String deepPreparationInterval(String v0);
+
+  /// No description provided for @deepRecoveryInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery: {v0}'**
+  String deepRecoveryInterval(String v0);
+
+  /// No description provided for @deepDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline: {v0}'**
+  String deepDeadlineLabel(String v0);
+
+  /// No description provided for @deepFindingsAndAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Findings and alternatives'**
+  String get deepFindingsAndAlternatives;
+
+  /// No description provided for @deepTaskNotPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Task not present'**
+  String get deepTaskNotPresent;
+
+  /// No description provided for @deepPlanComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan comparison'**
+  String get deepPlanComparison;
+
+  /// No description provided for @deepVersionComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {v0} → {v1}'**
+  String deepVersionComparison(String v0, String v1);
+
+  /// No description provided for @deepBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get deepBefore;
+
+  /// No description provided for @deepAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get deepAfter;
+
+  /// No description provided for @deepWorkDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Work difference'**
+  String get deepWorkDifference;
+
+  /// No description provided for @deepChangedTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed tasks'**
+  String get deepChangedTasks;
+
+  /// No description provided for @deepPreviouslyUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously unscheduled'**
+  String get deepPreviouslyUnscheduled;
+
+  /// No description provided for @deepNowUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Now unscheduled'**
+  String get deepNowUnscheduled;
+
+  /// No description provided for @deepNoTaskLevelAllocationDifferences.
+  ///
+  /// In en, this message translates to:
+  /// **'No task-level allocation differences.'**
+  String get deepNoTaskLevelAllocationDifferences;
+
+  /// No description provided for @deepStartDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Start difference: {v0}'**
+  String deepStartDifference(String v0);
+
+  /// No description provided for @deepPriority15.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority (1–5)'**
+  String get deepPriority15;
+
+  /// No description provided for @deepStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get deepStartDate;
+
+  /// No description provided for @deepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get deepName;
+
+  /// No description provided for @deepClassificationColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Classification color'**
+  String get deepClassificationColor;
+
+  /// No description provided for @deepOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get deepOptional;
+
+  /// No description provided for @deepOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get deepOrder;
+
+  /// No description provided for @deepDesiredOutcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Desired outcome'**
+  String get deepDesiredOutcome;
+
+  /// No description provided for @deepSuccessCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Success criteria'**
+  String get deepSuccessCriteria;
+
+  /// No description provided for @deepMetricName.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric name'**
+  String get deepMetricName;
+
+  /// No description provided for @deepDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get deepDirection;
+
+  /// No description provided for @deepTargetValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Target value'**
+  String get deepTargetValue;
+
+  /// No description provided for @deepCurrentMeasurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Current measurement'**
+  String get deepCurrentMeasurement;
+
+  /// No description provided for @deepBaselineValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline value'**
+  String get deepBaselineValue;
+
+  /// No description provided for @deepUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get deepUnit;
+
+  /// No description provided for @deepAcceptableMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptable minimum'**
+  String get deepAcceptableMinimum;
+
+  /// No description provided for @deepAcceptableMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptable maximum'**
+  String get deepAcceptableMaximum;
+
+  /// No description provided for @deepTargetDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date and time'**
+  String get deepTargetDateAndTime;
+
+  /// No description provided for @deepSequence.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequence'**
+  String get deepSequence;
+
+  /// No description provided for @deepAcceptanceCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Acceptance criteria'**
+  String get deepAcceptanceCriteria;
+
+  /// No description provided for @deepMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get deepMilestone;
+
+  /// No description provided for @deepTaskType.
+  ///
+  /// In en, this message translates to:
+  /// **'Task type'**
+  String get deepTaskType;
+
+  /// No description provided for @deepProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get deepProject;
+
+  /// No description provided for @deepParentTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent task'**
+  String get deepParentTask;
+
+  /// No description provided for @deepMinimumEffortMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum effort (minutes)'**
+  String get deepMinimumEffortMinutes;
+
+  /// No description provided for @deepLikelyEffortMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely effort (minutes)'**
+  String get deepLikelyEffortMinutes;
+
+  /// No description provided for @deepMaximumEffortMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum effort (minutes)'**
+  String get deepMaximumEffortMinutes;
+
+  /// No description provided for @deepDeadlineType.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline type'**
+  String get deepDeadlineType;
+
+  /// No description provided for @deepDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get deepDueDate;
+
+  /// No description provided for @deepDueDateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date and time'**
+  String get deepDueDateAndTime;
+
+  /// No description provided for @deepFlexibleUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible until'**
+  String get deepFlexibleUntil;
+
+  /// No description provided for @deepRequiredForCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Required for completion'**
+  String get deepRequiredForCompletion;
+
+  /// No description provided for @deepPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get deepPosition;
+
+  /// No description provided for @deepPredecessorTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Predecessor task'**
+  String get deepPredecessorTask;
+
+  /// No description provided for @deepSuccessorTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Successor task'**
+  String get deepSuccessorTask;
+
+  /// No description provided for @deepTagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get deepTagName;
+
+  /// No description provided for @deepFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get deepFrequency;
+
+  /// No description provided for @deepInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get deepInterval;
+
+  /// No description provided for @deepWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get deepWeekdays;
+
+  /// No description provided for @deepWeeklyRules0Sun1Mon.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly rules: 0=Sun, 1=Mon, …, 6=Sat'**
+  String get deepWeeklyRules0Sun1Mon;
+
+  /// No description provided for @deepDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of month'**
+  String get deepDayOfMonth;
+
+  /// No description provided for @deepMonthlyRulesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly rules only'**
+  String get deepMonthlyRulesOnly;
+
+  /// No description provided for @deepLocalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Local time'**
+  String get deepLocalTime;
+
+  /// No description provided for @deepEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get deepEndDate;
+
+  /// No description provided for @deepMaximumOccurrences.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum occurrences'**
+  String get deepMaximumOccurrences;
+
+  /// No description provided for @deepIdeaOrThought.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea or thought'**
+  String get deepIdeaOrThought;
+
+  /// No description provided for @deepProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get deepProjects;
+
+  /// No description provided for @deepLifeAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Life areas'**
+  String get deepLifeAreas;
+
+  /// No description provided for @deepInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get deepInbox;
+
+  /// No description provided for @deepTaskDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Task dependency'**
+  String get deepTaskDependency;
+
+  /// No description provided for @deepRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get deepRecurring;
+
+  /// No description provided for @deepProject2.
+  ///
+  /// In en, this message translates to:
+  /// **'project'**
+  String get deepProject2;
+
+  /// No description provided for @deepLifeArea2.
+  ///
+  /// In en, this message translates to:
+  /// **'life area'**
+  String get deepLifeArea2;
+
+  /// No description provided for @deepTask.
+  ///
+  /// In en, this message translates to:
+  /// **'task'**
+  String get deepTask;
+
+  /// No description provided for @deepMilestone2.
+  ///
+  /// In en, this message translates to:
+  /// **'milestone'**
+  String get deepMilestone2;
+
+  /// No description provided for @deepTag.
+  ///
+  /// In en, this message translates to:
+  /// **'tag'**
+  String get deepTag;
+
+  /// No description provided for @deepGoals2.
+  ///
+  /// In en, this message translates to:
+  /// **'goals'**
+  String get deepGoals2;
+
+  /// No description provided for @deepMetrics2.
+  ///
+  /// In en, this message translates to:
+  /// **'metrics'**
+  String get deepMetrics2;
+
+  /// No description provided for @deepMilestones2.
+  ///
+  /// In en, this message translates to:
+  /// **'milestones'**
+  String get deepMilestones2;
+
+  /// No description provided for @deepDeliverables2.
+  ///
+  /// In en, this message translates to:
+  /// **'deliverables'**
+  String get deepDeliverables2;
+
+  /// No description provided for @deepInbox2.
+  ///
+  /// In en, this message translates to:
+  /// **'inbox'**
+  String get deepInbox2;
+
+  /// No description provided for @deepDefinitionOfDone2.
+  ///
+  /// In en, this message translates to:
+  /// **'definition of done'**
+  String get deepDefinitionOfDone2;
+
+  /// No description provided for @deepDependencies2.
+  ///
+  /// In en, this message translates to:
+  /// **'dependencies'**
+  String get deepDependencies2;
+
+  /// No description provided for @deepRecurrence2.
+  ///
+  /// In en, this message translates to:
+  /// **'recurrence'**
+  String get deepRecurrence2;
+
+  /// No description provided for @deepMinimumEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum effort'**
+  String get deepMinimumEffort;
+
+  /// No description provided for @deepLikelyEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely effort'**
+  String get deepLikelyEffort;
+
+  /// No description provided for @deepMaximumEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum effort'**
+  String get deepMaximumEffort;
+
+  /// No description provided for @deepSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get deepSelect;
+
+  /// No description provided for @deepSelectOrCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select or create'**
+  String get deepSelectOrCreate;
+
+  /// No description provided for @deepOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ongoing'**
+  String get deepOngoing;
+
+  /// No description provided for @deepSunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get deepSunday;
+
+  /// No description provided for @deepMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get deepMonday;
+
+  /// No description provided for @deepTuesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get deepTuesday;
+
+  /// No description provided for @deepWednesday.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get deepWednesday;
+
+  /// No description provided for @deepThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get deepThursday;
+
+  /// No description provided for @deepFriday.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get deepFriday;
+
+  /// No description provided for @deepSaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get deepSaturday;
+
+  /// No description provided for @deepAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment'**
+  String get deepAppointment;
+
+  /// No description provided for @deepProtectedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected time'**
+  String get deepProtectedTime;
+
+  /// No description provided for @deepBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get deepBreak;
+
+  /// No description provided for @deepUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get deepUnavailable;
+
+  /// No description provided for @deepNotAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allocated'**
+  String get deepNotAllocated;
+
+  /// No description provided for @deepAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated'**
+  String get deepAllocated;
+
+  /// No description provided for @deepAlreadyCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Already committed'**
+  String get deepAlreadyCommitted;
+
+  /// No description provided for @deepRemainingEffortUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining effort unknown'**
+  String get deepRemainingEffortUnknown;
+
+  /// No description provided for @deepPreparationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation required'**
+  String get deepPreparationRequired;
+
+  /// No description provided for @deepEstimateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate required'**
+  String get deepEstimateRequired;
+
+  /// No description provided for @deepBlockedByDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by dependencies'**
+  String get deepBlockedByDependencies;
+
+  /// No description provided for @deepExceedsFocusDurationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exceeds focus duration limit'**
+  String get deepExceedsFocusDurationLimit;
+
+  /// No description provided for @deepInsufficientPreparationOrRecoveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient preparation or recovery time'**
+  String get deepInsufficientPreparationOrRecoveryTime;
+
+  /// No description provided for @deepInsufficientCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient capacity'**
+  String get deepInsufficientCapacity;
+
+  /// No description provided for @deepPriorityFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority first'**
+  String get deepPriorityFirst;
+
+  /// No description provided for @deepDeadlineFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline first'**
+  String get deepDeadlineFirst;
+
+  /// No description provided for @deepAffectedWorkFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Affected work first'**
+  String get deepAffectedWorkFirst;
+
+  /// No description provided for @deepActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get deepActive;
+
+  /// No description provided for @deepDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get deepDraft;
+
+  /// No description provided for @deepPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get deepPlanned;
+
+  /// No description provided for @deepPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get deepPaused;
+
+  /// No description provided for @deepAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get deepAccepted;
+
+  /// No description provided for @deepRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get deepRejected;
+
+  /// No description provided for @deepProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed'**
+  String get deepProcessed;
+
+  /// No description provided for @deepWaived.
+  ///
+  /// In en, this message translates to:
+  /// **'Waived'**
+  String get deepWaived;
+
+  /// No description provided for @deepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get deepOpen;
+
+  /// No description provided for @deepHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get deepHard;
+
+  /// No description provided for @deepFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get deepFlexible;
+
+  /// No description provided for @deepTask2.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get deepTask2;
+
+  /// No description provided for @deepHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit'**
+  String get deepHabit;
+
+  /// No description provided for @deepEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get deepEvent;
+
+  /// No description provided for @deepIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get deepIncrease;
+
+  /// No description provided for @deepDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get deepDecrease;
+
+  /// No description provided for @deepMaintain.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintain'**
+  String get deepMaintain;
+
+  /// No description provided for @deepDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get deepDaily;
+
+  /// No description provided for @deepWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get deepWeekly;
+
+  /// No description provided for @deepMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get deepMonthly;
+
+  /// No description provided for @deepFinishToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish to start'**
+  String get deepFinishToStart;
+
+  /// No description provided for @deepStartToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start to start'**
+  String get deepStartToStart;
+
+  /// No description provided for @deepFinishToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish to finish'**
+  String get deepFinishToFinish;
+
+  /// No description provided for @deepStartToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Start to finish'**
+  String get deepStartToFinish;
+
+  /// No description provided for @deepThesisProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Thesis-project'**
+  String get deepThesisProject;
+
+  /// No description provided for @deepSoftwareProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Software-project'**
+  String get deepSoftwareProject;
+
+  /// No description provided for @deepJobSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Job-search'**
+  String get deepJobSearch;
+
+  /// No description provided for @deepCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get deepCustom;
+
+  /// No description provided for @deepComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get deepComplete;
+
+  /// No description provided for @deepWaive.
+  ///
+  /// In en, this message translates to:
+  /// **'Waive'**
+  String get deepWaive;
+
+  /// No description provided for @deepReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get deepReopen;
+
+  /// No description provided for @deepRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get deepRemove;
+
+  /// No description provided for @deepStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get deepStop;
+
+  /// No description provided for @deepProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Process'**
+  String get deepProcess;
+
+  /// No description provided for @deepManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get deepManual;
+
+  /// No description provided for @deepWithinRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Within range'**
+  String get deepWithinRange;
+
+  /// No description provided for @deepAboveRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Above range'**
+  String get deepAboveRange;
+
+  /// No description provided for @deepBelowRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Below range'**
+  String get deepBelowRange;
+
+  /// No description provided for @deepAtRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'At risk'**
+  String get deepAtRisk;
+
+  /// No description provided for @deepBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get deepBlocked;
+
+  /// No description provided for @deepUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get deepUnknown;
+
+  /// No description provided for @deepRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Risk'**
+  String get deepRisk;
+
+  /// No description provided for @deepCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get deepCritical;
+
+  /// No description provided for @deepLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get deepLate;
+
+  /// No description provided for @deepFeasible.
+  ///
+  /// In en, this message translates to:
+  /// **'Feasible'**
+  String get deepFeasible;
+
+  /// No description provided for @deepInfeasible.
+  ///
+  /// In en, this message translates to:
+  /// **'Infeasible'**
+  String get deepInfeasible;
+
+  /// No description provided for @deepPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get deepPartial;
+
+  /// No description provided for @deepUnallocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Unallocated'**
+  String get deepUnallocated;
+
+  /// No description provided for @deepUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Unchanged'**
+  String get deepUnchanged;
+
+  /// No description provided for @deepAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get deepAdded;
+
+  /// No description provided for @deepRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get deepRemoved;
+
+  /// No description provided for @deepChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get deepChanged;
+
+  /// No description provided for @deepPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get deepPending;
+
+  /// No description provided for @deepNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get deepNotConfigured;
+
+  /// No description provided for @deepConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get deepConfigured;
+
+  /// No description provided for @deepNotAssessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assessed'**
+  String get deepNotAssessed;
+
+  /// No description provided for @deepAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get deepAvailable;
+
+  /// No description provided for @deepYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get deepYes;
+
+  /// No description provided for @deepGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get deepGoal;
+
+  /// No description provided for @deepIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get deepIdea;
+
+  /// No description provided for @deepNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get deepNote;
+
+  /// No description provided for @deepCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get deepCapture;
+
+  /// No description provided for @deepText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get deepText;
+
+  /// No description provided for @deepNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get deepNumber;
+
+  /// No description provided for @deepDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get deepDate;
+
+  /// No description provided for @deepString.
+  ///
+  /// In en, this message translates to:
+  /// **'String'**
+  String get deepString;
+
+  /// No description provided for @deepBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Boolean'**
+  String get deepBoolean;
+
+  /// No description provided for @deepSelectATimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a time zone.'**
+  String get deepSelectATimeZone;
+
+  /// No description provided for @deepSelectASupportedTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a supported time zone.'**
+  String get deepSelectASupportedTimeZone;
+
+  /// No description provided for @deepEnterADateInYearMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date in year-month-day order.'**
+  String get deepEnterADateInYearMonth;
+
+  /// No description provided for @deepEnterAValidCalendarDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid calendar date.'**
+  String get deepEnterAValidCalendarDate;
+
+  /// No description provided for @deepThisCalendarDateDoesNotExist.
+  ///
+  /// In en, this message translates to:
+  /// **'This calendar date does not exist.'**
+  String get deepThisCalendarDateDoesNotExist;
+
+  /// No description provided for @deepEnterADateOptionallyFollowedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date, optionally followed by a time such as 09:30.'**
+  String get deepEnterADateOptionallyFollowedBy;
+
+  /// No description provided for @deepEnterAValidTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid time.'**
+  String get deepEnterAValidTime;
+
+  /// No description provided for @deepTheTimeOffsetIsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The time offset is invalid.'**
+  String get deepTheTimeOffsetIsInvalid;
+
+  /// No description provided for @deepChooseASpecificTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a specific time.'**
+  String get deepChooseASpecificTime;
+
+  /// No description provided for @deepTheSelectedDateAndTimeAre.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected date and time are invalid.'**
+  String get deepTheSelectedDateAndTimeAre;
+
+  /// No description provided for @deepThisTimeDoesNotExistBecause.
+  ///
+  /// In en, this message translates to:
+  /// **'This time does not exist because the clocks change. Choose another time.'**
+  String get deepThisTimeDoesNotExistBecause;
+
+  /// No description provided for @deepThisTimeOccursTwiceBecauseThe.
+  ///
+  /// In en, this message translates to:
+  /// **'This time occurs twice because the clocks change. Choose another time or provide an explicit offset.'**
+  String get deepThisTimeOccursTwiceBecauseThe;
+
+  /// No description provided for @deepTheSelectedTimeIsOutsideThe.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected time is outside the supported range.'**
+  String get deepTheSelectedTimeIsOutsideThe;
+
+  /// No description provided for @deepEffortCannotBeNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort cannot be negative.'**
+  String get deepEffortCannotBeNegative;
+
+  /// No description provided for @deepProvideAllThreeEffortEstimatesOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Provide all three effort estimates, or only the likely effort.'**
+  String get deepProvideAllThreeEffortEstimatesOr;
+
+  /// No description provided for @deepEffortMustBeOrderedMinimumLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort must be ordered: minimum ≤ likely ≤ maximum.'**
+  String get deepEffortMustBeOrderedMinimumLikely;
+
+  /// No description provided for @deepChooseEitherADateOnlyDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose either a date-only deadline or a specific time.'**
+  String get deepChooseEitherADateOnlyDeadline;
+
+  /// No description provided for @deepSetADueDateOrClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a due date or clear the deadline fields.'**
+  String get deepSetADueDateOrClear;
+
+  /// No description provided for @deepAHardDeadlineCannotHaveA.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard deadline cannot have a flexible adjustment boundary.'**
+  String get deepAHardDeadlineCannotHaveA;
+
+  /// No description provided for @deepFlexibleUntilCannotBeEarlierThan.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible until cannot be earlier than the due date.'**
+  String get deepFlexibleUntilCannotBeEarlierThan;
+
+  /// No description provided for @deepPlanningDurationsMustBeBetween0.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning durations must be between 0 and 1440 minutes'**
+  String get deepPlanningDurationsMustBeBetween0;
+
+  /// No description provided for @deepTheRecordChangedOrConflictsWith.
+  ///
+  /// In en, this message translates to:
+  /// **'The record changed or conflicts with an existing record. Reload and review the current state before trying again.'**
+  String get deepTheRecordChangedOrConflictsWith;
+
+  /// No description provided for @deepTheSubmittedValuesAreInvalidReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The submitted values are invalid. Review the fields and constraints.'**
+  String get deepTheSubmittedValuesAreInvalidReview;
+
+  /// No description provided for @deepTheCurrentStateDoesNotAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'The current state does not allow this operation.'**
+  String get deepTheCurrentStateDoesNotAllow;
+
+  /// No description provided for @deepTheRecordNoLongerExistsOr.
+  ///
+  /// In en, this message translates to:
+  /// **'The record no longer exists or is unavailable.'**
+  String get deepTheRecordNoLongerExistsOr;
+
+  /// No description provided for @deepUpdateTheNativeFINISHLINELibraryTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the native FINISHLINE library to use this operation.'**
+  String get deepUpdateTheNativeFINISHLINELibraryTo;
+
+  /// No description provided for @deepTheLocalConnectionChangedReloadBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The local connection changed. Reload before retrying.'**
+  String get deepTheLocalConnectionChangedReloadBefore;
+
+  /// No description provided for @deepTheOperationCouldNotBeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The operation could not be completed.'**
+  String get deepTheOperationCouldNotBeCompleted;
+
+  /// No description provided for @deepEnterNonNegativeWholeMinutesOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter non-negative whole minutes, or exact hours such as 1.5 or 1h 30m.'**
+  String get deepEnterNonNegativeWholeMinutesOr;
+
+  /// No description provided for @deepSomeWorkRemainsUnscheduledExplicitAcknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'Some work remains unscheduled. Explicit acknowledgement is required.\n\n'**
+  String get deepSomeWorkRemainsUnscheduledExplicitAcknowledgement;
+
+  /// No description provided for @deepSlackTime.
+  ///
+  /// In en, this message translates to:
+  /// **' · {v0} slack'**
+  String deepSlackTime(String v0);
+
+  /// No description provided for @deepChooseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose time'**
+  String get deepChooseTime;
+
+  /// No description provided for @deepChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get deepChooseDate;
+
+  /// No description provided for @deepChooseADateAndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time.'**
+  String get deepChooseADateAndTime;
+
+  /// No description provided for @deepDateOnlyMeansEndOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Date only means end of day.'**
+  String get deepDateOnlyMeansEndOfDay;
+
+  /// No description provided for @deepDateOnlyMeansStartOfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Date only means start of day.'**
+  String get deepDateOnlyMeansStartOfDay;
+
+  /// No description provided for @deepMin.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get deepMin;
+
+  /// No description provided for @deepHr.
+  ///
+  /// In en, this message translates to:
+  /// **'hr'**
+  String get deepHr;
+
+  /// No description provided for @deep15Or1h30m.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5 or 1h 30m'**
+  String get deep15Or1h30m;
+
+  /// No description provided for @deepStartStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start → Start'**
+  String get deepStartStart;
+
+  /// No description provided for @deepStartFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Start → Finish'**
+  String get deepStartFinish;
+
+  /// No description provided for @deepFinishFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish → Finish'**
+  String get deepFinishFinish;
+
+  /// No description provided for @deepFinishStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish → Start'**
+  String get deepFinishStart;
+
+  /// No description provided for @deepLocallyEligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Locally eligible'**
+  String get deepLocallyEligible;
+
+  /// No description provided for @deepStartBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Start blocked'**
+  String get deepStartBlocked;
+
+  /// No description provided for @deepTimingUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing unverified'**
+  String get deepTimingUnverified;
+
+  /// No description provided for @deepNoTasksToAnalyse.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks to analyse'**
+  String get deepNoTasksToAnalyse;
+
+  /// No description provided for @deepCriticalPathNeedsEffortEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical path needs effort estimates'**
+  String get deepCriticalPathNeedsEffortEstimates;
+
+  /// No description provided for @deepParentTaskEffortNeedsClarification.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent-task effort needs clarification'**
+  String get deepParentTaskEffortNeedsClarification;
+
+  /// No description provided for @deepCriticalPathUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical path unavailable'**
+  String get deepCriticalPathUnavailable;
+
+  /// No description provided for @deepViewAllDependencies.
+  ///
+  /// In en, this message translates to:
+  /// **'View all dependencies'**
+  String get deepViewAllDependencies;
+
+  /// No description provided for @deepClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get deepClose;
+
+  /// No description provided for @deepLinkLag.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} · {v1} min lag'**
+  String deepLinkLag(String v0, String v1);
+
+  /// No description provided for @deepLocalDependencyEvidenceOnlyExternalPrerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'Local dependency evidence only. External prerequisites and calendar availability are not verified by this map.'**
+  String get deepLocalDependencyEvidenceOnlyExternalPrerequisites;
+
+  /// No description provided for @deepRestoreAutomaticPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore automatic position'**
+  String get deepRestoreAutomaticPosition;
+
+  /// No description provided for @deepMoveNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Move node'**
+  String get deepMoveNode;
+
+  /// No description provided for @deepSelectingPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Selecting position'**
+  String get deepSelectingPosition;
+
+  /// No description provided for @deepNoLocalDependents.
+  ///
+  /// In en, this message translates to:
+  /// **'No local dependents'**
+  String get deepNoLocalDependents;
+
+  /// No description provided for @deepDependents.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependents'**
+  String get deepDependents;
+
+  /// No description provided for @deepNoLocalPrerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'No local prerequisites'**
+  String get deepNoLocalPrerequisites;
+
+  /// No description provided for @deepPrerequisites.
+  ///
+  /// In en, this message translates to:
+  /// **'Prerequisites'**
+  String get deepPrerequisites;
+
+  /// No description provided for @deepDependencyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependencies ({v0})'**
+  String deepDependencyCount(String v0);
+
+  /// No description provided for @deepDependencyLagTimingIsUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency lag timing is unverified'**
+  String get deepDependencyLagTimingIsUnverified;
+
+  /// No description provided for @deepCompletionIsDependencyBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion is dependency-blocked'**
+  String get deepCompletionIsDependencyBlocked;
+
+  /// No description provided for @deepBaselineFloat.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} min baseline float'**
+  String deepBaselineFloat(String v0);
+
+  /// No description provided for @deepCriticalTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical task'**
+  String get deepCriticalTask;
+
+  /// No description provided for @deepTaskDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get deepTaskDetails;
+
+  /// No description provided for @deepEditTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get deepEditTask;
+
+  /// No description provided for @deepStartFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get deepStartFocus;
+
+  /// No description provided for @deepEstimatedEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} estimated'**
+  String deepEstimatedEffort(String v0);
+
+  /// No description provided for @deepEstimateNotProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate not provided'**
+  String get deepEstimateNotProvided;
+
+  /// No description provided for @deepRenameTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename task'**
+  String get deepRenameTask;
+
+  /// No description provided for @deepProjectMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Project map'**
+  String get deepProjectMap;
+
+  /// No description provided for @deepCreateProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Create project'**
+  String get deepCreateProject;
+
+  /// No description provided for @deepCreateTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get deepCreateTask;
+
+  /// No description provided for @deepNoProjectsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects yet'**
+  String get deepNoProjectsYet;
+
+  /// No description provided for @deepCreateAProjectThenAddOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a project, then add or assign tasks to it.'**
+  String get deepCreateAProjectThenAddOr;
+
+  /// No description provided for @deepNoTasksYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet'**
+  String get deepNoTasksYet;
+
+  /// No description provided for @deepAddATaskToBeginThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task to begin this project map.'**
+  String get deepAddATaskToBeginThis;
+
+  /// No description provided for @deepLoadingProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading projects'**
+  String get deepLoadingProjects;
+
+  /// No description provided for @deepLoadingProjectMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading project map'**
+  String get deepLoadingProjectMap;
+
+  /// No description provided for @deepProjectsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects unavailable'**
+  String get deepProjectsUnavailable;
+
+  /// No description provided for @deepTheLocalProjectListCouldNot.
+  ///
+  /// In en, this message translates to:
+  /// **'The local project list could not be loaded.'**
+  String get deepTheLocalProjectListCouldNot;
+
+  /// No description provided for @deepProjectMapUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Project map unavailable'**
+  String get deepProjectMapUnavailable;
+
+  /// No description provided for @deepTheProjectDependenciesCouldNotBe.
+  ///
+  /// In en, this message translates to:
+  /// **'The project dependencies could not be loaded.'**
+  String get deepTheProjectDependenciesCouldNotBe;
+
+  /// No description provided for @deepRefreshMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh map'**
+  String get deepRefreshMap;
+
+  /// No description provided for @deepChangeProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Change project'**
+  String get deepChangeProject;
+
+  /// No description provided for @deepPreviousProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous projects'**
+  String get deepPreviousProjects;
+
+  /// No description provided for @deepMoreProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'More projects'**
+  String get deepMoreProjects;
+
+  /// No description provided for @deepFindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Find task'**
+  String get deepFindTask;
+
+  /// No description provided for @deepSearchTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tasks'**
+  String get deepSearchTasks;
+
+  /// No description provided for @deepNoMatchingTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tasks'**
+  String get deepNoMatchingTasks;
+
+  /// No description provided for @deepMapOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Map options'**
+  String get deepMapOptions;
+
+  /// No description provided for @deepFitGraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit graph'**
+  String get deepFitGraph;
+
+  /// No description provided for @deepCenterSelectedTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Center selected task'**
+  String get deepCenterSelectedTask;
+
+  /// No description provided for @deepZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get deepZoomIn;
+
+  /// No description provided for @deepZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get deepZoomOut;
+
+  /// No description provided for @deepResetZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset zoom'**
+  String get deepResetZoom;
+
+  /// No description provided for @deepManageWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage workspace'**
+  String get deepManageWorkspace;
+
+  /// No description provided for @deepShowMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show map'**
+  String get deepShowMap;
+
+  /// No description provided for @deepProjectMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'Project milestones'**
+  String get deepProjectMilestones;
+
+  /// No description provided for @deepNoMilestones.
+  ///
+  /// In en, this message translates to:
+  /// **'No milestones'**
+  String get deepNoMilestones;
+
+  /// No description provided for @deepCriticalPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical path'**
+  String get deepCriticalPath;
+
+  /// No description provided for @deepCriticalPathOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical path only'**
+  String get deepCriticalPathOnly;
+
+  /// No description provided for @deepShowAllTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all tasks'**
+  String get deepShowAllTasks;
+
+  /// No description provided for @deepTheCriticalPathIsUnavailableFor.
+  ///
+  /// In en, this message translates to:
+  /// **'The critical path is unavailable for this project.'**
+  String get deepTheCriticalPathIsUnavailableFor;
+
+  /// No description provided for @deepSomeEquivalentPathsWereOmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Some equivalent paths were omitted.'**
+  String get deepSomeEquivalentPathsWereOmitted;
+
+  /// No description provided for @deepSavePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Save position'**
+  String get deepSavePosition;
+
+  /// No description provided for @deepChooseANewNodePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new node position'**
+  String get deepChooseANewNodePosition;
+
+  /// No description provided for @deepChooseAPositionAwayFromOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a position away from other nodes.'**
+  String get deepChooseAPositionAwayFromOther;
+
+  /// No description provided for @deepGraphPositionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph position saved'**
+  String get deepGraphPositionSaved;
+
+  /// No description provided for @deepAutomaticLayoutRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic layout restored'**
+  String get deepAutomaticLayoutRestored;
+
+  /// No description provided for @deepPositionCouldNotBeSavedLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Position could not be saved. Layout refreshed.'**
+  String get deepPositionCouldNotBeSavedLayout;
+
+  /// No description provided for @deepCreationIsNotAvailableInThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Creation is not available in this runtime.'**
+  String get deepCreationIsNotAvailableInThis;
+
+  /// No description provided for @deepTaskSavedWithoutAProjectFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Task saved without a project. Find it in Tasks.'**
+  String get deepTaskSavedWithoutAProjectFind;
+
+  /// No description provided for @deepTaskEditingRequiresAnUpdatedLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Task editing requires an updated local runtime.'**
+  String get deepTaskEditingRequiresAnUpdatedLocal;
+
+  /// No description provided for @deepTheTaskChangedReviewTheUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The task changed. Review the updated map.'**
+  String get deepTheTaskChangedReviewTheUpdated;
+
+  /// No description provided for @deepTaskRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Task renamed'**
+  String get deepTaskRenamed;
+
+  /// No description provided for @deepTaskUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Task updated'**
+  String get deepTaskUpdated;
+
+  /// No description provided for @deepFocusIsUnavailableReviewTheCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus is unavailable. Review the current session.'**
+  String get deepFocusIsUnavailableReviewTheCurrent;
+
+  /// No description provided for @deepPlannedFocusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned focus minutes'**
+  String get deepPlannedFocusMinutes;
+
+  /// No description provided for @deepProjectDependencyGraphUseTaskSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Project dependency graph. Use task search to select a task. Arrow keys pan, Home centers the task and F fits the graph.'**
+  String get deepProjectDependencyGraphUseTaskSearch;
+
+  /// No description provided for @deepMinuteDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} min'**
+  String deepMinuteDuration(String v0);
+
+  /// No description provided for @deepFocusTaskMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus on {v0}. Ending a session does not complete the task.'**
+  String deepFocusTaskMessage(String v0);
+
+  /// No description provided for @deepCriticalMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Baseline dependency path: {v0} min'**
+  String deepCriticalMinutes(String v0);
+
+  /// No description provided for @deepPathUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Path updated.'**
+  String get deepPathUpdated;
+
+  /// No description provided for @deepCouldNotSaveThisPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save this path.'**
+  String get deepCouldNotSaveThisPath;
+
+  /// No description provided for @deepTheProjectChangedPleaseTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The project changed. Please try again.'**
+  String get deepTheProjectChangedPleaseTryAgain;
+
+  /// No description provided for @deepEditProgressPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit progress path'**
+  String get deepEditProgressPath;
+
+  /// No description provided for @deepTheseTasksWouldFormALoop.
+  ///
+  /// In en, this message translates to:
+  /// **'These tasks would form a loop. Choose another task.'**
+  String get deepTheseTasksWouldFormALoop;
+
+  /// No description provided for @deepThisPathWouldFormALoop.
+  ///
+  /// In en, this message translates to:
+  /// **'This path would form a loop.'**
+  String get deepThisPathWouldFormALoop;
+
+  /// No description provided for @deepProgressPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress path'**
+  String get deepProgressPath;
+
+  /// No description provided for @deepWhichTaskDidYouWorkOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Which task did you work on before this one?'**
+  String get deepWhichTaskDidYouWorkOn;
+
+  /// No description provided for @deepPreviousTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous · {v0}'**
+  String deepPreviousTask(String v0);
+
+  /// No description provided for @deepAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get deepAutomatic;
+
+  /// No description provided for @deepDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get deepDisconnect;
+
+  /// No description provided for @deepTheseTasksAreAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'These tasks are already linked.'**
+  String get deepTheseTasksAreAlreadyLinked;
+
+  /// No description provided for @deepThisWouldCreateADependencyCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'This would create a dependency cycle.'**
+  String get deepThisWouldCreateADependencyCycle;
+
+  /// No description provided for @deepChooseADifferentTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different task.'**
+  String get deepChooseADifferentTask;
+
+  /// No description provided for @deepDisconnectTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect tasks?'**
+  String get deepDisconnectTasks;
+
+  /// No description provided for @deepBothTasksWillRemainThisRemoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Both tasks will remain. This removes the dependency and may change readiness.'**
+  String get deepBothTasksWillRemainThisRemoves;
+
+  /// No description provided for @deepHighlightPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight path'**
+  String get deepHighlightPath;
+
+  /// No description provided for @deepAutomaticRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic route'**
+  String get deepAutomaticRoute;
+
+  /// No description provided for @deepVia.
+  ///
+  /// In en, this message translates to:
+  /// **'Via '**
+  String get deepVia;
+
+  /// No description provided for @deepConnectOrEditLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect or edit links'**
+  String get deepConnectOrEditLinks;
+
+  /// No description provided for @deepAddPrerequisite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add prerequisite'**
+  String get deepAddPrerequisite;
+
+  /// No description provided for @deepAddSuccessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add successor'**
+  String get deepAddSuccessor;
+
+  /// No description provided for @deepDisconnectTasks2.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect tasks'**
+  String get deepDisconnectTasks2;
+
+  /// No description provided for @deepConnectTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect tasks'**
+  String get deepConnectTasks;
+
+  /// No description provided for @deepLagInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Lag in minutes'**
+  String get deepLagInMinutes;
+
+  /// No description provided for @deepEnterZeroOrAPositiveWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter zero or a positive whole number'**
+  String get deepEnterZeroOrAPositiveWhole;
+
+  /// No description provided for @deepHourDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} h'**
+  String deepHourDuration(String v0);
+
+  /// No description provided for @deepMixedDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} h {v1} min'**
+  String deepMixedDuration(String v0, String v1);
+
+  /// No description provided for @deepWholeHourEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}h ({v1} min)'**
+  String deepWholeHourEstimate(String v0, String v1);
+
+  /// No description provided for @deepMixedEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0}h {v1}m ({v2} min)'**
+  String deepMixedEstimate(String v0, String v1, String v2);
+
+  /// No description provided for @deepRecurrenceSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} series'**
+  String deepRecurrenceSeries(String v0);
+
+  /// No description provided for @deepChildSection.
+  ///
+  /// In en, this message translates to:
+  /// **'{v0} · {v1}'**
+  String deepChildSection(String v0, String v1);
+
+  /// No description provided for @deepReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened'**
+  String get deepReopened;
+
+  /// No description provided for @deepNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get deepNotStarted;
+
+  /// No description provided for @deepNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get deepNotSet;
+
+  /// No description provided for @deepDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get deepDismissed;
+
+  /// No description provided for @deepConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get deepConfirmed;
+
+  /// No description provided for @deepDeliverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliverable'**
+  String get deepDeliverable;
+
+  /// No description provided for @deepUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncertain'**
+  String get deepUncertain;
+
+  /// No description provided for @deepOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get deepOverdue;
+
+  /// No description provided for @deepOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get deepOnTrack;
+
+  /// No description provided for @deepWithinCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Within capacity'**
+  String get deepWithinCapacity;
+
+  /// No description provided for @deepInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient'**
+  String get deepInsufficient;
+
+  /// No description provided for @deepNotEvaluated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not evaluated'**
+  String get deepNotEvaluated;
+
+  /// No description provided for @deepPartialAllocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial allocation'**
+  String get deepPartialAllocation;
+
+  /// No description provided for @deepDeadlineMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline missed'**
+  String get deepDeadlineMissed;
+
+  /// No description provided for @deepNotApplicable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not applicable'**
+  String get deepNotApplicable;
 }
 
 class _AppLocalizationsDelegate

@@ -2705,4 +2705,2290 @@ class AppLocalizationsZh extends AppLocalizations {
   String taskProgress(int value) {
     return '已完成 $value%';
   }
+
+  @override
+  String get deepBack => '返回';
+
+  @override
+  String deepCreateRecord(String v0) {
+    return '创建$v0';
+  }
+
+  @override
+  String deepEditRecord(String v0) {
+    return '编辑$v0';
+  }
+
+  @override
+  String get deepChangeStatus => '更改状态';
+
+  @override
+  String get deepStatus => '状态';
+
+  @override
+  String deepAttachRecord(String v0) {
+    return '关联$v0';
+  }
+
+  @override
+  String get deepAttachTag => '关联标签';
+
+  @override
+  String deepRemoveFromTask(String v0) {
+    return '从此任务移除“$v0”？';
+  }
+
+  @override
+  String get deepRemoveTag => '移除标签';
+
+  @override
+  String get deepEdit => '编辑';
+
+  @override
+  String get deepArchive => '归档';
+
+  @override
+  String get deepArchiveThisRecord => '归档此记录？';
+
+  @override
+  String get deepRestore => '恢复';
+
+  @override
+  String get deepRestoreThisRecord => '恢复此记录？';
+
+  @override
+  String get deepTasks => '任务';
+
+  @override
+  String get deepMilestones => '里程碑';
+
+  @override
+  String get deepDeliverables => '交付成果';
+
+  @override
+  String get deepGoals => '目标';
+
+  @override
+  String get deepMetrics => '指标';
+
+  @override
+  String get deepRecordMeasurement => '记录测量值';
+
+  @override
+  String get deepMeasuredValue => '测量值';
+
+  @override
+  String get deepSaveMeasurement => '保存测量值';
+
+  @override
+  String get deepSubtasks => '子任务';
+
+  @override
+  String get deepDependencies => '依赖关系';
+
+  @override
+  String get deepDefinitionOfDone => '完成标准';
+
+  @override
+  String get deepTags => '标签';
+
+  @override
+  String get deepRecurrence => '重复规则';
+
+  @override
+  String get deepReviewCompletion => '检查完成情况';
+
+  @override
+  String get deepCompleteCriterion => '完成此项';
+
+  @override
+  String get deepCompletionEvidence => '完成依据';
+
+  @override
+  String get deepWaiveCriterion => '豁免此项';
+
+  @override
+  String get deepReasonForWaiver => '豁免原因';
+
+  @override
+  String get deepReopenCriterion => '重新打开此项';
+
+  @override
+  String get deepReopenThisCriterion => '重新打开此项？';
+
+  @override
+  String get deepRemoveDependency => '移除依赖';
+
+  @override
+  String get deepRemoveThisDependency => '移除此依赖关系？';
+
+  @override
+  String get deepPause => '暂停';
+
+  @override
+  String get deepPauseRecurringTasks => '暂停重复任务？';
+
+  @override
+  String get deepResume => '继续';
+
+  @override
+  String get deepResumeRecurringTasks => '继续重复任务？';
+
+  @override
+  String get deepStopSeries => '终止系列';
+
+  @override
+  String get deepStopThisRecurrenceSeries => '终止此重复任务系列？';
+
+  @override
+  String get deepMarkProcessed => '标记为已处理';
+
+  @override
+  String get deepMarkThisCaptureProcessedWithoutCreating => '标记为已处理且不创建项目？';
+
+  @override
+  String deepBackToRecords(String v0) {
+    return '返回$v0';
+  }
+
+  @override
+  String get deepStandaloneNoProjectMap => '独立任务 · 无项目图谱';
+
+  @override
+  String deepCurrentMeasurementWithUnit(String v0, String v1) {
+    return '当前值：$v0 $v1';
+  }
+
+  @override
+  String deepProgressPercent(String v0) {
+    return '进度：$v0%';
+  }
+
+  @override
+  String deepCaptureTimestamp(String v0) {
+    return '收集时间：$v0';
+  }
+
+  @override
+  String deepCaptureSource(String v0) {
+    return '来源：$v0';
+  }
+
+  @override
+  String get deepMoreActions => '更多操作';
+
+  @override
+  String get deepNativeOperationUnavailable => '本地功能不可用';
+
+  @override
+  String get deepInstallTheUpdatedFINISHLINENativeLibrary =>
+      '请安装新版 FINISHLINE 本地运行库。';
+
+  @override
+  String get deepRefresh => '刷新';
+
+  @override
+  String get deepCaptureIdea => '收集想法';
+
+  @override
+  String get deepAllTasks => '全部任务';
+
+  @override
+  String get deepReady => '就绪';
+
+  @override
+  String get deepInProgress => '进行中';
+
+  @override
+  String get deepOnHold => '已暂停';
+
+  @override
+  String get deepCompleted => '已完成';
+
+  @override
+  String get deepCancelled => '已取消';
+
+  @override
+  String get deepIncludeArchived => '包含已归档记录';
+
+  @override
+  String get deepLoadingLocalRecords => '正在加载本地记录';
+
+  @override
+  String get deepUnableToLoadRecords => '无法加载记录';
+
+  @override
+  String get deepRetry => '重试';
+
+  @override
+  String get deepNothingHereYet => '暂无内容';
+
+  @override
+  String get deepCreateARecordToBegin => '创建第一条记录即可开始。';
+
+  @override
+  String get deepArchived => '已归档';
+
+  @override
+  String get deepPreviousPage => '上一页';
+
+  @override
+  String deepPageNumber(String v0) {
+    return '第 $v0 页';
+  }
+
+  @override
+  String get deepNextPage => '下一页';
+
+  @override
+  String get deepAnExplanationIsRequired => '请填写说明。';
+
+  @override
+  String get deepReviewingCompletionCriteria => '正在检查完成标准';
+
+  @override
+  String get deepCompletionReviewUnavailable => '无法检查完成情况';
+
+  @override
+  String deepCompleteTaskPrompt(String v0) {
+    return '完成“$v0”？';
+  }
+
+  @override
+  String deepCompletionProgress(String v0, String v1) {
+    return '已完成 $v0/$v1 项必要条件。';
+  }
+
+  @override
+  String get deepExplainTheCompletionException => '说明例外完成的原因';
+
+  @override
+  String get deepCompletionRejected => '未能完成任务';
+
+  @override
+  String get deepSavingCompletion => '正在保存完成状态';
+
+  @override
+  String get deepConfirmCompletion => '确认完成';
+
+  @override
+  String get deepConfirmWithExceptions => '确认例外完成';
+
+  @override
+  String get deepCancel => '取消';
+
+  @override
+  String get deepSave => '保存';
+
+  @override
+  String deepFieldRequired(String v0) {
+    return '请填写$v0。';
+  }
+
+  @override
+  String get deepEnterAWholeNumber => '请输入整数。';
+
+  @override
+  String get deepEnterAFiniteNumber => '请输入有限数值。';
+
+  @override
+  String get deepWeekdaysMustBeNumbersFrom0 => '请用 0 至 6 的数字表示星期。';
+
+  @override
+  String get deepEachWeekdayMayBeSelectedOnly => '每个星期值只能选择一次。';
+
+  @override
+  String deepRelationAction(String v0, String v1) {
+    return '$v0$v1';
+  }
+
+  @override
+  String deepChangeRelation(String v0) {
+    return '更改$v0';
+  }
+
+  @override
+  String get deepAnalyzeCaptureLocally => '在本地分析想法';
+
+  @override
+  String get deepTimeZone => '时区';
+
+  @override
+  String get deepExplicitIANATimeZone => '指定 IANA 时区';
+
+  @override
+  String get deepAnalyze => '分析';
+
+  @override
+  String get deepReviewProjectObjective => '审核项目目标';
+
+  @override
+  String get deepProjectStructure => '项目结构';
+
+  @override
+  String get deepScope => '范围';
+
+  @override
+  String get deepCurrentProgress => '当前进度';
+
+  @override
+  String get deepConstraints => '限制条件';
+
+  @override
+  String get deepTargetDate => '目标日期';
+
+  @override
+  String get deepCustomOutlineTasks => '自定义大纲任务';
+
+  @override
+  String get deepForANewCustomOutlineEnter => '新建自定义大纲时，每行输入一个任务。';
+
+  @override
+  String get deepMaximumFocusBlockMinutes => '最长专注时长（分钟）';
+
+  @override
+  String get deepPreparationBufferMinutes => '准备时间（分钟）';
+
+  @override
+  String get deepRecoveryBreakMinutes => '恢复休息时长（分钟）';
+
+  @override
+  String get deepGenerateReviewedPreview => '生成审核预览';
+
+  @override
+  String get deepEnterAtLeastOneTaskFor => '请为自定义大纲至少输入一个任务。';
+
+  @override
+  String get deepReviewClarificationAnswers => '审核补充回答';
+
+  @override
+  String deepExpectedValue(String v0) {
+    return '预期类型：$v0';
+  }
+
+  @override
+  String get deepReviewAnswers => '审核回答';
+
+  @override
+  String deepEstimateTask(String v0) {
+    return '估算“$v0”';
+  }
+
+  @override
+  String get deepOptimisticMinutes => '乐观估计（分钟）';
+
+  @override
+  String get deepLikelyMinutes => '最可能耗时（分钟）';
+
+  @override
+  String get deepPessimisticMinutes => '悲观估计（分钟）';
+
+  @override
+  String get deepLifeArea => '生活领域';
+
+  @override
+  String get deepReviewEstimate => '审核估算';
+
+  @override
+  String get deepADurationRangeRequiresAllThree => '请同时填写三项估算值以确定时长范围。';
+
+  @override
+  String get deepEditReviewedProjectOutline => '编辑已审核的项目大纲';
+
+  @override
+  String deepKeepTask(String v0) {
+    return '保留$v0';
+  }
+
+  @override
+  String get deepTitle => '标题';
+
+  @override
+  String get deepDescription => '描述';
+
+  @override
+  String get deepAdditionalTasks => '附加任务';
+
+  @override
+  String get deepOneTaskPerLineRemovedTasks => '每行输入一个任务。移除任务也会移除已审核的相关依赖。';
+
+  @override
+  String get deepReviewEditedOutline => '审核修改后的大纲';
+
+  @override
+  String get deepAddDependency => '添加依赖';
+
+  @override
+  String get deepEditDependency => '编辑依赖';
+
+  @override
+  String get deepPredecessor => '前置任务';
+
+  @override
+  String get deepSuccessor => '后续任务';
+
+  @override
+  String get deepRelationship => '依赖类型';
+
+  @override
+  String get deepLagMinutes => '延迟时间（分钟）';
+
+  @override
+  String get deepReason => '原因';
+
+  @override
+  String get deepReviewDependencies => '审核依赖关系';
+
+  @override
+  String get deepRemoveDependencyFromTheProposal => '从提案中移除此依赖关系？';
+
+  @override
+  String get deepReviewRemoval => '审核移除操作';
+
+  @override
+  String get deepApproveCreationOfTheReviewedProject => '确认创建已审核的项目？';
+
+  @override
+  String get deepApproveAndCreateProject => '批准并创建项目';
+
+  @override
+  String get deepInterpretation => '分析结果';
+
+  @override
+  String deepCaptureType(String v0) {
+    return '类型：$v0';
+  }
+
+  @override
+  String deepCaptureConfidence(String v0) {
+    return '置信度：$v0';
+  }
+
+  @override
+  String deepCaptureReason(String v0) {
+    return '原因：$v0';
+  }
+
+  @override
+  String deepSuggestedTitleLabel(String v0) {
+    return '建议标题：$v0';
+  }
+
+  @override
+  String deepExtractedDeadline(String v0) {
+    return '提取的截止时间：$v0';
+  }
+
+  @override
+  String deepExtractedEffort(String v0) {
+    return '提取的工作量：$v0 分钟';
+  }
+
+  @override
+  String get deepSimilarRecords => '相似记录';
+
+  @override
+  String get deepNoSimilarRecordsReturned => '未找到相似记录。';
+
+  @override
+  String get deepDuplicateSearchWasNotCompleted => '未完成重复记录搜索。';
+
+  @override
+  String deepCapacityAssessment(String v0) {
+    return '可用时间评估：$v0';
+  }
+
+  @override
+  String get deepReviewProject => '审核项目';
+
+  @override
+  String get deepEditObjective => '编辑目标';
+
+  @override
+  String get deepClarification => '补充说明';
+
+  @override
+  String get deepRequiredBeforeApproval => '批准前必须填写';
+
+  @override
+  String deepEffortRange(String v0, String v1, String v2) {
+    return '$v0 至 $v1 分钟（最可能耗时 $v2 分钟）';
+  }
+
+  @override
+  String deepMinutesLabel(String v0) {
+    return '$v0 分钟';
+  }
+
+  @override
+  String get deepEstimateNotSupplied => '未提供估算';
+
+  @override
+  String get deepReviewTaskEstimate => '审核任务估算';
+
+  @override
+  String get deepReviewedProposal => '已审核的提案';
+
+  @override
+  String get deepPreviewOnlyNoProjectHasBeen => '仅供预览，尚未创建项目。';
+
+  @override
+  String get deepClarifyInputs => '补充信息';
+
+  @override
+  String get deepEditOutline => '编辑大纲';
+
+  @override
+  String get deepTasksAndEstimates => '任务与估算';
+
+  @override
+  String deepKnownWorkload(String v0) {
+    return '已知工作量：$v0 分钟';
+  }
+
+  @override
+  String deepDependencyCriticalPath(String v0) {
+    return '仅考虑依赖关系的关键路径：$v0 分钟';
+  }
+
+  @override
+  String deepMissingEstimateCount(String v0) {
+    return '未估时任务：$v0';
+  }
+
+  @override
+  String deepCapacityLabel(String v0) {
+    return '可用时间：$v0';
+  }
+
+  @override
+  String deepScheduleAssessment(String v0) {
+    return '排期评估：$v0';
+  }
+
+  @override
+  String deepPlacedCount(String v0) {
+    return '已安排任务：$v0';
+  }
+
+  @override
+  String deepUnplacedCount(String v0) {
+    return '未安排任务：$v0';
+  }
+
+  @override
+  String get deepApproveReviewedProject => '批准已审核的项目';
+
+  @override
+  String get deepNativeCompilerUnavailable => '本地分析引擎不可用';
+
+  @override
+  String get deepInstallTheCurrentFINISHLINENativeLibrary =>
+      '请安装当前版本的 FINISHLINE 本地运行库。';
+
+  @override
+  String get deepIdeaCompiler => '想法整理';
+
+  @override
+  String get deepAnalyzeCapture => '分析想法';
+
+  @override
+  String get deepAnalyzeAgain => '重新分析';
+
+  @override
+  String deepNativeOperationCouldNotBeCompleted(String v0) {
+    return '无法完成或验证本地操作。请先刷新再重试。$v0';
+  }
+
+  @override
+  String get deepTheProjectTimeZoneIsInvalid => '项目时区无效。请在项目设置中选择有效时区。';
+
+  @override
+  String get deepPlanningTimeZone => '计划时区';
+
+  @override
+  String get deepUseAnExplicitIANATimeZone =>
+      '请指定 IANA 时区。本地 Go 运行时将根据该时区计算日历边界和可用时间。';
+
+  @override
+  String get deepChangeTimeZone => '更改时区';
+
+  @override
+  String get deepAddWorkingHours => '添加工作时间';
+
+  @override
+  String get deepEditWorkingHours => '编辑工作时间';
+
+  @override
+  String get deepThisRecurringRuleAffectsNativePlanning =>
+      '此重复规则会影响可用时间，已有的任务承诺不会移动。';
+
+  @override
+  String get deepSaveWorkingHours => '保存工作时间';
+
+  @override
+  String get deepWeekday => '星期';
+
+  @override
+  String get deepStartTime => '开始时间';
+
+  @override
+  String get deepEndTime => '结束时间';
+
+  @override
+  String get deepEffectiveFrom => '生效日期';
+
+  @override
+  String get deepEffectiveUntil => '失效日期';
+
+  @override
+  String get deepYYYYMMDDOrEmpty => 'YYYY-MM-DD 或留空';
+
+  @override
+  String get deepWorkingHoursSaved => '工作时间已保存。';
+
+  @override
+  String get deepArchiveWorkingHours => '归档工作时间？';
+
+  @override
+  String get deepThisRuleWillNoLongerContribute =>
+      '此规则将不再计入未来的可用时间。已有的任务承诺保持不变。';
+
+  @override
+  String get deepArchiveRule => '归档规则';
+
+  @override
+  String get deepWorkingHoursArchived => '工作时间已归档。';
+
+  @override
+  String get deepAddCalendarBlock => '添加时间块';
+
+  @override
+  String get deepEditCalendarBlock => '编辑时间块';
+
+  @override
+  String get deepTimesUseTheDisplayedTimeZone =>
+      '时间以当前显示的时区为准。请输入 YYYY-MM-DD HH:mm 或带时区偏移的 RFC3339 时间。已有的任务承诺不会自动移动。';
+
+  @override
+  String get deepSaveCalendarBlock => '保存时间块';
+
+  @override
+  String get deepType => '类型';
+
+  @override
+  String get deepStart => '开始';
+
+  @override
+  String get deepEnd => '结束';
+
+  @override
+  String get deepCalendarBlockSaved => '时间块已保存。';
+
+  @override
+  String get deepArchiveCalendarBlock => '归档时间块？';
+
+  @override
+  String deepRemoveBlockMessage(String v0) {
+    return '将从当前日历中移除“$v0”。已有的任务承诺保持不变。';
+  }
+
+  @override
+  String get deepArchiveBlock => '归档时间块';
+
+  @override
+  String get deepCalendarBlockArchived => '时间块已归档。';
+
+  @override
+  String get deepResolveCommitment => '处理任务承诺';
+
+  @override
+  String deepResolveCommitmentMessage(String v0, String v1) {
+    return '$v0\n$v1\n\n此操作只更改承诺记录，任务完成状态保持不变。';
+  }
+
+  @override
+  String get deepConfirmResolution => '确认处理';
+
+  @override
+  String get deepOutcome => '结果';
+
+  @override
+  String get deepMissed => '已错过';
+
+  @override
+  String get deepFulfilled => '已履行';
+
+  @override
+  String get deepCommitmentResolutionRecorded => '已记录任务承诺的处理结果。';
+
+  @override
+  String get deepPostponeCommitment => '推迟任务承诺';
+
+  @override
+  String deepPostponeMessage(String v0) {
+    return '当前预留时间：\n$v0\n\n请使用带 UTC 偏移的 RFC3339 格式输入新时间。此次调整由你手动指定。';
+  }
+
+  @override
+  String get deepConfirmPostponement => '确认推迟';
+
+  @override
+  String get deepNewStart => '新的开始时间';
+
+  @override
+  String get deepNewEnd => '新的结束时间';
+
+  @override
+  String get deepReasonForPostponement => '推迟原因';
+
+  @override
+  String get deepEnterValidRFC3339TimestampsWithExplicit =>
+      '请输入带明确时区偏移的有效 RFC3339 时间。';
+
+  @override
+  String get deepCommitmentPostponedPreviousReservationPreservedIn =>
+      '任务承诺已推迟。原预留时间已保存在历史记录中。';
+
+  @override
+  String get deepEarliestStart => '最早开始时间';
+
+  @override
+  String get deepYYYYMMDDHHMmOr => 'YYYY-MM-DD HH:mm 或留空';
+
+  @override
+  String get deepMaximumFocusMinutes => '最长专注时长（分钟）';
+
+  @override
+  String get deepPreparationMinutes => '准备时间（分钟）';
+
+  @override
+  String get deepRecoveryMinutes => '恢复时间（分钟）';
+
+  @override
+  String get deepGenerateSchedulePreview => '生成排期预览';
+
+  @override
+  String get deepZeroDisablesEachFocusPreferenceAn =>
+      '填写 0 可停用对应的专注偏好。开始时间留空时，将使用所选日期或约 15 分钟后开始。此操作仅保存历史预览，不会创建任务承诺。';
+
+  @override
+  String get deepGenerateAndSavePreview => '生成并保存预览';
+
+  @override
+  String get deepSchedulePreviewSavedNoCommitmentsChanged =>
+      '排期预览已保存。已有的任务承诺保持不变。';
+
+  @override
+  String get deepConfirmTaskCommitment => '确认任务承诺';
+
+  @override
+  String deepConfirmReservationMessage(String v0, String v1, String v2) {
+    return '$v0\n$v1\n\n按排期版本 $v2 预留此工作时段。准备和恢复时间仅供参考，不会单独预留。本地引擎将重新验证该时段。';
+  }
+
+  @override
+  String get deepConfirmCommitment => '确认承诺';
+
+  @override
+  String get deepTaskCommitmentConfirmed => '已确认任务承诺。';
+
+  @override
+  String get deepReviewMissedWork => '检查错过的工作';
+
+  @override
+  String deepReviewMissedMessage(String v0) {
+    return '$v0\n\n请确认原定时段已结束且仍有工作未完成。请自行填写剩余工作量，系统不会根据已用时间推算。';
+  }
+
+  @override
+  String get deepGenerateAlternatives => '生成备选方案';
+
+  @override
+  String get deepConfirmedRemainingMinutes => '确认剩余时间（分钟）';
+
+  @override
+  String get deepAPositiveRemainingEffortIsRequired => '剩余工作量必须大于零。';
+
+  @override
+  String get deepAlternativesSavedForReviewNoWork => '备选方案已保存，等待审核。工作安排未变动。';
+
+  @override
+  String get deepApproveAlternativeSchedule => '批准备选排期';
+
+  @override
+  String deepApproveAlternativeMessage(String v0, String v1, String v2) {
+    return '策略：$v0\n基准版本：$v1\n\n$v2批准后将创建已接受的排期版本。现有日程和任务承诺保持不变。';
+  }
+
+  @override
+  String get deepApproveReviewedAlternative => '批准已审核的备选方案';
+
+  @override
+  String get deepReasonForSelectingThisAlternative => '选择此方案的原因';
+
+  @override
+  String get deepAcceptIncompleteSchedule => '接受未完成的排期';
+
+  @override
+  String get deepNo => '否';
+
+  @override
+  String get deepYesAcknowledgeUnscheduledWork => '是，确认仍有未排期的工作';
+
+  @override
+  String get deepIncompleteWorkMustBeExplicitlyAcknowledged => '请明确确认仍有未完成的排期。';
+
+  @override
+  String deepScheduleApproved(String v0) {
+    return '已批准排期版本 $v0。现有任务承诺保持不变。';
+  }
+
+  @override
+  String deepVersionNumber(String v0) {
+    return '版本 $v0';
+  }
+
+  @override
+  String get deepCompareScheduleVersions => '比较排期版本';
+
+  @override
+  String get deepCompareExactHistoricalAllocationsWithoutChanging =>
+      '比较历史时间分配，当前排期保持不变。';
+
+  @override
+  String get deepCompare => '比较';
+
+  @override
+  String get deepBaseline => '基准版本';
+
+  @override
+  String get deepTarget => '目标版本';
+
+  @override
+  String get deepCalendarUnavailable => '日历不可用';
+
+  @override
+  String get deepRefreshToLoadTheNativeCalendar => '请刷新以加载本地日历。';
+
+  @override
+  String get deepAddBlock => '添加时间块';
+
+  @override
+  String get deepNoActiveReservations => '暂无有效预留';
+
+  @override
+  String get deepNoCalendarBlocksOrActiveTask => '当天没有时间块或有效的任务承诺。';
+
+  @override
+  String get deepAvailability => '可用时间';
+
+  @override
+  String get deepNoRecurringWorkingHoursConfigured => '尚未设置重复工作时间。';
+
+  @override
+  String get deepReschedulingReview => '重新排期审核';
+
+  @override
+  String get deepPreviouslyApproved => '此前已批准';
+
+  @override
+  String get deepSavedProposal => '已保存提案';
+
+  @override
+  String get deepRemainingWork => '剩余工作量';
+
+  @override
+  String get deepAffectedTasks => '受影响的任务';
+
+  @override
+  String deepMissedAllocation(String v0) {
+    return '错过的时段：$v0';
+  }
+
+  @override
+  String get deepTheDependencyGraphHasChangedSince => '依赖图自基准版本后已有变更。';
+
+  @override
+  String get deepHistoricalDeadlineCannotBeMet => '无法满足原截止时间';
+
+  @override
+  String get deepRemainingWorkExceedsHistoricalCapacity => '剩余工作量超过原有可用时间';
+
+  @override
+  String deepMissingRiskCount(String v0) {
+    return '截止风险评估不完整。仍缺少 $v0 项估算。';
+  }
+
+  @override
+  String deepRiskSummary(String v0, String v1, String v2) {
+    return '$v0：$v1$v2';
+  }
+
+  @override
+  String get deepDependencyOnlyDeadlineMarginsAreOptimistic =>
+      '仅根据依赖关系计算的时间余量是乐观估计，无法保证按日历时间完成。';
+
+  @override
+  String get deepCompareAlternatives => '比较备选方案';
+
+  @override
+  String get deepSelectAnAlternativeToInspectIts => '选择一个方案查看变更。';
+
+  @override
+  String get deepKnownRemaining => '已知剩余工作量';
+
+  @override
+  String get deepUnallocatedWork => '未分配的工作量';
+
+  @override
+  String get deepUnknownEstimates => '未知估算';
+
+  @override
+  String get deepIncompleteAlternative => '方案不完整';
+
+  @override
+  String get deepApproveAlternative => '批准备选方案';
+
+  @override
+  String get deepCloseReviewWithoutApproval => '关闭审核且不批准';
+
+  @override
+  String get deepReviewClosedNoApprovalOrCommitment => '审核已关闭。审批和承诺均未变动。';
+
+  @override
+  String get deepSelectAProject => '选择项目';
+
+  @override
+  String get deepChooseAProjectInTheProject => '在项目地图中选择项目，然后打开计划生成排期。';
+
+  @override
+  String get deepProjectPlanning => '项目计划';
+
+  @override
+  String get deepProposalsDoNotReserveTimeConfirm =>
+      '提案不会预留时间。请先查看本地可行性报告，再逐项确认工作时段。';
+
+  @override
+  String get deepGenerateSchedule => '生成排期';
+
+  @override
+  String deepScheduleVersionLabel(String v0) {
+    return '排期版本 $v0';
+  }
+
+  @override
+  String get deepHistoricalAllocationSnapshotAnyNewCommitment =>
+      '历史分配快照。新增承诺需要根据当前限制重新进行本地验证。';
+
+  @override
+  String get deepNoScheduleSelected => '尚未选择排期';
+
+  @override
+  String get deepGenerateANewPreviewOrOpen => '请生成新预览或从历史记录中打开已保存的版本。';
+
+  @override
+  String get deepNoProjectHistorySelected => '尚未选择项目历史';
+
+  @override
+  String get deepChooseAProjectAndPlanningDate => '请选择项目和计划日期。';
+
+  @override
+  String get deepScheduleVersions => '排期版本';
+
+  @override
+  String get deepNoSavedScheduleVersionsForThis => '当天没有已保存的排期版本。';
+
+  @override
+  String get deepApprovedRescheduling => '已批准的重新排期';
+
+  @override
+  String get deepSavedVersion => '已保存版本';
+
+  @override
+  String deepScheduledCounts(String v0, String v1) {
+    return '已排期 $v0 项 · 未排期 $v1 项';
+  }
+
+  @override
+  String get deepOpenVersion => '打开版本';
+
+  @override
+  String get deepLatestVersions => '最新版本';
+
+  @override
+  String get deepOlderVersions => '较早版本';
+
+  @override
+  String get deepReschedulingProposals => '重新排期提案';
+
+  @override
+  String get deepPartialApprovalHistory => '审批历史不完整';
+
+  @override
+  String get deepTheNativeHistoryScanIsBounded => '本地历史扫描范围有限，可能还有更早的记录。';
+
+  @override
+  String get deepNoProposalsInTheReturnedHistory => '返回的历史记录中没有提案。';
+
+  @override
+  String deepBaselineVersion(String v0) {
+    return '基准版本 $v0';
+  }
+
+  @override
+  String deepApprovedVersion(String v0) {
+    return '已批准为版本 $v0';
+  }
+
+  @override
+  String get deepOpenReview => '打开审核';
+
+  @override
+  String get deepBackToWorkspace => '返回工作区';
+
+  @override
+  String get deepPlan => '计划';
+
+  @override
+  String get deepPlanning => '计划';
+
+  @override
+  String get deepRefreshPlanning => '刷新计划';
+
+  @override
+  String get deepCalendar => '日历';
+
+  @override
+  String get deepSchedule => '日程';
+
+  @override
+  String get deepHistory => '历史记录';
+
+  @override
+  String get deepPreviousPeriod => '上一时段';
+
+  @override
+  String get deepSelectDate => '选择日期';
+
+  @override
+  String get deepNextPeriod => '下一时段';
+
+  @override
+  String get deepToday => '今天';
+
+  @override
+  String get deepDay => '日';
+
+  @override
+  String get deep7Days => '7 天';
+
+  @override
+  String get deepUpdatingPlanningWorkspace => '正在更新计划工作区';
+
+  @override
+  String get deepPlanningNeedsAttention => '计划需要处理';
+
+  @override
+  String get deepPlanningUpdated => '计划已更新';
+
+  @override
+  String get deepCapacity => '可用时长';
+
+  @override
+  String get deepAvailabilityNotConfigured => '尚未设置可用时间';
+
+  @override
+  String get deepAddYourWorkingHoursBeforeGenerating =>
+      '请先添加工作时间再生成排期。未设置时不预设任何可用时间。';
+
+  @override
+  String get deepWorkingTime => '工作时间';
+
+  @override
+  String get deepCalendarFree => '日历空闲时间';
+
+  @override
+  String get deepUnreserved => '未预留时间';
+
+  @override
+  String get deepRemainingToday => '今日剩余时间';
+
+  @override
+  String get deepProportionOfWorkingTimeReserved => '已预留工作时间的比例';
+
+  @override
+  String deepReservedTime(String v0) {
+    return '已占用或预留 $v0';
+  }
+
+  @override
+  String get deepNoWorkingHoursApplyToThis => '当天未设置工作时间。';
+
+  @override
+  String deepFreeTime(String v0) {
+    return '空闲 $v0';
+  }
+
+  @override
+  String get deepCommitted => '已承诺';
+
+  @override
+  String get deepOverlappingReservation => '预留时间重叠';
+
+  @override
+  String get deepReservationActions => '预留操作';
+
+  @override
+  String get deepPostpone => '推迟';
+
+  @override
+  String get deepResolve => '处理';
+
+  @override
+  String deepEffectiveDates(String v0, String v1) {
+    return '$v0 至 $v1';
+  }
+
+  @override
+  String get deepArchiveWorkingHours2 => '归档工作时间';
+
+  @override
+  String deepShowMoreCount(String v0, String v1) {
+    return '显示更多（已显示 $v0 项，共 $v1 项）';
+  }
+
+  @override
+  String get deepFeasibility => '可行性';
+
+  @override
+  String get deepUnscheduledWorkRemains => '仍有工作未排期';
+
+  @override
+  String get deepNoUnscheduledEligibleWorkReported => '所有符合条件的工作均已排期';
+
+  @override
+  String get deepAllocatedWork => '已分配工作量';
+
+  @override
+  String get deepFreeCapacity => '剩余可用时间';
+
+  @override
+  String get deepPreparation => '准备';
+
+  @override
+  String get deepRecovery => '恢复';
+
+  @override
+  String get deepRemaining => '剩余';
+
+  @override
+  String get deepScheduled => '已排期';
+
+  @override
+  String get deepUnscheduled => '未排期';
+
+  @override
+  String get deepExcluded => '已排除';
+
+  @override
+  String get deepZeroDuration => '零时长';
+
+  @override
+  String deepGraphVersion(String v0, String v1) {
+    return '图谱修订版 $v0 · $v1';
+  }
+
+  @override
+  String get deepTaskAllocations => '任务分配';
+
+  @override
+  String get deepNoTaskAllocationsInThisSchedule => '此排期中没有任务分配。';
+
+  @override
+  String deepPreparationInterval(String v0) {
+    return '准备：$v0';
+  }
+
+  @override
+  String deepRecoveryInterval(String v0) {
+    return '恢复：$v0';
+  }
+
+  @override
+  String deepDeadlineLabel(String v0) {
+    return '截止时间：$v0';
+  }
+
+  @override
+  String get deepFindingsAndAlternatives => '分析结果与备选方案';
+
+  @override
+  String get deepTaskNotPresent => '无此任务';
+
+  @override
+  String get deepPlanComparison => '计划对比';
+
+  @override
+  String deepVersionComparison(String v0, String v1) {
+    return '版本 $v0 → $v1';
+  }
+
+  @override
+  String get deepBefore => '之前';
+
+  @override
+  String get deepAfter => '之后';
+
+  @override
+  String get deepWorkDifference => '工作量变化';
+
+  @override
+  String get deepChangedTasks => '已变更任务';
+
+  @override
+  String get deepPreviouslyUnscheduled => '此前未排期';
+
+  @override
+  String get deepNowUnscheduled => '当前未排期';
+
+  @override
+  String get deepNoTaskLevelAllocationDifferences => '任务分配没有变化。';
+
+  @override
+  String deepStartDifference(String v0) {
+    return '开始时间变化：$v0';
+  }
+
+  @override
+  String get deepPriority15 => '优先级（1–5）';
+
+  @override
+  String get deepStartDate => '开始日期';
+
+  @override
+  String get deepName => '名称';
+
+  @override
+  String get deepClassificationColor => '分类颜色';
+
+  @override
+  String get deepOptional => '可选';
+
+  @override
+  String get deepOrder => '排序';
+
+  @override
+  String get deepDesiredOutcome => '预期成果';
+
+  @override
+  String get deepSuccessCriteria => '成功标准';
+
+  @override
+  String get deepMetricName => '指标名称';
+
+  @override
+  String get deepDirection => '方向';
+
+  @override
+  String get deepTargetValue => '目标值';
+
+  @override
+  String get deepCurrentMeasurement => '当前测量值';
+
+  @override
+  String get deepBaselineValue => '基准值';
+
+  @override
+  String get deepUnit => '单位';
+
+  @override
+  String get deepAcceptableMinimum => '可接受的最小值';
+
+  @override
+  String get deepAcceptableMaximum => '可接受的最大值';
+
+  @override
+  String get deepTargetDateAndTime => '目标日期和时间';
+
+  @override
+  String get deepSequence => '顺序';
+
+  @override
+  String get deepAcceptanceCriteria => '验收标准';
+
+  @override
+  String get deepMilestone => '里程碑';
+
+  @override
+  String get deepTaskType => '任务类型';
+
+  @override
+  String get deepProject => '项目';
+
+  @override
+  String get deepParentTask => '父任务';
+
+  @override
+  String get deepMinimumEffortMinutes => '最少耗时（分钟）';
+
+  @override
+  String get deepLikelyEffortMinutes => '最可能耗时（分钟）';
+
+  @override
+  String get deepMaximumEffortMinutes => '最长耗时（分钟）';
+
+  @override
+  String get deepDeadlineType => '截止类型';
+
+  @override
+  String get deepDueDate => '截止日期';
+
+  @override
+  String get deepDueDateAndTime => '截止日期和时间';
+
+  @override
+  String get deepFlexibleUntil => '可灵活调整至';
+
+  @override
+  String get deepRequiredForCompletion => '完成所需';
+
+  @override
+  String get deepPosition => '位置';
+
+  @override
+  String get deepPredecessorTask => '前置任务';
+
+  @override
+  String get deepSuccessorTask => '后续任务';
+
+  @override
+  String get deepTagName => '标签名称';
+
+  @override
+  String get deepFrequency => '频率';
+
+  @override
+  String get deepInterval => '间隔';
+
+  @override
+  String get deepWeekdays => '星期';
+
+  @override
+  String get deepWeeklyRules0Sun1Mon => '每周重复：0 表示周日，1 表示周一，依此类推，6 表示周六';
+
+  @override
+  String get deepDayOfMonth => '每月日期';
+
+  @override
+  String get deepMonthlyRulesOnly => '仅适用于每月重复';
+
+  @override
+  String get deepLocalTime => '当地时间';
+
+  @override
+  String get deepEndDate => '结束日期';
+
+  @override
+  String get deepMaximumOccurrences => '最大重复次数';
+
+  @override
+  String get deepIdeaOrThought => '想法或灵感';
+
+  @override
+  String get deepProjects => '项目';
+
+  @override
+  String get deepLifeAreas => '生活领域';
+
+  @override
+  String get deepInbox => '收件箱';
+
+  @override
+  String get deepTaskDependency => '任务依赖';
+
+  @override
+  String get deepRecurring => '定期重复';
+
+  @override
+  String get deepProject2 => '项目';
+
+  @override
+  String get deepLifeArea2 => '生活领域';
+
+  @override
+  String get deepTask => '任务';
+
+  @override
+  String get deepMilestone2 => '里程碑';
+
+  @override
+  String get deepTag => '标签';
+
+  @override
+  String get deepGoals2 => '目标';
+
+  @override
+  String get deepMetrics2 => '指标';
+
+  @override
+  String get deepMilestones2 => '里程碑';
+
+  @override
+  String get deepDeliverables2 => '交付成果';
+
+  @override
+  String get deepInbox2 => '收件箱';
+
+  @override
+  String get deepDefinitionOfDone2 => '完成标准';
+
+  @override
+  String get deepDependencies2 => '依赖关系';
+
+  @override
+  String get deepRecurrence2 => '重复规则';
+
+  @override
+  String get deepMinimumEffort => '最少耗时';
+
+  @override
+  String get deepLikelyEffort => '最可能耗时';
+
+  @override
+  String get deepMaximumEffort => '最长耗时';
+
+  @override
+  String get deepSelect => '选择';
+
+  @override
+  String get deepSelectOrCreate => '选择或创建';
+
+  @override
+  String get deepOngoing => '持续有效';
+
+  @override
+  String get deepSunday => '星期日';
+
+  @override
+  String get deepMonday => '星期一';
+
+  @override
+  String get deepTuesday => '星期二';
+
+  @override
+  String get deepWednesday => '星期三';
+
+  @override
+  String get deepThursday => '星期四';
+
+  @override
+  String get deepFriday => '星期五';
+
+  @override
+  String get deepSaturday => '星期六';
+
+  @override
+  String get deepAppointment => '日程';
+
+  @override
+  String get deepProtectedTime => '受保护时段';
+
+  @override
+  String get deepBreak => '休息';
+
+  @override
+  String get deepUnavailable => '不可用';
+
+  @override
+  String get deepNotAllocated => '未分配';
+
+  @override
+  String get deepAllocated => '已分配';
+
+  @override
+  String get deepAlreadyCommitted => '已承诺';
+
+  @override
+  String get deepRemainingEffortUnknown => '剩余工作量未知';
+
+  @override
+  String get deepPreparationRequired => '需要准备';
+
+  @override
+  String get deepEstimateRequired => '需要估算';
+
+  @override
+  String get deepBlockedByDependencies => '受依赖阻塞';
+
+  @override
+  String get deepExceedsFocusDurationLimit => '超出专注时长限制';
+
+  @override
+  String get deepInsufficientPreparationOrRecoveryTime => '准备或恢复时间不足';
+
+  @override
+  String get deepInsufficientCapacity => '可用时间不足';
+
+  @override
+  String get deepPriorityFirst => '优先级优先';
+
+  @override
+  String get deepDeadlineFirst => '截止日期优先';
+
+  @override
+  String get deepAffectedWorkFirst => '受影响的工作优先';
+
+  @override
+  String get deepActive => '进行中';
+
+  @override
+  String get deepDraft => '草稿';
+
+  @override
+  String get deepPlanned => '已计划';
+
+  @override
+  String get deepPaused => '已暂停';
+
+  @override
+  String get deepAccepted => '已接受';
+
+  @override
+  String get deepRejected => '已拒绝';
+
+  @override
+  String get deepProcessed => '已处理';
+
+  @override
+  String get deepWaived => '已豁免';
+
+  @override
+  String get deepOpen => '未完成';
+
+  @override
+  String get deepHard => '硬性截止';
+
+  @override
+  String get deepFlexible => '弹性截止';
+
+  @override
+  String get deepTask2 => '任务';
+
+  @override
+  String get deepHabit => '习惯';
+
+  @override
+  String get deepEvent => '事件';
+
+  @override
+  String get deepIncrease => '增加';
+
+  @override
+  String get deepDecrease => '减少';
+
+  @override
+  String get deepMaintain => '保持';
+
+  @override
+  String get deepDaily => '每天';
+
+  @override
+  String get deepWeekly => '每周';
+
+  @override
+  String get deepMonthly => '每月';
+
+  @override
+  String get deepFinishToStart => '完成后开始';
+
+  @override
+  String get deepStartToStart => '同时开始';
+
+  @override
+  String get deepFinishToFinish => '同时完成';
+
+  @override
+  String get deepStartToFinish => '开始后完成';
+
+  @override
+  String get deepThesisProject => '论文项目';
+
+  @override
+  String get deepSoftwareProject => '软件项目';
+
+  @override
+  String get deepJobSearch => '求职';
+
+  @override
+  String get deepCustom => '自定义';
+
+  @override
+  String get deepComplete => '完成';
+
+  @override
+  String get deepWaive => '豁免';
+
+  @override
+  String get deepReopen => '重新打开';
+
+  @override
+  String get deepRemove => '移除';
+
+  @override
+  String get deepStop => '停止';
+
+  @override
+  String get deepProcess => '处理';
+
+  @override
+  String get deepManual => '手动';
+
+  @override
+  String get deepWithinRange => '范围内';
+
+  @override
+  String get deepAboveRange => '高于范围';
+
+  @override
+  String get deepBelowRange => '低于范围';
+
+  @override
+  String get deepAtRisk => '有风险';
+
+  @override
+  String get deepBlocked => '已阻塞';
+
+  @override
+  String get deepUnknown => '未知';
+
+  @override
+  String get deepRisk => '风险';
+
+  @override
+  String get deepCritical => '关键';
+
+  @override
+  String get deepLate => '已逾期';
+
+  @override
+  String get deepFeasible => '可行';
+
+  @override
+  String get deepInfeasible => '不可行';
+
+  @override
+  String get deepPartial => '部分完成';
+
+  @override
+  String get deepUnallocated => '未分配';
+
+  @override
+  String get deepUnchanged => '未变化';
+
+  @override
+  String get deepAdded => '已添加';
+
+  @override
+  String get deepRemoved => '已移除';
+
+  @override
+  String get deepChanged => '已变更';
+
+  @override
+  String get deepPending => '待处理';
+
+  @override
+  String get deepNotConfigured => '尚未配置';
+
+  @override
+  String get deepConfigured => '已配置';
+
+  @override
+  String get deepNotAssessed => '未评估';
+
+  @override
+  String get deepAvailable => '可用';
+
+  @override
+  String get deepYes => '是';
+
+  @override
+  String get deepGoal => '目标';
+
+  @override
+  String get deepIdea => '想法';
+
+  @override
+  String get deepNote => '笔记';
+
+  @override
+  String get deepCapture => '收集项';
+
+  @override
+  String get deepText => '文本';
+
+  @override
+  String get deepNumber => '数字';
+
+  @override
+  String get deepDate => '日期';
+
+  @override
+  String get deepString => '文本';
+
+  @override
+  String get deepBoolean => '布尔值';
+
+  @override
+  String get deepSelectATimeZone => '请选择时区。';
+
+  @override
+  String get deepSelectASupportedTimeZone => '请选择支持的时区。';
+
+  @override
+  String get deepEnterADateInYearMonth => '请按年、月、日的顺序输入日期。';
+
+  @override
+  String get deepEnterAValidCalendarDate => '请输入有效日期。';
+
+  @override
+  String get deepThisCalendarDateDoesNotExist => '此日期不存在。';
+
+  @override
+  String get deepEnterADateOptionallyFollowedBy => '请输入日期，可在后面添加时间，例如09:30。';
+
+  @override
+  String get deepEnterAValidTime => '请输入有效时间。';
+
+  @override
+  String get deepTheTimeOffsetIsInvalid => '时间偏移无效。';
+
+  @override
+  String get deepChooseASpecificTime => '请选择具体时间。';
+
+  @override
+  String get deepTheSelectedDateAndTimeAre => '所选日期和时间无效。';
+
+  @override
+  String get deepThisTimeDoesNotExistBecause => '由于夏令时切换，此时间不存在。请选择其他时间。';
+
+  @override
+  String get deepThisTimeOccursTwiceBecauseThe =>
+      '由于夏令时切换，此时间出现两次。请选择其他时间或指定时区偏移。';
+
+  @override
+  String get deepTheSelectedTimeIsOutsideThe => '所选时间超出支持范围。';
+
+  @override
+  String get deepEffortCannotBeNegative => '工作量不能为负数。';
+
+  @override
+  String get deepProvideAllThreeEffortEstimatesOr => '请填写全部三项估算值，或仅填写最可能耗时。';
+
+  @override
+  String get deepEffortMustBeOrderedMinimumLikely => '估算值必须满足最少耗时≤最可能耗时≤最长耗时。';
+
+  @override
+  String get deepChooseEitherADateOnlyDeadline => '请选择截止日期或具体截止时间。';
+
+  @override
+  String get deepSetADueDateOrClear => '请设置截止日期或清空截止字段。';
+
+  @override
+  String get deepAHardDeadlineCannotHaveA => '硬性截止时间不能设置弹性调整范围。';
+
+  @override
+  String get deepFlexibleUntilCannotBeEarlierThan => '弹性调整期限不能早于截止日期。';
+
+  @override
+  String get deepPlanningDurationsMustBeBetween0 => '计划时长必须在0到1440分钟之间。';
+
+  @override
+  String get deepTheRecordChangedOrConflictsWith => '记录已变化或存在冲突。请重新加载并检查后重试。';
+
+  @override
+  String get deepTheSubmittedValuesAreInvalidReview => '提交的值无效，请检查字段及限制条件。';
+
+  @override
+  String get deepTheCurrentStateDoesNotAllow => '当前状态不允许此操作。';
+
+  @override
+  String get deepTheRecordNoLongerExistsOr => '记录已不存在或暂不可用。';
+
+  @override
+  String get deepUpdateTheNativeFINISHLINELibraryTo =>
+      '请更新FINISHLINE本地运行库后使用此功能。';
+
+  @override
+  String get deepTheLocalConnectionChangedReloadBefore => '本地连接已变化，请重新加载后重试。';
+
+  @override
+  String get deepTheOperationCouldNotBeCompleted => '操作未能完成。';
+
+  @override
+  String get deepEnterNonNegativeWholeMinutesOr =>
+      '请输入非负整数分钟数或准确的小时数，例如1.5或1h30m。';
+
+  @override
+  String get deepSomeWorkRemainsUnscheduledExplicitAcknowledgement =>
+      '仍有工作未排期，请明确确认。\n\n';
+
+  @override
+  String deepSlackTime(String v0) {
+    return ' · 余量 $v0';
+  }
+
+  @override
+  String get deepChooseTime => '选择时间';
+
+  @override
+  String get deepChooseDate => '选择日期';
+
+  @override
+  String get deepChooseADateAndTime => '请选择日期和时间。';
+
+  @override
+  String get deepDateOnlyMeansEndOfDay => '只选日期时，以当天结束为准。';
+
+  @override
+  String get deepDateOnlyMeansStartOfDay => '只选日期时，以当天开始为准。';
+
+  @override
+  String get deepMin => '分钟';
+
+  @override
+  String get deepHr => '小时';
+
+  @override
+  String get deep15Or1h30m => '1.5 或 1h 30m';
+
+  @override
+  String get deepStartStart => '开始 → 开始';
+
+  @override
+  String get deepStartFinish => '开始 → 完成';
+
+  @override
+  String get deepFinishFinish => '完成 → 完成';
+
+  @override
+  String get deepFinishStart => '完成 → 开始';
+
+  @override
+  String get deepLocallyEligible => '可以开始';
+
+  @override
+  String get deepStartBlocked => '开始受阻';
+
+  @override
+  String get deepTimingUnverified => '时间待验证';
+
+  @override
+  String get deepNoTasksToAnalyse => '暂无可分析的任务';
+
+  @override
+  String get deepCriticalPathNeedsEffortEstimates => '关键路径需要工作量估算';
+
+  @override
+  String get deepParentTaskEffortNeedsClarification => '请核实父任务工作量';
+
+  @override
+  String get deepCriticalPathUnavailable => '关键路径不可用';
+
+  @override
+  String get deepViewAllDependencies => '查看全部依赖';
+
+  @override
+  String get deepClose => '关闭';
+
+  @override
+  String deepLinkLag(String v0, String v1) {
+    return '$v0 · 延迟 $v1 分钟';
+  }
+
+  @override
+  String get deepLocalDependencyEvidenceOnlyExternalPrerequisites =>
+      '仅显示本地依赖信息。图谱未验证外部前置条件和日历可用时间。';
+
+  @override
+  String get deepRestoreAutomaticPosition => '恢复自动布局';
+
+  @override
+  String get deepMoveNode => '移动节点';
+
+  @override
+  String get deepSelectingPosition => '正在选择位置';
+
+  @override
+  String get deepNoLocalDependents => '暂无本地后续任务';
+
+  @override
+  String get deepDependents => '后续任务';
+
+  @override
+  String get deepNoLocalPrerequisites => '暂无本地前置任务';
+
+  @override
+  String get deepPrerequisites => '前置任务';
+
+  @override
+  String deepDependencyCount(String v0) {
+    return '依赖关系（$v0）';
+  }
+
+  @override
+  String get deepDependencyLagTimingIsUnverified => '依赖延迟时间尚未验证';
+
+  @override
+  String get deepCompletionIsDependencyBlocked => '依赖关系阻止任务完成';
+
+  @override
+  String deepBaselineFloat(String v0) {
+    return '基准浮动时间 $v0 分钟';
+  }
+
+  @override
+  String get deepCriticalTask => '关键任务';
+
+  @override
+  String get deepTaskDetails => '任务详情';
+
+  @override
+  String get deepEditTask => '编辑任务';
+
+  @override
+  String get deepStartFocus => '开始专注';
+
+  @override
+  String deepEstimatedEffort(String v0) {
+    return '预计 $v0';
+  }
+
+  @override
+  String get deepEstimateNotProvided => '未提供估算';
+
+  @override
+  String get deepRenameTask => '重命名任务';
+
+  @override
+  String get deepProjectMap => '项目地图';
+
+  @override
+  String get deepCreateProject => '创建项目';
+
+  @override
+  String get deepCreateTask => '创建任务';
+
+  @override
+  String get deepNoProjectsYet => '暂无项目';
+
+  @override
+  String get deepCreateAProjectThenAddOr => '创建项目，然后添加任务或将现有任务分配到项目。';
+
+  @override
+  String get deepNoTasksYet => '暂无任务';
+
+  @override
+  String get deepAddATaskToBeginThis => '添加任务，开始构建项目地图。';
+
+  @override
+  String get deepLoadingProjects => '正在加载项目';
+
+  @override
+  String get deepLoadingProjectMap => '正在加载项目地图';
+
+  @override
+  String get deepProjectsUnavailable => '项目列表不可用';
+
+  @override
+  String get deepTheLocalProjectListCouldNot => '无法读取本地项目列表。';
+
+  @override
+  String get deepProjectMapUnavailable => '项目地图不可用';
+
+  @override
+  String get deepTheProjectDependenciesCouldNotBe => '无法加载项目依赖关系，请刷新后重试。';
+
+  @override
+  String get deepRefreshMap => '刷新地图';
+
+  @override
+  String get deepChangeProject => '切换项目';
+
+  @override
+  String get deepPreviousProjects => '上一页';
+
+  @override
+  String get deepMoreProjects => '下一页';
+
+  @override
+  String get deepFindTask => '查找任务';
+
+  @override
+  String get deepSearchTasks => '搜索任务';
+
+  @override
+  String get deepNoMatchingTasks => '没有匹配的任务';
+
+  @override
+  String get deepMapOptions => '地图选项';
+
+  @override
+  String get deepFitGraph => '适应画布';
+
+  @override
+  String get deepCenterSelectedTask => '居中所选任务';
+
+  @override
+  String get deepZoomIn => '放大';
+
+  @override
+  String get deepZoomOut => '缩小';
+
+  @override
+  String get deepResetZoom => '重置缩放';
+
+  @override
+  String get deepManageWorkspace => '管理工作区';
+
+  @override
+  String get deepShowMap => '显示地图';
+
+  @override
+  String get deepProjectMilestones => '项目里程碑';
+
+  @override
+  String get deepNoMilestones => '暂无里程碑';
+
+  @override
+  String get deepCriticalPath => '关键路径';
+
+  @override
+  String get deepCriticalPathOnly => '仅显示关键路径';
+
+  @override
+  String get deepShowAllTasks => '显示全部任务';
+
+  @override
+  String get deepTheCriticalPathIsUnavailableFor => '当前项目没有可用的关键路径。';
+
+  @override
+  String get deepSomeEquivalentPathsWereOmitted => '部分等效路径已省略。';
+
+  @override
+  String get deepSavePosition => '保存位置';
+
+  @override
+  String get deepChooseANewNodePosition => '选择新的节点位置';
+
+  @override
+  String get deepChooseAPositionAwayFromOther => '请选择远离其他节点的位置。';
+
+  @override
+  String get deepGraphPositionSaved => '节点位置已保存';
+
+  @override
+  String get deepAutomaticLayoutRestored => '已恢复自动布局';
+
+  @override
+  String get deepPositionCouldNotBeSavedLayout => '无法保存位置，地图已刷新。';
+
+  @override
+  String get deepCreationIsNotAvailableInThis => '当前运行环境不支持创建操作。';
+
+  @override
+  String get deepTaskSavedWithoutAProjectFind => '任务已保存，可在任务页面查看。';
+
+  @override
+  String get deepTaskEditingRequiresAnUpdatedLocal => '当前运行环境不支持编辑任务。';
+
+  @override
+  String get deepTheTaskChangedReviewTheUpdated => '任务已发生变化，请刷新地图后重试。';
+
+  @override
+  String get deepTaskRenamed => '任务已重命名';
+
+  @override
+  String get deepTaskUpdated => '任务已更新';
+
+  @override
+  String get deepFocusIsUnavailableReviewTheCurrent => '暂时无法开始专注，请检查当前专注会话。';
+
+  @override
+  String get deepPlannedFocusMinutes => '计划专注分钟数';
+
+  @override
+  String get deepProjectDependencyGraphUseTaskSearch =>
+      '项目依赖图。通过搜索选择任务，使用方向键移动画布。';
+
+  @override
+  String deepMinuteDuration(String v0) {
+    return '$v0 分钟';
+  }
+
+  @override
+  String deepFocusTaskMessage(String v0) {
+    return '专注于“$v0”。结束专注不会自动完成任务。';
+  }
+
+  @override
+  String deepCriticalMinutes(String v0) {
+    return '基准依赖路径需要 $v0 分钟';
+  }
+
+  @override
+  String get deepPathUpdated => '路径已更新。';
+
+  @override
+  String get deepCouldNotSaveThisPath => '无法保存此路径。';
+
+  @override
+  String get deepTheProjectChangedPleaseTryAgain => '项目已更改，请重试。';
+
+  @override
+  String get deepEditProgressPath => '编辑进度路径';
+
+  @override
+  String get deepTheseTasksWouldFormALoop => '这些任务会形成循环，请选择其他任务。';
+
+  @override
+  String get deepThisPathWouldFormALoop => '此路径会形成循环。';
+
+  @override
+  String get deepProgressPath => '进度路径';
+
+  @override
+  String get deepWhichTaskDidYouWorkOn => '在此任务之前，你处理的是哪个任务？';
+
+  @override
+  String deepPreviousTask(String v0) {
+    return '上一个任务 · $v0';
+  }
+
+  @override
+  String get deepAutomatic => '自动';
+
+  @override
+  String get deepDisconnect => '断开';
+
+  @override
+  String get deepTheseTasksAreAlreadyLinked => '这两个任务已连接。';
+
+  @override
+  String get deepThisWouldCreateADependencyCycle => '此连接将形成循环依赖。';
+
+  @override
+  String get deepChooseADifferentTask => '请选择其他任务。';
+
+  @override
+  String get deepDisconnectTasks => '断开任务连接？';
+
+  @override
+  String get deepBothTasksWillRemainThisRemoves => '保留两个任务。移除此依赖可能会改变任务的可开始状态。';
+
+  @override
+  String get deepHighlightPath => '高亮路径';
+
+  @override
+  String get deepAutomaticRoute => '自动选择路径';
+
+  @override
+  String get deepVia => '经过 ';
+
+  @override
+  String get deepConnectOrEditLinks => '连接或编辑依赖';
+
+  @override
+  String get deepAddPrerequisite => '添加前置任务';
+
+  @override
+  String get deepAddSuccessor => '添加后续任务';
+
+  @override
+  String get deepDisconnectTasks2 => '断开任务连接';
+
+  @override
+  String get deepConnectTasks => '连接任务';
+
+  @override
+  String get deepLagInMinutes => '延迟时间（分钟）';
+
+  @override
+  String get deepEnterZeroOrAPositiveWhole => '请输入非负整数';
+
+  @override
+  String deepHourDuration(String v0) {
+    return '$v0 小时';
+  }
+
+  @override
+  String deepMixedDuration(String v0, String v1) {
+    return '$v0 小时 $v1 分钟';
+  }
+
+  @override
+  String deepWholeHourEstimate(String v0, String v1) {
+    return '$v0 小时（$v1 分钟）';
+  }
+
+  @override
+  String deepMixedEstimate(String v0, String v1, String v2) {
+    return '$v0 小时 $v1 分钟（$v2 分钟）';
+  }
+
+  @override
+  String deepRecurrenceSeries(String v0) {
+    return '$v0系列';
+  }
+
+  @override
+  String deepChildSection(String v0, String v1) {
+    return '$v0 · $v1';
+  }
+
+  @override
+  String get deepReopened => '已重新打开';
+
+  @override
+  String get deepNotStarted => '尚未开始';
+
+  @override
+  String get deepNotSet => '未设置';
+
+  @override
+  String get deepDismissed => '已忽略';
+
+  @override
+  String get deepConfirmed => '已确认';
+
+  @override
+  String get deepDeliverable => '交付成果';
+
+  @override
+  String get deepUncertain => '不确定';
+
+  @override
+  String get deepOverdue => '已逾期';
+
+  @override
+  String get deepOnTrack => '进展正常';
+
+  @override
+  String get deepWithinCapacity => '未超出可用时间';
+
+  @override
+  String get deepInsufficient => '不足';
+
+  @override
+  String get deepNotEvaluated => '未评估';
+
+  @override
+  String get deepPartialAllocation => '部分分配';
+
+  @override
+  String get deepDeadlineMissed => '错过截止时间';
+
+  @override
+  String get deepNotApplicable => '不适用';
 }

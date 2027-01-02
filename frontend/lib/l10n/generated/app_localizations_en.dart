@@ -2907,4 +2907,2371 @@ class AppLocalizationsEn extends AppLocalizations {
   String taskProgress(int value) {
     return '$value% complete';
   }
+
+  @override
+  String get deepBack => 'Back';
+
+  @override
+  String deepCreateRecord(String v0) {
+    return 'Create $v0';
+  }
+
+  @override
+  String deepEditRecord(String v0) {
+    return 'Edit $v0';
+  }
+
+  @override
+  String get deepChangeStatus => 'Change status';
+
+  @override
+  String get deepStatus => 'Status';
+
+  @override
+  String deepAttachRecord(String v0) {
+    return 'Attach $v0';
+  }
+
+  @override
+  String get deepAttachTag => 'Attach tag';
+
+  @override
+  String deepRemoveFromTask(String v0) {
+    return 'Remove $v0 from this task?';
+  }
+
+  @override
+  String get deepRemoveTag => 'Remove tag';
+
+  @override
+  String get deepEdit => 'Edit';
+
+  @override
+  String get deepArchive => 'Archive';
+
+  @override
+  String get deepArchiveThisRecord => 'Archive this record?';
+
+  @override
+  String get deepRestore => 'Restore';
+
+  @override
+  String get deepRestoreThisRecord => 'Restore this record?';
+
+  @override
+  String get deepTasks => 'Tasks';
+
+  @override
+  String get deepMilestones => 'Milestones';
+
+  @override
+  String get deepDeliverables => 'Deliverables';
+
+  @override
+  String get deepGoals => 'Goals';
+
+  @override
+  String get deepMetrics => 'Metrics';
+
+  @override
+  String get deepRecordMeasurement => 'Record measurement';
+
+  @override
+  String get deepMeasuredValue => 'Measured value';
+
+  @override
+  String get deepSaveMeasurement => 'Save measurement';
+
+  @override
+  String get deepSubtasks => 'Subtasks';
+
+  @override
+  String get deepDependencies => 'Dependencies';
+
+  @override
+  String get deepDefinitionOfDone => 'Definition of done';
+
+  @override
+  String get deepTags => 'Tags';
+
+  @override
+  String get deepRecurrence => 'Recurrence';
+
+  @override
+  String get deepReviewCompletion => 'Review completion';
+
+  @override
+  String get deepCompleteCriterion => 'Complete criterion';
+
+  @override
+  String get deepCompletionEvidence => 'Completion evidence';
+
+  @override
+  String get deepWaiveCriterion => 'Waive criterion';
+
+  @override
+  String get deepReasonForWaiver => 'Reason for waiver';
+
+  @override
+  String get deepReopenCriterion => 'Reopen criterion';
+
+  @override
+  String get deepReopenThisCriterion => 'Reopen this criterion?';
+
+  @override
+  String get deepRemoveDependency => 'Remove dependency';
+
+  @override
+  String get deepRemoveThisDependency => 'Remove this dependency?';
+
+  @override
+  String get deepPause => 'Pause';
+
+  @override
+  String get deepPauseRecurringTasks => 'Pause recurring tasks?';
+
+  @override
+  String get deepResume => 'Resume';
+
+  @override
+  String get deepResumeRecurringTasks => 'Resume recurring tasks?';
+
+  @override
+  String get deepStopSeries => 'Stop series';
+
+  @override
+  String get deepStopThisRecurrenceSeries => 'Stop this recurrence series?';
+
+  @override
+  String get deepMarkProcessed => 'Mark processed';
+
+  @override
+  String get deepMarkThisCaptureProcessedWithoutCreating =>
+      'Mark this capture processed without creating a project?';
+
+  @override
+  String deepBackToRecords(String v0) {
+    return 'Back to $v0';
+  }
+
+  @override
+  String get deepStandaloneNoProjectMap => 'Standalone · No project map';
+
+  @override
+  String deepCurrentMeasurementWithUnit(String v0, String v1) {
+    return 'Current: $v0 $v1';
+  }
+
+  @override
+  String deepProgressPercent(String v0) {
+    return 'Progress: $v0%';
+  }
+
+  @override
+  String deepCaptureTimestamp(String v0) {
+    return 'Captured: $v0';
+  }
+
+  @override
+  String deepCaptureSource(String v0) {
+    return 'Source: $v0';
+  }
+
+  @override
+  String get deepMoreActions => 'More actions';
+
+  @override
+  String get deepNativeOperationUnavailable => 'Native operation unavailable';
+
+  @override
+  String get deepInstallTheUpdatedFINISHLINENativeLibrary =>
+      'Install the updated FINISHLINE native library.';
+
+  @override
+  String get deepRefresh => 'Refresh';
+
+  @override
+  String get deepCaptureIdea => 'Capture idea';
+
+  @override
+  String get deepAllTasks => 'All tasks';
+
+  @override
+  String get deepReady => 'Ready';
+
+  @override
+  String get deepInProgress => 'In progress';
+
+  @override
+  String get deepOnHold => 'On hold';
+
+  @override
+  String get deepCompleted => 'Completed';
+
+  @override
+  String get deepCancelled => 'Cancelled';
+
+  @override
+  String get deepIncludeArchived => 'Include archived';
+
+  @override
+  String get deepLoadingLocalRecords => 'Loading local records';
+
+  @override
+  String get deepUnableToLoadRecords => 'Unable to load records';
+
+  @override
+  String get deepRetry => 'Retry';
+
+  @override
+  String get deepNothingHereYet => 'Nothing here yet';
+
+  @override
+  String get deepCreateARecordToBegin => 'Create a record to begin.';
+
+  @override
+  String get deepArchived => 'Archived';
+
+  @override
+  String get deepPreviousPage => 'Previous page';
+
+  @override
+  String deepPageNumber(String v0) {
+    return 'Page $v0';
+  }
+
+  @override
+  String get deepNextPage => 'Next page';
+
+  @override
+  String get deepAnExplanationIsRequired => 'An explanation is required.';
+
+  @override
+  String get deepReviewingCompletionCriteria => 'Reviewing completion criteria';
+
+  @override
+  String get deepCompletionReviewUnavailable => 'Completion review unavailable';
+
+  @override
+  String deepCompleteTaskPrompt(String v0) {
+    return 'Complete $v0?';
+  }
+
+  @override
+  String deepCompletionProgress(String v0, String v1) {
+    return '$v0 of $v1 required criteria completed.';
+  }
+
+  @override
+  String get deepExplainTheCompletionException =>
+      'Explain the completion exception';
+
+  @override
+  String get deepCompletionRejected => 'Completion rejected';
+
+  @override
+  String get deepSavingCompletion => 'Saving completion';
+
+  @override
+  String get deepConfirmCompletion => 'Confirm completion';
+
+  @override
+  String get deepConfirmWithExceptions => 'Confirm with exceptions';
+
+  @override
+  String get deepCancel => 'Cancel';
+
+  @override
+  String get deepSave => 'Save';
+
+  @override
+  String deepFieldRequired(String v0) {
+    return '$v0 is required.';
+  }
+
+  @override
+  String get deepEnterAWholeNumber => 'Enter a whole number.';
+
+  @override
+  String get deepEnterAFiniteNumber => 'Enter a finite number.';
+
+  @override
+  String get deepWeekdaysMustBeNumbersFrom0 =>
+      'Weekdays must be numbers from 0 to 6.';
+
+  @override
+  String get deepEachWeekdayMayBeSelectedOnly =>
+      'Each weekday may be selected only once.';
+
+  @override
+  String deepRelationAction(String v0, String v1) {
+    return '$v0 $v1';
+  }
+
+  @override
+  String deepChangeRelation(String v0) {
+    return 'Change $v0';
+  }
+
+  @override
+  String get deepAnalyzeCaptureLocally => 'Analyze capture locally';
+
+  @override
+  String get deepTimeZone => 'Time zone';
+
+  @override
+  String get deepExplicitIANATimeZone => 'Explicit IANA time zone';
+
+  @override
+  String get deepAnalyze => 'Analyze';
+
+  @override
+  String get deepReviewProjectObjective => 'Review project objective';
+
+  @override
+  String get deepProjectStructure => 'Project structure';
+
+  @override
+  String get deepScope => 'Scope';
+
+  @override
+  String get deepCurrentProgress => 'Current progress';
+
+  @override
+  String get deepConstraints => 'Constraints';
+
+  @override
+  String get deepTargetDate => 'Target date';
+
+  @override
+  String get deepCustomOutlineTasks => 'Custom outline tasks';
+
+  @override
+  String get deepForANewCustomOutlineEnter =>
+      'For a new custom outline, enter one task per line.';
+
+  @override
+  String get deepMaximumFocusBlockMinutes => 'Maximum focus block (minutes)';
+
+  @override
+  String get deepPreparationBufferMinutes => 'Preparation buffer (minutes)';
+
+  @override
+  String get deepRecoveryBreakMinutes => 'Recovery break (minutes)';
+
+  @override
+  String get deepGenerateReviewedPreview => 'Generate reviewed preview';
+
+  @override
+  String get deepEnterAtLeastOneTaskFor =>
+      'Enter at least one task for the custom outline.';
+
+  @override
+  String get deepReviewClarificationAnswers => 'Review clarification answers';
+
+  @override
+  String deepExpectedValue(String v0) {
+    return 'Expected $v0';
+  }
+
+  @override
+  String get deepReviewAnswers => 'Review answers';
+
+  @override
+  String deepEstimateTask(String v0) {
+    return 'Estimate $v0';
+  }
+
+  @override
+  String get deepOptimisticMinutes => 'Optimistic (minutes)';
+
+  @override
+  String get deepLikelyMinutes => 'Likely (minutes)';
+
+  @override
+  String get deepPessimisticMinutes => 'Pessimistic (minutes)';
+
+  @override
+  String get deepLifeArea => 'Life area';
+
+  @override
+  String get deepReviewEstimate => 'Review estimate';
+
+  @override
+  String get deepADurationRangeRequiresAllThree =>
+      'A duration range requires all three estimates.';
+
+  @override
+  String get deepEditReviewedProjectOutline => 'Edit reviewed project outline';
+
+  @override
+  String deepKeepTask(String v0) {
+    return 'Keep $v0';
+  }
+
+  @override
+  String get deepTitle => 'Title';
+
+  @override
+  String get deepDescription => 'Description';
+
+  @override
+  String get deepAdditionalTasks => 'Additional tasks';
+
+  @override
+  String get deepOneTaskPerLineRemovedTasks =>
+      'One task per line. Removed tasks lose their reviewed edges.';
+
+  @override
+  String get deepReviewEditedOutline => 'Review edited outline';
+
+  @override
+  String get deepAddDependency => 'Add dependency';
+
+  @override
+  String get deepEditDependency => 'Edit dependency';
+
+  @override
+  String get deepPredecessor => 'Predecessor';
+
+  @override
+  String get deepSuccessor => 'Successor';
+
+  @override
+  String get deepRelationship => 'Relationship';
+
+  @override
+  String get deepLagMinutes => 'Lag (minutes)';
+
+  @override
+  String get deepReason => 'Reason';
+
+  @override
+  String get deepReviewDependencies => 'Review dependencies';
+
+  @override
+  String get deepRemoveDependencyFromTheProposal =>
+      'Remove dependency from the proposal?';
+
+  @override
+  String get deepReviewRemoval => 'Review removal';
+
+  @override
+  String get deepApproveCreationOfTheReviewedProject =>
+      'Approve creation of the reviewed project?';
+
+  @override
+  String get deepApproveAndCreateProject => 'Approve and create project';
+
+  @override
+  String get deepInterpretation => 'Interpretation';
+
+  @override
+  String deepCaptureType(String v0) {
+    return 'Type: $v0';
+  }
+
+  @override
+  String deepCaptureConfidence(String v0) {
+    return 'Confidence: $v0';
+  }
+
+  @override
+  String deepCaptureReason(String v0) {
+    return 'Reason: $v0';
+  }
+
+  @override
+  String deepSuggestedTitleLabel(String v0) {
+    return 'Suggested title: $v0';
+  }
+
+  @override
+  String deepExtractedDeadline(String v0) {
+    return 'Extracted deadline: $v0';
+  }
+
+  @override
+  String deepExtractedEffort(String v0) {
+    return 'Extracted effort: $v0 minutes';
+  }
+
+  @override
+  String get deepSimilarRecords => 'Similar records';
+
+  @override
+  String get deepNoSimilarRecordsReturned => 'No similar records returned.';
+
+  @override
+  String get deepDuplicateSearchWasNotCompleted =>
+      'Duplicate search was not completed.';
+
+  @override
+  String deepCapacityAssessment(String v0) {
+    return 'Capacity assessment: $v0';
+  }
+
+  @override
+  String get deepReviewProject => 'Review project';
+
+  @override
+  String get deepEditObjective => 'Edit objective';
+
+  @override
+  String get deepClarification => 'Clarification';
+
+  @override
+  String get deepRequiredBeforeApproval => 'Required before approval';
+
+  @override
+  String deepEffortRange(String v0, String v1, String v2) {
+    return '$v0–$v1 minutes ($v2 likely)';
+  }
+
+  @override
+  String deepMinutesLabel(String v0) {
+    return '$v0 minutes';
+  }
+
+  @override
+  String get deepEstimateNotSupplied => 'Estimate not supplied';
+
+  @override
+  String get deepReviewTaskEstimate => 'Review task estimate';
+
+  @override
+  String get deepReviewedProposal => 'Reviewed proposal';
+
+  @override
+  String get deepPreviewOnlyNoProjectHasBeen =>
+      'Preview only. No project has been created.';
+
+  @override
+  String get deepClarifyInputs => 'Clarify inputs';
+
+  @override
+  String get deepEditOutline => 'Edit outline';
+
+  @override
+  String get deepTasksAndEstimates => 'Tasks and estimates';
+
+  @override
+  String deepKnownWorkload(String v0) {
+    return 'Known workload: $v0 minutes';
+  }
+
+  @override
+  String deepDependencyCriticalPath(String v0) {
+    return 'Dependency-only critical path: $v0 minutes';
+  }
+
+  @override
+  String deepMissingEstimateCount(String v0) {
+    return 'Tasks without estimates: $v0';
+  }
+
+  @override
+  String deepCapacityLabel(String v0) {
+    return 'Capacity: $v0';
+  }
+
+  @override
+  String deepScheduleAssessment(String v0) {
+    return 'Schedule assessment: $v0';
+  }
+
+  @override
+  String deepPlacedCount(String v0) {
+    return 'Placed tasks: $v0';
+  }
+
+  @override
+  String deepUnplacedCount(String v0) {
+    return 'Unplaced tasks: $v0';
+  }
+
+  @override
+  String get deepApproveReviewedProject => 'Approve reviewed project';
+
+  @override
+  String get deepNativeCompilerUnavailable => 'Native compiler unavailable';
+
+  @override
+  String get deepInstallTheCurrentFINISHLINENativeLibrary =>
+      'Install the current FINISHLINE native library.';
+
+  @override
+  String get deepIdeaCompiler => 'Idea compiler';
+
+  @override
+  String get deepAnalyzeCapture => 'Analyze capture';
+
+  @override
+  String get deepAnalyzeAgain => 'Analyze again';
+
+  @override
+  String deepNativeOperationCouldNotBeCompleted(String v0) {
+    return 'Native operation could not be completed or verified. Refresh before retrying. $v0';
+  }
+
+  @override
+  String get deepTheProjectTimeZoneIsInvalid =>
+      'The project time zone is invalid. Select a valid time zone in the project settings.';
+
+  @override
+  String get deepPlanningTimeZone => 'Planning time zone';
+
+  @override
+  String get deepUseAnExplicitIANATimeZone =>
+      'Use an explicit IANA time zone. Calendar boundaries and availability will be calculated in the Go runtime.';
+
+  @override
+  String get deepChangeTimeZone => 'Change time zone';
+
+  @override
+  String get deepAddWorkingHours => 'Add working hours';
+
+  @override
+  String get deepEditWorkingHours => 'Edit working hours';
+
+  @override
+  String get deepThisRecurringRuleAffectsNativePlanning =>
+      'This recurring rule affects native planning capacity. Existing commitments will not be moved.';
+
+  @override
+  String get deepSaveWorkingHours => 'Save working hours';
+
+  @override
+  String get deepWeekday => 'Weekday';
+
+  @override
+  String get deepStartTime => 'Start time';
+
+  @override
+  String get deepEndTime => 'End time';
+
+  @override
+  String get deepEffectiveFrom => 'Effective from';
+
+  @override
+  String get deepEffectiveUntil => 'Effective until';
+
+  @override
+  String get deepYYYYMMDDOrEmpty => 'YYYY-MM-DD or empty';
+
+  @override
+  String get deepWorkingHoursSaved => 'Working hours saved.';
+
+  @override
+  String get deepArchiveWorkingHours => 'Archive working hours?';
+
+  @override
+  String get deepThisRuleWillNoLongerContribute =>
+      'This rule will no longer contribute to future planning capacity. Existing commitments remain unchanged.';
+
+  @override
+  String get deepArchiveRule => 'Archive rule';
+
+  @override
+  String get deepWorkingHoursArchived => 'Working hours archived.';
+
+  @override
+  String get deepAddCalendarBlock => 'Add calendar block';
+
+  @override
+  String get deepEditCalendarBlock => 'Edit calendar block';
+
+  @override
+  String get deepTimesUseTheDisplayedTimeZone =>
+      'Times use the displayed time zone. Enter YYYY-MM-DD HH:mm, or RFC3339 with an explicit offset. Existing commitments will not automatically move.';
+
+  @override
+  String get deepSaveCalendarBlock => 'Save calendar block';
+
+  @override
+  String get deepType => 'Type';
+
+  @override
+  String get deepStart => 'Start';
+
+  @override
+  String get deepEnd => 'End';
+
+  @override
+  String get deepCalendarBlockSaved => 'Calendar block saved.';
+
+  @override
+  String get deepArchiveCalendarBlock => 'Archive calendar block?';
+
+  @override
+  String deepRemoveBlockMessage(String v0) {
+    return '\"$v0\" will be removed from the active calendar. Existing task commitments will not change.';
+  }
+
+  @override
+  String get deepArchiveBlock => 'Archive block';
+
+  @override
+  String get deepCalendarBlockArchived => 'Calendar block archived.';
+
+  @override
+  String get deepResolveCommitment => 'Resolve commitment';
+
+  @override
+  String deepResolveCommitmentMessage(String v0, String v1) {
+    return '$v0\n$v1\n\nThis changes the commitment record, not the task completion status.';
+  }
+
+  @override
+  String get deepConfirmResolution => 'Confirm resolution';
+
+  @override
+  String get deepOutcome => 'Outcome';
+
+  @override
+  String get deepMissed => 'Missed';
+
+  @override
+  String get deepFulfilled => 'Fulfilled';
+
+  @override
+  String get deepCommitmentResolutionRecorded =>
+      'Commitment resolution recorded.';
+
+  @override
+  String get deepPostponeCommitment => 'Postpone commitment';
+
+  @override
+  String deepPostponeMessage(String v0) {
+    return 'Current reservation:\n$v0\n\nEnter the explicitly selected new time using RFC3339 with its UTC offset. This is a manual scheduling decision, not an automatically generated plan.';
+  }
+
+  @override
+  String get deepConfirmPostponement => 'Confirm postponement';
+
+  @override
+  String get deepNewStart => 'New start';
+
+  @override
+  String get deepNewEnd => 'New end';
+
+  @override
+  String get deepReasonForPostponement => 'Reason for postponement';
+
+  @override
+  String get deepEnterValidRFC3339TimestampsWithExplicit =>
+      'Enter valid RFC3339 timestamps with explicit offsets.';
+
+  @override
+  String get deepCommitmentPostponedPreviousReservationPreservedIn =>
+      'Commitment postponed. Previous reservation preserved in history.';
+
+  @override
+  String get deepEarliestStart => 'Earliest start';
+
+  @override
+  String get deepYYYYMMDDHHMmOr => 'YYYY-MM-DD HH:mm or empty';
+
+  @override
+  String get deepMaximumFocusMinutes => 'Maximum focus minutes';
+
+  @override
+  String get deepPreparationMinutes => 'Preparation minutes';
+
+  @override
+  String get deepRecoveryMinutes => 'Recovery minutes';
+
+  @override
+  String get deepGenerateSchedulePreview => 'Generate schedule preview';
+
+  @override
+  String get deepZeroDisablesEachFocusPreferenceAn =>
+      'Zero disables each focus preference. An empty start uses the selected day or approximately 15 minutes from now. This saves a historical preview only; it does not create commitments.';
+
+  @override
+  String get deepGenerateAndSavePreview => 'Generate and save preview';
+
+  @override
+  String get deepSchedulePreviewSavedNoCommitmentsChanged =>
+      'Schedule preview saved. No commitments changed.';
+
+  @override
+  String get deepConfirmTaskCommitment => 'Confirm task commitment';
+
+  @override
+  String deepConfirmReservationMessage(String v0, String v1, String v2) {
+    return '$v0\n$v1\n\nReserve this work interval from schedule version $v2. Preparation and recovery intervals remain planning guidance, not separate bookings. The native engine will revalidate the saved slot.';
+  }
+
+  @override
+  String get deepConfirmCommitment => 'Confirm commitment';
+
+  @override
+  String get deepTaskCommitmentConfirmed => 'Task commitment confirmed.';
+
+  @override
+  String get deepReviewMissedWork => 'Review missed work';
+
+  @override
+  String deepReviewMissedMessage(String v0) {
+    return '$v0\n\nConfirm that the historical allocation has ended and unfinished work remains. Enter the remaining effort yourself. The system will not infer it from elapsed time.';
+  }
+
+  @override
+  String get deepGenerateAlternatives => 'Generate alternatives';
+
+  @override
+  String get deepConfirmedRemainingMinutes => 'Confirmed remaining minutes';
+
+  @override
+  String get deepAPositiveRemainingEffortIsRequired =>
+      'A positive remaining effort is required.';
+
+  @override
+  String get deepAlternativesSavedForReviewNoWork =>
+      'Alternatives saved for review. No work moved.';
+
+  @override
+  String get deepApproveAlternativeSchedule => 'Approve alternative schedule';
+
+  @override
+  String deepApproveAlternativeMessage(String v0, String v1, String v2) {
+    return 'Strategy: $v0\nBaseline: $v1\n\n${v2}Approval creates an accepted schedule version. Existing calendar appointments and task commitments are not moved.';
+  }
+
+  @override
+  String get deepApproveReviewedAlternative => 'Approve reviewed alternative';
+
+  @override
+  String get deepReasonForSelectingThisAlternative =>
+      'Reason for selecting this alternative';
+
+  @override
+  String get deepAcceptIncompleteSchedule => 'Accept incomplete schedule';
+
+  @override
+  String get deepNo => 'No';
+
+  @override
+  String get deepYesAcknowledgeUnscheduledWork =>
+      'Yes, acknowledge unscheduled work';
+
+  @override
+  String get deepIncompleteWorkMustBeExplicitlyAcknowledged =>
+      'Incomplete work must be explicitly acknowledged.';
+
+  @override
+  String deepScheduleApproved(String v0) {
+    return 'Schedule version $v0 approved. No existing commitments were moved.';
+  }
+
+  @override
+  String deepVersionNumber(String v0) {
+    return 'Version $v0';
+  }
+
+  @override
+  String get deepCompareScheduleVersions => 'Compare schedule versions';
+
+  @override
+  String get deepCompareExactHistoricalAllocationsWithoutChanging =>
+      'Compare exact historical allocations without changing the current schedule.';
+
+  @override
+  String get deepCompare => 'Compare';
+
+  @override
+  String get deepBaseline => 'Baseline';
+
+  @override
+  String get deepTarget => 'Target';
+
+  @override
+  String get deepCalendarUnavailable => 'Calendar unavailable';
+
+  @override
+  String get deepRefreshToLoadTheNativeCalendar =>
+      'Refresh to load the native calendar.';
+
+  @override
+  String get deepAddBlock => 'Add block';
+
+  @override
+  String get deepNoActiveReservations => 'No active reservations';
+
+  @override
+  String get deepNoCalendarBlocksOrActiveTask =>
+      'No calendar blocks or active task commitments were found for this date.';
+
+  @override
+  String get deepAvailability => 'Availability';
+
+  @override
+  String get deepNoRecurringWorkingHoursConfigured =>
+      'No recurring working hours configured.';
+
+  @override
+  String get deepReschedulingReview => 'Rescheduling review';
+
+  @override
+  String get deepPreviouslyApproved => 'Previously approved';
+
+  @override
+  String get deepSavedProposal => 'Saved proposal';
+
+  @override
+  String get deepRemainingWork => 'Remaining work';
+
+  @override
+  String get deepAffectedTasks => 'Affected tasks';
+
+  @override
+  String deepMissedAllocation(String v0) {
+    return 'Missed allocation: $v0';
+  }
+
+  @override
+  String get deepTheDependencyGraphHasChangedSince =>
+      'The dependency graph has changed since the baseline.';
+
+  @override
+  String get deepHistoricalDeadlineCannotBeMet =>
+      'Historical deadline cannot be met';
+
+  @override
+  String get deepRemainingWorkExceedsHistoricalCapacity =>
+      'Remaining work exceeds historical capacity';
+
+  @override
+  String deepMissingRiskCount(String v0) {
+    return 'Deadline risk is incomplete. $v0 remaining estimates are missing.';
+  }
+
+  @override
+  String deepRiskSummary(String v0, String v1, String v2) {
+    return '$v0: $v1$v2';
+  }
+
+  @override
+  String get deepDependencyOnlyDeadlineMarginsAreOptimistic =>
+      'Dependency-only deadline margins are optimistic scenarios, not calendar completion guarantees.';
+
+  @override
+  String get deepCompareAlternatives => 'Compare alternatives';
+
+  @override
+  String get deepSelectAnAlternativeToInspectIts =>
+      'Select an alternative to inspect its changes.';
+
+  @override
+  String get deepKnownRemaining => 'Known remaining';
+
+  @override
+  String get deepUnallocatedWork => 'Unallocated work';
+
+  @override
+  String get deepUnknownEstimates => 'Unknown estimates';
+
+  @override
+  String get deepIncompleteAlternative => 'Incomplete alternative';
+
+  @override
+  String get deepApproveAlternative => 'Approve alternative';
+
+  @override
+  String get deepCloseReviewWithoutApproval => 'Close review without approval';
+
+  @override
+  String get deepReviewClosedNoApprovalOrCommitment =>
+      'Review closed. No approval or commitment change.';
+
+  @override
+  String get deepSelectAProject => 'Select a project';
+
+  @override
+  String get deepChooseAProjectInTheProject =>
+      'Choose a project in the Project Map, then open Planning to generate its schedule.';
+
+  @override
+  String get deepProjectPlanning => 'Project planning';
+
+  @override
+  String get deepProposalsDoNotReserveTimeConfirm =>
+      'Proposals do not reserve time. Confirm individual work allocations after reviewing the native feasibility report.';
+
+  @override
+  String get deepGenerateSchedule => 'Generate schedule';
+
+  @override
+  String deepScheduleVersionLabel(String v0) {
+    return 'Schedule version $v0';
+  }
+
+  @override
+  String get deepHistoricalAllocationSnapshotAnyNewCommitment =>
+      'Historical allocation snapshot. Any new commitment requires native validation against current constraints.';
+
+  @override
+  String get deepNoScheduleSelected => 'No schedule selected';
+
+  @override
+  String get deepGenerateANewPreviewOrOpen =>
+      'Generate a new preview or open a saved version from History.';
+
+  @override
+  String get deepNoProjectHistorySelected => 'No project history selected';
+
+  @override
+  String get deepChooseAProjectAndPlanningDate =>
+      'Choose a project and planning date.';
+
+  @override
+  String get deepScheduleVersions => 'Schedule versions';
+
+  @override
+  String get deepNoSavedScheduleVersionsForThis =>
+      'No saved schedule versions for this date.';
+
+  @override
+  String get deepApprovedRescheduling => 'Approved rescheduling';
+
+  @override
+  String get deepSavedVersion => 'Saved version';
+
+  @override
+  String deepScheduledCounts(String v0, String v1) {
+    return '$v0 scheduled · $v1 unscheduled';
+  }
+
+  @override
+  String get deepOpenVersion => 'Open version';
+
+  @override
+  String get deepLatestVersions => 'Latest versions';
+
+  @override
+  String get deepOlderVersions => 'Older versions';
+
+  @override
+  String get deepReschedulingProposals => 'Rescheduling proposals';
+
+  @override
+  String get deepPartialApprovalHistory => 'Partial approval history';
+
+  @override
+  String get deepTheNativeHistoryScanIsBounded =>
+      'The native history scan is bounded. Additional historical events may exist.';
+
+  @override
+  String get deepNoProposalsInTheReturnedHistory =>
+      'No proposals in the returned history.';
+
+  @override
+  String deepBaselineVersion(String v0) {
+    return 'Baseline version $v0';
+  }
+
+  @override
+  String deepApprovedVersion(String v0) {
+    return 'Approved as version $v0';
+  }
+
+  @override
+  String get deepOpenReview => 'Open review';
+
+  @override
+  String get deepBackToWorkspace => 'Back to workspace';
+
+  @override
+  String get deepPlan => 'Plan';
+
+  @override
+  String get deepPlanning => 'Planning';
+
+  @override
+  String get deepRefreshPlanning => 'Refresh planning';
+
+  @override
+  String get deepCalendar => 'Calendar';
+
+  @override
+  String get deepSchedule => 'Schedule';
+
+  @override
+  String get deepHistory => 'History';
+
+  @override
+  String get deepPreviousPeriod => 'Previous period';
+
+  @override
+  String get deepSelectDate => 'Select date';
+
+  @override
+  String get deepNextPeriod => 'Next period';
+
+  @override
+  String get deepToday => 'Today';
+
+  @override
+  String get deepDay => 'Day';
+
+  @override
+  String get deep7Days => '7 days';
+
+  @override
+  String get deepUpdatingPlanningWorkspace => 'Updating planning workspace';
+
+  @override
+  String get deepPlanningNeedsAttention => 'Planning needs attention';
+
+  @override
+  String get deepPlanningUpdated => 'Planning updated';
+
+  @override
+  String get deepCapacity => 'Capacity';
+
+  @override
+  String get deepAvailabilityNotConfigured => 'Availability not configured';
+
+  @override
+  String get deepAddYourWorkingHoursBeforeGenerating =>
+      'Add your working hours before generating a schedule. No available time is assumed.';
+
+  @override
+  String get deepWorkingTime => 'Working time';
+
+  @override
+  String get deepCalendarFree => 'Calendar-free';
+
+  @override
+  String get deepUnreserved => 'Unreserved';
+
+  @override
+  String get deepRemainingToday => 'Remaining today';
+
+  @override
+  String get deepProportionOfWorkingTimeReserved =>
+      'Proportion of working time reserved';
+
+  @override
+  String deepReservedTime(String v0) {
+    return '$v0 occupied or reserved';
+  }
+
+  @override
+  String get deepNoWorkingHoursApplyToThis =>
+      'No working hours apply to this date.';
+
+  @override
+  String deepFreeTime(String v0) {
+    return '$v0 free';
+  }
+
+  @override
+  String get deepCommitted => 'Committed';
+
+  @override
+  String get deepOverlappingReservation => 'Overlapping reservation';
+
+  @override
+  String get deepReservationActions => 'Reservation actions';
+
+  @override
+  String get deepPostpone => 'Postpone';
+
+  @override
+  String get deepResolve => 'Resolve';
+
+  @override
+  String deepEffectiveDates(String v0, String v1) {
+    return '$v0 → $v1';
+  }
+
+  @override
+  String get deepArchiveWorkingHours2 => 'Archive working hours';
+
+  @override
+  String deepShowMoreCount(String v0, String v1) {
+    return 'Show more ($v0 of $v1)';
+  }
+
+  @override
+  String get deepFeasibility => 'Feasibility';
+
+  @override
+  String get deepUnscheduledWorkRemains => 'Unscheduled work remains';
+
+  @override
+  String get deepNoUnscheduledEligibleWorkReported =>
+      'No unscheduled eligible work reported';
+
+  @override
+  String get deepAllocatedWork => 'Allocated work';
+
+  @override
+  String get deepFreeCapacity => 'Free capacity';
+
+  @override
+  String get deepPreparation => 'Preparation';
+
+  @override
+  String get deepRecovery => 'Recovery';
+
+  @override
+  String get deepRemaining => 'Remaining';
+
+  @override
+  String get deepScheduled => 'Scheduled';
+
+  @override
+  String get deepUnscheduled => 'Unscheduled';
+
+  @override
+  String get deepExcluded => 'Excluded';
+
+  @override
+  String get deepZeroDuration => 'Zero duration';
+
+  @override
+  String deepGraphVersion(String v0, String v1) {
+    return 'Graph revision $v0 · $v1';
+  }
+
+  @override
+  String get deepTaskAllocations => 'Task allocations';
+
+  @override
+  String get deepNoTaskAllocationsInThisSchedule =>
+      'No task allocations in this schedule.';
+
+  @override
+  String deepPreparationInterval(String v0) {
+    return 'Preparation: $v0';
+  }
+
+  @override
+  String deepRecoveryInterval(String v0) {
+    return 'Recovery: $v0';
+  }
+
+  @override
+  String deepDeadlineLabel(String v0) {
+    return 'Deadline: $v0';
+  }
+
+  @override
+  String get deepFindingsAndAlternatives => 'Findings and alternatives';
+
+  @override
+  String get deepTaskNotPresent => 'Task not present';
+
+  @override
+  String get deepPlanComparison => 'Plan comparison';
+
+  @override
+  String deepVersionComparison(String v0, String v1) {
+    return 'Version $v0 → $v1';
+  }
+
+  @override
+  String get deepBefore => 'Before';
+
+  @override
+  String get deepAfter => 'After';
+
+  @override
+  String get deepWorkDifference => 'Work difference';
+
+  @override
+  String get deepChangedTasks => 'Changed tasks';
+
+  @override
+  String get deepPreviouslyUnscheduled => 'Previously unscheduled';
+
+  @override
+  String get deepNowUnscheduled => 'Now unscheduled';
+
+  @override
+  String get deepNoTaskLevelAllocationDifferences =>
+      'No task-level allocation differences.';
+
+  @override
+  String deepStartDifference(String v0) {
+    return 'Start difference: $v0';
+  }
+
+  @override
+  String get deepPriority15 => 'Priority (1–5)';
+
+  @override
+  String get deepStartDate => 'Start date';
+
+  @override
+  String get deepName => 'Name';
+
+  @override
+  String get deepClassificationColor => 'Classification color';
+
+  @override
+  String get deepOptional => 'Optional';
+
+  @override
+  String get deepOrder => 'Order';
+
+  @override
+  String get deepDesiredOutcome => 'Desired outcome';
+
+  @override
+  String get deepSuccessCriteria => 'Success criteria';
+
+  @override
+  String get deepMetricName => 'Metric name';
+
+  @override
+  String get deepDirection => 'Direction';
+
+  @override
+  String get deepTargetValue => 'Target value';
+
+  @override
+  String get deepCurrentMeasurement => 'Current measurement';
+
+  @override
+  String get deepBaselineValue => 'Baseline value';
+
+  @override
+  String get deepUnit => 'Unit';
+
+  @override
+  String get deepAcceptableMinimum => 'Acceptable minimum';
+
+  @override
+  String get deepAcceptableMaximum => 'Acceptable maximum';
+
+  @override
+  String get deepTargetDateAndTime => 'Target date and time';
+
+  @override
+  String get deepSequence => 'Sequence';
+
+  @override
+  String get deepAcceptanceCriteria => 'Acceptance criteria';
+
+  @override
+  String get deepMilestone => 'Milestone';
+
+  @override
+  String get deepTaskType => 'Task type';
+
+  @override
+  String get deepProject => 'Project';
+
+  @override
+  String get deepParentTask => 'Parent task';
+
+  @override
+  String get deepMinimumEffortMinutes => 'Minimum effort (minutes)';
+
+  @override
+  String get deepLikelyEffortMinutes => 'Likely effort (minutes)';
+
+  @override
+  String get deepMaximumEffortMinutes => 'Maximum effort (minutes)';
+
+  @override
+  String get deepDeadlineType => 'Deadline type';
+
+  @override
+  String get deepDueDate => 'Due date';
+
+  @override
+  String get deepDueDateAndTime => 'Due date and time';
+
+  @override
+  String get deepFlexibleUntil => 'Flexible until';
+
+  @override
+  String get deepRequiredForCompletion => 'Required for completion';
+
+  @override
+  String get deepPosition => 'Position';
+
+  @override
+  String get deepPredecessorTask => 'Predecessor task';
+
+  @override
+  String get deepSuccessorTask => 'Successor task';
+
+  @override
+  String get deepTagName => 'Tag name';
+
+  @override
+  String get deepFrequency => 'Frequency';
+
+  @override
+  String get deepInterval => 'Interval';
+
+  @override
+  String get deepWeekdays => 'Weekdays';
+
+  @override
+  String get deepWeeklyRules0Sun1Mon => 'Weekly rules: 0=Sun, 1=Mon, …, 6=Sat';
+
+  @override
+  String get deepDayOfMonth => 'Day of month';
+
+  @override
+  String get deepMonthlyRulesOnly => 'Monthly rules only';
+
+  @override
+  String get deepLocalTime => 'Local time';
+
+  @override
+  String get deepEndDate => 'End date';
+
+  @override
+  String get deepMaximumOccurrences => 'Maximum occurrences';
+
+  @override
+  String get deepIdeaOrThought => 'Idea or thought';
+
+  @override
+  String get deepProjects => 'Projects';
+
+  @override
+  String get deepLifeAreas => 'Life areas';
+
+  @override
+  String get deepInbox => 'Inbox';
+
+  @override
+  String get deepTaskDependency => 'Task dependency';
+
+  @override
+  String get deepRecurring => 'Recurring';
+
+  @override
+  String get deepProject2 => 'project';
+
+  @override
+  String get deepLifeArea2 => 'life area';
+
+  @override
+  String get deepTask => 'task';
+
+  @override
+  String get deepMilestone2 => 'milestone';
+
+  @override
+  String get deepTag => 'tag';
+
+  @override
+  String get deepGoals2 => 'goals';
+
+  @override
+  String get deepMetrics2 => 'metrics';
+
+  @override
+  String get deepMilestones2 => 'milestones';
+
+  @override
+  String get deepDeliverables2 => 'deliverables';
+
+  @override
+  String get deepInbox2 => 'inbox';
+
+  @override
+  String get deepDefinitionOfDone2 => 'definition of done';
+
+  @override
+  String get deepDependencies2 => 'dependencies';
+
+  @override
+  String get deepRecurrence2 => 'recurrence';
+
+  @override
+  String get deepMinimumEffort => 'Minimum effort';
+
+  @override
+  String get deepLikelyEffort => 'Likely effort';
+
+  @override
+  String get deepMaximumEffort => 'Maximum effort';
+
+  @override
+  String get deepSelect => 'Select';
+
+  @override
+  String get deepSelectOrCreate => 'Select or create';
+
+  @override
+  String get deepOngoing => 'Ongoing';
+
+  @override
+  String get deepSunday => 'Sunday';
+
+  @override
+  String get deepMonday => 'Monday';
+
+  @override
+  String get deepTuesday => 'Tuesday';
+
+  @override
+  String get deepWednesday => 'Wednesday';
+
+  @override
+  String get deepThursday => 'Thursday';
+
+  @override
+  String get deepFriday => 'Friday';
+
+  @override
+  String get deepSaturday => 'Saturday';
+
+  @override
+  String get deepAppointment => 'Appointment';
+
+  @override
+  String get deepProtectedTime => 'Protected time';
+
+  @override
+  String get deepBreak => 'Break';
+
+  @override
+  String get deepUnavailable => 'Unavailable';
+
+  @override
+  String get deepNotAllocated => 'Not allocated';
+
+  @override
+  String get deepAllocated => 'Allocated';
+
+  @override
+  String get deepAlreadyCommitted => 'Already committed';
+
+  @override
+  String get deepRemainingEffortUnknown => 'Remaining effort unknown';
+
+  @override
+  String get deepPreparationRequired => 'Preparation required';
+
+  @override
+  String get deepEstimateRequired => 'Estimate required';
+
+  @override
+  String get deepBlockedByDependencies => 'Blocked by dependencies';
+
+  @override
+  String get deepExceedsFocusDurationLimit => 'Exceeds focus duration limit';
+
+  @override
+  String get deepInsufficientPreparationOrRecoveryTime =>
+      'Insufficient preparation or recovery time';
+
+  @override
+  String get deepInsufficientCapacity => 'Insufficient capacity';
+
+  @override
+  String get deepPriorityFirst => 'Priority first';
+
+  @override
+  String get deepDeadlineFirst => 'Deadline first';
+
+  @override
+  String get deepAffectedWorkFirst => 'Affected work first';
+
+  @override
+  String get deepActive => 'Active';
+
+  @override
+  String get deepDraft => 'Draft';
+
+  @override
+  String get deepPlanned => 'Planned';
+
+  @override
+  String get deepPaused => 'Paused';
+
+  @override
+  String get deepAccepted => 'Accepted';
+
+  @override
+  String get deepRejected => 'Rejected';
+
+  @override
+  String get deepProcessed => 'Processed';
+
+  @override
+  String get deepWaived => 'Waived';
+
+  @override
+  String get deepOpen => 'Open';
+
+  @override
+  String get deepHard => 'Hard';
+
+  @override
+  String get deepFlexible => 'Flexible';
+
+  @override
+  String get deepTask2 => 'Task';
+
+  @override
+  String get deepHabit => 'Habit';
+
+  @override
+  String get deepEvent => 'Event';
+
+  @override
+  String get deepIncrease => 'Increase';
+
+  @override
+  String get deepDecrease => 'Decrease';
+
+  @override
+  String get deepMaintain => 'Maintain';
+
+  @override
+  String get deepDaily => 'Daily';
+
+  @override
+  String get deepWeekly => 'Weekly';
+
+  @override
+  String get deepMonthly => 'Monthly';
+
+  @override
+  String get deepFinishToStart => 'Finish to start';
+
+  @override
+  String get deepStartToStart => 'Start to start';
+
+  @override
+  String get deepFinishToFinish => 'Finish to finish';
+
+  @override
+  String get deepStartToFinish => 'Start to finish';
+
+  @override
+  String get deepThesisProject => 'Thesis-project';
+
+  @override
+  String get deepSoftwareProject => 'Software-project';
+
+  @override
+  String get deepJobSearch => 'Job-search';
+
+  @override
+  String get deepCustom => 'Custom';
+
+  @override
+  String get deepComplete => 'Complete';
+
+  @override
+  String get deepWaive => 'Waive';
+
+  @override
+  String get deepReopen => 'Reopen';
+
+  @override
+  String get deepRemove => 'Remove';
+
+  @override
+  String get deepStop => 'Stop';
+
+  @override
+  String get deepProcess => 'Process';
+
+  @override
+  String get deepManual => 'Manual';
+
+  @override
+  String get deepWithinRange => 'Within range';
+
+  @override
+  String get deepAboveRange => 'Above range';
+
+  @override
+  String get deepBelowRange => 'Below range';
+
+  @override
+  String get deepAtRisk => 'At risk';
+
+  @override
+  String get deepBlocked => 'Blocked';
+
+  @override
+  String get deepUnknown => 'Unknown';
+
+  @override
+  String get deepRisk => 'Risk';
+
+  @override
+  String get deepCritical => 'Critical';
+
+  @override
+  String get deepLate => 'Late';
+
+  @override
+  String get deepFeasible => 'Feasible';
+
+  @override
+  String get deepInfeasible => 'Infeasible';
+
+  @override
+  String get deepPartial => 'Partial';
+
+  @override
+  String get deepUnallocated => 'Unallocated';
+
+  @override
+  String get deepUnchanged => 'Unchanged';
+
+  @override
+  String get deepAdded => 'Added';
+
+  @override
+  String get deepRemoved => 'Removed';
+
+  @override
+  String get deepChanged => 'Changed';
+
+  @override
+  String get deepPending => 'Pending';
+
+  @override
+  String get deepNotConfigured => 'Not configured';
+
+  @override
+  String get deepConfigured => 'Configured';
+
+  @override
+  String get deepNotAssessed => 'Not assessed';
+
+  @override
+  String get deepAvailable => 'Available';
+
+  @override
+  String get deepYes => 'Yes';
+
+  @override
+  String get deepGoal => 'Goal';
+
+  @override
+  String get deepIdea => 'Idea';
+
+  @override
+  String get deepNote => 'Note';
+
+  @override
+  String get deepCapture => 'Capture';
+
+  @override
+  String get deepText => 'Text';
+
+  @override
+  String get deepNumber => 'Number';
+
+  @override
+  String get deepDate => 'Date';
+
+  @override
+  String get deepString => 'String';
+
+  @override
+  String get deepBoolean => 'Boolean';
+
+  @override
+  String get deepSelectATimeZone => 'Select a time zone.';
+
+  @override
+  String get deepSelectASupportedTimeZone => 'Select a supported time zone.';
+
+  @override
+  String get deepEnterADateInYearMonth =>
+      'Enter a date in year-month-day order.';
+
+  @override
+  String get deepEnterAValidCalendarDate => 'Enter a valid calendar date.';
+
+  @override
+  String get deepThisCalendarDateDoesNotExist =>
+      'This calendar date does not exist.';
+
+  @override
+  String get deepEnterADateOptionallyFollowedBy =>
+      'Enter a date, optionally followed by a time such as 09:30.';
+
+  @override
+  String get deepEnterAValidTime => 'Enter a valid time.';
+
+  @override
+  String get deepTheTimeOffsetIsInvalid => 'The time offset is invalid.';
+
+  @override
+  String get deepChooseASpecificTime => 'Choose a specific time.';
+
+  @override
+  String get deepTheSelectedDateAndTimeAre =>
+      'The selected date and time are invalid.';
+
+  @override
+  String get deepThisTimeDoesNotExistBecause =>
+      'This time does not exist because the clocks change. Choose another time.';
+
+  @override
+  String get deepThisTimeOccursTwiceBecauseThe =>
+      'This time occurs twice because the clocks change. Choose another time or provide an explicit offset.';
+
+  @override
+  String get deepTheSelectedTimeIsOutsideThe =>
+      'The selected time is outside the supported range.';
+
+  @override
+  String get deepEffortCannotBeNegative => 'Effort cannot be negative.';
+
+  @override
+  String get deepProvideAllThreeEffortEstimatesOr =>
+      'Provide all three effort estimates, or only the likely effort.';
+
+  @override
+  String get deepEffortMustBeOrderedMinimumLikely =>
+      'Effort must be ordered: minimum ≤ likely ≤ maximum.';
+
+  @override
+  String get deepChooseEitherADateOnlyDeadline =>
+      'Choose either a date-only deadline or a specific time.';
+
+  @override
+  String get deepSetADueDateOrClear =>
+      'Set a due date or clear the deadline fields.';
+
+  @override
+  String get deepAHardDeadlineCannotHaveA =>
+      'A hard deadline cannot have a flexible adjustment boundary.';
+
+  @override
+  String get deepFlexibleUntilCannotBeEarlierThan =>
+      'Flexible until cannot be earlier than the due date.';
+
+  @override
+  String get deepPlanningDurationsMustBeBetween0 =>
+      'Planning durations must be between 0 and 1440 minutes';
+
+  @override
+  String get deepTheRecordChangedOrConflictsWith =>
+      'The record changed or conflicts with an existing record. Reload and review the current state before trying again.';
+
+  @override
+  String get deepTheSubmittedValuesAreInvalidReview =>
+      'The submitted values are invalid. Review the fields and constraints.';
+
+  @override
+  String get deepTheCurrentStateDoesNotAllow =>
+      'The current state does not allow this operation.';
+
+  @override
+  String get deepTheRecordNoLongerExistsOr =>
+      'The record no longer exists or is unavailable.';
+
+  @override
+  String get deepUpdateTheNativeFINISHLINELibraryTo =>
+      'Update the native FINISHLINE library to use this operation.';
+
+  @override
+  String get deepTheLocalConnectionChangedReloadBefore =>
+      'The local connection changed. Reload before retrying.';
+
+  @override
+  String get deepTheOperationCouldNotBeCompleted =>
+      'The operation could not be completed.';
+
+  @override
+  String get deepEnterNonNegativeWholeMinutesOr =>
+      'Enter non-negative whole minutes, or exact hours such as 1.5 or 1h 30m.';
+
+  @override
+  String get deepSomeWorkRemainsUnscheduledExplicitAcknowledgement =>
+      'Some work remains unscheduled. Explicit acknowledgement is required.\n\n';
+
+  @override
+  String deepSlackTime(String v0) {
+    return ' · $v0 slack';
+  }
+
+  @override
+  String get deepChooseTime => 'Choose time';
+
+  @override
+  String get deepChooseDate => 'Choose date';
+
+  @override
+  String get deepChooseADateAndTime => 'Choose a date and time.';
+
+  @override
+  String get deepDateOnlyMeansEndOfDay => 'Date only means end of day.';
+
+  @override
+  String get deepDateOnlyMeansStartOfDay => 'Date only means start of day.';
+
+  @override
+  String get deepMin => 'min';
+
+  @override
+  String get deepHr => 'hr';
+
+  @override
+  String get deep15Or1h30m => '1.5 or 1h 30m';
+
+  @override
+  String get deepStartStart => 'Start → Start';
+
+  @override
+  String get deepStartFinish => 'Start → Finish';
+
+  @override
+  String get deepFinishFinish => 'Finish → Finish';
+
+  @override
+  String get deepFinishStart => 'Finish → Start';
+
+  @override
+  String get deepLocallyEligible => 'Locally eligible';
+
+  @override
+  String get deepStartBlocked => 'Start blocked';
+
+  @override
+  String get deepTimingUnverified => 'Timing unverified';
+
+  @override
+  String get deepNoTasksToAnalyse => 'No tasks to analyse';
+
+  @override
+  String get deepCriticalPathNeedsEffortEstimates =>
+      'Critical path needs effort estimates';
+
+  @override
+  String get deepParentTaskEffortNeedsClarification =>
+      'Parent-task effort needs clarification';
+
+  @override
+  String get deepCriticalPathUnavailable => 'Critical path unavailable';
+
+  @override
+  String get deepViewAllDependencies => 'View all dependencies';
+
+  @override
+  String get deepClose => 'Close';
+
+  @override
+  String deepLinkLag(String v0, String v1) {
+    return '$v0 · $v1 min lag';
+  }
+
+  @override
+  String get deepLocalDependencyEvidenceOnlyExternalPrerequisites =>
+      'Local dependency evidence only. External prerequisites and calendar availability are not verified by this map.';
+
+  @override
+  String get deepRestoreAutomaticPosition => 'Restore automatic position';
+
+  @override
+  String get deepMoveNode => 'Move node';
+
+  @override
+  String get deepSelectingPosition => 'Selecting position';
+
+  @override
+  String get deepNoLocalDependents => 'No local dependents';
+
+  @override
+  String get deepDependents => 'Dependents';
+
+  @override
+  String get deepNoLocalPrerequisites => 'No local prerequisites';
+
+  @override
+  String get deepPrerequisites => 'Prerequisites';
+
+  @override
+  String deepDependencyCount(String v0) {
+    return 'Dependencies ($v0)';
+  }
+
+  @override
+  String get deepDependencyLagTimingIsUnverified =>
+      'Dependency lag timing is unverified';
+
+  @override
+  String get deepCompletionIsDependencyBlocked =>
+      'Completion is dependency-blocked';
+
+  @override
+  String deepBaselineFloat(String v0) {
+    return '$v0 min baseline float';
+  }
+
+  @override
+  String get deepCriticalTask => 'Critical task';
+
+  @override
+  String get deepTaskDetails => 'Task details';
+
+  @override
+  String get deepEditTask => 'Edit task';
+
+  @override
+  String get deepStartFocus => 'Start focus';
+
+  @override
+  String deepEstimatedEffort(String v0) {
+    return '$v0 estimated';
+  }
+
+  @override
+  String get deepEstimateNotProvided => 'Estimate not provided';
+
+  @override
+  String get deepRenameTask => 'Rename task';
+
+  @override
+  String get deepProjectMap => 'Project map';
+
+  @override
+  String get deepCreateProject => 'Create project';
+
+  @override
+  String get deepCreateTask => 'Create task';
+
+  @override
+  String get deepNoProjectsYet => 'No projects yet';
+
+  @override
+  String get deepCreateAProjectThenAddOr =>
+      'Create a project, then add or assign tasks to it.';
+
+  @override
+  String get deepNoTasksYet => 'No tasks yet';
+
+  @override
+  String get deepAddATaskToBeginThis => 'Add a task to begin this project map.';
+
+  @override
+  String get deepLoadingProjects => 'Loading projects';
+
+  @override
+  String get deepLoadingProjectMap => 'Loading project map';
+
+  @override
+  String get deepProjectsUnavailable => 'Projects unavailable';
+
+  @override
+  String get deepTheLocalProjectListCouldNot =>
+      'The local project list could not be loaded.';
+
+  @override
+  String get deepProjectMapUnavailable => 'Project map unavailable';
+
+  @override
+  String get deepTheProjectDependenciesCouldNotBe =>
+      'The project dependencies could not be loaded.';
+
+  @override
+  String get deepRefreshMap => 'Refresh map';
+
+  @override
+  String get deepChangeProject => 'Change project';
+
+  @override
+  String get deepPreviousProjects => 'Previous projects';
+
+  @override
+  String get deepMoreProjects => 'More projects';
+
+  @override
+  String get deepFindTask => 'Find task';
+
+  @override
+  String get deepSearchTasks => 'Search tasks';
+
+  @override
+  String get deepNoMatchingTasks => 'No matching tasks';
+
+  @override
+  String get deepMapOptions => 'Map options';
+
+  @override
+  String get deepFitGraph => 'Fit graph';
+
+  @override
+  String get deepCenterSelectedTask => 'Center selected task';
+
+  @override
+  String get deepZoomIn => 'Zoom in';
+
+  @override
+  String get deepZoomOut => 'Zoom out';
+
+  @override
+  String get deepResetZoom => 'Reset zoom';
+
+  @override
+  String get deepManageWorkspace => 'Manage workspace';
+
+  @override
+  String get deepShowMap => 'Show map';
+
+  @override
+  String get deepProjectMilestones => 'Project milestones';
+
+  @override
+  String get deepNoMilestones => 'No milestones';
+
+  @override
+  String get deepCriticalPath => 'Critical path';
+
+  @override
+  String get deepCriticalPathOnly => 'Critical path only';
+
+  @override
+  String get deepShowAllTasks => 'Show all tasks';
+
+  @override
+  String get deepTheCriticalPathIsUnavailableFor =>
+      'The critical path is unavailable for this project.';
+
+  @override
+  String get deepSomeEquivalentPathsWereOmitted =>
+      'Some equivalent paths were omitted.';
+
+  @override
+  String get deepSavePosition => 'Save position';
+
+  @override
+  String get deepChooseANewNodePosition => 'Choose a new node position';
+
+  @override
+  String get deepChooseAPositionAwayFromOther =>
+      'Choose a position away from other nodes.';
+
+  @override
+  String get deepGraphPositionSaved => 'Graph position saved';
+
+  @override
+  String get deepAutomaticLayoutRestored => 'Automatic layout restored';
+
+  @override
+  String get deepPositionCouldNotBeSavedLayout =>
+      'Position could not be saved. Layout refreshed.';
+
+  @override
+  String get deepCreationIsNotAvailableInThis =>
+      'Creation is not available in this runtime.';
+
+  @override
+  String get deepTaskSavedWithoutAProjectFind =>
+      'Task saved without a project. Find it in Tasks.';
+
+  @override
+  String get deepTaskEditingRequiresAnUpdatedLocal =>
+      'Task editing requires an updated local runtime.';
+
+  @override
+  String get deepTheTaskChangedReviewTheUpdated =>
+      'The task changed. Review the updated map.';
+
+  @override
+  String get deepTaskRenamed => 'Task renamed';
+
+  @override
+  String get deepTaskUpdated => 'Task updated';
+
+  @override
+  String get deepFocusIsUnavailableReviewTheCurrent =>
+      'Focus is unavailable. Review the current session.';
+
+  @override
+  String get deepPlannedFocusMinutes => 'Planned focus minutes';
+
+  @override
+  String get deepProjectDependencyGraphUseTaskSearch =>
+      'Project dependency graph. Use task search to select a task. Arrow keys pan, Home centers the task and F fits the graph.';
+
+  @override
+  String deepMinuteDuration(String v0) {
+    return '$v0 min';
+  }
+
+  @override
+  String deepFocusTaskMessage(String v0) {
+    return 'Focus on $v0. Ending a session does not complete the task.';
+  }
+
+  @override
+  String deepCriticalMinutes(String v0) {
+    return 'Baseline dependency path: $v0 min';
+  }
+
+  @override
+  String get deepPathUpdated => 'Path updated.';
+
+  @override
+  String get deepCouldNotSaveThisPath => 'Could not save this path.';
+
+  @override
+  String get deepTheProjectChangedPleaseTryAgain =>
+      'The project changed. Please try again.';
+
+  @override
+  String get deepEditProgressPath => 'Edit progress path';
+
+  @override
+  String get deepTheseTasksWouldFormALoop =>
+      'These tasks would form a loop. Choose another task.';
+
+  @override
+  String get deepThisPathWouldFormALoop => 'This path would form a loop.';
+
+  @override
+  String get deepProgressPath => 'Progress path';
+
+  @override
+  String get deepWhichTaskDidYouWorkOn =>
+      'Which task did you work on before this one?';
+
+  @override
+  String deepPreviousTask(String v0) {
+    return 'Previous · $v0';
+  }
+
+  @override
+  String get deepAutomatic => 'Automatic';
+
+  @override
+  String get deepDisconnect => 'Disconnect';
+
+  @override
+  String get deepTheseTasksAreAlreadyLinked =>
+      'These tasks are already linked.';
+
+  @override
+  String get deepThisWouldCreateADependencyCycle =>
+      'This would create a dependency cycle.';
+
+  @override
+  String get deepChooseADifferentTask => 'Choose a different task.';
+
+  @override
+  String get deepDisconnectTasks => 'Disconnect tasks?';
+
+  @override
+  String get deepBothTasksWillRemainThisRemoves =>
+      'Both tasks will remain. This removes the dependency and may change readiness.';
+
+  @override
+  String get deepHighlightPath => 'Highlight path';
+
+  @override
+  String get deepAutomaticRoute => 'Automatic route';
+
+  @override
+  String get deepVia => 'Via ';
+
+  @override
+  String get deepConnectOrEditLinks => 'Connect or edit links';
+
+  @override
+  String get deepAddPrerequisite => 'Add prerequisite';
+
+  @override
+  String get deepAddSuccessor => 'Add successor';
+
+  @override
+  String get deepDisconnectTasks2 => 'Disconnect tasks';
+
+  @override
+  String get deepConnectTasks => 'Connect tasks';
+
+  @override
+  String get deepLagInMinutes => 'Lag in minutes';
+
+  @override
+  String get deepEnterZeroOrAPositiveWhole =>
+      'Enter zero or a positive whole number';
+
+  @override
+  String deepHourDuration(String v0) {
+    return '$v0 h';
+  }
+
+  @override
+  String deepMixedDuration(String v0, String v1) {
+    return '$v0 h $v1 min';
+  }
+
+  @override
+  String deepWholeHourEstimate(String v0, String v1) {
+    return '${v0}h ($v1 min)';
+  }
+
+  @override
+  String deepMixedEstimate(String v0, String v1, String v2) {
+    return '${v0}h ${v1}m ($v2 min)';
+  }
+
+  @override
+  String deepRecurrenceSeries(String v0) {
+    return '$v0 series';
+  }
+
+  @override
+  String deepChildSection(String v0, String v1) {
+    return '$v0 · $v1';
+  }
+
+  @override
+  String get deepReopened => 'Reopened';
+
+  @override
+  String get deepNotStarted => 'Not started';
+
+  @override
+  String get deepNotSet => 'Not set';
+
+  @override
+  String get deepDismissed => 'Dismissed';
+
+  @override
+  String get deepConfirmed => 'Confirmed';
+
+  @override
+  String get deepDeliverable => 'Deliverable';
+
+  @override
+  String get deepUncertain => 'Uncertain';
+
+  @override
+  String get deepOverdue => 'Overdue';
+
+  @override
+  String get deepOnTrack => 'On track';
+
+  @override
+  String get deepWithinCapacity => 'Within capacity';
+
+  @override
+  String get deepInsufficient => 'Insufficient';
+
+  @override
+  String get deepNotEvaluated => 'Not evaluated';
+
+  @override
+  String get deepPartialAllocation => 'Partial allocation';
+
+  @override
+  String get deepDeadlineMissed => 'Deadline missed';
+
+  @override
+  String get deepNotApplicable => 'Not applicable';
 }
