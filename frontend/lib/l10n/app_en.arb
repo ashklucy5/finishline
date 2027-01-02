@@ -2291,5 +2291,50 @@
   "deepNotEvaluated": "Not evaluated",
   "deepPartialAllocation": "Partial allocation",
   "deepDeadlineMissed": "Deadline missed",
-  "deepNotApplicable": "Not applicable"
+  "deepNotApplicable": "Not applicable",
+  "guideTitle": "Workspace tour",
+  "guideStart": "Start the tour",
+  "guideReplay": "Replay tour",
+  "guideResume": "Resume tour",
+  "guideSkip": "Skip",
+  "guideNext": "Next",
+  "guideFinish": "Finish",
+  "guideProgress": "Step {step} of {total}",
+  "@guideProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "guideOpen": "Open {page}",
+  "@guideOpen": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "guideHints": "Show page tips",
+  "guideReset": "Show dismissed tips again",
+  "guideDismiss": "Dismiss tip",
+  "guideStorage": "Tour preferences could not be saved on this device. Changes will last for this session only.",
+  "guideToday": "Choose what to do next",
+  "guideTodayBody": "Choose New task to capture work. Select Completed, Due soon or Focus time to see the details behind each number.",
+  "guideMap": "See what depends on what",
+  "guideMapBody": "Create a project or open an existing one. Select a task node to inspect its prerequisites. Green paths show completed work in every palette.",
+  "guideTasks": "Edit a task or mark it complete",
+  "guideTasksBody": "Select a task title to review its details and edit the deadline or estimate. Use the checkbox only when you want to mark the task complete.",
+  "guidePlan": "Make time for a task",
+  "guidePlanBody": "Open the unscheduled list and choose a task. Pick a date and time, then add it to the calendar. Check the time zone before saving.",
+  "guideFocus": "Work on one task at a time",
+  "guideFocusBody": "Choose a task and start a focus session. Pause when you step away, resume when you return, and end the session when you stop working.",
+  "guideSearch": "Find work quickly",
+  "guideSearchBody": "Use the search icon to find tasks, projects and notes. If nothing matches, you can create a task from the search text.",
+  "guideShortcut": "On Windows, press Ctrl+K to open search.",
+  "guideSettings": "Make FINISHLINE your own",
+  "guideSettingsBody": "Choose a theme and palette in Appearance. Change your language in Preferences. Return to Help to replay this tour or manage page tips."
 }

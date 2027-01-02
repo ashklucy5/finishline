@@ -4991,4 +4991,92 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deepNotApplicable => '不适用';
+
+  @override
+  String get guideTitle => '工作区导览';
+
+  @override
+  String get guideStart => '开始导览';
+
+  @override
+  String get guideReplay => '重新开始导览';
+
+  @override
+  String get guideResume => '继续导览';
+
+  @override
+  String get guideSkip => '跳过';
+
+  @override
+  String get guideNext => '下一步';
+
+  @override
+  String get guideFinish => '完成';
+
+  @override
+  String guideProgress(int step, int total) {
+    return '第 $step 步，共 $total 步';
+  }
+
+  @override
+  String guideOpen(String page) {
+    return '打开$page';
+  }
+
+  @override
+  String get guideHints => '显示页面提示';
+
+  @override
+  String get guideReset => '重新显示已关闭的提示';
+
+  @override
+  String get guideDismiss => '关闭提示';
+
+  @override
+  String get guideStorage => '无法在此设备上保存导览偏好。更改仅在本次使用期间有效。';
+
+  @override
+  String get guideToday => '决定下一步做什么';
+
+  @override
+  String get guideTodayBody => '选择“新建任务”记录待办事项。选择“已完成”“即将到期”或“专注时长”，查看数字背后的明细。';
+
+  @override
+  String get guideMap => '查看任务依赖关系';
+
+  @override
+  String get guideMapBody => '创建项目或打开已有项目。选择任务节点，查看它依赖的前置任务。无论使用哪种配色，绿色路径都表示已完成的工作。';
+
+  @override
+  String get guideTasks => '编辑或完成任务';
+
+  @override
+  String get guideTasksBody => '选择任务标题查看详情，编辑截止日期或预估用时。要将任务标记为已完成时，再勾选复选框。';
+
+  @override
+  String get guidePlan => '为任务安排时间';
+
+  @override
+  String get guidePlanBody => '打开待安排列表，选择任务。选定日期和时间后，将任务加入日历。保存前请确认时区。';
+
+  @override
+  String get guideFocus => '一次专注于一个任务';
+
+  @override
+  String get guideFocusBody => '选择任务并开始专注。暂时离开时可暂停，回来后继续。停止工作时，请结束本次专注。';
+
+  @override
+  String get guideSearch => '快速查找工作内容';
+
+  @override
+  String get guideSearchBody => '使用搜索图标查找任务、项目和笔记。若没有匹配结果，可以用搜索内容创建任务。';
+
+  @override
+  String get guideShortcut => '在 Windows 上按 Ctrl+K 即可打开搜索。';
+
+  @override
+  String get guideSettings => '个性化设置 FINISHLINE';
+
+  @override
+  String get guideSettingsBody => '在“外观”中选择主题和配色，在“偏好设置”中切换语言。可随时回到“帮助”重新查看导览或管理页面提示。';
 }

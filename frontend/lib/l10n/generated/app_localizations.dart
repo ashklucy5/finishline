@@ -9439,6 +9439,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not applicable'**
   String get deepNotApplicable;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace tour'**
+  String get guideTitle;
+
+  /// No description provided for @guideStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the tour'**
+  String get guideStart;
+
+  /// No description provided for @guideReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay tour'**
+  String get guideReplay;
+
+  /// No description provided for @guideResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume tour'**
+  String get guideResume;
+
+  /// No description provided for @guideSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get guideSkip;
+
+  /// No description provided for @guideNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get guideNext;
+
+  /// No description provided for @guideFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get guideFinish;
+
+  /// No description provided for @guideProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String guideProgress(int step, int total);
+
+  /// No description provided for @guideOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {page}'**
+  String guideOpen(String page);
+
+  /// No description provided for @guideHints.
+  ///
+  /// In en, this message translates to:
+  /// **'Show page tips'**
+  String get guideHints;
+
+  /// No description provided for @guideReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Show dismissed tips again'**
+  String get guideReset;
+
+  /// No description provided for @guideDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss tip'**
+  String get guideDismiss;
+
+  /// No description provided for @guideStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tour preferences could not be saved on this device. Changes will last for this session only.'**
+  String get guideStorage;
+
+  /// No description provided for @guideToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to do next'**
+  String get guideToday;
+
+  /// No description provided for @guideTodayBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose New task to capture work. Select Completed, Due soon or Focus time to see the details behind each number.'**
+  String get guideTodayBody;
+
+  /// No description provided for @guideMap.
+  ///
+  /// In en, this message translates to:
+  /// **'See what depends on what'**
+  String get guideMap;
+
+  /// No description provided for @guideMapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a project or open an existing one. Select a task node to inspect its prerequisites. Green paths show completed work in every palette.'**
+  String get guideMapBody;
+
+  /// No description provided for @guideTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a task or mark it complete'**
+  String get guideTasks;
+
+  /// No description provided for @guideTasksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a task title to review its details and edit the deadline or estimate. Use the checkbox only when you want to mark the task complete.'**
+  String get guideTasksBody;
+
+  /// No description provided for @guidePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Make time for a task'**
+  String get guidePlan;
+
+  /// No description provided for @guidePlanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the unscheduled list and choose a task. Pick a date and time, then add it to the calendar. Check the time zone before saving.'**
+  String get guidePlanBody;
+
+  /// No description provided for @guideFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on one task at a time'**
+  String get guideFocus;
+
+  /// No description provided for @guideFocusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a task and start a focus session. Pause when you step away, resume when you return, and end the session when you stop working.'**
+  String get guideFocusBody;
+
+  /// No description provided for @guideSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find work quickly'**
+  String get guideSearch;
+
+  /// No description provided for @guideSearchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the search icon to find tasks, projects and notes. If nothing matches, you can create a task from the search text.'**
+  String get guideSearchBody;
+
+  /// No description provided for @guideShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'On Windows, press Ctrl+K to open search.'**
+  String get guideShortcut;
+
+  /// No description provided for @guideSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Make FINISHLINE your own'**
+  String get guideSettings;
+
+  /// No description provided for @guideSettingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a theme and palette in Appearance. Change your language in Preferences. Return to Help to replay this tour or manage page tips.'**
+  String get guideSettingsBody;
 }
 
 class _AppLocalizationsDelegate

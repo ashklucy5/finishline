@@ -15,6 +15,7 @@ import '../../design_system/tokens/workspace_geometry.dart';
 
 import '../../features/execution/application/focus_controller.dart';
 import '../../features/execution/presentation/focus_screen.dart';
+import '../../features/guide/workspace_guide.dart';
 import '../../features/planning/presentation/planning_screen.dart';
 import '../../features/project_map/presentation/project_map_screen.dart';
 import '../../features/runtime/runtime_controller.dart';
@@ -307,7 +308,7 @@ class _WorkspaceShellState
       ready: ready,
     );
 
-    return PopScope<void>(
+    final shell = PopScope<void>(
       canPop: !_navigation.canGoBack,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _navigation.canGoBack) {
@@ -363,6 +364,8 @@ class _WorkspaceShellState
                                     selected: selected,
                                     onSelected: _open,
                                   ),
+                                if (!shortViewport && !keyboardVisible)
+                                  const GuideBar(),
                                 Expanded(
                                   key: const ValueKey(
                                     'workspace-content',
@@ -397,6 +400,13 @@ class _WorkspaceShellState
           ),
         ),
       ),
+    );
+    return WorkspaceGuide(
+      store: ref.watch(guideStoreProvider),
+      selected: selected,
+      ready: ready,
+      onOpen: _open,
+      child: shell,
     );
   }
 

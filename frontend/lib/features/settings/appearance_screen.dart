@@ -11,6 +11,7 @@ import '../../design_system/localization/localization_extension.dart';
 import '../../design_system/theme/appearance.dart';
 import '../../design_system/tokens/geometry.dart';
 import '../../design_system/tokens/workspace_colors.dart';
+import '../guide/workspace_guide.dart';
 import '../runtime/runtime_screen.dart';
 import '../search/search_glass.dart';
 import 'palette_picker.dart';
@@ -941,6 +942,7 @@ class _HelpPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const GuideHelp(),
         ExpansionTile(
           title: Text(strings.settingsHelpSearch),
           children: [ListTile(title: Text(strings.settingsHelpSearchHint))],

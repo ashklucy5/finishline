@@ -5274,4 +5274,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deepNotApplicable => 'Not applicable';
+
+  @override
+  String get guideTitle => 'Workspace tour';
+
+  @override
+  String get guideStart => 'Start the tour';
+
+  @override
+  String get guideReplay => 'Replay tour';
+
+  @override
+  String get guideResume => 'Resume tour';
+
+  @override
+  String get guideSkip => 'Skip';
+
+  @override
+  String get guideNext => 'Next';
+
+  @override
+  String get guideFinish => 'Finish';
+
+  @override
+  String guideProgress(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String guideOpen(String page) {
+    return 'Open $page';
+  }
+
+  @override
+  String get guideHints => 'Show page tips';
+
+  @override
+  String get guideReset => 'Show dismissed tips again';
+
+  @override
+  String get guideDismiss => 'Dismiss tip';
+
+  @override
+  String get guideStorage => 'Tour preferences could not be saved on this device. Changes will last for this session only.';
+
+  @override
+  String get guideToday => 'Choose what to do next';
+
+  @override
+  String get guideTodayBody => 'Choose New task to capture work. Select Completed, Due soon or Focus time to see the details behind each number.';
+
+  @override
+  String get guideMap => 'See what depends on what';
+
+  @override
+  String get guideMapBody => 'Create a project or open an existing one. Select a task node to inspect its prerequisites. Green paths show completed work in every palette.';
+
+  @override
+  String get guideTasks => 'Edit a task or mark it complete';
+
+  @override
+  String get guideTasksBody => 'Select a task title to review its details and edit the deadline or estimate. Use the checkbox only when you want to mark the task complete.';
+
+  @override
+  String get guidePlan => 'Make time for a task';
+
+  @override
+  String get guidePlanBody => 'Open the unscheduled list and choose a task. Pick a date and time, then add it to the calendar. Check the time zone before saving.';
+
+  @override
+  String get guideFocus => 'Work on one task at a time';
+
+  @override
+  String get guideFocusBody => 'Choose a task and start a focus session. Pause when you step away, resume when you return, and end the session when you stop working.';
+
+  @override
+  String get guideSearch => 'Find work quickly';
+
+  @override
+  String get guideSearchBody => 'Use the search icon to find tasks, projects and notes. If nothing matches, you can create a task from the search text.';
+
+  @override
+  String get guideShortcut => 'On Windows, press Ctrl+K to open search.';
+
+  @override
+  String get guideSettings => 'Make FINISHLINE your own';
+
+  @override
+  String get guideSettingsBody => 'Choose a theme and palette in Appearance. Change your language in Preferences. Return to Help to replay this tour or manage page tips.';
 }
