@@ -3,76 +3,44 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:finishline/design_system/tokens/typography.dart';
-
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart' show FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
-const _reviewDirectory = String.fromEnvironment(
-  'FINISHLINE_GOLDEN_REVIEW',
-);
+const _review = String.fromEnvironment('FINISHLINE_GOLDEN_REVIEW');
 
-Future<void> testExecutable(
-  FutureOr<void> Function() testMain,
-) async {
-  final comparator = goldenFileComparator;
-
-  if (comparator is LocalFileComparator) {
-    final directory = comparator.basedir;
-
-    final segments = directory.pathSegments
-        .where((segment) => segment.isNotEmpty)
-        .toList();
-
-    final section = segments.isEmpty
-        ? 'unknown'
-        : segments.last;
+Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  final original = goldenFileComparator;
+  if (original is LocalFileComparator) {
+    final base = original.basedir;
+    final section = p.basename(p.normalize(base.toFilePath()));
 
     if (section == 'planning') {
       setUpAll(() async {
         TestWidgetsFlutterBinding.ensureInitialized();
-
         final inter = FontLoader(AppTypography.family)
-          ..addFont(
-            rootBundle.load(
-              'assets/fonts/inter/Inter-Regular.ttf',
-            ),
-          )
-          ..addFont(
-            rootBundle.load(
-              'assets/fonts/inter/Inter-Bold.ttf',
-            ),
-          );
-
+          ..addFont(rootBundle.load('assets/fonts/inter/Inter-Regular.ttf'))
+          ..addFont(rootBundle.load('assets/fonts/inter/Inter-Bold.ttf'));
         await inter.load();
-
         final icons = FontLoader('MaterialIcons')
-          ..addFont(
-            rootBundle.load(
-              'fonts/MaterialIcons-Regular.otf',
-            ),
-          );
-
+          ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
         await icons.load();
       });
     }
 
-    if (section == 'search' ||
-        _reviewDirectory.isNotEmpty) {
+    if (section == 'search' || _review.isNotEmpty) {
       goldenFileComparator = FinishlineGoldenComparator(
-        directory.resolve(
-          'finishline_golden_suite.dart',
-        ),
+        base.resolve('finishline_golden_suite.dart'),
         section: section,
-        reviewDirectory: _reviewDirectory,
+        reviewDirectory: _review,
       );
     }
   }
-
   await testMain();
 }
 
-class FinishlineGoldenComparator
-    extends LocalFileComparator {
+class FinishlineGoldenComparator extends LocalFileComparator {
   FinishlineGoldenComparator(
     super.testFile, {
     required this.section,
@@ -80,198 +48,86 @@ class FinishlineGoldenComparator
   });
 
   final String section;
-
   final String reviewDirectory;
 
-  static final RegExp _unsafeCharacters = RegExp(
-    r'[^a-zA-Z0-9_.-]',
-  );
-
-  String _safe(String value) {
-    final result = value.replaceAll(
-      _unsafeCharacters,
-      '_',
-    );
-
-    if (result.isEmpty ||
-        result == '.' ||
-        result == '..') {
-      throw StateError(
-        'Invalid golden review path component.',
-      );
+  static String _segment(String name) {
+    if (!RegExp(r'^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$').hasMatch(name) ||
+        name.endsWith('.')) {
+      throw StateError('Invalid golden path component: $name');
     }
-
-    return result;
+    return name;
   }
 
-  List<String> _relativeSegments(Uri golden) {
-    final segments = golden.pathSegments
-        .where((part) => part.isNotEmpty)
-        .toList();
-
-    final index = segments.lastIndexOf('goldens');
-
-    final relative = index >= 0
-        ? segments.skip(index + 1).toList()
-        : segments;
-
-    if (relative.isEmpty) {
-      throw StateError(
-        'Golden filename is missing.',
-      );
+  List<String> _parts(Uri golden) {
+    final parts = golden.pathSegments;
+    final tail = parts.skip(parts.lastIndexOf('goldens') + 1);
+    if (tail.isEmpty || !tail.last.endsWith('.png')) {
+      throw StateError('Expected a PNG golden filename.');
     }
-
-    return relative.map(_safe).toList();
+    return tail.map(_segment).toList();
   }
 
-  Future<void> _saveCandidate(
-    Uint8List bytes,
-    Uri golden,
-  ) async {
-    if (reviewDirectory.isEmpty) {
-      return;
+  Future<void> saveCandidate(Uint8List bytes, Uri golden) async {
+    if (reviewDirectory.isEmpty) return;
+
+    final path = p.normalize(reviewDirectory);
+    if (!p.isAbsolute(path)) {
+      throw StateError('Use an absolute golden review directory.');
     }
 
-    final reviewRoot = Directory(
-      reviewDirectory,
-    ).absolute;
-
-    final tempRoot = Directory.systemTemp.absolute;
-
-    final separator = Platform.pathSeparator;
-
-    String normalized(String value) {
-      return Platform.isWindows
-          ? value.toLowerCase()
-          : value;
+    final temp = await Directory.systemTemp.resolveSymbolicLinks();
+    final root = await Directory(path).resolveSymbolicLinks();
+    if (!p.isWithin(temp, root)) {
+      throw StateError('Review directory must be below system temp.');
     }
 
-    final allowedPrefix = normalized(
-      '${tempRoot.path}$separator',
-    );
-
-    final destinationRoot = normalized(
-      '${reviewRoot.path}$separator',
-    );
-
-    if (!destinationRoot.startsWith(allowedPrefix)) {
-      throw StateError(
-        'Golden review output must be inside the '
-        'system temporary directory.',
-      );
-    }
-
-    final relative = _relativeSegments(golden);
-
-    final filename = [
-      reviewRoot.path,
-      'candidates',
-      _safe(section),
-      ...relative,
-    ].join(separator);
-
-    final destination = File(filename);
-
-    await destination.parent.create(
-      recursive: true,
-    );
-
-    if (await destination.exists()) {
-      final existing = await destination.readAsBytes();
-
-      if (!_sameBytes(existing, bytes)) {
-        throw StateError(
-          'Golden candidate filename collision: '
-          '$filename',
-        );
-      }
-
-      return;
-    }
-
-    await destination.create(exclusive: true);
-
-    await destination.writeAsBytes(
-      bytes,
-      flush: true,
-    );
-  }
-
-  bool _sameBytes(
-    Uint8List first,
-    Uint8List second,
-  ) {
-    if (first.length != second.length) {
-      return false;
-    }
-
-    for (var index = 0; index < first.length; index++) {
-      if (first[index] != second[index]) {
-        return false;
+    final parts = _parts(golden);
+    var parent = root;
+    for (final part in [
+      if (!p.equals(p.basename(root), 'candidates')) 'candidates',
+      _segment(section),
+      ...parts.take(parts.length - 1),
+    ]) {
+      final child = Directory(p.join(parent, part));
+      await child.create();
+      parent = await child.resolveSymbolicLinks();
+      if (!p.isWithin(root, parent)) {
+        throw StateError('Candidate directory escaped the review root.');
       }
     }
 
-    return true;
-  }
-
-  @override
-  Future<bool> compare(
-    Uint8List imageBytes,
-    Uri golden,
-  ) async {
-    await _saveCandidate(
-      imageBytes,
-      golden,
-    );
-
-    return super.compare(
-      imageBytes,
-      golden,
-    );
-  }
-
-  @override
-  File getFailureFile(
-    String failure,
-    Uri golden,
-    Uri basedir,
-  ) {
-    if (section != 'search') {
-      return super.getFailureFile(
-        failure,
-        golden,
-        basedir,
-      );
+    final file = File(p.join(parent, parts.last));
+    final type = await FileSystemEntity.type(file.path, followLinks: false);
+    if (type == FileSystemEntityType.file &&
+        listEquals(await file.readAsBytes(), bytes)) {
+      return;
     }
-
-    final segments = _relativeSegments(golden);
-
-    final uniqueName = segments.join('__');
-
-    return super.getFailureFile(
-      failure,
-      Uri(
-        path: uniqueName,
-      ),
-      basedir,
-    );
+    if (type != FileSystemEntityType.notFound) {
+      throw StateError('Golden candidate collision: ${file.path}');
+    }
+    await file.create(exclusive: true);
+    await file.writeAsBytes(bytes, flush: true);
   }
 
   @override
-  Future<void> update(
-    Uri golden,
-    Uint8List imageBytes,
-  ) {
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    await saveCandidate(imageBytes, golden);
+    return super.compare(imageBytes, golden);
+  }
+
+  @override
+  File getFailureFile(String failure, Uri golden, Uri basedir) {
+    final key = section == 'search'
+        ? Uri(path: _parts(golden).join('__'))
+        : golden;
+    return super.getFailureFile(failure, key, basedir);
+  }
+
+  @override
+  Future<void> update(Uri golden, Uint8List imageBytes) async {
     if (reviewDirectory.isNotEmpty) {
-      throw StateError(
-        'Approved golden updates are disabled '
-        'during Phase 22G review.',
-      );
+      throw StateError('Golden updates are disabled during review.');
     }
-
-    return super.update(
-      golden,
-      imageBytes,
-    );
+    await super.update(golden, imageBytes);
   }
 }
